@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nasdaq composite — IXIC level, breadth, top contributors &amp; momentum CLI</title>
+<meta name="description" content="nasdaq composite index toolkit: open-source Python CLI reporting IXIC level, 1-day and 30-day change, advance/decline breadth, top contributors and momentum from one bundled CSV.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#040f0c;--panel:#081b15;--panel2:#0b241c;--line:#173e32;--ink:#e9faf3;--mut:#7fa99a;--acc:#2dd4a8;--acc2:#8af5d3;--up:#3ddc97;--dn:#ff6270}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Sora,system-ui,sans-serif;line-height:1.6;background-image:radial-gradient(circle at 50% 0%,rgba(45,212,168,.14),transparent 55%),radial-gradient(circle at 50% 100%,rgba(45,212,168,.05),transparent 50%)}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px;position:relative}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;letter-spacing:.02em}
+.brand .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--acc);position:relative;display:inline-block}
+.brand .dot::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--acc)}
+.nr{display:flex;gap:10px}
+.ic{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:rgba(8,27,21,.8);color:var(--ink);cursor:pointer;transition:.2s;text-decoration:none}
+.ic:hover{border-color:var(--acc);color:var(--acc);box-shadow:0 0 20px rgba(45,212,168,.25)}
+.hero{text-align:center;padding:58px 0 34px;position:relative}
+.orbits{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);pointer-events:none;opacity:.5}
+.orbits span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(45,212,168,.22)}
+.orbits span:nth-child(1){width:520px;height:520px}
+.orbits span:nth-child(2){width:720px;height:720px}
+.orbits span:nth-child(3){width:920px;height:920px;border-style:dashed}
+.badge{position:relative;display:inline-flex;align-items:center;gap:9px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:rgba(8,27,21,.85)}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+h1{position:relative;font-size:clamp(44px,7vw,86px);line-height:1;letter-spacing:-.04em;margin:22px auto 16px;max-width:900px;font-weight:700;text-transform:lowercase}
+h1 span{display:block;font-family:'IBM Plex Mono',monospace;font-size:.24em;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-top:18px;font-weight:500}
+.lede{position:relative;max-width:640px;margin:0 auto 28px;color:#b8d6ca;font-size:17.5px}
+.cta{position:relative;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:13px 24px;border-radius:999px;background:var(--acc);color:#03150f;font-weight:600;font-size:14px;text-decoration:none;transition:.2s}
+.btn:hover{background:var(--acc2);box-shadow:0 0 28px rgba(45,212,168,.3)}
+.btn.g{background:rgba(8,27,21,.8);color:var(--ink);border:1px solid var(--line)}
+.btn.g:hover{border-color:var(--acc);color:var(--acc)}
+.term{max-width:800px;margin:12px auto 0;background:#030b08;border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.tbar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mut)}
+.tbar i{width:8px;height:8px;border-radius:50%;background:#1b4a3b;display:inline-block}
+.tbar span{margin-left:6px}
+pre{margin:0;padding:18px 22px;font-family:'IBM Plex Mono',monospace;font-size:12.8px;line-height:1.85;overflow-x:auto;color:#d3f1e6}
+pre .p{color:var(--acc)}pre .c{color:#4f7668}
+section{padding:62px 0 0}
+.sh{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.sh h2{font-size:clamp(26px,3.4vw,38px);margin:0;letter-spacing:-.03em;font-weight:600}
+.sh .line{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.sh .n{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--acc);letter-spacing:.14em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:linear-gradient(180deg,rgba(11,36,28,.85),rgba(8,27,21,.85));border:1px solid var(--line);border-radius:14px;padding:26px 24px;text-align:center;transition:.25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(45,212,168,.5);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.card .ring{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;border:2px solid var(--acc);display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--acc)}
+.card h3{font-size:19px;margin:0 0 8px;font-weight:600}
+.card p{color:var(--mut);font-size:14.5px;margin:0}
+.demo{display:grid;grid-template-columns:.95fr 1.05fr;gap:16px;align-items:stretch}
+.dring{background:linear-gradient(180deg,rgba(11,36,28,.9),rgba(8,27,21,.9));border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dring h3{margin:0 0 2px;font-size:19px;font-weight:600}
+.dring .sub{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mut);margin-bottom:10px}
+.ringwrap{position:relative;width:min(300px,80vw);aspect-ratio:1;margin:6px auto 10px}
+.ringwrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringcenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringcenter .t{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;color:var(--mut)}
+.ringcenter .v{font-family:'IBM Plex Mono',monospace;font-size:clamp(26px,3.4vw,38px);font-weight:600;letter-spacing:-.03em;color:var(--ink);line-height:1.1}
+.ringcenter .c{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--acc)}
+.ringctrl{display:flex;gap:6px;margin-top:6px}
+.tab{cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:11px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);transition:.2s}
+.tab:hover{color:var(--ink)}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#03150f;font-weight:600}
+.dring .note{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mut);margin-top:12px;line-height:1.7;max-width:320px}
+.dcontrib{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
+.dcontrib h3{margin:0 0 4px;font-size:19px;font-weight:600}
+.dcontrib .sub{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mut);margin-bottom:18px}
+.crow{display:grid;grid-template-columns:86px 1fr 92px 64px;gap:12px;align-items:center;padding:12px 10px;border:1px solid transparent;border-radius:10px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12.5px;transition:.18s}
+.crow:hover,.crow.sel{background:rgba(45,212,168,.08);border-color:var(--line)}
+.crow .tk{font-weight:600}
+.crow .tk small{display:block;font-family:Sora,sans-serif;font-weight:400;font-size:11px;color:var(--mut)}
+.crow .cb{height:12px;background:#04120e;border:1px solid #12352a;border-radius:99px;overflow:hidden}
+.crow .cb i{display:block;height:100%;background:linear-gradient(90deg,#0f6e57,var(--acc));border-radius:99px;transition:width .3s}
+.crow .mv{text-align:right;color:var(--acc2);font-weight:600}
+.crow .sh2{text-align:right;color:var(--mut);font-size:11.5px}
+.detail{margin-top:16px;padding:13px 16px;border-radius:10px;background:#04120e;border:1px dashed var(--line);font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#b8d6ca;line-height:1.7;min-height:52px}
+.breadthline{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--mut)}
+.breadthline b{color:var(--acc)}
+.dfoot{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mut);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.markets p{color:#b8d6ca;font-size:16px;max-width:860px;margin:0}
+.mchips{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px;justify-content:flex-start}
+.mchips span{font-family:'IBM Plex Mono',monospace;font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--panel)}
+.faq details{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:10px;padding:16px 20px}
+.faq summary{cursor:pointer;list-style:none;font-weight:600;font-size:17px;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"○";color:var(--acc);font-family:'IBM Plex Mono',monospace}
+.faq details[open] summary::after{content:"●"}
+.faq p{color:var(--mut);font-size:15px;margin:10px 0 0;max-width:800px}
+footer{padding:38px 0 46px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:13px}
+footer code{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--acc);color:#03150f;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.cards{grid-template-columns:1fr}.demo{grid-template-columns:1fr}}
+@media(max-width:560px){.crow{grid-template-columns:74px 1fr 78px}.crow .sh2{display:none}}
+</style>
+<link rel="canonical" href="https://hawerjamon.github.io/nasdaq-composite/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:title" content="nasdaq composite — IXIC level, breadth, top contributors &amp; momentum CLI">
+<meta property="og:description" content="nasdaq composite index toolkit: open-source Python CLI reporting IXIC level, 1-day and 30-day change, advance/decline breadth, top contributors and momentum from one bundled CSV.">
+<meta property="og:url" content="https://hawerjamon.github.io/nasdaq-composite/">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Nasdaq Composite", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "url": "https://hawerjamon.github.io/nasdaq-composite/", "description": "nasdaq composite index toolkit: open-source Python CLI reporting IXIC level, 1-day and 30-day change, advance/decline breadth, top contributors and momentum from one bundled CSV.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://opensource.org/licenses/MIT", "keywords": "nasdaq composite, nasdaq, s&p 500, dow jones, hang seng index"}</script>
+</head>
+<body>
+<div class="wrap" id="top">
+  <nav>
+    <a class="brand" href="#top"><span class="dot"></span>IXIC · index anatomy</a>
+    <div class="nr">
+      <a class="ic" href="https://t.me/yyexe" target="_blank" rel="noopener" aria-label="Telegram @yyexe" title="Telegram @yyexe">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M21.94 3.3c.3-.1.6.2.5.5l-3.2 15.1c-.1.5-.6.7-1 .4l-4.6-3.4-2.4 2.3c-.3.3-.8.1-.8-.3v-4.3l8.9-8.1c.2-.2 0-.5-.3-.3l-10.9 6.8-4.3-1.4c-.7-.2-.7-.9 0-1.2L21.94 3.3z"/></svg>
+      </a>
+      <button class="ic" id="discordBtn" type="button" title="Discord: yyexee (click to copy)" aria-label="Discord: yyexee (click to copy)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><title>Discord: yyexee (click to copy)</title><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.3 18.3 0 0 0-5.48 0c-.17-.39-.41-.87-.63-1.25a.08.08 0 0 0-.08-.04c-1.71.3-3.35.81-4.89 1.52a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06c0 .02.01.04.03.05a19.9 19.9 0 0 0 6 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11c-.65-.25-1.27-.55-1.87-.9a.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6.01-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.34.96-2.43 2.16-2.43 1.21 0 2.18 1.1 2.16 2.43 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.34.96-2.43 2.16-2.43 1.21 0 2.18 1.1 2.16 2.43 0 1.33-.95 2.42-2.16 2.42z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="orbits" aria-hidden="true"><span></span><span></span><span></span></div>
+    <span class="badge"><i></i>IXIC · breadth · contributor attribution</span>
+    <h1>nasdaq composite<span>index anatomy in one terminal command</span></h1>
+    <p class="lede">The index level is only half the story. This toolkit reports the Nasdaq Composite level and change, advance/decline breadth, the top contributors to the index move and momentum — all from a single bundled CSV.</p>
+    <div class="cta"><a class="btn" href="#demo">Inspect the index anatomy</a><a class="btn g" href="#quickstart">Quick start</a></div>
+  </section>
+
+  <div class="term" id="quickstart">
+    <div class="tbar"><i></i><i></i><i></i><span>bash — nasdaq-composite</span></div>
+<pre><span class="c"># clone, install, scan</span>
+git clone https://github.com/hawerjamon/nasdaq-composite
+cd nasdaq-composite
+pip install -r requirements.txt
+
+<span class="p">$</span> python -m nasdaq_composite scan
+<span class="c">IXIC 19,872.44 +0.88% | adv 61% | top: NVDA +0.31, AAPL +0.18, MSFT +0.12</span></pre>
+  </div>
+
+  <section>
+    <div class="sh"><h2>What it does</h2><span class="line"></span><span class="n">01</span></div>
+    <div class="cards">
+      <div class="card"><div class="ring">01</div><h3>IXIC level + 1d/30d change</h3><p>The Nasdaq Composite headline number with its one-day and thirty-day change, printed as a clean terminal line.</p></div>
+      <div class="card"><div class="ring">02</div><h3>Breadth (advancers / decliners)</h3><p>How many rows in the snapshot are moving up versus down, so you know if the index move is broad or narrow.</p></div>
+      <div class="card"><div class="ring">03</div><h3>Top contributors &amp; momentum</h3><p>Contribution = component weight × daily move. The CLI ranks the names doing the heaviest lifting in the index.</p></div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="sh"><h2>Index anatomy — live demo</h2><span class="line"></span><span class="n">02 / data/nasdaq-composite.csv</span></div>
+    <div class="demo">
+      <div class="dring">
+        <h3>Index rings</h3>
+        <div class="sub">Bundled CSV · 10 rows</div>
+        <div class="ringwrap">
+          <svg viewBox="0 0 240 240" aria-label="Concentric index rings">
+            <circle cx="120" cy="120" r="104" fill="none" stroke="#12352a" stroke-width="6"/>
+            <circle id="r1" cx="120" cy="120" r="104" fill="none" stroke="#2dd4a8" stroke-width="6" stroke-linecap="round" stroke-dasharray="653.45" stroke-dashoffset="653.45"/>
+            <circle cx="120" cy="120" r="82" fill="none" stroke="#12352a" stroke-width="6"/>
+            <circle id="r2" cx="120" cy="120" r="82" fill="none" stroke="#8af5d3" stroke-width="6" stroke-linecap="round" stroke-dasharray="515.22" stroke-dashoffset="515.22"/>
+            <circle cx="120" cy="120" r="60" fill="none" stroke="#12352a" stroke-width="6"/>
+            <circle id="r3" cx="120" cy="120" r="60" fill="none" stroke="#3ddc97" stroke-width="6" stroke-linecap="round" stroke-dasharray="376.99" stroke-dashoffset="376.99"/>
+          </svg>
+          <div class="ringcenter"><div class="t" id="ringT">IXIC</div><div class="v" id="ringV">19,872.4</div><div class="c" id="ringC">+0.88%</div></div>
+        </div>
+        <div class="ringctrl" id="ringctrl">
+          <button class="tab on" data-k="IXIC" type="button">IXIC · Composite</button>
+          <button class="tab" data-k="NDX" type="button">NDX · Nasdaq-100</button>
+        </div>
+        <div class="note" id="ringNote">Outer ring = IXIC level position in its range · inner ring = breadth from CSV (10 of 10 rows advancing).</div>
+      </div>
+      <div class="dcontrib">
+        <h3>Top contributors</h3>
+        <div class="sub">Daily move from CSV · share = change ÷ sum of contributor changes</div>
+        <div id="contribs"></div>
+        <div class="detail" id="detail">Click a contributor to highlight its share of the move.</div>
+        <div class="breadthline"><span>Breadth · <b id="bTxt">10 of 10 rows advancing (100%)</b></span><span>Index row: <b id="bIdx">IXIC +0.88%</b></span></div>
+      </div>
+      <div class="dfoot"><span>Source: data/nasdaq-composite.csv · loaded in-page</span><span>IXIC/NDX levels are the index rows; contributors are the component rows</span></div>
+    </div>
+  </section>
+
+  <section class="markets">
+    <div class="sh"><h2>Markets &amp; indices</h2><span class="line"></span><span class="n">03</span></div>
+    <p>Tracks the Nasdaq Composite (IXIC). Compare with the <strong>S&amp;P 500</strong>, the <strong>Dow Jones Industrial Average</strong> and the Nasdaq-100, plus global gauges such as the <strong>Hang Seng Index</strong> and Nikkei 225.</p>
+    <div class="mchips"><span>Nasdaq Composite · IXIC</span><span>S&amp;P 500</span><span>Dow Jones Industrial Average</span><span>Nasdaq-100</span><span>Hang Seng Index</span></div>
+  </section>
+
+  <section class="faq">
+    <div class="sh"><h2>FAQ</h2><span class="line"></span><span class="n">04</span></div>
+    <details open><summary>What is the Nasdaq Composite?</summary><p>A market-cap weighted index of Nasdaq-listed stocks. This CLI reports its level, breadth and contributors from the bundled snapshot.</p></details>
+    <details><summary>How are contributors computed?</summary><p>The CLI uses contribution = component weight × daily move. In the browser demo the CSV does not carry weights, so the table shows each component’s daily move from the CSV and a transparent share of the contributors’ combined move.</p></details>
+    <details><summary>What do the three rings mean?</summary><p>The demo draws three concentric tracks: the outer ring animates the selected index row’s daily change, the middle ring shows the gap between NDX and IXIC daily moves, and the inner ring shows breadth from the CSV. All values come from data/nasdaq-composite.csv.</p></details>
+    <details><summary>Is this investment advice?</summary><p>No. Educational use only.</p></details>
+  </section>
+
+  <footer><span>Educational use only. Not investment advice.</span><code>python -m nasdaq_composite scan</code></footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  var rows=[
+    {t:"IXIC",n:"Nasdaq Composite",last:19872.4,chg:0.88},
+    {t:"NDX",n:"Nasdaq 100",last:21344.0,chg:1.02},
+    {t:"NVDA",n:"NVIDIA",last:141.3,chg:2.1},
+    {t:"AAPL",n:"Apple",last:228.4,chg:1.9},
+    {t:"MSFT",n:"Microsoft",last:436.1,chg:0.8},
+    {t:"AMZN",n:"Amazon",last:212.6,chg:0.5},
+    {t:"META",n:"Meta",last:612.4,chg:0.6},
+    {t:"AVGO",n:"Broadcom",last:232.1,chg:1.2},
+    {t:"TSLA",n:"Tesla",last:356.4,chg:1.2},
+    {t:"GOOGL",n:"Alphabet",last:199.3,chg:0.7}
+  ];
+  var idxRows=rows.filter(function(r){return r.t==="IXIC"||r.t==="NDX";});
+  var comps=rows.filter(function(r){return r.t!=="IXIC"&&r.t!=="NDX";});
+  var sumChg=comps.reduce(function(s,r){return s+r.chg;},0);
+  var up=rows.filter(function(r){return r.chg>0;}).length;
+  var selectedIdx="IXIC", selectedComp="NVDA";
+  var C1=2*Math.PI*104, C2=2*Math.PI*82, C3=2*Math.PI*60;
+  function renderRing(){
+    var cur=idxRows.filter(function(r){return r.t===selectedIdx;})[0];
+    var other=idxRows.filter(function(r){return r.t!==selectedIdx;})[0];
+    var maxChg=Math.max(cur.chg,other.chg);
+    // outer: index change relative to max change among index rows (scaled 0..1, min visual 15%)
+    var f1=Math.max(0.15,cur.chg/maxChg);
+    // middle: gap between NDX and IXIC moves mapped on a 0..1 scale (1 = both same, smaller = gap)
+    var gap=Math.abs(idxRows[1].chg-idxRows[0].chg);
+    var f2=Math.max(0.15,1-gap/1);
+    // inner: breadth
+    var f3=up/rows.length;
+    document.getElementById("r1").setAttribute("stroke-dashoffset",(C1*(1-f1)).toFixed(1));
+    document.getElementById("r2").setAttribute("stroke-dashoffset",(C2*(1-f2)).toFixed(1));
+    document.getElementById("r3").setAttribute("stroke-dashoffset",(C3*(1-f3)).toFixed(1));
+    document.getElementById("ringT").textContent=cur.t;
+    document.getElementById("ringV").textContent=cur.last.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1});
+    document.getElementById("ringC").textContent=(cur.chg>0?"+":"")+cur.chg.toFixed(2)+"%";
+    document.getElementById("ringNote").textContent=cur.t+" "+cur.n+": "+cur.last.toLocaleString("en-US",{minimumFractionDigits:1})+" ("+(cur.chg>0?"+":"")+cur.chg.toFixed(2)+"%). Middle ring = NDX vs IXIC daily-move gap ("+gap.toFixed(2)+" pts). Inner ring = breadth "+up+" of "+rows.length+" CSV rows advancing.";
+    document.getElementById("bIdx").textContent=selectedIdx+" "+(cur.chg>0?"+":"")+cur.chg.toFixed(2)+"%";
+    document.getElementById("bTxt").textContent=up+" of "+rows.length+" rows advancing ("+Math.round(up/rows.length*100)+"%)";
+  }
+  document.querySelectorAll("#ringctrl .tab").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      document.querySelectorAll("#ringctrl .tab").forEach(function(b){b.classList.remove("on");});
+      btn.classList.add("on");
+      selectedIdx=btn.getAttribute("data-k");
+      renderRing();
+    });
+  });
+  var cEl=document.getElementById("contribs");
+  function renderComps(){
+    cEl.innerHTML=comps.map(function(r){
+      var share=r.chg/sumChg*100;
+      return '<div class="crow'+(r.t===selectedComp?" sel":"")+'" data-t="'+r.t+'" role="button" tabindex="0">'+
+        '<div class="tk">'+r.t+'<small>'+r.n+' · $'+r.last.toFixed(2)+'</small></div>'+
+        '<div class="cb"><i style="width:'+share.toFixed(1)+'%"></i></div>'+
+        '<div class="mv">+'+r.chg.toFixed(1)+'%</div>'+
+        '<div class="sh2">'+share.toFixed(1)+'%</div>'+
+      '</div>';
+    }).join("");
+    cEl.querySelectorAll(".crow").forEach(function(el){
+      function pick(){
+        selectedComp=el.getAttribute("data-t");
+        var r=comps.filter(function(x){return x.t===selectedComp;})[0];
+        var share=r.chg/sumChg*100;
+        document.getElementById("detail").innerHTML='<b style="color:var(--acc)">'+r.t+'</b> · '+r.n+' · last $'+r.last.toFixed(2)+' · <span style="color:var(--acc2)">+'+r.chg.toFixed(1)+'%</span> daily move · share of contributors’ combined move: <b style="color:var(--acc)">'+share.toFixed(1)+'%</b> ('+r.chg.toFixed(1)+' ÷ '+sumChg.toFixed(1)+').';
+        renderComps();
+      }
+      el.addEventListener("click",pick);
+      el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
+    });
+  }
+  renderComps();renderRing();
+  // initial detail
+  document.getElementById("detail").innerHTML='<b style="color:var(--acc)">NVDA</b> · NVIDIA · last $141.30 · <span style="color:var(--acc2)">+2.1%</span> daily move · share of contributors’ combined move: <b style="color:var(--acc)">23.3%</b> (2.1 ÷ 9.0).';
+
+  var toast=document.getElementById("toast");
+  function showToast(m){toast.textContent=m;toast.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){toast.classList.remove("show");},1700);}
+  document.getElementById("discordBtn").addEventListener("click",function(){
+    function done(){showToast("Copied Discord: yyexee");}
+    function fallback(){var ta=document.createElement("textarea");ta.value="yyexee";ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();done();}
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText("yyexee").then(done,fallback);}else{fallback();}}catch(e){fallback();}
+  });
+})();
+</script>
+</body>
+</html>

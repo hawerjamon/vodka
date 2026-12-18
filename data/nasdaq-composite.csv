@@ -1,0 +1,11 @@
+ticker,name,last,change_pct
+IXIC,Nasdaq Composite,19872.4,0.88
+NDX,Nasdaq 100,21344.0,1.02
+NVDA,NVIDIA,141.3,2.1
+AAPL,Apple,228.4,1.9
+MSFT,Microsoft,436.1,0.8
+AMZN,Amazon,212.6,0.5
+META,Meta,612.4,0.6
+AVGO,Broadcom,232.1,1.2
+TSLA,Tesla,356.4,1.2
+GOOGL,Alphabet,199.3,0.7
