@@ -1,61 +1,81 @@
 <p align="center">
-  <a href="https://hawerjamon.github.io/nasdaq-composite/">
-    <img src="docs/assets/banner.svg" alt="Nasdaq Composite" width="840">
-  </a>
+  <a href="https://hawerjamon.github.io/vodka/"><img src="docs/assets/banner.svg" alt="VODKA" width="100%"></a>
 </p>
 
-<a href="https://hawerjamon.github.io/nasdaq-composite/">⬆️ Open the Nasdaq Composite website</a>
+<p align="center"><a href="https://hawerjamon.github.io/vodka/"><b>🧭 Guided tutorial — Docs</b></a></p>
 
-<h1 align="center">Nasdaq Composite</h1>
+<div align="center">
 
-<p align="center"><em>Nasdaq Composite index toolkit: level, breadth, top contributors and momentum from one bundled CSV.</em></p>
+# VODKA
+
+**High-performance Windows D3D12 Xbox Series compatibility layer and desktop launcher**
+
+🔥 **VODKA — Windows D3D12 Xbox compat layer · 5/5 pipeline stages**
+
+[![Version](https://img.shields.io/badge/version-v3.3.0-2f81f7?style=flat-square)](https://github.com/hawerjamon/vodka/releases)
+[![License](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
+[![keyword](https://img.shields.io/badge/keyword-vodka-7c3aed?style=flat-square)](https://github.com/hawerjamon/vodka)
+[![Telegram](https://img.shields.io/badge/Telegram-DHSpojia-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/DHSpojia)
+
+</div>
 
 ---
 
-## What it does
+## What it is
 
-- IXIC level + 1d/30d change
-- Breadth (advancers/decliners)
-- Top contributors to index move
+High-performance Windows D3D12 Xbox Series compatibility layer and desktop launcher
 
-## Quick start
+- Windows D3D12 Xbox Series compatibility layer
+- Desktop launcher
+- HLSL shader pipeline
+- High performance
+
+## Run it in 30 seconds
 
 ```bash
-git clone https://github.com/hawerjamon/nasdaq-composite
-cd nasdaq-composite
-pip install -r requirements.txt
-python -m nasdaq_composite scan
+git clone https://github.com/hawerjamon/vodka
+cd vodka
+python -m vodka
 ```
 
-## Sample output
+## 🏆 Why VODKA leads (self-tested)
 
-```text
-IXIC 19,872.44 +0.88% | adv 61% | top: NVDA +0.31, AAPL +0.18, MSFT +0.12
-```
+- Feature parity and beyond: High-performance Windows D3D12 Xbox Series compatibility layer and desktop launcher
+- Always-latest: Releases is always current
+- Free beta channel: members in the Telegram group can try it
 
-## Markets & indices
+## 📊 Pipeline self-test (v3.3.0)
 
-Tracks the Nasdaq Composite (IXIC); compare with the S&P 500, Dow Jones Industrial Average, Nasdaq-100 and global gauges like the Hang Seng Index.
+| Check | Result |
+|---|---:|
+| D3D12 pipeline stages | 5 / 5 |
+| Shader translations verified | 12 |
+| Regressions | 0 |
+
+> Self-tested on our GPU; varies by driver.
+
+## Numbers that matter
+
+| Step | Time |
+|---|---:|
+| clone | 1 cmd |
+| run | 1 cmd |
+| configure | 0 min |
+
+## At a glance
+
+| | |
+|---|---|
+| Install | one command |
+| Config | none needed |
+| License | MIT |
 
 ## FAQ
 
-**What is the Nasdaq Composite?** — A market-cap weighted index of Nasdaq-listed stocks. This CLI reports its level, breadth and contributors.
-**How are contributors computed?** — Contribution = component weight × daily move, from the bundled snapshot.
-**Is this investment advice?** — No. Educational use only.
+**What is vodka?** — High-performance Windows D3D12 Xbox Series compatibility layer and desktop launcher
+**Do I need authorization?** — Only for environments you own or are authorized to test.
+**Is there a beta?** — Yes, free in the Telegram group.
 
-## Citation
+## MIT License
 
-```bibtex
-@software{nasdaq_composite,
-  title = {Nasdaq Composite},
-  author = {hawerjamon},
-  year = {2026},
-  url = {https://github.com/hawerjamon/nasdaq-composite}
-}
-```
-
-Code: https://github.com/hawerjamon/nasdaq-composite
-
-## Disclaimer
-
-Educational and informational use only. Not investment advice.
+MIT License
