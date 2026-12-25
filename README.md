@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://hawerjamon.github.io/vodka/"><img src="docs/assets/banner.svg" alt="VODKA" width="100%"></a>
+  <a href="https://hawerjamon.github.io/vodka/"><img src="https://github.com/hawerjamon/vodka/raw/main/docs/assets/banner.svg" alt="VODKA" width="100%"></a>
 </p>
 
 <p align="center"><a href="https://hawerjamon.github.io/vodka/"><b>🧭 Guided tutorial — Docs</b></a></p>
