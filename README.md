@@ -23,12 +23,8 @@
 
 ## What it is
 
-High-performance Windows D3D12 Xbox Series compatibility layer and desktop launcher
 
-- Windows D3D12 Xbox Series compatibility layer
-- Desktop launcher
-- HLSL shader pipeline
-- High performance
+Through low-level graphics translation on Windows workstations, Xbox binaries execute against Direct3D 12 backends via the runtime bridge in vodka. Five-phase rendering coverage coordinates shader lowering, descriptor binding, command-queue dispatch, state synchronization, and frame presentation, while diagnostic telemetry assists systems developers profiling translated GPU calls on local hardware through vodka.
 
 ## Run it in 30 seconds
 
