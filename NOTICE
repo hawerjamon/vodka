@@ -2,7 +2,7 @@
 
 This repository is an adapted work.
 
-- Upstream: https://github.com/ka1qux/vodka-larp (GPL-3.0)
+- Upstream: https://github.com/ka1qux/clancy-larp (GPL-3.0)
 - Changes: renamed project identifiers to vodka, replaced author / repository / Discord links with
   hawerjamon/vodka and its landing page, rewrote README, added the docs landing page,
   removed upstream CI files.
