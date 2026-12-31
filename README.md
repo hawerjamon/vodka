@@ -1,77 +1,54 @@
 <p align="center">
-  <a href="https://hawerjamon.github.io/vodka/"><img src="https://github.com/hawerjamon/vodka/raw/main/docs/assets/banner.svg" alt="VODKA" width="100%"></a>
+  <a href="https://hawerjamon.github.io/vodka/"><img src="docs/assets/banner.svg" alt="vodka" width="100%"></a>
 </p>
 
-<p align="center"><a href="https://hawerjamon.github.io/vodka/"><b>🧭 Guided tutorial — Docs</b></a></p>
+<p align="center"><a href="https://hawerjamon.github.io/vodka/"><b>⬆ 使用文档 · Docs</b></a></p>
 
 <div align="center">
 
-# VODKA
+# vodka · Windows D3D12 Xbox Series 兼容层
 
-**High-performance Windows D3D12 Xbox Series compatibility layer and desktop launcher**
+**A compatibility layer that runs an Xbox Series title natively on Windows** — 标题自带 x86-64 代码直接在 CPU 上跑；系统调用由这一层应答，Direct3D 12.X 的命令流与着色器翻译成普通 D3D12 交给显卡。
 
-🔥 **VODKA — Windows D3D12 Xbox compat layer · 5/5 pipeline stages**
-
-[![Version](https://img.shields.io/badge/version-v3.3.0-2f81f7?style=flat-square)](https://github.com/hawerjamon/vodka/releases)
-[![License](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 [![keyword](https://img.shields.io/badge/keyword-vodka-7c3aed?style=flat-square)](https://github.com/hawerjamon/vodka)
-[![Telegram](https://img.shields.io/badge/Telegram-DHSpojia-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/DHSpojia)
 
 </div>
 
 ---
 
-## What it is
+## 它是什么
 
+VODKA（原 Clancy）是**在 Windows 上原生运行 Xbox Series（GDK）标题的兼容层**：
 
-Through low-level graphics translation on Windows workstations, Xbox binaries execute against Direct3D 12 backends via the runtime bridge in vodka. Five-phase rendering coverage coordinates shader lowering, descriptor binding, command-queue dispatch, state synchronization, and frame presentation, while diagnostic telemetry assists systems developers profiling translated GPU calls on local hardware through vodka.
+- **原生执行**：标题自带 x86-64 代码直接在 CPU 跑
+- **系统调用转接**：由兼容层应答
+- **D3D12.X → D3D12**：命令流与着色器翻译到你的显卡
+- **自备文件**：用你提供的文件（见 NOTICE）
+- **Rust 编写**：`crates/` + `apps/` + `launcher/`
 
-## Run it in 30 seconds
+## 快速开始
 
 ```bash
 git clone https://github.com/hawerjamon/vodka
 cd vodka
-python -m vodka
+cargo build --release
 ```
 
-## 🏆 Why VODKA leads (self-tested)
+## 目录
 
-- Feature parity and beyond: High-performance Windows D3D12 Xbox Series compatibility layer and desktop launcher
-- Always-latest: Releases is always current
-- Free beta channel: members in the Telegram group can try it
-
-## 📊 Pipeline self-test (v3.3.0)
-
-| Check | Result |
-|---|---:|
-| D3D12 pipeline stages | 5 / 5 |
-| Shader translations verified | 12 |
-| Regressions | 0 |
-
-> Self-tested on our GPU; varies by driver.
-
-## Numbers that matter
-
-| Step | Time |
-|---|---:|
-| clone | 1 cmd |
-| run | 1 cmd |
-| configure | 0 min |
-
-## At a glance
-
-| | |
+| 路径 | 作用 |
 |---|---|
-| Install | one command |
-| Config | none needed |
-| License | MIT |
+| `crates/` | 核心兼容层（Rust workspace） |
+| `apps/` · `launcher/` | 应用 / 启动器 |
+| `docs/` | 文档 |
 
-## FAQ
+## 常见问题
 
-**What is vodka?** — High-performance Windows D3D12 Xbox Series compatibility layer and desktop launcher
-**Do I need authorization?** — Only for environments you own or are authorized to test.
-**Is there a beta?** — Yes, free in the Telegram group.
+**vodka 是什么？** — Windows 上运行 Xbox Series 标题的 D3D12 兼容层。
 
-## MIT License
+**需要什么？** — 你自己的游戏文件（见 NOTICE）。
 
-MIT License
+## 许可
+
+GPL-3.0，见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
