@@ -3,7 +3,7 @@
 //! frame generation were at that moment, and how long the title's threads stood at pipelines
 //! being made in it, with the pipelines made meanwhile (1.11), how busy the processors were with
 //! this process and with every program, the page faults and the storage requests ([`Moment`]).
-//! `CLANCY_HITCH_MS` is how long a frame must take to be told (65 ms unless set; 0: none told).
+//! `VODKA_HITCH_MS` is how long a frame must take to be told (65 ms unless set; 0: none told).
 
 use std::sync::{Mutex, OnceLock};
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
@@ -18,7 +18,7 @@ const APART_MS: u64 = 1000;
 
 fn threshold_ms() -> u32 {
     static MS: OnceLock<u32> = OnceLock::new();
-    *MS.get_or_init(|| std::env::var("CLANCY_HITCH_MS").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(65))
+    *MS.get_or_init(|| std::env::var("VODKA_HITCH_MS").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(65))
 }
 
 /// The median of the frames before (in microseconds) where `gap` is a hitch at `threshold_ms`:

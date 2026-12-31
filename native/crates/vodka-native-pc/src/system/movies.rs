@@ -56,13 +56,13 @@ mod tests {
 
     /// (Mapped only: none of its code runs.)
     #[test]
-    #[ignore = "needs the game's program and its folder (CLANCY_NATIVE_TEST_PROGRAM, CLANCY_NATIVE_TEST_GAME)"]
+    #[ignore = "needs the game's program and its folder (VODKA_NATIVE_TEST_PROGRAM, VODKA_NATIVE_TEST_GAME)"]
     fn the_library_has_all_the_program_asks_it_for() {
         let of = |name: &str| std::path::PathBuf::from(std::env::var_os(name).unwrap());
-        let info = ImageInfo::parse(&std::fs::read(of("CLANCY_NATIVE_TEST_PROGRAM")).unwrap()).unwrap();
+        let info = ImageInfo::parse(&std::fs::read(of("VODKA_NATIVE_TEST_PROGRAM")).unwrap()).unwrap();
         let copies = std::env::temp_dir().join(format!("vodka-movies-{}", std::process::id()));
         let own = [super::super::memory::imports(0x1000), super::super::threads::imports()].concat();
-        let places = places(&info, &of("CLANCY_NATIVE_TEST_GAME"), &copies, &own).unwrap();
+        let places = places(&info, &of("VODKA_NATIVE_TEST_GAME"), &copies, &own).unwrap();
         assert_eq!(places.len(), 23);
         let library = &libraries()[0].1;
         let theirs = |at: &usize| (library.base()..library.base() + library.info().size_of_image as usize).contains(at);

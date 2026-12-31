@@ -1,10 +1,10 @@
 //! Three hot spots of the engine's own code, each with the same result in fewer cycles.
 //!
-//! - `CLANCY_TITLE_LOCK_ADD` (on): 44 places add to one counter with a loop that reads it, adds, and tries to store;
+//! - `VODKA_TITLE_LOCK_ADD` (on): 44 places add to one counter with a loop that reads it, adds, and tries to store;
 //!   each time another thread was there first it starts again. One locked addition does it. All or none are changed, and only if nothing in the whole
 //!   program jumps into the middle of one.
-//! - `CLANCY_TITLE_FAST_SCAN` (on): a table of 2,248 places, nearly all empty, is looked through 16 at a time.
-//! - `CLANCY_TITLE_DIV4` (on): a division by what is always 4 is a shift.
+//! - `VODKA_TITLE_FAST_SCAN` (on): a table of 2,248 places, nearly all empty, is looked through 16 at a time.
+//! - `VODKA_TITLE_DIV4` (on): a division by what is always 4 is a shift.
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 static BASE: AtomicUsize = AtomicUsize::new(0);
@@ -20,13 +20,13 @@ pub(super) fn install(base: usize, info: &vodka_native_pe::ImageInfo) {
     }
     BASE.store(base, Ordering::Release);
     let asked = |name: &str| std::env::var(name).ok();
-    if on(asked("CLANCY_TITLE_LOCK_ADD").as_deref()) {
+    if on(asked("VODKA_TITLE_LOCK_ADD").as_deref()) {
         install_cas_to_lock_add(base, info);
     }
-    if on(asked("CLANCY_TITLE_DIV4").as_deref()) {
+    if on(asked("VODKA_TITLE_DIV4").as_deref()) {
         install_div4_patch(base);
     }
-    if on(asked("CLANCY_TITLE_FAST_SCAN").as_deref()) {
+    if on(asked("VODKA_TITLE_FAST_SCAN").as_deref()) {
         install_fast_scan_4da9ec0(base);
     }
 }
@@ -689,7 +689,7 @@ fn install_cas_to_lock_add(base: usize, info: &vodka_native_pe::ImageInfo) {
         direct_add,
         xadd_full,
         xadd_nocmp,
-        "the engine: 44-site [gfxContext+0x12198] CAS -> LOCK ADD/XADD active (CLANCY_TITLE_LOCK_ADD=1)"
+        "the engine: 44-site [gfxContext+0x12198] CAS -> LOCK ADD/XADD active (VODKA_TITLE_LOCK_ADD=1)"
     );
 }
 
@@ -779,7 +779,7 @@ fn install_div4_patch(base: usize) {
         }
         applied += 1;
     }
-    tracing::info!("the engine: 0x4d9f200 div-by-4 patched to 1-cycle shr eax, 2 (CLANCY_TITLE_DIV4=1)");
+    tracing::info!("the engine: 0x4d9f200 div-by-4 patched to 1-cycle shr eax, 2 (VODKA_TITLE_DIV4=1)");
 }
 
 #[target_feature(enable = "avx2")]
@@ -863,7 +863,7 @@ fn install_fast_scan_4da9ec0(base: usize) {
     } {
         Ok(()) => tracing::info!(
             target = format_args!("{SCAN_4DA9EC0_RVA:#x}"),
-            "the engine: AVX2 128B vptest sparse scan installed (CLANCY_TITLE_FAST_SCAN=1)"
+            "the engine: AVX2 128B vptest sparse scan installed (VODKA_TITLE_FAST_SCAN=1)"
         ),
         Err(e) => tracing::warn!("the engine: 0x4da9ec0 AVX2 scan skipped: {e}"),
     }
@@ -1691,10 +1691,10 @@ mod tests {
 mod in_the_program {
     /// All that joins, wakes, waits and counts goes into the program itself, in the order [`super::super::install`] has, and each place is changed.
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn every_change_of_the_jobs_goes_in() {
         let base = crate::engine::title_exe::mapped();
-        let file = std::fs::read(std::env::var_os("CLANCY_TEST_GAME_EXE").unwrap()).unwrap();
+        let file = std::fs::read(std::env::var_os("VODKA_TEST_GAME_EXE").unwrap()).unwrap();
         let info = vodka_native_pe::ImageInfo::parse(&file).unwrap();
         // SAFETY: the copy; none of it is touched outside its size.
         let read = |rva: usize| unsafe { ((base + rva) as *const [u8; 5]).read() };

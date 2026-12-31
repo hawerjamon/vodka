@@ -60,7 +60,7 @@ struct Block {
     layout: Layout,
     /// From the non-cached heap (`APU_ALLOC_NONCACHED`).
     non_cached: bool,
-    /// Held in the process's working set (`CLANCY_AUDIO_LOCK`).
+    /// Held in the process's working set (`VODKA_AUDIO_LOCK`).
     locked: bool,
 }
 
@@ -200,7 +200,7 @@ fn heap_free(ptr: *mut u8) {
 }
 
 
-/// Whether a `CLANCY_*` switch, given as the environment would return it, is on.
+/// Whether a `VODKA_*` switch, given as the environment would return it, is on.
 #[cfg(test)]
 fn env_switch_on_value(var: Option<&str>) -> bool {
     match var {
@@ -216,7 +216,7 @@ fn env_switch_on_value(var: Option<&str>) -> bool {
 }
 
 /// Whether APU heap blocks stay in the process's working set
-/// (`CLANCY_AUDIO_LOCK`). The title's XMA input and rings live on this
+/// (`VODKA_AUDIO_LOCK`). The title's XMA input and rings live on this
 /// heap; when a long session has paged most of vodka's committed memory out,
 /// a burst of new voices (a camera move) waits on those pages and the mixer
 /// misses its deadline, which is heard as crackle. Locking the heap keeps
@@ -226,9 +226,9 @@ fn env_switch_on_value(var: Option<&str>) -> bool {
 fn audio_lock() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let asked = std::env::var("CLANCY_AUDIO_LOCK").ok();
+        let asked = std::env::var("VODKA_AUDIO_LOCK").ok();
         let on = audio_lock_for(asked.as_deref(), physical_memory());
-        tracing::info!(on, asked = asked.as_deref().unwrap_or("auto"), "audio: the audio heap kept in the working set (CLANCY_AUDIO_LOCK)");
+        tracing::info!(on, asked = asked.as_deref().unwrap_or("auto"), "audio: the audio heap kept in the working set (VODKA_AUDIO_LOCK)");
         on
     })
 }
@@ -274,7 +274,7 @@ fn the_audio_heap_is_kept_by_itself_with_24_gb_and_as_asked_otherwise() {
     assert!(audio_lock_for(Some("1"), gib(8)));
 }
 
-/// Locked APU heap bytes so far (`CLANCY_AUDIO_LOCK`).
+/// Locked APU heap bytes so far (`VODKA_AUDIO_LOCK`).
 static AUDIO_LOCKED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 const AUDIO_LOCK_CAP: usize = 1 << 30;
 
@@ -314,7 +314,7 @@ fn lock_audio_pages(ptr: *mut u8, size: usize) -> bool {
             if size >= 1 << 20 {
                 tracing::info!(
                     mb = size >> 20,
-                    "audio heap kept in the working set (CLANCY_AUDIO_LOCK)"
+                    "audio heap kept in the working set (VODKA_AUDIO_LOCK)"
                 );
             }
         } else {
@@ -1217,13 +1217,13 @@ fn decode(context: &mut DecoderContext<'_>, voice: &mut Voice) -> bool {
     true
 }
 
-/// `CLANCY_XMA_DUMP=<dir>`: saves the context words (`<n>-<index>.ctx`)
+/// `VODKA_XMA_DUMP=<dir>`: saves the context words (`<n>-<index>.ctx`)
 /// and input buffer 0 (`.xma`) of the first 32 voices enabled, to test
 /// the decoder on a title's streams outside the title.
 #[cfg(feature = "diagnostics")]
 fn dump_input(index: u32, context: ContextWords) {
     static COUNT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-    let Some(dir) = std::env::var_os("CLANCY_XMA_DUMP") else {
+    let Some(dir) = std::env::var_os("VODKA_XMA_DUMP") else {
         return;
     };
     let n = COUNT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -1241,19 +1241,19 @@ fn dump_input(index: u32, context: ContextWords) {
     let _ = std::fs::write(dir.join(format!("{n:02}-{index}.xma")), input.unwrap_or_default());
 }
 
-/// The ms of `CLANCY_VOICE_LOG=<ms>`, shared with the Opus decoder's log.
+/// The ms of `VODKA_VOICE_LOG=<ms>`, shared with the Opus decoder's log.
 #[cfg(feature = "diagnostics")]
 pub(crate) fn voice_log_ms() -> Option<u128> {
     static MS: OnceLock<Option<u128>> = OnceLock::new();
     *MS.get_or_init(|| {
-        std::env::var("CLANCY_VOICE_LOG")
+        std::env::var("VODKA_VOICE_LOG")
             .ok()
             .and_then(|v| v.parse().ok())
             .filter(|&ms| ms > 0)
     })
 }
 
-/// `CLANCY_VOICE_LOG=<ms>`: every `ms`, a line per enabled voice with the
+/// `VODKA_VOICE_LOG=<ms>`: every `ms`, a line per enabled voice with the
 /// samples per channel decoded into its ring and taken from it by the title
 /// since it was enabled. A voice heard while these stand still would hold a
 /// lip sync clip that follows its play position.
@@ -1299,10 +1299,10 @@ fn voice_log(xma: &Xma) {
 
 /// Starts the decoding thread on the first enabled voice, and has it fill
 /// rings now: a voice just enabled or read from. The thread runs at
-/// `CLANCY_XMA_PRIORITY=<-2..2>` (not given: highest; above normal with
-/// `CLANCY_RECORD_PRIORITY=0`). The GPU's
+/// `VODKA_XMA_PRIORITY=<-2..2>` (not given: highest; above normal with
+/// `VODKA_RECORD_PRIORITY=0`). The GPU's
 /// helper and submission threads run above normal too
-/// (`CLANCY_HELPER_PRIORITY=1`), and on a CPU of 8 cores their ten-odd
+/// (`VODKA_HELPER_PRIORITY=1`), and on a CPU of 8 cores their ten-odd
 /// threads starved the decoder: a voice's output ring ran dry under a
 /// submission's load and the audio lagged and stuttered (#1970). At the
 /// helpers' level it takes its turn again; a user of many cores who
@@ -1411,15 +1411,15 @@ fn wake_decoder_impl(slot_index: Option<usize>) {
     static WORKERS_READY: AtomicBool = AtomicBool::new(false);
     static WAKE: WorkerWake = WorkerWake::new();
     let threads = DECODERS.get_or_init(|| {
-        let priority = std::env::var("CLANCY_XMA_PRIORITY")
+        let priority = std::env::var("VODKA_XMA_PRIORITY")
             .ok()
             .and_then(|v| v.trim().parse::<i32>().ok())
             // With the title's recording threads raised to highest
-            // (`CLANCY_RECORD_PRIORITY`, vodka-gpu; on unless `0`/`off`)
+            // (`VODKA_RECORD_PRIORITY`, vodka-gpu; on unless `0`/`off`)
             // the decoder goes there too, so it never waits behind them
             // (#1970).
             .map_or(
-                if std::env::var("CLANCY_RECORD_PRIORITY")
+                if std::env::var("VODKA_RECORD_PRIORITY")
                     .is_ok_and(|v| v.trim() == "0" || v.trim().eq_ignore_ascii_case("off"))
                 {
                     1
@@ -1428,9 +1428,9 @@ fn wake_decoder_impl(slot_index: Option<usize>) {
                 },
                 |p| p.clamp(-2, 2),
             );
-        // CLANCY_XMA_WORKERS=2 splits the voices over two threads (even and odd slots); one
+        // VODKA_XMA_WORKERS=2 splits the voices over two threads (even and odd slots); one
         // until measured.
-        let wanted = std::env::var("CLANCY_XMA_WORKERS")
+        let wanted = std::env::var("VODKA_XMA_WORKERS")
             .ok()
             .and_then(|v| v.trim().parse::<usize>().ok())
             .unwrap_or(1);
@@ -1468,7 +1468,7 @@ fn wake_decoder_impl(slot_index: Option<usize>) {
         tracing::info!(
             priority,
             workers = total,
-            "XMA decoder: threads (CLANCY_XMA_PRIORITY)"
+            "XMA decoder: threads (VODKA_XMA_PRIORITY)"
         );
         spawned
     });
@@ -1592,21 +1592,21 @@ mod xma_worker_tests {
     }
 }
 
-/// `CLANCY_XMA_SIMD` (off unless on): the XMA decoders' inverse transform
+/// `VODKA_XMA_SIMD` (off unless on): the XMA decoders' inverse transform
 /// four points at a time with AVX2, where the processor has it. It gives the
 /// plain transform's bits (`vodka_formats::xma::use_simd`). Read once, before
 /// the first decoder is made.
 fn xma_simd() {
     static ONCE: std::sync::Once = std::sync::Once::new();
     ONCE.call_once(|| {
-        let asked = vodka_core::switch::on("CLANCY_XMA_SIMD");
+        let asked = vodka_core::switch::on("VODKA_XMA_SIMD");
         if !asked {
             return;
         }
         if xma::use_simd(true) {
-            tracing::info!("audio: the XMA decoders' inverse transform with AVX2 (CLANCY_XMA_SIMD; the same samples)");
+            tracing::info!("audio: the XMA decoders' inverse transform with AVX2 (VODKA_XMA_SIMD; the same samples)");
         } else {
-            tracing::info!("audio: CLANCY_XMA_SIMD asks for AVX2, which this processor does not have; the plain transform");
+            tracing::info!("audio: VODKA_XMA_SIMD asks for AVX2, which this processor does not have; the plain transform");
         }
     });
 }
@@ -1614,7 +1614,7 @@ fn xma_simd() {
 /// MXCSR's flush-to-zero (results) and denormals-are-zero (inputs) bits.
 const FTZ_DAZ: u32 = 0x8000 | 0x0040;
 
-/// `CLANCY_AUDIO_FTZ`: on unless an off word (`0`, `off`, `false`, `no`).
+/// `VODKA_AUDIO_FTZ`: on unless an off word (`0`, `off`, `false`, `no`).
 fn parse_audio_ftz(value: Option<&str>) -> bool {
     !value.is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "off" | "false" | "no"))
 }
@@ -1622,10 +1622,10 @@ fn parse_audio_ftz(value: Option<&str>) -> bool {
 fn audio_ftz() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = parse_audio_ftz(std::env::var("CLANCY_AUDIO_FTZ").ok().as_deref());
+        let on = parse_audio_ftz(std::env::var("VODKA_AUDIO_FTZ").ok().as_deref());
         tracing::info!(
             on,
-            "audio: our decoder threads flush denormal floats to zero (CLANCY_AUDIO_FTZ; the title's threads are left as they are)"
+            "audio: our decoder threads flush denormal floats to zero (VODKA_AUDIO_FTZ; the title's threads are left as they are)"
         );
         on
     })
@@ -1633,7 +1633,7 @@ fn audio_ftz() -> bool {
 
 /// Called first thing on an audio thread of ours (the XMA decoders here, the
 /// Opus decoders of `super::apu`), never on a title thread: sets FTZ and DAZ
-/// for this thread unless `CLANCY_AUDIO_FTZ` is off. A decaying tail (a
+/// for this thread unless `VODKA_AUDIO_FTZ` is off. A decaying tail (a
 /// filter's or a resampler's state going toward zero) reaches denormal floats,
 /// which the processor computes in microcode at many times the cost, so the
 /// threads' load grew over a session with nothing more to hear. Flushed, such

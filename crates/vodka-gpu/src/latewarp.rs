@@ -1,6 +1,6 @@
 //! NVIDIA Reflex 2 Frame Warp (Latewarp) via direct NGX (`NVSDK_NGX_Feature_Latewarp = 15`).
 //!
-//! Opt-in local prototype (`CLANCY_REFLEX_WARP=1`). Uses VODKA's existing NGX
+//! Opt-in local prototype (`VODKA_REFLEX_WARP=1`). Uses VODKA's existing NGX
 //! session (`crate::dlss::ngx`) and a user-supplied local `nvngx_latewarp.dll`
 //! placed in `<exe>\dlss` or `<exe>\streamline` — no third-party DLL is ever
 //! bundled or tracked in this repository.
@@ -57,7 +57,7 @@ const CAP_UNCHECKED: u8 = 0;
 const CAP_READY: u8 = 1;
 const CAP_UNAVAILABLE: u8 = 2;
 
-/// User preference (`WANT_UNSET` falls back to `CLANCY_REFLEX_WARP` env var).
+/// User preference (`WANT_UNSET` falls back to `VODKA_REFLEX_WARP` env var).
 static WANTED: AtomicU8 = AtomicU8::new(WANT_UNSET);
 /// Cached NGX Latewarp probe status.
 static CAPABLE: AtomicU8 = AtomicU8::new(CAP_UNCHECKED);
@@ -137,10 +137,10 @@ struct CameraHistory {
 
 static CAM_HISTORY: Mutex<Option<CameraHistory>> = Mutex::new(None);
 
-/// Whether `CLANCY_REFLEX_WARP=1` was set in the process environment.
+/// Whether `VODKA_REFLEX_WARP=1` was set in the process environment.
 fn env_requested() -> bool {
     static REQ: OnceLock<bool> = OnceLock::new();
-    *REQ.get_or_init(|| parse_bool_env(std::env::var("CLANCY_REFLEX_WARP").ok().as_deref()))
+    *REQ.get_or_init(|| parse_bool_env(std::env::var("VODKA_REFLEX_WARP").ok().as_deref()))
 }
 
 /// Whether the user currently wants Reflex 2 Frame Warp enabled (F10 menu or env).
@@ -153,10 +153,10 @@ pub(crate) fn requested() -> bool {
 }
 
 /// Whether sub-frame mouse/stick look prediction is enabled
-/// (`CLANCY_REFLEX_WARP_SUBFRAME`, default `true`).
+/// (`VODKA_REFLEX_WARP_SUBFRAME`, default `true`).
 fn subframe_enabled() -> bool {
     static SUB: OnceLock<bool> = OnceLock::new();
-    *SUB.get_or_init(|| parse_subframe_env(std::env::var("CLANCY_REFLEX_WARP_SUBFRAME").ok().as_deref()))
+    *SUB.get_or_init(|| parse_subframe_env(std::env::var("VODKA_REFLEX_WARP_SUBFRAME").ok().as_deref()))
 }
 
 fn parse_subframe_env(value: Option<&str>) -> bool {
@@ -167,25 +167,25 @@ fn parse_subframe_env(value: Option<&str>) -> bool {
     }
 }
 
-/// Optional diagnostic yaw delta in degrees (`CLANCY_REFLEX_WARP_TEST_YAW=<deg>`),
+/// Optional diagnostic yaw delta in degrees (`VODKA_REFLEX_WARP_TEST_YAW=<deg>`),
 /// applied on top of the latest camera so visible warping can be confirmed even
 /// while stationary. `0.0` by default (uses real simulation-vs-render camera delta).
 fn test_yaw_deg() -> f32 {
     static YAW: OnceLock<f32> = OnceLock::new();
-    *YAW.get_or_init(|| parse_test_yaw(std::env::var("CLANCY_REFLEX_WARP_TEST_YAW").ok().as_deref()))
+    *YAW.get_or_init(|| parse_test_yaw(std::env::var("VODKA_REFLEX_WARP_TEST_YAW").ok().as_deref()))
 }
 
-/// Maximum single-frame warp angle in degrees (`CLANCY_REFLEX_WARP_MAX_DEG`, default `6.0`).
+/// Maximum single-frame warp angle in degrees (`VODKA_REFLEX_WARP_MAX_DEG`, default `6.0`).
 fn max_warp_deg() -> f64 {
     static MAX: OnceLock<f64> = OnceLock::new();
-    *MAX.get_or_init(|| parse_max_warp_deg(std::env::var("CLANCY_REFLEX_WARP_MAX_DEG").ok().as_deref()))
+    *MAX.get_or_init(|| parse_max_warp_deg(std::env::var("VODKA_REFLEX_WARP_MAX_DEG").ok().as_deref()))
 }
 
-/// Opt-in experimental camera translation reprojection (`CLANCY_REFLEX_WARP_TRANSLATION=1`).
+/// Opt-in experimental camera translation reprojection (`VODKA_REFLEX_WARP_TRANSLATION=1`).
 /// Off by default: rotation-only warp avoids foreground character parallax tearing in 3rd-person.
 fn include_translation() -> bool {
     static TRANS: OnceLock<bool> = OnceLock::new();
-    *TRANS.get_or_init(|| parse_bool_env(std::env::var("CLANCY_REFLEX_WARP_TRANSLATION").ok().as_deref()))
+    *TRANS.get_or_init(|| parse_bool_env(std::env::var("VODKA_REFLEX_WARP_TRANSLATION").ok().as_deref()))
 }
 
 fn parse_bool_env(value: Option<&str>) -> bool {
@@ -214,7 +214,7 @@ pub fn active() -> bool {
     ACTIVE.load(Ordering::Relaxed)
 }
 
-/// Live toggle from the F10 settings menu (or settings file / `CLANCY_REFLEX_WARP`).
+/// Live toggle from the F10 settings menu (or settings file / `VODKA_REFLEX_WARP`).
 /// Probes NGX Latewarp lazily on the first live enable if NGX is already ready.
 pub fn set(on: bool) {
     WANTED.store(if on { WANT_ON } else { WANT_OFF }, Ordering::Release);
@@ -246,7 +246,7 @@ pub fn set(on: bool) {
 }
 
 /// True when any frame-generation backend is actively generating frames.
-/// `slfg::live()` remains true whenever `CLANCY_FG_BACKEND=streamline` is
+/// `slfg::live()` remains true whenever `VODKA_FG_BACKEND=streamline` is
 /// loaded even with frame generation off, so check `asked_count() != 0`.
 pub(crate) fn fg_active() -> bool {
     crate::dlssfg::generated_each() != 0
@@ -341,7 +341,7 @@ fn ensure_probed() -> Result<String, String> {
     }
 }
 
-/// Probes NGX Latewarp capability when `CLANCY_REFLEX_WARP=1` (or settings) is on.
+/// Probes NGX Latewarp capability when `VODKA_REFLEX_WARP=1` (or settings) is on.
 /// Returns `None` when the user did not opt in (zero overhead / no log noise).
 pub(crate) fn prepare() -> Option<String> {
     if !requested() {
@@ -1297,7 +1297,7 @@ fn is_camera_cut(
 }
 
 /// Applies an extra yaw rotation in LH view space (`view * rot_y(radians)`),
-/// used only when `CLANCY_REFLEX_WARP_TEST_YAW` is set for diagnostics.
+/// used only when `VODKA_REFLEX_WARP_TEST_YAW` is set for diagnostics.
 fn apply_yaw_lh(view: &[[f32; 4]; 4], radians: f32) -> [[f32; 4]; 4] {
     let (s, c) = radians.sin_cos();
     let rot: [[f32; 4]; 4] = [
@@ -1554,9 +1554,9 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "hardware smoke test: requires CLANCY_LATEWARP_SMOKE_DIR with local nvngx_latewarp.dll"]
+    #[ignore = "hardware smoke test: requires VODKA_LATEWARP_SMOKE_DIR with local nvngx_latewarp.dll"]
     fn ngx_latewarp_hardware_smoke_test() {
-        let dir = std::env::var("CLANCY_LATEWARP_SMOKE_DIR").expect("set CLANCY_LATEWARP_SMOKE_DIR");
+        let dir = std::env::var("VODKA_LATEWARP_SMOKE_DIR").expect("set VODKA_LATEWARP_SMOKE_DIR");
         let factory: IDXGIFactory6 = unsafe { CreateDXGIFactory2(DXGI_CREATE_FACTORY_FLAGS(0)) }.unwrap();
         let adapter: IDXGIAdapter1 =
             unsafe { factory.EnumAdapterByGpuPreference(0, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE) }.unwrap();

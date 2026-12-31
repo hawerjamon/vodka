@@ -5,7 +5,7 @@
 //! every distance counts for more where the engine chooses how fine a texture is wanted ([`super::small`]'s `level`): what is near stays as fine as
 //! it is, what is farther gets coarser, by no more than one level. Step by step it comes back once there is room.
 //!
-//! Off: `CLANCY_AUTO_TEXTURES=0`. (Without it, or with it only beyond the first threshold, the finest textures land beside a full card and the scene
+//! Off: `VODKA_AUTO_TEXTURES=0`. (Without it, or with it only beyond the first threshold, the finest textures land beside a full card and the scene
 //! takes 8 to 9 ms to draw for 4: a held camera downtown, 34.5 frames a second for 38.)
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 use std::sync::{Mutex, OnceLock};
@@ -60,7 +60,7 @@ fn reach(step: u32) -> f32 {
 /// Once a frame, from the engine's thread; `now` says what [`Relief::second`] wants to know, and is asked once a second.
 pub(crate) fn frame(now: impl FnOnce() -> (Option<i64>, bool)) {
     static ON: OnceLock<bool> = OnceLock::new();
-    if !*ON.get_or_init(|| !std::env::var("CLANCY_AUTO_TEXTURES").is_ok_and(|v| matches!(v.trim(), "0" | "off"))) {
+    if !*ON.get_or_init(|| !std::env::var("VODKA_AUTO_TEXTURES").is_ok_and(|v| matches!(v.trim(), "0" | "off"))) {
         return;
     }
     let mut state = STATE.lock().unwrap_or_else(|e| e.into_inner());

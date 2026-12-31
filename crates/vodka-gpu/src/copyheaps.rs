@@ -29,7 +29,7 @@
 //! On a full card the driver takes tens of milliseconds for one, and where the
 //! thread was the one in the once-a-frame pass over the heap's buffer views
 //! (`crate::draw`), every recording thread waited for it. With
-//! `CLANCY_COPY_HEAPS_AHEAD` (on by default) a few heaps stand ready
+//! `VODKA_COPY_HEAPS_AHEAD` (on by default) a few heaps stand ready
 //! ([`READY`]), made on the thread of `crate::ahead` as they are taken; a thread
 //! that finds none ready makes its own, as before.
 //!
@@ -53,13 +53,13 @@ const STEP: u64 = 64 << 10;
 /// Heaps that stand ready on a shelf, at most: 8 MB of the card's memory.
 const READY: usize = 32;
 
-/// `CLANCY_COPY_HEAPS_AHEAD` (read once): on unless turned off, and only with
-/// the thread that makes them (`CLANCY_UPLOAD_AHEAD`).
+/// `VODKA_COPY_HEAPS_AHEAD` (read once): on unless turned off, and only with
+/// the thread that makes them (`VODKA_UPLOAD_AHEAD`).
 fn ahead_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on_by_default("CLANCY_COPY_HEAPS_AHEAD") && crate::ahead::on();
-        tracing::info!(on, ready = READY, "host copies: the heaps they are packed into made ahead (CLANCY_COPY_HEAPS_AHEAD)");
+        let on = vodka_core::switch::on_by_default("VODKA_COPY_HEAPS_AHEAD") && crate::ahead::on();
+        tracing::info!(on, ready = READY, "host copies: the heaps they are packed into made ahead (VODKA_COPY_HEAPS_AHEAD)");
         on
     })
 }
@@ -269,7 +269,7 @@ fn said_first_heap() {
             slab = SLAB,
             most = MOST,
             "host copies: copies of up to {} KiB packed into heaps of {} KiB of the card's memory they share \
-             (every AMD card, any card with a budget under 10 GB, or CLANCY_PACK_COPIES=1)",
+             (every AMD card, any card with a budget under 10 GB, or VODKA_PACK_COPIES=1)",
             MOST >> 10,
             SLAB >> 10
         );
@@ -278,7 +278,7 @@ fn said_first_heap() {
 
 /// [`buffer`] in heaps of card memory the CPU maps (`D3D12_HEAP_TYPE_GPU_UPLOAD`,
 /// `crate::host::Host::mapped_buffer_heap`), for the copies the CPU writes
-/// there (`crate::shadow`, `CLANCY_BUFOBJ_MAPPED`): packed whatever
+/// there (`crate::shadow`, `VODKA_BUFOBJ_MAPPED`): packed whatever
 /// [`crate::cardmem::pack_copies`] says, since a committed one takes
 /// [`SLAB`] bytes of an AMD card's memory for 64 KiB. `None` where it is
 /// not packed or no such heap could be made: the caller makes it

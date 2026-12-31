@@ -1,7 +1,7 @@
 //! A scene: a short file of steps run once the world is up (go to a place, set
 //! the clock and the weather, wait, take a named shot), for a view that is the
 //! same before and after a change: a visual bug becomes a file anyone reruns.
-//! `CLANCY_SCENE=<file>` runs it; the grammar is at the top of
+//! `VODKA_SCENE=<file>` runs it; the grammar is at the top of
 //! `docs/scenes/test-spot.txt`. It is a test harness, off unless asked for.
 //!
 //! The pieces: `natives.rs` (the title's script natives and the tick they run
@@ -12,10 +12,10 @@
 //! A shot is asked for here on the script tick and taken from a frame the window shows a little later
 //! ([`crate::render::pictures`]), at full size; the scene waits for the file before its next step, so a
 //! step after a shot never runs before the picture exists. The shots go to
-//! `CLANCY_SCENE_SHOTS`, else the folder of `CLANCY_LOG_FILE`, else a `scenes`
+//! `VODKA_SCENE_SHOTS`, else the folder of `VODKA_LOG_FILE`, else a `scenes`
 //! folder beside the title's temp folder.
 //!
-//! `CLANCY_SCENE_END=quit` ends the title after the last step (as on a close);
+//! `VODKA_SCENE_END=quit` ends the title after the last step (as on a close);
 //! the default, `stay`, lets the run go on with the world as it was before the
 //! scene's holds.
 //!
@@ -591,7 +591,7 @@ impl Scene {
 }
 
 static SCENE: Mutex<Option<Scene>> = Mutex::new(None);
-/// `CLANCY_SCENE_END=quit`: the title ends after the scene does.
+/// `VODKA_SCENE_END=quit`: the title ends after the scene does.
 static QUIT: AtomicBool = AtomicBool::new(false);
 
 /// One tick on the title's script thread (`natives.rs`).
@@ -617,7 +617,7 @@ fn tick(frame: u32, ped_exists: bool, world: &dyn World) {
             tracing::info!("scene: the benchmark is over, and the player's game begins again");
             return bench::goes_back();
         }
-        tracing::info!("scene: the title ends (CLANCY_SCENE_END=quit)");
+        tracing::info!("scene: the title ends (VODKA_SCENE_END=quit)");
         crate::system::end("the scene has ended");
     }
 }
@@ -633,8 +633,8 @@ fn read(file: &Path) -> Result<Vec<Step>, String> {
     parse(&content)
 }
 
-/// Where the shots go: `CLANCY_SCENE_SHOTS`; else the folder of the run's log
-/// file (`CLANCY_LOG_FILE`); else `scenes` in `fallback`.
+/// Where the shots go: `VODKA_SCENE_SHOTS`; else the folder of the run's log
+/// file (`VODKA_LOG_FILE`); else `scenes` in `fallback`.
 fn shots_folder(shots: Option<std::ffi::OsString>, log_file: Option<std::ffi::OsString>, fallback: &Path) -> PathBuf {
     if let Some(shots) = shots.filter(|s| !s.is_empty()) {
         return PathBuf::from(shots);
@@ -645,7 +645,7 @@ fn shots_folder(shots: Option<std::ffi::OsString>, log_file: Option<std::ffi::Os
     fallback.join("scenes")
 }
 
-/// Whether the title ends with the scene: the words of `CLANCY_SCENE_END`.
+/// Whether the title ends with the scene: the words of `VODKA_SCENE_END`.
 fn quits(end: Option<&str>) -> bool {
     end == Some("quit")
 }
@@ -656,7 +656,7 @@ fn hand(benchmark: bool, player: fn() -> Option<Duration>) -> fn() -> Option<Dur
     if benchmark { || None } else { player }
 }
 
-/// With `CLANCY_SCENE=<file>`, puts the scene's hook in the title image at
+/// With `VODKA_SCENE=<file>`, puts the scene's hook in the title image at
 /// `base` (of the build with this BLAKE3 hash) and starts the scene; says on
 /// the log why not if it cannot (the build is not the one the addresses are
 /// for, the file is not a scene). Without it nothing at all is done. Call
@@ -686,7 +686,7 @@ fn begin(base: usize, info: &vodka_native_pe::ImageInfo, fallback: &Path) -> Res
             return Err(why);
         }
         None => {
-            let Some(file) = std::env::var_os("CLANCY_SCENE").filter(|v| !v.is_empty()).map(PathBuf::from) else {
+            let Some(file) = std::env::var_os("VODKA_SCENE").filter(|v| !v.is_empty()).map(PathBuf::from) else {
                 return Ok(());
             };
             let steps = read(&file);
@@ -705,11 +705,11 @@ fn begin(base: usize, info: &vodka_native_pe::ImageInfo, fallback: &Path) -> Res
         tracing::error!("scene: refused, not run: {why}");
         return Err(why);
     }
-    let shots = shots_folder(std::env::var_os("CLANCY_SCENE_SHOTS"), std::env::var_os("CLANCY_LOG_FILE"), fallback);
+    let shots = shots_folder(std::env::var_os("VODKA_SCENE_SHOTS"), std::env::var_os("VODKA_LOG_FILE"), fallback);
     if let Err(why) = std::fs::create_dir_all(&shots) {
         tracing::warn!("scene: the shots folder {}: {why}", shots.display());
     }
-    let end = vodka_native_core::switch::word("CLANCY_SCENE_END", &["quit", "stay"]);
+    let end = vodka_native_core::switch::word("VODKA_SCENE_END", &["quit", "stay"]);
     QUIT.store(quits(end), Ordering::Relaxed);
     process_ms();
     tracing::info!(
@@ -1098,11 +1098,11 @@ mod tests {
         assert!(parse("# only a comment\n").is_err());
     }
 
-    /// A run whose scene cannot be read is a run for nothing: `CLANCY_NATIVE_TEST_SCENES` is the folder of those to look at.
+    /// A run whose scene cannot be read is a run for nothing: `VODKA_NATIVE_TEST_SCENES` is the folder of those to look at.
     #[test]
     #[ignore = "needs a folder of scenes"]
     fn the_scenes_of_a_folder_can_be_read() {
-        let folder = std::env::var_os("CLANCY_NATIVE_TEST_SCENES").expect("CLANCY_NATIVE_TEST_SCENES");
+        let folder = std::env::var_os("VODKA_NATIVE_TEST_SCENES").expect("VODKA_NATIVE_TEST_SCENES");
         let mut wrong = Vec::new();
         for file in std::fs::read_dir(folder).unwrap().map(|f| f.unwrap().path()) {
             let is = file.file_name().is_some_and(|name| name.to_string_lossy().starts_with("scene-")) && file.extension().is_some_and(|e| e == "txt");

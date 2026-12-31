@@ -51,7 +51,7 @@ const FILE_ENDINGS: [&str; 34] = [
 ];
 
 /// The folders of VODKA a path may go on with after its root.
-const CLANCY_FOLDERS: [&str; 6] = ["bin", "logs", "data", "cache", "mods", "shader-replace"];
+const VODKA_FOLDERS: [&str; 6] = ["bin", "logs", "data", "cache", "mods", "shader-replace"];
 
 /// A folder whose paths stay, with the name it is written by.
 #[derive(Clone, Debug)]
@@ -467,7 +467,7 @@ impl Root {
             .into_iter()
             .collect();
         let known = match self.label {
-            "<vodka>" => first.is_empty() || CLANCY_FOLDERS.contains(&first.as_str()),
+            "<vodka>" => first.is_empty() || VODKA_FOLDERS.contains(&first.as_str()),
             "<data>" => first.is_empty() || (first.len() == 8 && first.bytes().all(|b| b.is_ascii_hexdigit())),
             _ => true,
         };

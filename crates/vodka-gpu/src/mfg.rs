@@ -4,7 +4,7 @@
 //!   cached in a `OnceLock`.
 //! - On RTX 50 (`Blackwell`), native hardware supports up to `6x` (`5` generated frames)
 //!   without patching any NVIDIA binary.
-//! - On RTX 40 (`Ada`) when `CLANCY_MFG_UNLOCKER` is enabled (`1`/`true`/`on`) and no external
+//! - On RTX 40 (`Ada`) when `VODKA_MFG_UNLOCKER` is enabled (`1`/`true`/`on`) and no external
 //!   `mfg\winmm.dll` / `MFGUnlocker.dll` is loaded, inspects loaded `nvngx_dlssg*.dll`
 //!   and NVIDIA OTA DLSS-G `.bin` modules for the 13-byte `ngx_mfg_gate` check, validates exact
 //!   uniqueness, forward `disp32` (`0x10..=0x400`), branch target `cmp r8d, 1`, valid SEH unwind
@@ -73,20 +73,20 @@ pub(crate) fn parse_enabled(value: Option<&str>) -> bool {
     value.is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "on"))
 }
 
-/// Whether `CLANCY_MFG_UNLOCKER` is enabled (`1`, `true`, or `on`).
+/// Whether `VODKA_MFG_UNLOCKER` is enabled (`1`, `true`, or `on`).
 pub fn enabled() -> bool {
-    parse_enabled(std::env::var("CLANCY_MFG_UNLOCKER").ok().as_deref())
+    parse_enabled(std::env::var("VODKA_MFG_UNLOCKER").ok().as_deref())
 }
 
 pub(crate) fn parse_off(value: Option<&str>) -> bool {
     value.is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "false" | "off" | "no"))
 }
 
-/// Whether `CLANCY_MFG_UNLOCKER` says off in so many words (`0`, `false`, `off`, `no`). Unset is
+/// Whether `VODKA_MFG_UNLOCKER` says off in so many words (`0`, `false`, `off`, `no`). Unset is
 /// not that: an MFG Unlocker the user put in vodka's own folder is then used without being asked
 /// for (`vodka run` identifies the file by its version resource); this is how to keep it out.
 pub fn explicitly_off() -> bool {
-    parse_off(std::env::var("CLANCY_MFG_UNLOCKER").ok().as_deref())
+    parse_off(std::env::var("VODKA_MFG_UNLOCKER").ok().as_deref())
 }
 
 /// What `vodka run` found of OptiScaler beside `vodka.exe`, in a sentence for the menu's status.

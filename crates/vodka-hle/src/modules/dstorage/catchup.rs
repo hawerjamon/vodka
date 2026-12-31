@@ -1,22 +1,22 @@
 //! Catching up on late requests: what the scheduler does while a storage
 //! request waits longer than it should. Every part is on by default since 2.0
-//! and off with its variable at `0` (`CLANCY_DSTORAGE_HELPERS=0` for the
+//! and off with its variable at `0` (`VODKA_DSTORAGE_HELPERS=0` for the
 //! helpers), and none of them reads less, later or smaller: they only say who
 //! runs, and in which order.
 //!
-//! - `CLANCY_DSTORAGE_CATCH_UP`: workers below normal priority (on a processor
+//! - `VODKA_DSTORAGE_CATCH_UP`: workers below normal priority (on a processor
 //!   of more than 12 logical processors: while they compute) run at normal while a
 //!   request is [`LATE`]. A small processor's workers are at normal already.
-//! - `CLANCY_DSTORAGE_LATE_BOOST`: that, and while a request is
+//! - `VODKA_DSTORAGE_LATE_BOOST`: that, and while a request is
 //!   [`VERY_LATE`] the [`BOOSTED`] workers that hold the oldest ones run above
 //!   normal, as the title's own threads do; never higher, so the threads that
 //!   record the frame (highest) keep the processor before them. The thread
 //!   that makes upload memory ahead runs at normal meanwhile.
-//! - `CLANCY_DSTORAGE_HELPERS=<0..16>` ([`DEFAULT_HELPERS`] unset): that many
+//! - `VODKA_DSTORAGE_HELPERS=<0..16>` ([`DEFAULT_HELPERS`] unset): that many
 //!   more workers, which take a request only while more wait than the others
 //!   can take soon ([`needs_help`]) or one is late, and hold no buffer while
 //!   they sleep.
-//! - `CLANCY_DSTORAGE_URGENT`: among the queues of a class, the one whose
+//! - `VODKA_DSTORAGE_URGENT`: among the queues of a class, the one whose
 //!   next status entry needs the fewest bytes more goes first, and every
 //!   [`OLDEST_EVERY`]th start takes the oldest request. The title gives every
 //!   queue of its the same class (real-time), so the classes' weights order
@@ -47,12 +47,12 @@ pub(super) const BOOSTED: usize = 2;
 const DEEP: usize = 4;
 /// Helpers at most.
 const MOST_HELPERS: usize = 16;
-/// Helpers with `CLANCY_DSTORAGE_HELPERS` unset: two, the most raised above
+/// Helpers with `VODKA_DSTORAGE_HELPERS` unset: two, the most raised above
 /// normal ([`BOOSTED`]) and half the four workers of a PC of 16 GB, the
 /// smallest count of workers; they sleep, holding no buffer, while the
 /// workers keep up.
 pub(super) const DEFAULT_HELPERS: usize = 2;
-/// One start in this many takes the oldest request (`CLANCY_DSTORAGE_URGENT`),
+/// One start in this many takes the oldest request (`VODKA_DSTORAGE_URGENT`),
 /// so that no batch waits for good behind smaller ones.
 pub(super) const OLDEST_EVERY: u64 = 4;
 
@@ -73,7 +73,7 @@ impl Policy {
     }
 }
 
-/// `CLANCY_DSTORAGE_HELPERS`' count: [`DEFAULT_HELPERS`] unset or empty,
+/// `VODKA_DSTORAGE_HELPERS`' count: [`DEFAULT_HELPERS`] unset or empty,
 /// none for an off word, else a number, at most [`MOST_HELPERS`].
 fn helpers_for(value: Option<&str>) -> usize {
     let Some(value) = value.map(str::trim).filter(|v| !v.is_empty()) else { return DEFAULT_HELPERS };
@@ -83,7 +83,7 @@ fn helpers_for(value: Option<&str>) -> usize {
     match value.parse::<usize>() {
         Ok(n) => n.min(MOST_HELPERS),
         Err(_) => {
-            tracing::warn!(%value, "dstorage: CLANCY_DSTORAGE_HELPERS must be between 0 and 16; no helpers");
+            tracing::warn!(%value, "dstorage: VODKA_DSTORAGE_HELPERS must be between 0 and 16; no helpers");
             0
         }
     }
@@ -94,11 +94,11 @@ pub(super) fn policy() -> Policy {
     static POLICY: OnceLock<Policy> = OnceLock::new();
     *POLICY.get_or_init(|| {
         let policy = Policy {
-            catch_up: vodka_core::switch::on_by_default("CLANCY_DSTORAGE_CATCH_UP"),
-            boost: vodka_core::switch::on_by_default("CLANCY_DSTORAGE_LATE_BOOST"),
-            urgent: vodka_core::switch::on_by_default("CLANCY_DSTORAGE_URGENT"),
-            in_order: vodka_core::switch::on("CLANCY_DSTORAGE_IN_ORDER"),
-            helpers: helpers_for(std::env::var("CLANCY_DSTORAGE_HELPERS").ok().as_deref()),
+            catch_up: vodka_core::switch::on_by_default("VODKA_DSTORAGE_CATCH_UP"),
+            boost: vodka_core::switch::on_by_default("VODKA_DSTORAGE_LATE_BOOST"),
+            urgent: vodka_core::switch::on_by_default("VODKA_DSTORAGE_URGENT"),
+            in_order: vodka_core::switch::on("VODKA_DSTORAGE_IN_ORDER"),
+            helpers: helpers_for(std::env::var("VODKA_DSTORAGE_HELPERS").ok().as_deref()),
         };
         if policy != Policy::default() {
             tracing::info!(
@@ -107,9 +107,9 @@ pub(super) fn policy() -> Policy {
                 urgent = policy.urgent,
                 in_order = policy.in_order,
                 helpers = policy.helpers,
-                "dstorage: late requests (CLANCY_DSTORAGE_CATCH_UP, CLANCY_DSTORAGE_LATE_BOOST, CLANCY_DSTORAGE_URGENT, \
-                 CLANCY_DSTORAGE_IN_ORDER, \
-                 CLANCY_DSTORAGE_HELPERS)"
+                "dstorage: late requests (VODKA_DSTORAGE_CATCH_UP, VODKA_DSTORAGE_LATE_BOOST, VODKA_DSTORAGE_URGENT, \
+                 VODKA_DSTORAGE_IN_ORDER, \
+                 VODKA_DSTORAGE_HELPERS)"
             );
         }
         policy

@@ -14,7 +14,7 @@
 //! A pool that is set up (it has a base) and has no room is left to the title. The code is compared before the wait
 //! is turned on and before each wait.
 //!
-//! `CLANCY_FRAME_POOL_WAIT=0` (read by the caller) leaves the `int3`.
+//! `VODKA_FRAME_POOL_WAIT=0` (read by the caller) leaves the `int3`.
 
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};
 use std::time::{Duration, Instant};
@@ -102,7 +102,7 @@ pub(crate) unsafe fn waited_for_a_pool(info: *mut EXCEPTION_POINTERS) -> bool {
         if n.is_power_of_two() {
             tracing::warn!(
                 "frame pools: the game asked pool {pool} for room before it was set up (it would end at title+{STOP:#x}); it \
-                 waited {:.1} ms and goes on ({n} times so far; CLANCY_FRAME_POOL_WAIT=0 ends the game there instead)",
+                 waited {:.1} ms and goes on ({n} times so far; VODKA_FRAME_POOL_WAIT=0 ends the game there instead)",
                 waited.as_secs_f64() * 1e3
             );
         }

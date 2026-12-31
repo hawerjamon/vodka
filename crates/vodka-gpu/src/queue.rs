@@ -338,7 +338,7 @@ fn submit_cut(this: This, lists: &[This]) {
     crate::dlssfg::submitted(lists);
     if first < lists.len() {
         let parts = crate::list::detach_parts(&lists[first..]);
-        // The host queue these waits are on (`CLANCY_SUBMIT_MERGE`).
+        // The host queue these waits are on (`VODKA_SUBMIT_MERGE`).
         crate::list::waited_from(&parts, crate::queues::for_kind(queue(this).kind));
         static SEEN: AtomicU64 = AtomicU64::new(0);
         if SEEN.fetch_add(1, Ordering::Relaxed) < 8 {
@@ -780,7 +780,7 @@ extern "system" fn execute(this: This, count: u32, lists: *const This) {
         // SAFETY: the title passes `count` lists.
         let lists = unsafe { std::slice::from_raw_parts(lists, count as usize) };
         vodka_tracy::title_thread_name("title: submits");
-        // Lists translated off the title's threads (`CLANCY_DEFER_LISTS`)
+        // Lists translated off the title's threads (`VODKA_DEFER_LISTS`)
         // are done before anything is taken from them.
         crate::list::settle_all(lists);
         let _zones = crate::submitzones::enter(crate::submitzones::Place::Queue);
@@ -1178,7 +1178,7 @@ fn base_plane(planes: &[Plane]) -> usize {
         .unwrap_or(0)
 }
 
-/// Unless `CLANCY_MMCSS` is off (`0`; on by default since 2.0, as the launcher's Performance >
+/// Unless `VODKA_MMCSS` is off (`0`; on by default since 2.0, as the launcher's Performance >
 /// Processor switch already was), the title's presenting thread joins Windows' "Games" multimedia
 /// task (MMCSS), once per thread: the scheduler then runs it ahead of ordinary threads, as Windows
 /// does for a game's frame thread.
@@ -1186,7 +1186,7 @@ fn games_task() {
     use std::cell::Cell;
     static ASKED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     thread_local!(static JOINED: Cell<bool> = const { Cell::new(false) });
-    if !*ASKED.get_or_init(|| vodka_core::switch::on_by_default("CLANCY_MMCSS")) || JOINED.get() {
+    if !*ASKED.get_or_init(|| vodka_core::switch::on_by_default("VODKA_MMCSS")) || JOINED.get() {
         return;
     }
     JOINED.set(true);
@@ -1198,7 +1198,7 @@ fn games_task() {
     if task.is_null() {
         tracing::warn!(error = std::io::Error::last_os_error().to_string(), "MMCSS: the presenting thread could not join the Games task");
     } else {
-        tracing::info!("MMCSS: the presenting thread joined the Games task (CLANCY_MMCSS)");
+        tracing::info!("MMCSS: the presenting thread joined the Games task (VODKA_MMCSS)");
     }
 }
 
@@ -2026,7 +2026,7 @@ mod tests {
         use std::time::{Duration, Instant};
         const LANDING: Duration = Duration::from_millis(150);
         crate::host::host().expect("a D3D12 device");
-        assert!(crate::host::late(), "flights are settled only with late submission (CLANCY_GPU_TIMING unset)");
+        assert!(crate::host::late(), "flights are settled only with late submission (VODKA_GPU_TIMING unset)");
         crate::host::set_line_landing(true);
         let landed = std::thread::spawn(|| {
             std::thread::sleep(LANDING);

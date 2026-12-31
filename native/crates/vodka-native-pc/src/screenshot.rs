@@ -1,7 +1,7 @@
 //! The key for a screenshot, and the game's own camera for photos: the window's picture as a PNG file, where VODKA puts its own. (Folder, names and key are VODKA's: `vodka-hle`
 //! `modules/display.rs`, GPL-3.0-or-later.)
 //!
-//! `CLANCY_SCREENSHOT_DIR`: `vodka` (its folder `screenshots`), `pictures`, `captures`, or a folder; without it the setting `screenshot_folder` says it.
+//! `VODKA_SCREENSHOT_DIR`: `vodka` (its folder `screenshots`), `pictures`, `captures`, or a folder; without it the setting `screenshot_folder` says it.
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::{Mutex, PoisonError};
@@ -21,8 +21,8 @@ const WAITS: Duration = Duration::from_secs(10);
 
 fn folder() -> Option<PathBuf> {
     let of = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
-    let home = of("CLANCY_HOME").or_else(|| Some(of("LOCALAPPDATA")?.join("vodka")));
-    let set = std::env::var("CLANCY_SCREENSHOT_DIR").ok().filter(|set| !set.trim().is_empty());
+    let home = of("VODKA_HOME").or_else(|| Some(of("LOCALAPPDATA")?.join("vodka")));
+    let set = std::env::var("VODKA_SCREENSHOT_DIR").ok().filter(|set| !set.trim().is_empty());
     folder_for(Some(set.as_deref().unwrap_or(crate::settings::screenshot_folder())), of("USERPROFILE"), home)
 }
 

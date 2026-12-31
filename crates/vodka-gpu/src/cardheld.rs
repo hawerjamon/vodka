@@ -1,4 +1,4 @@
-//! What of the process's memory the card really holds (`CLANCY_CARD_RESIDENT`: unset, on by
+//! What of the process's memory the card really holds (`VODKA_CARD_RESIDENT`: unset, on by
 //! default since 2.0 on a card under 10 GB and off on a larger one; `1` or `0` for every card).
 //!
 //! The system's budget and use (`IDXGIAdapter3::QueryVideoMemoryInfo`) count an allocation the
@@ -125,15 +125,15 @@ fn next_room(room: Option<u64>, system: u64, used: u64, off: u64, on: u64) -> Op
     (next < system).then_some(next)
 }
 
-/// Whether `CLANCY_CARD_RESIDENT` asks for the readings: set, as it says on every card; unset,
+/// Whether `VODKA_CARD_RESIDENT` asks for the readings: set, as it says on every card; unset,
 /// on a card under 10 GB (`crate::cardmem::small_card_default`), where the system moves memory
 /// off the card. `false` until the card is known.
 fn asked() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    crate::cardmem::small_card_default("CLANCY_CARD_RESIDENT", &ON)
+    crate::cardmem::small_card_default("VODKA_CARD_RESIDENT", &ON)
 }
 
-/// Starts the thread that reads the counters, once, where `CLANCY_CARD_RESIDENT` asks for it
+/// Starts the thread that reads the counters, once, where `VODKA_CARD_RESIDENT` asks for it
 /// and the host is made. Cheap to call at every look.
 pub(crate) fn start() {
     static ONCE: std::sync::Once = std::sync::Once::new();
@@ -155,7 +155,7 @@ fn watch_guarded() {
         forget_room();
         tracing::warn!(
             "card memory: the thread that reads the GPU memory counters stopped; the system's budget stands \
-             (CLANCY_CARD_RESIDENT)"
+             (VODKA_CARD_RESIDENT)"
         );
     });
 }
@@ -181,7 +181,7 @@ fn watch() {
     let Some(host) = crate::host::host_if_initialized() else { return };
     if host.uma() != Some(false) || crate::host::on_wine() {
         tracing::info!(
-            "card memory: no card memory of its own, or under Wine; the system's budget stands (CLANCY_CARD_RESIDENT)"
+            "card memory: no card memory of its own, or under Wine; the system's budget stands (VODKA_CARD_RESIDENT)"
         );
         return;
     }
@@ -189,10 +189,10 @@ fn watch() {
     let luid = host.adapter_luid();
     let pid = std::process::id();
     let Some(counters) = Counters::open(pid) else {
-        tracing::info!("card memory: the system's GPU memory counters cannot be read here; its budget stands (CLANCY_CARD_RESIDENT)");
+        tracing::info!("card memory: the system's GPU memory counters cannot be read here; its budget stands (VODKA_CARD_RESIDENT)");
         return;
     };
-    tracing::info!("card memory: the budget goes by what the card really holds of ours where that is less (CLANCY_CARD_RESIDENT)");
+    tracing::info!("card memory: the budget goes by what the card really holds of ours where that is less (VODKA_CARD_RESIDENT)");
     let mut room = None;
     let mut last_on = None::<u64>;
     let mut said = None::<std::time::Instant>;
@@ -208,7 +208,7 @@ fn watch() {
             tracing::info!(
                 ms = took.as_secs_f64() * 1000.0,
                 "card memory: a reading of the GPU memory counters took long (on the layer's own thread, not a \
-                 frame's; CLANCY_CARD_RESIDENT)"
+                 frame's; VODKA_CARD_RESIDENT)"
             );
         }
         let figures = host.video_memory_groups();
@@ -220,7 +220,7 @@ fn watch() {
             forget_room();
             tracing::info!(
                 fails = FAILS_DROP,
-                "card memory: the GPU memory counters stopped answering; the system's budget stands (CLANCY_CARD_RESIDENT)"
+                "card memory: the GPU memory counters stopped answering; the system's budget stands (VODKA_CARD_RESIDENT)"
             );
         }
         let (Some([[system, used, ..], _]), Some([on_now, taken])) = (figures, read) else { continue };
@@ -242,7 +242,7 @@ fn watch() {
                 card_taken_mb = taken >> 20,
                 system_budget_mb = system >> 20,
                 room_mb = next.map(|r| r >> 20),
-                "card memory: what the card really holds of ours changed the budget gone by (CLANCY_CARD_RESIDENT)"
+                "card memory: what the card really holds of ours changed the budget gone by (VODKA_CARD_RESIDENT)"
             );
         }
         room = next;
@@ -499,7 +499,7 @@ mod tests {
 
     #[test]
     fn with_the_switch_unset_and_no_card_known_no_room_is_found() {
-        if std::env::var_os("CLANCY_CARD_RESIDENT").is_none() {
+        if std::env::var_os("VODKA_CARD_RESIDENT").is_none() {
             start();
             assert_eq!(room(), None);
             assert_eq!(seen(), None);

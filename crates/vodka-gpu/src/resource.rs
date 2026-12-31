@@ -1503,7 +1503,7 @@ struct Hosted {
     /// Of a texture of [`PLACED_TEXTURES`]: its entry there, which a
     /// lookup by address (`TARGETS_AT`) pins while it uses the texture
     /// ([`target_pin`]); dead once the entry left the table and its last
-    /// holder let go (`CLANCY_PLACED_UNMAP_RELEASE`).
+    /// holder let go (`VODKA_PLACED_UNMAP_RELEASE`).
     entry: std::sync::OnceLock<std::sync::Weak<Placed>>,
     /// Of a texture made for a placed view: the entries of the placed
     /// targets [`alias_of`] answered with, held while this texture lives (a
@@ -1729,7 +1729,7 @@ pub(crate) fn alias_of(this: This) -> Option<This> {
         return None;
     }
     // A placed target is held by this texture from now on: the staged view
-    // keeps the alias by its address alone (`CLANCY_PLACED_UNMAP_RELEASE`).
+    // keeps the alias by its address alone (`VODKA_PLACED_UNMAP_RELEASE`).
     let pin = target_pin(other).ok()?;
     drop(targets);
     if let Some(pin) = pin {
@@ -1742,7 +1742,7 @@ pub(crate) fn alias_of(this: This) -> Option<This> {
 }
 
 /// For `other`, a texture found in `TARGETS_AT` under its lock (so alive):
-/// with `CLANCY_PLACED_UNMAP_RELEASE` on, a texture made for placed views is
+/// with `VODKA_PLACED_UNMAP_RELEASE` on, a texture made for placed views is
 /// pinned by its entry ([`Placed`]) for the caller to hold while it uses it,
 /// and `Err` where that entry left the table (the pager unmapped its memory:
 /// it answers no lookup). `Ok(None)` for a title's own texture and with the
@@ -2040,12 +2040,12 @@ fn copy_if_awaited(held: &Held) -> bool {
     crate::descriptor::waits(resource as usize) && host_waits(resource) && hosted(resource, true).is_some()
 }
 
-/// `CLANCY_TEXTURES_STATED_AHEAD` (read once): on unless turned off.
+/// `VODKA_TEXTURES_STATED_AHEAD` (read once): on unless turned off.
 fn stated_ahead_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on_by_default("CLANCY_TEXTURES_STATED_AHEAD");
-        tracing::info!(on, "textures: the host copy of one the title has filled made on a thread of ours (CLANCY_TEXTURES_STATED_AHEAD)");
+        let on = vodka_core::switch::on_by_default("VODKA_TEXTURES_STATED_AHEAD");
+        tracing::info!(on, "textures: the host copy of one the title has filled made on a thread of ours (VODKA_TEXTURES_STATED_AHEAD)");
         on
     })
 }
@@ -2427,7 +2427,7 @@ impl HostTexture {
     /// off, or a member made past the layout): what the title last wrote to
     /// it is there until it is written, where on the console a discard
     /// left it reading as cleared (`crate::barriers`, with
-    /// `CLANCY_POOL_ZEROS_COMMITTED`).
+    /// `VODKA_POOL_ZEROS_COMMITTED`).
     pub(crate) fn committed_pool_target(&self) -> bool {
         self.committed_pool_target
     }
@@ -2599,7 +2599,7 @@ fn shape_of(
 }
 
 /// How many textures placed in title memory have a resource of ours in
-/// the table (kept for the run, unless `CLANCY_PLACED_UNMAP_RELEASE` lets
+/// the table (kept for the run, unless `VODKA_PLACED_UNMAP_RELEASE` lets
 /// them go when the pager unmaps their memory), for the memory lines.
 pub(crate) fn placed_textures() -> u64 {
     PLACED_TEXTURES.lock().unwrap_or_else(|e| e.into_inner()).len() as u64
@@ -2813,7 +2813,7 @@ fn host_texture(
     };
     let pooled = std::cell::Cell::new(false);
     // One placed in a heap of its own instead of committed (`crate::placedrt`,
-    // `CLANCY_PLACED_RT`): that heap.
+    // `VODKA_PLACED_RT`): that heap.
     let own_heap: std::cell::Cell<Option<ID3D12Heap>> = std::cell::Cell::new(None);
     // The place, and the token the host copy holds while it lives where it is placed there
     // (dropped here where it is not).
@@ -2823,7 +2823,7 @@ fn host_texture(
         None => (None, None),
     };
     // A committed read-only texture is made not resident and handed to the
-    // paging queue (`crate::residency`, `CLANCY_ASYNC_RESIDENT`): its making
+    // paging queue (`crate::residency`, `VODKA_ASYNC_RESIDENT`): its making
     // does not wait for the system to page it in.
     let paged = std::cell::Cell::new(crate::residency::pages_in_background(d.flags, crate::residency::async_resident()));
     let make = |casts: &[u32]| {
@@ -3517,7 +3517,7 @@ pub(crate) struct AtAddress {
     /// Its host copy if one is made (asking is not a use).
     pub(crate) host: Option<std::sync::Arc<HostTexture>>,
     /// Of one made for placed views: its entry, held with this
-    /// (`CLANCY_PLACED_UNMAP_RELEASE` lets the texture go once its entry's
+    /// (`VODKA_PLACED_UNMAP_RELEASE` lets the texture go once its entry's
     /// holders are done).
     pub(crate) _pin: Option<std::sync::Arc<Placed>>,
 }
@@ -3701,7 +3701,7 @@ pub(crate) fn placed_host_texture(desc: &[u32; 14]) -> Option<windows::Win32::Gr
 /// interface textures), by address and description: a resource at that
 /// address, made the first time a draw reads one.
 /// The resource is kept for the run (views and lists name its address),
-/// and so is its host texture once made; with `CLANCY_PLACED_UNMAP_RELEASE`
+/// and so is its host texture once made; with `VODKA_PLACED_UNMAP_RELEASE`
 /// the entries of memory the pager unmaps leave the table and their
 /// textures are let go once nothing uses them ([`PlacedUnmapped`]).
 static PLACED_TEXTURES: std::sync::Mutex<PlacedTable> = std::sync::Mutex::new(PlacedTable::new());
@@ -3711,7 +3711,7 @@ type PlacedTable = std::collections::BTreeMap<(u64, [u32; 14]), std::sync::Arc<P
 
 /// An entry of [`PLACED_TEXTURES`]: the texture made for the placed views
 /// at an address with a description (the table's reference of it). Its
-/// holders are the table, and with `CLANCY_PLACED_UNMAP_RELEASE` the
+/// holders are the table, and with `VODKA_PLACED_UNMAP_RELEASE` the
 /// answers that pin it on their threads ([`pin_answer`]), the lookups by
 /// address ([`textures_at`]), the views placed over it ([`alias_of`]), and
 /// the submissions running when the pager unmapped its memory
@@ -3746,7 +3746,7 @@ impl Drop for Placed {
     }
 }
 
-/// `CLANCY_PLACED_UNMAP_RELEASE`: the textures made for placed views of
+/// `VODKA_PLACED_UNMAP_RELEASE`: the textures made for placed views of
 /// memory the pager unmaps are let go ([`PlacedUnmapped`]). Unset, on by
 /// default since 2.0 on a card under 10 GB (`crate::cardmem::small_card`)
 /// and off on a larger one; `1` or `0` says it for every card. Unset, it is
@@ -3761,7 +3761,7 @@ fn unmap_release() -> bool {
     if FORCE_RELEASE.load(std::sync::atomic::Ordering::Relaxed) {
         return true;
     }
-    let name = "CLANCY_PLACED_UNMAP_RELEASE";
+    let name = "VODKA_PLACED_UNMAP_RELEASE";
     if let Some(&on) = ON.get() {
         return on;
     }
@@ -3777,7 +3777,7 @@ fn unmap_release() -> bool {
             set,
             small_card = small,
             "placed textures: those of memory the pager unmaps are let go once nothing uses them \
-             (CLANCY_PLACED_UNMAP_RELEASE)"
+             (VODKA_PLACED_UNMAP_RELEASE)"
         );
         on
     })
@@ -3990,7 +3990,7 @@ pub(crate) fn reap_placed() {
 
 /// The entries of [`PLACED_TEXTURES`] in memory one release of a resource
 /// map gives back (`crate::pager::free_map`), with
-/// `CLANCY_PLACED_UNMAP_RELEASE` on. Made before the pager's locks are
+/// `VODKA_PLACED_UNMAP_RELEASE` on. Made before the pager's locks are
 /// taken; [`PlacedUnmapped::take`] detaches the entries under them, so a
 /// use of the memory handed out again makes a texture of its own (not the
 /// old one's texels); its drop, after the locks are let go, takes the
@@ -4226,14 +4226,14 @@ fn parse_texture_at_cache(raw: Option<&str>) -> bool {
     })
 }
 
-/// Per-thread cache for [`texture_at`] (`CLANCY_TEXTURE_AT_CACHE`, default on;
+/// Per-thread cache for [`texture_at`] (`VODKA_TEXTURE_AT_CACHE`, default on;
 /// `0`/`off`/`false`/`no` turns it off).
 fn texture_at_cache_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = parse_texture_at_cache(std::env::var("CLANCY_TEXTURE_AT_CACHE").ok().as_deref());
+        let on = parse_texture_at_cache(std::env::var("VODKA_TEXTURE_AT_CACHE").ok().as_deref());
         if on {
-            tracing::info!("resource: per-thread texture_at cache on (CLANCY_TEXTURE_AT_CACHE=0 turns it off)");
+            tracing::info!("resource: per-thread texture_at cache on (VODKA_TEXTURE_AT_CACHE=0 turns it off)");
         }
         on
     })
@@ -4244,7 +4244,7 @@ const TEXTURE_AT_TLS_MAX: usize = 16_384;
 
 /// Bounded per-thread cache mapping canonicalized `(address, placed_desc_key)`
 /// to `PLACED_TEXTURES` entries: their textures (entries never leave the table
-/// then), or with `CLANCY_PLACED_UNMAP_RELEASE` weak entries, which miss once
+/// then), or with `VODKA_PLACED_UNMAP_RELEASE` weak entries, which miss once
 /// their entry left it.
 struct TextureAtCache<V> {
     entries: crate::host::FastMap<(u64, [u32; 14]), V>,
@@ -4282,7 +4282,7 @@ impl<V: Clone> TextureAtCache<V> {
 /// The resource for a texture placed at `address` with the resource
 /// description `desc` (as words), made on first use.
 ///
-/// With `CLANCY_TEXTURE_AT_CACHE=1` (opt-in, default off), each recording thread
+/// With `VODKA_TEXTURE_AT_CACHE=1` (opt-in, default off), each recording thread
 /// caches canonicalized `(address, placed_desc_key(desc)) -> This` entries
 /// locally to avoid locking `PLACED_TEXTURES` and walking its 15-word
 /// `BTreeMap` on repeated draws. `PLACED_TEXTURES` is append-only for the
@@ -4325,7 +4325,7 @@ pub(crate) fn texture_at(address: u64, desc: &[u32; 14]) -> Option<This> {
     })
 }
 
-/// [`texture_at`] with `CLANCY_PLACED_UNMAP_RELEASE`: the answer's entry
+/// [`texture_at`] with `VODKA_PLACED_UNMAP_RELEASE`: the answer's entry
 /// pinned on the thread until its caller takes the host copy
 /// ([`pin_answer`]); the per-thread cache keeps weak entries, which miss
 /// once their entry left the table.
@@ -5509,7 +5509,7 @@ mod footprint_tests {
     }
 }
 
-/// `CLANCY_PLACED_UNMAP_RELEASE`: the entries of [`PLACED_TEXTURES`] the
+/// `VODKA_PLACED_UNMAP_RELEASE`: the entries of [`PLACED_TEXTURES`] the
 /// pager's unmap detaches, and when their textures may be let go.
 #[cfg(test)]
 mod placed_release_tests {

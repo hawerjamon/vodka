@@ -3,12 +3,12 @@
 //! When all is known of a view, the first thing its last job does is to write down where the instances of its things are. For each thing on the view's list it
 //! asks the frame's map of instances, and goes on from group to group until it finds it: a thing the map does not have keeps it at that for good. No frame
 //! begins after that, and half a minute later the game ends itself. Why one is missing is not known. (A guess: what fills the map in one go has room for
-//! the numbers of 16 pools of things, and there are 32.) `CLANCY_LIST_SEARCH` ([`super::dead_ends`]) ends another search of the same map.
+//! the numbers of 16 pools of things, and there are 32.) `VODKA_LIST_SEARCH` ([`super::dead_ends`]) ends another search of the same map.
 //!
 //! So the map is asked first, as the job will, and what it does not have is not on the list while the job runs: this view shows it a frame later or not at
 //! all, and the log says so.
 //!
-//! `CLANCY_NATIVE_UNHELD=0`: the job is left as it is. (Origin: NOTICE.md.)
+//! `VODKA_NATIVE_UNHELD=0`: the job is left as it is. (Origin: NOTICE.md.)
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Acquire, Ordering::Relaxed};
 
@@ -167,8 +167,8 @@ unsafe extern "system" fn finish(view: usize) -> u64 {
 /// See [`super::install`].
 pub(super) unsafe fn install(base: usize, hooks: &'static Hooks) {
     const WHAT: &str = "the end of a view";
-    if !super::stays_on("CLANCY_NATIVE_UNHELD") {
-        return tracing::info!("the engine: {WHAT} is left as it is (CLANCY_NATIVE_UNHELD)");
+    if !super::stays_on("VODKA_NATIVE_UNHELD") {
+        return tracing::info!("the engine: {WHAT} is left as it is (VODKA_NATIVE_UNHELD)");
     }
     let put = || {
         let events = super::known(hooks.heap_events, WHAT)?;

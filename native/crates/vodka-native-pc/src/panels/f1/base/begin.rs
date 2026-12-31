@@ -5,32 +5,32 @@ use std::path::Path;
 
 /// The rows, the variables, and what the variable gets for a value of the row where that is another text.
 const ROWS: &[(&str, &str, &[(&str, &str)])] = &[
-    ("hdr_paper_white", "CLANCY_HDR_PAPER_WHITE", &[]),
-    ("hdr_max_nits", "CLANCY_HDR_MAX_NITS", &[]),
-    ("perf_overlay", "CLANCY_PERF_OVERLAY", &[]),
-    ("cutscene_bars", "CLANCY_CUTSCENE_BARS", &[]),
-    ("aniso", "CLANCY_ANISO", &[]),
-    ("tearing", "CLANCY_NO_TEARING", &[("0", "1"), ("1", "0")]),
-    ("achievements", "CLANCY_ACHIEVEMENTS", &[]),
-    ("pause_entries", "CLANCY_PAUSE_ENTRIES", &[]),
-    ("dlc_owned", "CLANCY_DLC_OWNED", &[]),
-    ("record_guard", "CLANCY_RECORD_GUARD", &[]),
-    ("recording_threads", "CLANCY_SUBRENDER_WORKERS", &[("title", "5")]),
-    ("lighting_parts", "CLANCY_LIGHTING_PARTS", &[]),
-    ("stream_budget", "CLANCY_STREAM_BUDGET_MB", &[]),
-    ("prompts", "CLANCY_PROMPTS", &[]),
-    ("dualsense", "CLANCY_DUALSENSE", &[]),
-    ("ds_triggers", "CLANCY_DS_TRIGGERS", &[]),
-    ("ds_haptics", "CLANCY_DS_HAPTICS", &[]),
-    ("map_key_speed", "CLANCY_KEY_STICK_MENU", &[]),
-    ("mfg_unlocker", "CLANCY_MFG_UNLOCKER", &[]),
-    ("force_mfg_rtx40", "CLANCY_FORCE_MFG_RTX40", &[]),
-    ("fg_backend", "CLANCY_FG_BACKEND", &[("auto", ""), ("ngx", ""), ("vodka", "ngx")]),
+    ("hdr_paper_white", "VODKA_HDR_PAPER_WHITE", &[]),
+    ("hdr_max_nits", "VODKA_HDR_MAX_NITS", &[]),
+    ("perf_overlay", "VODKA_PERF_OVERLAY", &[]),
+    ("cutscene_bars", "VODKA_CUTSCENE_BARS", &[]),
+    ("aniso", "VODKA_ANISO", &[]),
+    ("tearing", "VODKA_NO_TEARING", &[("0", "1"), ("1", "0")]),
+    ("achievements", "VODKA_ACHIEVEMENTS", &[]),
+    ("pause_entries", "VODKA_PAUSE_ENTRIES", &[]),
+    ("dlc_owned", "VODKA_DLC_OWNED", &[]),
+    ("record_guard", "VODKA_RECORD_GUARD", &[]),
+    ("recording_threads", "VODKA_SUBRENDER_WORKERS", &[("title", "5")]),
+    ("lighting_parts", "VODKA_LIGHTING_PARTS", &[]),
+    ("stream_budget", "VODKA_STREAM_BUDGET_MB", &[]),
+    ("prompts", "VODKA_PROMPTS", &[]),
+    ("dualsense", "VODKA_DUALSENSE", &[]),
+    ("ds_triggers", "VODKA_DS_TRIGGERS", &[]),
+    ("ds_haptics", "VODKA_DS_HAPTICS", &[]),
+    ("map_key_speed", "VODKA_KEY_STICK_MENU", &[]),
+    ("mfg_unlocker", "VODKA_MFG_UNLOCKER", &[]),
+    ("force_mfg_rtx40", "VODKA_FORCE_MFG_RTX40", &[]),
+    ("fg_backend", "VODKA_FG_BACKEND", &[("auto", ""), ("ngx", ""), ("vodka", "ngx")]),
 ];
 
 /// What the row "Controls" asks of the parts that read pads and keys.
 const CONTROLS: &[(&str, &[(&str, &str)])] =
-    &[("mnk", &[("CLANCY_MNK", "1"), ("CLANCY_NO_PADS", "1")]), ("pad", &[("CLANCY_MNK", "0")]), ("dualsense", &[("CLANCY_MNK", "0"), ("CLANCY_DUALSENSE", "1"), ("CLANCY_PROMPTS", "playstation")])];
+    &[("mnk", &[("VODKA_MNK", "1"), ("VODKA_NO_PADS", "1")]), ("pad", &[("VODKA_MNK", "0")]), ("dualsense", &[("VODKA_MNK", "0"), ("VODKA_DUALSENSE", "1"), ("VODKA_PROMPTS", "playstation")])];
 
 pub(crate) fn has(row: &str) -> bool {
     row == "controls" || ROWS.iter().any(|r| r.0 == row)
@@ -123,7 +123,7 @@ pub(crate) fn rows(settings: &Path) {
     }
     // (Without pads they stay on, or nothing would be left to play with.)
     if controls.is_none_or(|(of, _)| *of != "mnk") && vodka_native_input::kept_in_controls_ini("enabled").is_some_and(|on| matches!(on.trim(), "0" | "off" | "false")) {
-        give("CLANCY_MNK", "0", "mouse and keyboard are off");
+        give("VODKA_MNK", "0", "mouse and keyboard are off");
     }
     crate::engine::budget::configure(kept.get("ultrawide").map(String::as_str), kept.get("ultrawide_scale").map(String::as_str));
     super::at_once::begins(&kept);

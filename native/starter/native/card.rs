@@ -53,7 +53,7 @@ fn once(cvv: bool) -> Result<Result<String>> {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     let mut other = Command::new(std::env::current_exe()?);
-    other.arg("native-card").env("CLANCY_CVV", if cvv { "1" } else { "0" }).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).creation_flags(CREATE_NO_WINDOW);
+    other.arg("native-card").env("VODKA_CVV", if cvv { "1" } else { "0" }).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).creation_flags(CREATE_NO_WINDOW);
     let mut other = other.spawn().context("asking the graphics card")?;
     let began = Instant::now();
     let ended = loop {
@@ -346,7 +346,7 @@ mod tests {
         assert_eq!(until("asks: Card 1\nfault: driver.dll+0x12\n"), ": Card 1, in driver.dll+0x12");
         assert_eq!([until("fault: beside.dll+0x12\n"), until("")], [", in beside.dll+0x12", ""]);
         // The same in a process that does crash.
-        let said = Command::new(std::env::current_exe().unwrap()).args(["--exact", "native::card::tests::stands_in_for_a_driver_that_crashes", "--nocapture"]).env("CLANCY_TEST_CRASHES", "1").output().unwrap();
+        let said = Command::new(std::env::current_exe().unwrap()).args(["--exact", "native::card::tests::stands_in_for_a_driver_that_crashes", "--nocapture"]).env("VODKA_TEST_CRASHES", "1").output().unwrap();
         let text = String::from_utf8_lossy(&said.stdout);
         let fault = text.lines().find_map(|line| line.split_once(FAULT)).unwrap_or_else(|| panic!("{text}")).1;
         assert!(!said.status.success() && fault.starts_with("vodka") && fault.contains(".exe+0x"), "{fault}");
@@ -354,7 +354,7 @@ mod tests {
 
     #[test]
     fn stands_in_for_a_driver_that_crashes() {
-        if std::env::var_os("CLANCY_TEST_CRASHES").is_none() {
+        if std::env::var_os("VODKA_TEST_CRASHES").is_none() {
             return;
         }
         say_where_it_crashes();

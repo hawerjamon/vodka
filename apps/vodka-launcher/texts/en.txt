@@ -273,7 +273,7 @@ engine = Engine
 engine_note = Native: the game runs as a Windows program of its own. Normal: the translation of the versions before. The same saves and settings in both. The first time, Native takes a few minutes to prepare.
 exposure = Exposure (EV)
 exposure_note = Brighter or darker picture; double-click: back to 0
-extra = CLANCY_NAME=value; separated by ;  (docs\\environment-variables.md)
+extra = VODKA_NAME=value; separated by ;  (docs\\environment-variables.md)
 extra_title = Environment variables
 fg_backend = DLSS frame generation backend
 fg_backend_note = Needs DLSS frame generation; takes effect at the next start.
@@ -661,7 +661,7 @@ mods_folders = Mods folders
 mods_folders_note = vodka.exe loads every .dll and .asi of these folders when the game starts.\n{0}
 mods_folders_note_more = Of two files with the same name, the first is loaded. A mod turned off here is renamed to .off.
 mods_load = Load mods
-mods_load_note = Off: vodka.exe loads none of the mods below (CLANCY_NO_MODS=1)
+mods_load_note = Off: vodka.exe loads none of the mods below (VODKA_NO_MODS=1)
 mods_none = No mods in these folders. Put a mod's .dll or .asi into the first one (Open).
 mods_trust = Only install mods from sources you trust: VODKA cannot vouch for them.
 mods_trust_more = A mod runs its own code inside the game, with your rights.
@@ -793,7 +793,7 @@ rr_rx9000_only = Only on AMD Radeon RX 9000 cards: FSR Ray Regeneration does not
 rt_omm = Opacity micromaps
 rt_omm_no = Needs DirectX ray tracing 1.2 (GeForce RTX 40 or 50). The game runs the same without them.
 rt_omm_note = Speeds up ray tracing in scenes with a lot of vegetation, on cards that support it.\nThe first start makes the ray tracing pipelines again.
-rt_omm_note_more = On by default on cards that support it (DirectX ray tracing 1.2: GeForce RTX 40 or 50 with a recent driver); on other cards it does nothing. Off by default on the RTX 30, which has no hardware for them (CLANCY_RT_OMM=1 in More variables, on Support, turns them on there). Leaves, fences and grilles have see-through parts; without micromaps the card stops on each ray that crosses them to test the texture. With them, a map made once per object already says which parts are solid and which are see-through, so the card settles it in its ray tracing hardware: less work in the ray-traced shadows and reflections of scenes with a lot of vegetation. Read at the start.
+rt_omm_note_more = On by default on cards that support it (DirectX ray tracing 1.2: GeForce RTX 40 or 50 with a recent driver); on other cards it does nothing. Off by default on the RTX 30, which has no hardware for them (VODKA_RT_OMM=1 in More variables, on Support, turns them on there). Leaves, fences and grilles have see-through parts; without micromaps the card stops on each ray that crosses them to test the texture. With them, a map made once per object already says which parts are solid and which are see-through, so the card settles it in its ray tracing hardware: less work in the ray-traced shadows and reflections of scenes with a lot of vegetation. Read at the start.
 rtss_note = RivaTuner's overlay (MSI Afterburner) is running, and OptiScaler is in the game's folder: together they have stopped the picture when OptiScaler generates frames. Close RivaTuner, or set vodka.exe's 'Application detection level' to 'None' in it.
 save_backup = Back up saves before playing
 save_backup_note = Copies your saves before each start and keeps the last five (a few MB).

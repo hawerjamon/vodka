@@ -1,5 +1,5 @@
 //! The order of the title's render-side water disturbers against their
-//! per-frame rotation, build 1.0.2.1 only: `CLANCY_WATER_DISTURBER_ORDER`
+//! per-frame rotation, build 1.0.2.1 only: `VODKA_WATER_DISTURBER_ORDER`
 //! (on by default, `0` turns it off, read once at start). With it on, foam
 //! and ripples on small water bodies (pools, hot tubs, fountains) stop
 //! dropping out and doubling from frame to frame.
@@ -41,7 +41,7 @@
 //! get that count. Outside the pass, or before its locked read, the title's
 //! own count is returned.
 //!
-//! `CLANCY_WATER_DISTURBER_ORDER=probe` changes nothing: it places the same
+//! `VODKA_WATER_DISTURBER_ORDER=probe` changes nothing: it places the same
 //! hooks, lets every record and count take the title's path, and counts how
 //! passes fall around rotations (generations closed with no pass or more
 //! than one) and how often the unlocked count reads differ from the locked
@@ -66,9 +66,9 @@
 //! Host-side ordering of the title's own code: no GDK counterpart.
 //!
 //! On by default: the host's added recording threads and its reordered
-//! render phases (`CLANCY_SUBRENDER_WORKERS`, `CLANCY_SUBRENDER_ORDER`) can
+//! render phases (`VODKA_SUBRENDER_WORKERS`, `VODKA_SUBRENDER_ORDER`) can
 //! move the water pass against the rotation more than the console does.
-//! `CLANCY_WATER_DISTURBER_ORDER=0` gives the title's own order back.
+//! `VODKA_WATER_DISTURBER_ORDER=0` gives the title's own order back.
 
 use std::cell::Cell;
 use std::marker::PhantomData;
@@ -80,7 +80,7 @@ use std::sync::{Mutex, MutexGuard, TryLockError};
 
 /// BLAKE3 of build 1.0.2.1's image, the only build the offsets below describe.
 const RETAIL_BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
-const SWITCH: &str = "CLANCY_WATER_DISTURBER_ORDER";
+const SWITCH: &str = "VODKA_WATER_DISTURBER_ORDER";
 /// The switch's words: the usual on and off words, and `probe`.
 const WORDS: [&str; 9] = ["1", "on", "true", "yes", "0", "off", "false", "no", "probe"];
 
@@ -1699,7 +1699,7 @@ unsafe fn place(base: usize) -> Result<(), vodka_loader::DetourError> {
 }
 
 /// Hooks the water disturbers' writers and readers of the image (BLAKE3
-/// `blake3_hex`, `size` bytes at `base`) when `CLANCY_WATER_DISTURBER_ORDER`
+/// `blake3_hex`, `size` bytes at `base`) when `VODKA_WATER_DISTURBER_ORDER`
 /// is not off (on unless `0`; `probe` only measures) and the image is
 /// build 1.0.2.1 with every checked byte as expected. One line in the log
 /// either way; on another build nothing is read or written.

@@ -225,7 +225,7 @@ fn bounded_gas_respects_both_the_driver_and_the_road_limit() {
 #[test]
 fn disabled_adaptive_triggers_override_the_limiter() {
     let this = concat!(module_path!(), "::disabled_adaptive_triggers_override_the_limiter");
-    if !crate::alone(this, &[("CLANCY_DS_TRIGGERS", &"0")]) {
+    if !crate::alone(this, &[("VODKA_DS_TRIGGERS", &"0")]) {
         return;
     }
     haptics::dualsense_open(true);
@@ -236,7 +236,7 @@ fn disabled_adaptive_triggers_override_the_limiter() {
 #[test]
 fn light_pull_follows_the_open_dualsense() {
     let this = concat!(module_path!(), "::light_pull_follows_the_open_dualsense");
-    if !crate::alone(this, &[("CLANCY_DS_TRIGGERS", &"1")]) {
+    if !crate::alone(this, &[("VODKA_DS_TRIGGERS", &"1")]) {
         return;
     }
     use crate::pad::{LastInput, note_input};

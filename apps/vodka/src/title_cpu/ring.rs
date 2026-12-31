@@ -1,4 +1,4 @@
-//! `CLANCY_TITLE_JOB_RING`: the title takes a place in its ring of job
+//! `VODKA_TITLE_JOB_RING`: the title takes a place in its ring of job
 //! dependencies (`+0x55AE4B0`, called by the put of every job node) by
 //! moving the ring's cursor one on with `lock cmpxchg`, the next place
 //! found as `(cursor + 1) % size` with a 32-bit `div` inside the exchange's
@@ -15,9 +15,9 @@
 //! which the `div` leaves undefined, are written again by the exchange that
 //! follows before anything reads them.
 //!
-//! On by default; `CLANCY_TITLE_JOB_RING=0` leaves the title's divisions.
+//! On by default; `VODKA_TITLE_JOB_RING=0` leaves the title's divisions.
 
-pub(super) const SWITCH: &str = "CLANCY_TITLE_JOB_RING";
+pub(super) const SWITCH: &str = "VODKA_TITLE_JOB_RING";
 
 /// The two divisions: where, the bytes (`xor edx, edx; lea eax, [x+1]; div
 /// esi`) and the register `x` holds the cursor in (its number in ModRM).
@@ -150,7 +150,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_divisions_are_the_build_s() {
         let base = crate::title_exe::mapped();
         for (rva, bytes) in SITES.iter().map(|&(r, b, _)| (r, b)).chain(AFTER) {

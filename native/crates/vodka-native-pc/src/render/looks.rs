@@ -1,4 +1,4 @@
-//! What every thread did while a long frame went on (`docs/PC_RENDER.md`, "Long frames"): only with `CLANCY_NATIVE_RENDER_LOOKS=1`.
+//! What every thread did while a long frame went on (`docs/PC_RENDER.md`, "Long frames"): only with `VODKA_NATIVE_RENDER_LOOKS=1`.
 //!
 //! What the engine itself is slow with no sum of ours shows. So a thread waits for the next picture. If that is late, it looks at each of the process's
 //! threads, and again every few milliseconds until the picture is there: where it is, and who called. For that a thread is stopped for some microseconds;
@@ -27,7 +27,7 @@ const STACKS: usize = 40_000;
 
 /// Starts it, if it is asked for.
 pub(super) fn start() -> std::io::Result<()> {
-    if !std::env::var("CLANCY_NATIVE_RENDER_LOOKS").is_ok_and(|v| v.trim() == "1") {
+    if !std::env::var("VODKA_NATIVE_RENDER_LOOKS").is_ok_and(|v| v.trim() == "1") {
         return Ok(());
     }
     let work = || {

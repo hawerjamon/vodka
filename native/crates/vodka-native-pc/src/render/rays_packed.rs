@@ -22,13 +22,13 @@ const LEAST: u64 = 16 << 10;
 /// So much of the structures' addresses stays free of copies, for what the engine takes.
 const FREE: u64 = 384 << 20;
 
-/// `CLANCY_NATIVE_RAYS_PACK`: whether files' structures are made smaller. By itself on cards with little memory.
+/// `VODKA_NATIVE_RAYS_PACK`: whether files' structures are made smaller. By itself on cards with little memory.
 pub(super) fn wanted() -> bool {
     #[cfg(test)]
     if TEST_PACKS.get() {
         return true;
     }
-    far::asked("CLANCY_NATIVE_RAYS_PACK", super::super::card::small())
+    far::asked("VODKA_NATIVE_RAYS_PACK", super::super::card::small())
 }
 
 #[cfg(test)]

@@ -1,5 +1,5 @@
 //! The title's menus on a screen wider than 16:9 (`ultrawide_menus`,
-//! `CLANCY_UW_MENUS`, on by default; build 1.0.2.1, Series X profile).
+//! `VODKA_UW_MENUS`, on by default; build 1.0.2.1, Series X profile).
 //!
 //! The title lays its whole interface out on one stage, 3840x2160 for every
 //! screen it was made for. On a wider output the layer gives it a stage of
@@ -36,7 +36,7 @@ const RETAIL: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504
 pub fn stage(hash: &str, series_s: bool, output: (u32, u32)) -> Option<(u32, u32)> {
     let stage = vodka_hle::modules::d3d12x::wide_menus_stage(output)?;
     if !vodka_hle::modules::d3d12x::wide_menus_asked() {
-        tracing::info!("ultrawide menus: off (ultrawide_menus = off or CLANCY_UW_MENUS=0), the menus stay 16:9");
+        tracing::info!("ultrawide menus: off (ultrawide_menus = off or VODKA_UW_MENUS=0), the menus stay 16:9");
         return None;
     }
     if hash != RETAIL {

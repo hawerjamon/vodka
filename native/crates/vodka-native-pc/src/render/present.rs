@@ -17,7 +17,7 @@ pub(super) struct FrameEnd {
 
 impl FrameEnd {
     pub(super) fn new() -> FrameEnd {
-        let every = std::env::var("CLANCY_NATIVE_RENDER_EVERY").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(300);
+        let every = std::env::var("VODKA_NATIVE_RENDER_EVERY").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(300);
         FrameEnd { frames: AtomicU64::new(0), every: u64::max(every, 1), began: Instant::now() }
     }
 

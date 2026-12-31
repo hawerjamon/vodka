@@ -4,7 +4,7 @@
 //! one function that puts a new count into the table is looked at on its way in: the achievement's number and its percent. They are kept in the file
 //! VODKA keeps them in, line by line the same, so a player has one list whichever of the two they play with.
 //!
-//! `CLANCY_ACHIEVEMENTS=0`: none of this. (List, file and rules from VODKA, `vodka-hle` `achievements.rs`, GPL-3.0-or-later.)
+//! `VODKA_ACHIEVEMENTS=0`: none of this. (List, file and rules from VODKA, `vodka-hle` `achievements.rs`, GPL-3.0-or-later.)
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Sender, channel};
@@ -149,7 +149,7 @@ fn text_in(all: &str, key: &str) -> Option<String> {
 fn tongue() -> &'static str {
     static TAG: OnceLock<&str> = OnceLock::new();
     TAG.get_or_init(|| {
-        let named = std::env::var("CLANCY_LANGUAGE").ok().filter(|tag| !matches!(tag.trim(), "" | "auto" | "system"));
+        let named = std::env::var("VODKA_LANGUAGE").ok().filter(|tag| !matches!(tag.trim(), "" | "auto" | "system"));
         let tag = named.unwrap_or_else(|| {
             let mut name = [0; 85];
             // SAFETY: room for a name as long as they get.
@@ -265,8 +265,8 @@ fn heard(file: &Path, number: u32, percent: u32) {
 /// # Safety
 /// The program of this build ([`crate::title::BUILD`]) is mapped at `base` and nothing of it runs yet.
 pub(crate) unsafe fn install(base: usize) {
-    if std::env::var("CLANCY_ACHIEVEMENTS").is_ok_and(|v| matches!(v.trim(), "0" | "off" | "false")) {
-        return tracing::info!("achievements: none are kept (CLANCY_ACHIEVEMENTS)");
+    if std::env::var("VODKA_ACHIEVEMENTS").is_ok_and(|v| matches!(v.trim(), "0" | "off" | "false")) {
+        return tracing::info!("achievements: none are kept (VODKA_ACHIEVEMENTS)");
     }
     let begin = || -> Result<PathBuf, String> {
         let file = file().ok_or("there is no folder for them")?;

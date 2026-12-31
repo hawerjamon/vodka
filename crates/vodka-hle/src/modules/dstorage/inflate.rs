@@ -5,7 +5,7 @@
 //! most of the workers' CPU. A stream the whole-buffer decoder refuses goes
 //! to the streaming inflate, which then decides.
 //!
-//! `CLANCY_INFLATE` (docs/environment-variables.md): unset, the whole-buffer
+//! `VODKA_INFLATE` (docs/environment-variables.md): unset, the whole-buffer
 //! decoder; `zlib`, the streaming one alone; `check`, both, compared (a
 //! difference is said once, the streaming result used).
 
@@ -34,11 +34,11 @@ impl Mode {
 fn mode() -> Mode {
     static MODE: OnceLock<Mode> = OnceLock::new();
     *MODE.get_or_init(|| {
-        let value = std::env::var("CLANCY_INFLATE").ok();
+        let value = std::env::var("VODKA_INFLATE").ok();
         let mode = Mode::parse(value.as_deref()).unwrap_or_else(|()| {
             tracing::warn!(
                 value = value.as_deref().unwrap_or(""),
-                "dstorage: CLANCY_INFLATE is libdeflate, zlib or check"
+                "dstorage: VODKA_INFLATE is libdeflate, zlib or check"
             );
             Mode::Whole
         });
@@ -78,7 +78,7 @@ fn inflate_with(mode: Mode, source: &[u8], out: &mut [u8]) -> Option<usize> {
                     source = source.len(),
                     whole = ?quick,
                     streaming = ?reference,
-                    "dstorage: CLANCY_INFLATE=check: the two inflates differ; the streaming one's output is used"
+                    "dstorage: VODKA_INFLATE=check: the two inflates differ; the streaming one's output is used"
                 );
             }
             reference

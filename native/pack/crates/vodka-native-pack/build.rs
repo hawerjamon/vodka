@@ -88,8 +88,8 @@ fn main() {
                     let source = out.join(format!("{name}.hlsl"));
                     std::fs::write(&source, kept).expect("a source without its counts");
                     let run = Command::new(&dxc)
-                        .args(["-nologo", "-T", profile, "-E", "main", "-HV", "2021", "-O3", "-Qstrip_reflect", "-Qstrip_debug", "-DCLANCY_VIEW_HEAP_SIZE=1000000u"])
-                        .args(tabled.then_some("-DCLANCY_PACK_TABLES"))
+                        .args(["-nologo", "-T", profile, "-E", "main", "-HV", "2021", "-O3", "-Qstrip_reflect", "-Qstrip_debug", "-DVODKA_VIEW_HEAP_SIZE=1000000u"])
+                        .args(tabled.then_some("-DVODKA_PACK_TABLES"))
                         .arg("-I")
                         .arg(&root)
                         .arg(&source)

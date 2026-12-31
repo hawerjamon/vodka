@@ -1,8 +1,8 @@
 //! Radeon ray-tracing stability guards for Windows AMD drivers.
 //!
-//! 1. **Empty TLAS has one unreachable triangle (`CLANCY_RT_EMPTY_TOP`):** avoids Radeon hangs on 0-instance TLAS traversal.
-//! 2. **Full barriers around far-light gather dispatches (`CLANCY_RT_GATHER_BARRIER`):** avoids Radeon hangs on indirect gather dispatches.
-//! 3. **Keep RT structure backing mapped (`CLANCY_RT_STAYS_MAPPED`):** prevents Radeon `DEVICE_REMOVED` when idle RT tiles are unmapped.
+//! 1. **Empty TLAS has one unreachable triangle (`VODKA_RT_EMPTY_TOP`):** avoids Radeon hangs on 0-instance TLAS traversal.
+//! 2. **Full barriers around far-light gather dispatches (`VODKA_RT_GATHER_BARRIER`):** avoids Radeon hangs on indirect gather dispatches.
+//! 3. **Keep RT structure backing mapped (`VODKA_RT_STAYS_MAPPED`):** prevents Radeon `DEVICE_REMOVED` when idle RT tiles are unmapped.
 use windows::Win32::Graphics::Dxgi::Common::{DXGI_FORMAT_R32G32B32_FLOAT, DXGI_FORMAT_UNKNOWN};
 
 use super::*;
@@ -32,18 +32,18 @@ fn wanted(name: &str, radeon: Option<Radeon>) -> bool {
 
 /// Whether the empty TLAS should contain an unreachable triangle instance.
 pub(super) fn far(radeon: Option<Radeon>) -> bool {
-    wanted("CLANCY_RT_EMPTY_TOP", radeon)
+    wanted("VODKA_RT_EMPTY_TOP", radeon)
 }
 
 /// Whether memory of a [`Field`] stays mapped for the lifetime of the session.
 pub(in crate::render) fn stays_mapped() -> bool {
-    wanted("CLANCY_RT_STAYS_MAPPED", crate::render::card::radeon())
+    wanted("VODKA_RT_STAYS_MAPPED", crate::render::card::radeon())
 }
 
 /// Whether a compute program is one of the two far-light gathers that need full barriers on Radeon.
 pub(in crate::render) fn gathers(compute: Option<u64>) -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    let on = || wanted("CLANCY_RT_GATHER_BARRIER", crate::render::card::radeon());
+    let on = || wanted("VODKA_RT_GATHER_BARRIER", crate::render::card::radeon());
     #[cfg(test)]
     let on = on();
     #[cfg(not(test))]

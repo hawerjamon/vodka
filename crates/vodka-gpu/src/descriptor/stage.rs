@@ -26,7 +26,7 @@
 //!   removed at the title's events, or a texture object comes to lie or
 //!   lies no more at its address ([`changed`] of the address, by
 //!   `crate::texevents` and `crate::resource`; with
-//!   `CLANCY_MIP_CHANGES_APART` on, [`mips_changed`] of a mip handle,
+//!   `VODKA_MIP_CHANGES_APART` on, [`mips_changed`] of a mip handle,
 //!   which leaves the count of buffer changes alone).
 //!
 //! Each is told at its event, and the views it meets answer no more from
@@ -594,7 +594,7 @@ static CHANGES: Mutex<VecDeque<(u64, u64, u64)>> = Mutex::new(VecDeque::new());
 
 /// Whether a change of what a mip handle shows (`crate::texevents`: its
 /// texture exchanged, made, released) is told apart from the changes of
-/// buffer memory ([`mips_changed`]): `CLANCY_MIP_CHANGES_APART`, on by
+/// buffer memory ([`mips_changed`]): `VODKA_MIP_CHANGES_APART`, on by
 /// default since 2.0, off with an off word (`0`).
 ///
 /// A handle is a name with [`crate::mips::HANDLE`] set, never an address of
@@ -609,11 +609,11 @@ static CHANGES: Mutex<VecDeque<(u64, u64, u64)>> = Mutex::new(VecDeque::new());
 pub(crate) fn mips_apart() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on_by_default("CLANCY_MIP_CHANGES_APART");
+        let on = vodka_core::switch::on_by_default("VODKA_MIP_CHANGES_APART");
         tracing::info!(
             on,
             "staged views: a mip handle's exchange told apart from the changes of buffer memory, the draw states' \
-             answers of buffer copies kept (CLANCY_MIP_CHANGES_APART)"
+             answers of buffer copies kept (VODKA_MIP_CHANGES_APART)"
         );
         on
     })
@@ -2199,7 +2199,7 @@ fn free_list() -> Option<&'static Mutex<Vec<u32>>> {
 /// through ([`sweep`]). One whose thread ended is dropped then, and its
 /// entry is taken out at the next sweep ([`live_mines`]).
 static MINES: Mutex<Vec<Weak<Mutex<Mine>>>> = Mutex::new(Vec::new());
-/// With `CLANCY_STAGED_EXIT_RETURN` off: each thread's own, held for good
+/// With `VODKA_STAGED_EXIT_RETURN` off: each thread's own, held for good
 /// as before, its unused slots never given back.
 static MINES_KEPT: Mutex<Vec<Arc<Mutex<Mine>>>> = Mutex::new(Vec::new());
 
@@ -2223,25 +2223,25 @@ thread_local! {
 }
 
 /// Whether a thread that ends gives back the staging slots it took and
-/// never used, and its set ends then (`CLANCY_STAGED_EXIT_RETURN`, on
+/// never used, and its set ends then (`VODKA_STAGED_EXIT_RETURN`, on
 /// unless an off word). Off: its own is held for good, as before.
 fn exit_return() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = exit_return_for(std::env::var_os("CLANCY_STAGED_EXIT_RETURN").as_deref());
+        let on = exit_return_for(std::env::var_os("VODKA_STAGED_EXIT_RETURN").as_deref());
         tracing::info!(
             on,
-            "staged views: a thread that ends gives back the staging slots it did not use (CLANCY_STAGED_EXIT_RETURN)"
+            "staged views: a thread that ends gives back the staging slots it did not use (VODKA_STAGED_EXIT_RETURN)"
         );
         on
     })
 }
 
-/// [`exit_return`] by `CLANCY_STAGED_EXIT_RETURN`: on unless an off word.
+/// [`exit_return`] by `VODKA_STAGED_EXIT_RETURN`: on unless an off word.
 fn exit_return_for(value: Option<&std::ffi::OsStr>) -> bool {
     const WORDS: [&str; 8] = ["0", "off", "false", "no", "1", "on", "true", "yes"];
     !matches!(
-        vodka_core::switch::word_in("CLANCY_STAGED_EXIT_RETURN", value, &WORDS),
+        vodka_core::switch::word_in("VODKA_STAGED_EXIT_RETURN", value, &WORDS),
         Some(w) if WORDS[..4].contains(&w)
     )
 }
@@ -2660,12 +2660,12 @@ pub(crate) mod ways {
         tracing::debug!("  placed buffer views at the title's making per frame: {}", text(&SEEN, frames));
     }
 
-    /// Behind the report of the card's time (`CLANCY_CARD_TIMES`): the
+    /// Behind the report of the card's time (`VODKA_CARD_TIMES`): the
     /// counts since the last report, `frames` being the frames of that time.
     pub(crate) fn report(frames: f64) {
         static SEEN: Mutex<[u64; N]> = Mutex::new([0; N]);
         tracing::info!(
-            "placed buffer views at the title's making (CLANCY_CARD_TIMES), per frame over {frames:.0} frames: {}",
+            "placed buffer views at the title's making (VODKA_CARD_TIMES), per frame over {frames:.0} frames: {}",
             text(&SEEN, frames)
         );
     }

@@ -36,14 +36,14 @@
 //! fill it, the append itself faults (`crashes.log` names `+0x25e632f`)
 //! and nothing is overwritten.
 //!
-//! `CLANCY_SCENE_QUEUE_ROOM=0` leaves the queue where it is. The most
+//! `VODKA_SCENE_QUEUE_ROOM=0` leaves the queue where it is. The most
 //! entries seen are told in the log with either, as they grow.
 
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
 /// BLAKE3 of build 1.0.2.1's image, the only build the offsets below describe.
 const RETAIL_BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
-const SWITCH: &str = "CLANCY_SCENE_QUEUE_ROOM";
+const SWITCH: &str = "VODKA_SCENE_QUEUE_ROOM";
 
 /// The queue, the cursor right behind its last entry, and an entry's size.
 const QUEUE: u32 = 0x940_BFF0;
@@ -261,7 +261,7 @@ mod tests {
     /// Every reference in the build's own code lands in the block of ours
     /// where it landed in the queue, and the counting hooks take.
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_queue_moves_in_the_titles_executable() {
         let base = crate::title_exe::mapped();
         let read = |field: u32| {

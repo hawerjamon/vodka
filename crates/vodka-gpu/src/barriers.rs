@@ -1064,7 +1064,7 @@ pub(crate) enum Wait {
     CopyBetween,
     /// After a copy on the card.
     CopyAfter,
-    /// Before the byte dump's copies (`CLANCY_DUMP_DRAW_BYTES`).
+    /// Before the byte dump's copies (`VODKA_DUMP_DRAW_BYTES`).
     #[cfg(feature = "diagnostics")]
     Dump,
 }
@@ -1138,18 +1138,18 @@ impl Wait {
 pub(crate) const WINDOW_CULL_HASH: &str = "a1f6cdf8874960a9";
 
 /// Whether a global barrier follows each dispatch of the distant windows'
-/// culling ([`Wait::WindowVisibility`]): `CLANCY_WINDOW_CULL_BARRIER`, on
+/// culling ([`Wait::WindowVisibility`]): `VODKA_WINDOW_CULL_BARRIER`, on
 /// unless set to `0`. Without it the work after the dispatch could read the
 /// visibility list and draw arguments before the dispatch wrote them: windows
 /// at night that flicker or are missing.
 fn window_cull_barrier_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var_os("CLANCY_WINDOW_CULL_BARRIER").is_none()
-            || vodka_core::switch::on("CLANCY_WINDOW_CULL_BARRIER");
+        let on = std::env::var_os("VODKA_WINDOW_CULL_BARRIER").is_none()
+            || vodka_core::switch::on("VODKA_WINDOW_CULL_BARRIER");
         tracing::info!(
             on,
-            "a global barrier after the distant windows' culling dispatch (CLANCY_WINDOW_CULL_BARRIER)"
+            "a global barrier after the distant windows' culling dispatch (VODKA_WINDOW_CULL_BARRIER)"
         );
         on
     })
@@ -1189,7 +1189,7 @@ pub(crate) fn wait(list: &HostList, wait: Wait) {
 
 /// Records a global barrier of everything before and everything after ([`FULL`]) into `list`:
 /// around the layer's clears of a dropped ray-tracing dispatch's outputs (`crate::draw`,
-/// `CLANCY_RT_DROP_CLEAR`), whose sync (a clear of an unordered view) the title's barriers
+/// `VODKA_RT_DROP_CLEAR`), whose sync (a clear of an unordered view) the title's barriers
 /// around the dispatch, made for a compute shader's, do not name.
 pub(crate) fn full(list: &HostList) {
     list.noted_barrier();
@@ -1198,7 +1198,7 @@ pub(crate) fn full(list: &HostList) {
 
 /// One `Barrier` call of the global barriers `globals` and the texture
 /// barriers `textures` (not both empty), a group of each kind there is.
-/// With `CLANCY_BARRIER_BATCH` the groups are made shorter first, with the
+/// With `VODKA_BARRIER_BATCH` the groups are made shorter first, with the
 /// same effect ([`texture_runs`], [`distinct_globals`]).
 fn record(list7: &ID3D12GraphicsCommandList7, globals: &[Global], textures: &[Texture]) {
     if (textures.len() > 1 || globals.len() > 1) && batch_on() {
@@ -1208,7 +1208,7 @@ fn record(list7: &ID3D12GraphicsCommandList7, globals: &[Global], textures: &[Te
     record_groups(list7, globals, textures);
 }
 
-/// `CLANCY_BARRIER_BATCH=1`: in each `Barrier` call the layer makes (the
+/// `VODKA_BARRIER_BATCH=1`: in each `Barrier` call the layer makes (the
 /// title's calls and its own), neighbouring texture barriers of one
 /// texture that differ only in their range, ranges that make one larger
 /// range, are one barrier ([`joined`]), and a global barrier given twice
@@ -1219,8 +1219,8 @@ fn record(list7: &ID3D12GraphicsCommandList7, globals: &[Global], textures: &[Te
 fn batch_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_BARRIER_BATCH");
-        tracing::info!(on, "barriers: neighbouring texture ranges joined, repeated global barriers given once (CLANCY_BARRIER_BATCH)");
+        let on = vodka_core::switch::on("VODKA_BARRIER_BATCH");
+        tracing::info!(on, "barriers: neighbouring texture ranges joined, repeated global barriers given once (VODKA_BARRIER_BATCH)");
         on
     })
 }
@@ -1435,7 +1435,7 @@ pub(crate) enum Zeroing {
     Copy,
 }
 
-/// Which zeros are given (`CLANCY_POOL_ZEROS`): `clear` (the default) the
+/// Which zeros are given (`VODKA_POOL_ZEROS`): `clear` (the default) the
 /// clears of render targets only, `all` the copies into textures only
 /// shaders write too, `0` / `off` none. The title takes such textures into
 /// use every frame: at a world's start the copies came to some 3,000 in
@@ -1444,13 +1444,13 @@ pub(crate) enum Zeroing {
 fn zeros_mode() -> u8 {
     static MODE: std::sync::OnceLock<u8> = std::sync::OnceLock::new();
     *MODE.get_or_init(|| {
-        let value = std::env::var("CLANCY_POOL_ZEROS").unwrap_or_default().trim().to_ascii_lowercase();
+        let value = std::env::var("VODKA_POOL_ZEROS").unwrap_or_default().trim().to_ascii_lowercase();
         let mode = match value.as_str() {
             "0" | "off" | "false" | "no" => ZEROS_NONE,
             "all" | "copy" => ZEROS_ALL,
             _ => ZEROS_CLEAR,
         };
-        tracing::info!(mode = ["none", "clears", "clears and copies"][usize::from(mode)], "alias pool: zeros for pooled textures the title reads unwritten (CLANCY_POOL_ZEROS)");
+        tracing::info!(mode = ["none", "clears", "clears and copies"][usize::from(mode)], "alias pool: zeros for pooled textures the title reads unwritten (VODKA_POOL_ZEROS)");
         mode
     })
 }
@@ -1462,7 +1462,7 @@ fn zeros_on() -> bool {
     zeros_mode() != ZEROS_NONE
 }
 
-/// `CLANCY_POOL_ZEROS_COMMITTED` (off; `1` turns it on): the alias pool's
+/// `VODKA_POOL_ZEROS_COMMITTED` (off; `1` turns it on): the alias pool's
 /// textures with a clear value that have memory of their own
 /// (`crate::resource::HostTexture::committed_pool_target`) are given zeros
 /// at a discard as those of the pool's heap are ([`zeroing`]). Their memory
@@ -1471,9 +1471,9 @@ fn zeros_on() -> bool {
 fn zeros_committed() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_POOL_ZEROS_COMMITTED");
+        let on = vodka_core::switch::on("VODKA_POOL_ZEROS_COMMITTED");
         if on {
-            tracing::info!("alias pool: its targets with memory of their own given zeros at a discard too (CLANCY_POOL_ZEROS_COMMITTED)");
+            tracing::info!("alias pool: its targets with memory of their own given zeros at a discard too (VODKA_POOL_ZEROS_COMMITTED)");
         }
         on
     })
@@ -1540,7 +1540,7 @@ fn note_zeroed(how: Zeroing) {
         tracing::info!(
             cleared = N[0].load(Relaxed),
             copied = N[1].load(Relaxed),
-            "alias pool: textures the title reads unwritten after a discard given zeros (CLANCY_POOL_ZEROS=0 leaves them)"
+            "alias pool: textures the title reads unwritten after a discard given zeros (VODKA_POOL_ZEROS=0 leaves them)"
         );
     }
 }
@@ -1684,13 +1684,13 @@ fn transition_record(t: &Transition) -> TextureRecord {
     }
 }
 
-/// `CLANCY_BARRIER_GROUPS` (read once), on unless turned off: the transitions of one barrier
+/// `VODKA_BARRIER_GROUPS` (read once), on unless turned off: the transitions of one barrier
 /// call of the title's in one host call ([`title_transitions`]).
 pub(crate) fn grouped() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on_by_default("CLANCY_BARRIER_GROUPS");
-        tracing::info!(on, "the transitions of one barrier call of the title's go in one host call (CLANCY_BARRIER_GROUPS)");
+        let on = vodka_core::switch::on_by_default("VODKA_BARRIER_GROUPS");
+        tracing::info!(on, "the transitions of one barrier call of the title's go in one host call (VODKA_BARRIER_GROUPS)");
         on
     })
 }
@@ -2303,7 +2303,7 @@ mod tests {
     use super::*;
 
     /// Committed alias pool targets are given zeros only with their switch; the pool's
-    /// heap's always (as `CLANCY_POOL_ZEROS` says).
+    /// heap's always (as `VODKA_POOL_ZEROS` says).
     #[test]
     fn committed_pool_targets_zeroed_with_their_switch() {
         assert!(zeros_for(true, false, false));
@@ -2596,7 +2596,7 @@ mod tests {
         assert!(b.known());
         // Draws and indirect executions after it read what it wrote.
         assert!(b.orders_indirect());
-        // Switched off (CLANCY_WINDOW_CULL_BARRIER=0): none.
+        // Switched off (VODKA_WINDOW_CULL_BARRIER=0): none.
         assert!(after_compute_for(WINDOW_CULL_HASH, || false).is_none());
         // Other programs: none, and the switch is not read for them.
         assert!(after_compute_for("577248728544d74b", || panic!("read")).is_none());

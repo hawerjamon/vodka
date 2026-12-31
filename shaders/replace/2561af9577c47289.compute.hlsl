@@ -99,7 +99,7 @@
 // - the host's two waves are threads 0-31 and 32-63, in order: what the meetings' dwords and the first lane
 //   at 0x3818 rest on, as do the quads of the samples and quad reads.
 //
-// Host waves of any width (CLANCY_WAVE_ANY, the build's own variant, which the layer takes on an Intel card):
+// Host waves of any width (VODKA_WAVE_ANY, the build's own variant, which the layer takes on an Intel card):
 // no [WaveSize(32)], so the driver runs the group in waves of the width it picks (8, 16, 32 or 64 lanes; an
 // Intel card's compiler, held to 32, spilled this program's registers and kept a large scratch allocation for
 // it). Host wave h is threads h W to h W + W - 1 (W = WaveGetLaneCount(), h = SV_GroupIndex / W), 64 / W
@@ -140,7 +140,7 @@ struct SPIRV_Cross_Input
     uint gl_LocalInvocationIndex : SV_GroupIndex;
 };
 
-#ifdef CLANCY_WAVE_ANY
+#ifdef VODKA_WAVE_ANY
 // The meetings of up to 8 host waves (h = SV_GroupIndex / WaveGetLaneCount()), 8 dwords each, in dwords of
 // their own as below; the word loop's ORs alternate between two sets of 8 by the word's parity.
 static const uint MEET_1CC = 0u;    // 0x1cc: [h] whether a lane of host wave h is in EXEC
@@ -191,7 +191,7 @@ float2 spvUnpackHalf2x16(uint value)
 void comp_main()
 {
     uint _91 = gl_LocalInvocationIndex;
-#ifdef CLANCY_WAVE_ANY
+#ifdef VODKA_WAVE_ANY
     uint _280 = _91 / WaveGetLaneCount();
 #else
     uint _280 = _91 >> 5u;
@@ -323,7 +323,7 @@ void comp_main()
         bool _373 = _372 > _297;
         meet[MEET_1CC + _280] = uint(WaveActiveAnyTrue(!(!_373)));
         GroupMemoryBarrierWithGroupSync();
-#ifdef CLANCY_WAVE_ANY
+#ifdef VODKA_WAVE_ANY
         uint _378 = meet_any(MEET_1CC);
         uint _379 = 0u;
 #else
@@ -364,7 +364,7 @@ void comp_main()
             bool _481 = 6u < _479;
             meet[MEET_24C + _280] = uint(WaveActiveAnyTrue(!(_373 ? (_480 || _481) : true)));
             GroupMemoryBarrierWithGroupSync();
-#ifdef CLANCY_WAVE_ANY
+#ifdef VODKA_WAVE_ANY
             uint _488 = meet_any(MEET_24C);
             uint _489 = 0u;
 #else
@@ -398,7 +398,7 @@ void comp_main()
                 bool _603 = _373 ? (_480 || (_481 || (_527 || _531))) : true;
                 meet[MEET_33C + _280] = uint(WaveActiveAnyTrue(!_603));
                 GroupMemoryBarrierWithGroupSync();
-#ifdef CLANCY_WAVE_ANY
+#ifdef VODKA_WAVE_ANY
                 uint _607 = meet_any(MEET_33C);
                 uint _608 = 0u;
 #else
@@ -2617,7 +2617,7 @@ void comp_main()
                     uint _3650 = _615 ? 0u : _3217;
                     meet[MEET_13B4 + _280] = uint(WaveActiveAnyTrue(!_3323));
                     GroupMemoryBarrierWithGroupSync();
-#ifdef CLANCY_WAVE_ANY
+#ifdef VODKA_WAVE_ANY
                     uint _3654 = meet_any(MEET_13B4);
                     uint _3655 = 0u;
 #else
@@ -5333,7 +5333,7 @@ void comp_main()
                         bool _10562 = _10560 <= _10561;
                         meet[MEET_352C + _280] = uint(WaveActiveAnyTrue(!(_373 ? (_480 || (_481 || (_527 || (_531 || (_3294 || (_3297 || (!_10562))))))) : true)));
                         GroupMemoryBarrierWithGroupSync();
-#ifdef CLANCY_WAVE_ANY
+#ifdef VODKA_WAVE_ANY
                         uint _10574 = meet_any(MEET_352C);
                         uint _10575 = 0u;
 #else
@@ -5431,7 +5431,7 @@ void comp_main()
                             // read at 0x3818-0x3820 (-log2(e) times v69, v68, v67: _8098, _8083, _8070). Each host wave gives its
                             // own and its first lane's; the console's first lane is the lower host wave's when it has one.
                             bool _bins_lane = _10584 && (0u != _10889);
-#ifdef CLANCY_WAVE_ANY
+#ifdef VODKA_WAVE_ANY
                             // The first lane of this host wave with _bins_lane (a wave of 64 has its upper half in .y); none: any
                             // lane, whose values no reader takes (the wave's any is 0).
                             uint4 _bins_ballot = WaveActiveBallot(_bins_lane);
@@ -5452,7 +5452,7 @@ void comp_main()
                             meet[MEET_BINS + 6u * _280 + 4u] = WaveReadLaneAt(asuint((_bins_f1 == 0.0f) ? 0.0f : _bins_p1), _bins_first);
                             meet[MEET_BINS + 6u * _280 + 5u] = WaveReadLaneAt(asuint((_bins_f2 == 0.0f) ? 0.0f : _bins_p2), _bins_first);
                             GroupMemoryBarrierWithGroupSync();
-#ifdef CLANCY_WAVE_ANY
+#ifdef VODKA_WAVE_ANY
                             // Over the host waves: the minimum, the maximum, whether any has a lane, and the first that has one.
                             uint _10866 = 4294967295u;
                             uint _10871 = 0u;
@@ -5479,7 +5479,7 @@ void comp_main()
                             bool _10895 = 0u != _10889;
                             // 0x3764-0x377c: a lane in EXEC at 0x3778 is a lane of _10584 with a non-zero word when the lowest word
                             // is not above the highest; for every lane of _10584, _10894 is that test.
-#ifdef CLANCY_WAVE_ANY
+#ifdef VODKA_WAVE_ANY
                             uint _10909 = (((_10866 >> 5u) <= (_10871 >> 5u)) && (_bins_any != 0u)) ? 1u : 0u;
 #else
                             uint _10909 = (((_10866 >> 5u) <= (_10871 >> 5u)) && ((meet[MEET_BINS + 2u] | meet[MEET_BINS + 8u]) != 0u)) ? 1u : 0u;
@@ -5625,7 +5625,7 @@ void comp_main()
                                     {
                                         _11177 = asuint(heap_Buffer_float4(_10882).Load(min((_11157 + _11127), 134217727u)).x);
                                     }
-#ifdef CLANCY_WAVE_ANY
+#ifdef VODKA_WAVE_ANY
                                     meet[MEET_OR + 8u * (_11157 & 1u) + _280] = WaveActiveBitOr(_11161 ? _11177 : 0u);
                                     GroupMemoryBarrierWithGroupSync();
                                     uint _11180 = meet_any(MEET_OR + 8u * (_11157 & 1u));
@@ -10127,7 +10127,7 @@ void comp_main()
     }
 }
 
-#ifndef CLANCY_WAVE_ANY
+#ifndef VODKA_WAVE_ANY
 [WaveSize(32)]
 #endif
 [numthreads(64, 1, 1)]

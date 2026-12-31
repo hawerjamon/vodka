@@ -1,5 +1,5 @@
 //! More recording threads than the title's build has: eight, or what
-//! `CLANCY_SUBRENDER_WORKERS` asks (6 to 8; 5 leaves the title as it is).
+//! `VODKA_SUBRENDER_WORKERS` asks (6 to 8; 5 leaves the title as it is).
 //!
 //! The title records its parallel render phases on five threads, a count
 //! compiled into it: its per-thread data are static arrays of five (by the
@@ -642,7 +642,7 @@ const SMALL_THREADS: usize = 6;
 /// The switch of [`Fit::Weak`], off by default: a 4-core A/B (affinity
 /// 0x55) showed worse tails with the title's own five than with six. `1`
 /// gives a weak processor the title's five; elsewhere it changes nothing.
-const WEAK_SWITCH: &str = "CLANCY_WEAK_RECORDERS";
+const WEAK_SWITCH: &str = "VODKA_WEAK_RECORDERS";
 
 /// The processor, as it bounds the recording threads run unasked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -674,23 +674,23 @@ fn fit_of(small: bool, weak: bool, asked: bool) -> Fit {
 }
 
 /// The recording threads to run, if more than the build's: what
-/// `CLANCY_SUBRENDER_WORKERS` asks for, else [`unasked`].
+/// `VODKA_SUBRENDER_WORKERS` asks for, else [`unasked`].
 fn asked(most: usize) -> Option<usize> {
-    let Ok(text) = std::env::var("CLANCY_SUBRENDER_WORKERS") else {
+    let Ok(text) = std::env::var("VODKA_SUBRENDER_WORKERS") else {
         let rdna4 = most > BUILT && vodka_gpu::amdgen::first_card_is_rdna4();
         if rdna4 {
-            tracing::info!("recording threads: the title's own {BUILT} on an RX 9000 card (more made the towers' lit windows blink at night; CLANCY_SUBRENDER_WORKERS asks for more)");
+            tracing::info!("recording threads: the title's own {BUILT} on an RX 9000 card (more made the towers' lit windows blink at night; VODKA_SUBRENDER_WORKERS asks for more)");
         }
         let fit = fit();
         let threads = unasked(most, rdna4, fit);
         match fit {
             Fit::Weak if !rdna4 && most > BUILT => tracing::info!(
                 "recording threads: the title's own {BUILT} on 8 logical processors or fewer, not {most} \
-                 (asked with {WEAK_SWITCH}=1; CLANCY_SUBRENDER_WORKERS asks for a count)"
+                 (asked with {WEAK_SWITCH}=1; VODKA_SUBRENDER_WORKERS asks for a count)"
             ),
             Fit::Small if threads.is_some_and(|n| n < most) => tracing::info!(
                 "recording threads: {SMALL_THREADS} on 12 logical processors or fewer, not {most} \
-                 (CLANCY_SUBRENDER_WORKERS asks for more)"
+                 (VODKA_SUBRENDER_WORKERS asks for more)"
             ),
             _ => {}
         }
@@ -700,7 +700,7 @@ fn asked(most: usize) -> Option<usize> {
         Ok(n) if n == BUILT => None,
         Ok(n) if (BUILT + 1..=most).contains(&n) => Some(n),
         _ => {
-            tracing::warn!("recording threads: CLANCY_SUBRENDER_WORKERS={text} is not {BUILT} to {most}; the title keeps its {BUILT}");
+            tracing::warn!("recording threads: VODKA_SUBRENDER_WORKERS={text} is not {BUILT} to {most}; the title keeps its {BUILT}");
             None
         }
     }
@@ -713,7 +713,7 @@ fn asked(most: usize) -> Option<usize> {
 /// RX 9000 card (`rdna4`). There the added threads made every lit window
 /// of the towers go dark together for a frame every few seconds at night;
 /// with the title's own five they do not (a player's RX 9060 XT; the same
-/// on RX 9070 XT cards). `CLANCY_SUBRENDER_WORKERS` still asks for more on
+/// on RX 9070 XT cards). `VODKA_SUBRENDER_WORKERS` still asks for more on
 /// either.
 fn unasked(most: usize, rdna4: bool, fit: Fit) -> Option<usize> {
     let threads = match fit {

@@ -323,14 +323,14 @@ pub fn shut_down() {
 /// else this makes one for it, with `variables` set, and requires that the test ran there and passed.
 #[cfg(test)]
 pub(crate) fn alone(test: &str, variables: &[(&str, &dyn AsRef<std::ffi::OsStr>)]) -> bool {
-    const ALONE: &str = "CLANCY_NATIVE_TEST_ALONE";
+    const ALONE: &str = "VODKA_NATIVE_TEST_ALONE";
     if std::env::var(ALONE).is_ok_and(|alone| alone == test) {
         return true;
     }
     let (_, name) = test.split_once("::").unwrap();
     let mut child = std::process::Command::new(std::env::current_exe().unwrap());
     child.args(["--exact", name, "--nocapture", "--include-ignored"]).env(ALONE, test);
-    child.env("CLANCY_NATIVE_CONTROLS", "vodka");
+    child.env("VODKA_NATIVE_CONTROLS", "vodka");
     for (variable, value) in variables {
         child.env(variable, value);
     }

@@ -96,7 +96,7 @@ pub fn code_key(bytes: &[u8]) -> u64 {
 pub(super) const GI_REFLECT: [(usize, u64); 2] = [(8512, 0x425f_4f8e_ab8c_7578), (9728, 0x4a91_3b36_d8c4_f41d)];
 
 /// Whether the reflections' temporal resolves get the cache their reads at full resolution
-/// need ([`GI_REFLECT`]): on unless `CLANCY_GI_REFLECT_FIX` is `0`, `off` or `false` (read
+/// need ([`GI_REFLECT`]): on unless `VODKA_GI_REFLECT_FIX` is `0`, `off` or `false` (read
 /// once). Each of the two programs' cache keys takes its rules ([`rules_for`]), so the switch
 /// changes those two keys and no other.
 pub fn gi_reflect_fix() -> bool {
@@ -105,10 +105,10 @@ pub fn gi_reflect_fix() -> bool {
         return on;
     }
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| gi_reflect_fix_asked(std::env::var("CLANCY_GI_REFLECT_FIX").ok().as_deref()))
+    *ON.get_or_init(|| gi_reflect_fix_asked(std::env::var("VODKA_GI_REFLECT_FIX").ok().as_deref()))
 }
 
-/// A `CLANCY_GI_REFLECT_FIX` value: off for `0`, `off` or `false` (any case, the spaces around
+/// A `VODKA_GI_REFLECT_FIX` value: off for `0`, `off` or `false` (any case, the spaces around
 /// it left out), on for anything else or none.
 pub(super) fn gi_reflect_fix_asked(value: Option<&str>) -> bool {
     !value.is_some_and(|v| ["0", "off", "false"].iter().any(|off| v.trim().eq_ignore_ascii_case(off)))
@@ -136,7 +136,7 @@ pub(super) const SHADOW_ATLAS_WRITERS: [(usize, u64); 2] = [(29632, 0x40c3_10aa_
 /// Whether the local shadows' atlas takes the host's byte layout (`round(63 sqrt(v)) << 2 |
 /// min(class, 3)`, which the tiled lighting reads as a visibility) in its two translated
 /// writers ([`SHADOW_ATLAS_WRITERS`]) and in the replacements of its other passes: on unless
-/// `CLANCY_SHADOW_ATLAS` is `0`, `off` or `false` (read once). Off, every pass keeps the
+/// `VODKA_SHADOW_ATLAS` is `0`, `off` or `false` (read once). Off, every pass keeps the
 /// console's layout (`min(class, 3) << 6 | round(63 sqrt(v))`), and the layer loads the
 /// replacements' builds of it (`atlas-console/`). The two writers' cache keys take their rules
 /// ([`rules_for`]), so the switch changes those two keys and no other.
@@ -146,7 +146,7 @@ pub fn shadow_atlas_layout() -> bool {
         return on;
     }
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| on_unless_off(std::env::var("CLANCY_SHADOW_ATLAS").ok().as_deref()))
+    *ON.get_or_init(|| on_unless_off(std::env::var("VODKA_SHADOW_ATLAS").ok().as_deref()))
 }
 
 /// The reflections' two ray pre-passes, CS_RayPrePass_Opaque_SSR (7168dd781ca7efb9) and
@@ -155,7 +155,7 @@ pub fn shadow_atlas_layout() -> bool {
 pub(super) const SSR_PRE_PASSES: [u64; 2] = [0x7168_dd78_1ca7_efb9, 0xd2b1_69b8_2f67_ec5b];
 
 /// Whether the reflections' ray pre-passes ([`SSR_PRE_PASSES`]) run as the console runs them on
-/// a host of 32-lane waves (`Rule::WaveWide`): on unless `CLANCY_SSR_WAVE_WIDE` is `0`, `off` or
+/// a host of 32-lane waves (`Rule::WaveWide`): on unless `VODKA_SSR_WAVE_WIDE` is `0`, `off` or
 /// `false` (read once). Off, they take the forms with their branches left out, as before. Each
 /// program's cache key takes its rule ([`rules_for`]), so the switch changes those two keys.
 pub fn ssr_wave_wide() -> bool {
@@ -164,7 +164,7 @@ pub fn ssr_wave_wide() -> bool {
         return on;
     }
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| on_unless_off(std::env::var("CLANCY_SSR_WAVE_WIDE").ok().as_deref()))
+    *ON.get_or_init(|| on_unless_off(std::env::var("VODKA_SSR_WAVE_WIDE").ok().as_deref()))
 }
 
 #[cfg(test)]
@@ -377,7 +377,7 @@ const IDLE_LDS_READS: &[u64] = include!("by_hash/idle_lds_reads.rs");
 const IDLE_LDS_READS_NVIDIA: &[u64] = &[0xeb9a057a81d18c42];
 
 /// Programs that read their view tables' slots through a constant buffer of the stage's lists
-/// (`lower::with_table_cbv`), on an NVIDIA host and only where `CLANCY_TABLE_CBV` asks for it.
+/// (`lower::with_table_cbv`), on an NVIDIA host and only where `VODKA_TABLE_CBV` asks for it.
 const TABLE_CBV: &[u64] = include!("by_hash/table_cbv.rs");
 
 /// Whether program `h` is one of [`TABLE_CBV`] on a host that takes them so.
@@ -479,14 +479,14 @@ const ROUNDED_POINT_SAMPLES: &[u64] = include!("by_hash/rounded_point_samples.rs
 const CUBE_ARRAYS: &[u64] = include!("by_hash/cube_arrays.rs");
 
 /// Whether the programs of [`CUBE_ARRAYS`] sample their cube arrays as such
-/// (`CLANCY_CUBE_ARRAYS`, read once): on unless `0`. Off, those samples read black, as before.
+/// (`VODKA_CUBE_ARRAYS`, read once): on unless `0`. Off, those samples read black, as before.
 /// Only those programs, and their cache keys, change with it.
 fn cube_arrays_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| cube_arrays_asked(std::env::var("CLANCY_CUBE_ARRAYS").ok().as_deref()))
+    *ON.get_or_init(|| cube_arrays_asked(std::env::var("VODKA_CUBE_ARRAYS").ok().as_deref()))
 }
 
-/// A `CLANCY_CUBE_ARRAYS` value: off only for `0` (the spaces around it left out).
+/// A `VODKA_CUBE_ARRAYS` value: off only for `0` (the spaces around it left out).
 fn cube_arrays_asked(value: Option<&str>) -> bool {
     value.map(str::trim) != Some("0")
 }
@@ -632,18 +632,18 @@ fn lowering_with(h: u64, uint: bool) -> Lowering {
 
 /// Whether the shadow programs of [`UINT_TILE_LISTS`] and [`UINT_CASCADES`] read and write
 /// their packed tile lists and cascade views as unsigned integers on this host:
-/// `CLANCY_SHADOW_CLASSIFY_UINT` (read once) as [`shadow_uint_for`] takes it.
+/// `VODKA_SHADOW_CLASSIFY_UINT` (read once) as [`shadow_uint_for`] takes it.
 fn shadow_uint() -> bool {
     #[cfg(test)]
     if let Some(uint) = TEST_SHADOW_UINT.get() {
         return uint;
     }
     static MODE: std::sync::OnceLock<ShadowUint> = std::sync::OnceLock::new();
-    let mode = *MODE.get_or_init(|| shadow_uint_asked(std::env::var("CLANCY_SHADOW_CLASSIFY_UINT").ok().as_deref()));
+    let mode = *MODE.get_or_init(|| shadow_uint_asked(std::env::var("VODKA_SHADOW_CLASSIFY_UINT").ok().as_deref()));
     shadow_uint_for(mode, super::lower::host_is_amd())
 }
 
-/// Where the shadow programs take their unsigned forms (`CLANCY_SHADOW_CLASSIFY_UINT`).
+/// Where the shadow programs take their unsigned forms (`VODKA_SHADOW_CLASSIFY_UINT`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ShadowUint {
     /// On every host (`all`, the default): the forms that fixed the checkered shadows.
@@ -654,7 +654,7 @@ enum ShadowUint {
     Amd,
 }
 
-/// A `CLANCY_SHADOW_CLASSIFY_UINT` value: `amd` (any case, the spaces around it left out), or
+/// A `VODKA_SHADOW_CLASSIFY_UINT` value: `amd` (any case, the spaces around it left out), or
 /// [`ShadowUint::All`] for anything else or none.
 fn shadow_uint_asked(value: Option<&str>) -> ShadowUint {
     if value.is_some_and(|v| v.trim().eq_ignore_ascii_case("amd")) { ShadowUint::Amd } else { ShadowUint::All }
@@ -747,17 +747,17 @@ pub(super) fn hash(c: &Container) -> u64 {
 /// again and leaves every other program's key as it was. No other host reads them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum AmdFix {
-    /// `CLANCY_AMD_PLAIN_HEAP_INDEX`: heap indices without the non-uniform mark are used as the
+    /// `VODKA_AMD_PLAIN_HEAP_INDEX`: heap indices without the non-uniform mark are used as the
     /// program gives them, as on every other host, not read as the first lane's
     /// (`lower::heap_first_lane`, `WaveReadLaneFirst`). D3D gives that read's result in a helper
     /// lane no defined value, and none at all where only helper lanes run (a branch on the
     /// interpolants that only lanes outside the primitive take): there the view a helper lane
     /// reads, and with it what its quad's derivatives take from it, is not the program's.
     PlainHeapIndex,
-    /// `CLANCY_AMD_CLAMP_HDR`: `CLANCY_CLAMP_HDR`'s scrub (NaN to 0, ±60,000 at the pixel
+    /// `VODKA_AMD_CLAMP_HDR`: `VODKA_CLAMP_HDR`'s scrub (NaN to 0, ±60,000 at the pixel
     /// program's colour exports, as on NVIDIA hosts) for the named programs alone.
     ClampHdr,
-    /// `CLANCY_AMD_KILLS_GO_ON`: every lane of the pixel program goes on past its kills
+    /// `VODKA_AMD_KILLS_GO_ON`: every lane of the pixel program goes on past its kills
     /// (`lower::with_kills_going_on`): no lane asks its quad whether a lane of it is live
     /// (`isHelperLane` and quad reads) and none leaves at a kill; the killed ones run on to the
     /// export, which discards them.
@@ -770,9 +770,9 @@ impl AmdFix {
     /// The switch that names the programs.
     pub(crate) fn switch(self) -> &'static str {
         match self {
-            AmdFix::PlainHeapIndex => "CLANCY_AMD_PLAIN_HEAP_INDEX",
-            AmdFix::ClampHdr => "CLANCY_AMD_CLAMP_HDR",
-            AmdFix::KillsGoOn => "CLANCY_AMD_KILLS_GO_ON",
+            AmdFix::PlainHeapIndex => "VODKA_AMD_PLAIN_HEAP_INDEX",
+            AmdFix::ClampHdr => "VODKA_AMD_CLAMP_HDR",
+            AmdFix::KillsGoOn => "VODKA_AMD_KILLS_GO_ON",
         }
     }
 
@@ -1349,11 +1349,11 @@ mod tests {
     }
 
     /// The six far-lamp programs of [`CUBE_ARRAYS`] sample their cube arrays as such, and a
-    /// program the list does not name does not; `CLANCY_CUBE_ARRAYS=0` alone turns them off.
+    /// program the list does not name does not; `VODKA_CUBE_ARRAYS=0` alone turns them off.
     #[test]
     fn cube_array_programs_reach_the_lowering() {
         assert_eq!(CUBE_ARRAYS.len(), 6);
-        if std::env::var_os("CLANCY_CUBE_ARRAYS").is_none() {
+        if std::env::var_os("VODKA_CUBE_ARRAYS").is_none() {
             for &h in CUBE_ARRAYS {
                 assert!(lowering_of(h).cube_arrays, "{h:016x}");
             }
@@ -1420,7 +1420,7 @@ mod tests {
         assert_eq!(BOUNDED_SCALAR_READS.len(), 2);
     }
 
-    /// `CLANCY_SHADOW_CLASSIFY_UINT`: `all` (or unset, or another word) gives the shadow
+    /// `VODKA_SHADOW_CLASSIFY_UINT`: `all` (or unset, or another word) gives the shadow
     /// programs their unsigned forms on every host, `amd` on AMD hosts only; no other program
     /// changes either way, and each listed program's digest follows its forms.
     #[test]
@@ -1875,7 +1875,7 @@ mod tests {
     fn amd_fix_switches_are_not_host_settings() {
         let names: Vec<&str> = AmdFix::ALL.iter().map(|f| f.switch()).collect();
         for (i, n) in names.iter().enumerate() {
-            assert!(n.starts_with("CLANCY_AMD_"), "{n}");
+            assert!(n.starts_with("VODKA_AMD_"), "{n}");
             assert!(!names[i + 1..].contains(n), "{n} twice");
             assert!(!crate::SWITCHES.contains(n) && !crate::LATER_SWITCHES.contains(n), "{n}");
         }

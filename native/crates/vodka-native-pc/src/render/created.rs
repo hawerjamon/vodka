@@ -14,10 +14,10 @@ use windows::Win32::Graphics::Dxgi::Common::*;
 
 use super::desc::{Graphics, Input, Pipeline, Stage};
 
-/// The list of this PC (another one: `CLANCY_NATIVE_TEST_LIST=<file>`).
+/// The list of this PC (another one: `VODKA_NATIVE_TEST_LIST=<file>`).
 #[cfg(test)]
 pub(crate) fn real() -> std::path::PathBuf {
-    std::env::var_os("CLANCY_NATIVE_TEST_LIST").map_or_else(|| r"WORK\cache-native\pipelines\created-pipelines.bin".into(), Into::into)
+    std::env::var_os("VODKA_NATIVE_TEST_LIST").map_or_else(|| r"WORK\cache-native\pipelines\created-pipelines.bin".into(), Into::into)
 }
 
 pub(super) const TAG: &[u8; 8] = b"VICPSOS1";
@@ -361,12 +361,12 @@ fn a_listed_pipeline_is_read_as_the_engine_described_it() {
     assert!(pipeline(&record).err().unwrap().contains("type 77"));
 }
 
-/// Whether two lists come to the same pipelines for the renderer, by the names under which it keeps what the driver made of them: `CLANCY_NATIVE_TEST_LISTS=<all>;<some>`,
+/// Whether two lists come to the same pipelines for the renderer, by the names under which it keeps what the driver made of them: `VODKA_NATIVE_TEST_LISTS=<all>;<some>`,
 /// where the first has to have every pipeline of the second.
 #[test]
 #[ignore = "needs two lists"]
 fn one_list_has_all_of_another() {
-    let lists = std::env::var("CLANCY_NATIVE_TEST_LISTS").expect("CLANCY_NATIVE_TEST_LISTS");
+    let lists = std::env::var("VODKA_NATIVE_TEST_LISTS").expect("VODKA_NATIVE_TEST_LISTS");
     let (all, some) = lists.split_once(';').expect("two files");
     let names = |path: &str| pipelines(Path::new(path)).unwrap().iter().map(|p| super::ahead::name_of(p, false)).collect::<std::collections::HashSet<_>>();
     let (all, some) = (names(all), names(some));

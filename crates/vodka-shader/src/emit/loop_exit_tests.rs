@@ -1,5 +1,5 @@
-//! `CLANCY_LOOP_STUCK` (`lower.rs` `stuck_flag`): a lane stopped by the iteration limit of a
-//! folded loop (`CLANCY_LOOP_EXIT`) marks itself, and every folded loop it runs after that
+//! `VODKA_LOOP_STUCK` (`lower.rs` `stuck_flag`): a lane stopped by the iteration limit of a
+//! folded loop (`VODKA_LOOP_EXIT`) marks itself, and every folded loop it runs after that
 //! leaves at its next latch. Lowered with no GPU from a small console compute program with two
 //! nested loops.
 //!
@@ -168,7 +168,7 @@ fn lower_words(words: &[u32]) -> lower::Lowered {
     .expect("lower")
 }
 
-/// [`nested_program`] lowered with `CLANCY_LOOP_EXIT` and `CLANCY_LOOP_STUCK` as given.
+/// [`nested_program`] lowered with `VODKA_LOOP_EXIT` and `VODKA_LOOP_STUCK` as given.
 fn lowered(exit: bool, stuck: bool) -> lower::Lowered {
     lowered_words(&nested_program(), exit, stuck)
 }
@@ -185,7 +185,7 @@ fn lowered_words(words: &[u32], exit: bool, stuck: bool) -> lower::Lowered {
 /// With both switches on, the folded latch branches of loops I and O share one flag of the
 /// thread's own: each reads it to leave (`halt_folded`) and reads and writes it to set it
 /// (`mark_stuck`), so O leaves at its next latch once I's limit stopped the lane. Without
-/// `CLANCY_LOOP_STUCK`, or without `CLANCY_LOOP_EXIT`, there is no flag and the program is as
+/// `VODKA_LOOP_STUCK`, or without `VODKA_LOOP_EXIT`, there is no flag and the program is as
 /// before. Each form passes the validator where dxil.dll is.
 #[test]
 fn nested_folded_loops_share_one_stuck_flag_only_with_the_switch_on() {

@@ -13,7 +13,7 @@
 //! heavy lists leaves every allocator of the pool at its biggest size. There
 //! an allocator that has been reset [`WINE_WEAR_LIMIT`] times is dropped
 //! instead of reset, and a new one is made when needed; no more than one is
-//! dropped in a frame. Windows keeps them all. `CLANCY_ALLOCATOR_RESETS`
+//! dropped in a frame. Windows keeps them all. `VODKA_ALLOCATOR_RESETS`
 //! changes the limit (0 never drops one).
 //!
 //! So an allocator is taken by a thread for the frame (`crate::queue`'s
@@ -131,12 +131,12 @@ fn limit_for(setting: Option<&str>, under_wine: bool) -> u32 {
 fn wear_limit() -> u32 {
     static LIMIT: OnceLock<u32> = OnceLock::new();
     *LIMIT.get_or_init(|| {
-        let setting = std::env::var("CLANCY_ALLOCATOR_RESETS").ok();
+        let setting = std::env::var("VODKA_ALLOCATOR_RESETS").ok();
         let limit = limit_for(setting.as_deref(), crate::host::on_wine());
         if limit != 0 {
             tracing::info!(
                 "command allocators: dropping each one after {limit} resets (one a frame at most) so that the host \
-                 driver frees what it holds for it; CLANCY_ALLOCATOR_RESETS=0 stops this"
+                 driver frees what it holds for it; VODKA_ALLOCATOR_RESETS=0 stops this"
             );
         }
         limit
@@ -288,7 +288,7 @@ fn open_with<T>(
     with: impl FnOnce(&ID3D12CommandAllocator) -> windows::core::Result<T>,
 ) -> windows::core::Result<(Lease, T)> {
     let frame = crate::queue::presented();
-    // `CLANCY_ALLOCATOR_PER_LIST` (`crate::arc`, an Intel card under Windows by default): an
+    // `VODKA_ALLOCATOR_PER_LIST` (`crate::arc`, an Intel card under Windows by default): an
     // allocator for this list alone, as for a list of a thread that is ending, so its command
     // memory holds this list's commands only. Every other card shares as below.
     if crate::arc::allocator_per_list() {

@@ -1,4 +1,4 @@
-//! Where every thread is: `CLANCY_STACKS=<seconds>[,<seconds>...]` prints
+//! Where every thread is: `VODKA_STACKS=<seconds>[,<seconds>...]` prints
 //! each thread's unwound stack as `module+rva` that many seconds after
 //! [`dump_stacks_on_schedule`], to find what a title waits on.
 
@@ -31,10 +31,10 @@ thread_local! {
     static COPY: std::cell::RefCell<Vec<u8>> = std::cell::RefCell::new(vec![0; COPY_BYTES + COPY_SLACK]);
 }
 
-/// Reads `CLANCY_STACKS` and, if set, starts a thread that prints every
+/// Reads `VODKA_STACKS` and, if set, starts a thread that prints every
 /// thread's stack at each listed time (seconds from now).
 pub fn dump_stacks_on_schedule() {
-    let Ok(list) = std::env::var("CLANCY_STACKS") else {
+    let Ok(list) = std::env::var("VODKA_STACKS") else {
         return;
     };
     let mut times: Vec<f64> = list

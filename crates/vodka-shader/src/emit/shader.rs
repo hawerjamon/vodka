@@ -107,7 +107,7 @@ pub const SHIFT_STRUCTURE: u32 = 0x80;
 /// alone ([`super::HostShader::slot_views`]): the host then makes no view
 /// of them.
 ///
-/// With `CLANCY_TABLE_CBV`, a program of `by_hash::TABLE_CBV` on an NVIDIA host reads them
+/// With `VODKA_TABLE_CBV`, a program of `by_hash::TABLE_CBV` on an NVIDIA host reads them
 /// through the root constant buffer `b<SLOT_TABLES>` instead
 /// ([`super::HostShader::root_cbvs`]), and no list through the raw buffer: the 64 KiB of the
 /// same buffer, from a multiple of 64 KiB on, that every list of the stage lies in, each begun
@@ -206,14 +206,14 @@ pub const SLOT_FAULTS: u8 = 253;
 pub const MEMORY_PAGES: u32 = 1 << 21;
 
 /// Entries of the [`SLOT_MEMORY`] directory in this run: [`MEMORY_PAGES`], or
-/// with `CLANCY_MEMORY_40BIT=1` (off by default) one per 64 KiB of the whole
+/// with `VODKA_MEMORY_40BIT=1` (off by default) one per 64 KiB of the whole
 /// 40-bit range the title's memory may take (`vodka_hle` xmem
 /// `address_range`: up to 2^40 without an address field), 128 MiB of entries.
 /// Title buffers past 128 GiB read zeros through the directory's last entry
 /// otherwise.
 pub fn memory_pages() -> u32 {
     static N: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
-    *N.get_or_init(|| memory_pages_for(std::env::var_os("CLANCY_MEMORY_40BIT").is_some_and(|v| v == "1")))
+    *N.get_or_init(|| memory_pages_for(std::env::var_os("VODKA_MEMORY_40BIT").is_some_and(|v| v == "1")))
 }
 
 /// [`memory_pages`] with the switch `on` or off.
@@ -802,7 +802,7 @@ impl Shader {
 
 /// Whether the program being emitted reads heap indices as the first lane's, where the host
 /// does (`on`, [`super::lower::heap_first_lane`]): not in a program
-/// `CLANCY_AMD_PLAIN_HEAP_INDEX` names ([`super::by_hash::AmdFix::PlainHeapIndex`]).
+/// `VODKA_AMD_PLAIN_HEAP_INDEX` names ([`super::by_hash::AmdFix::PlainHeapIndex`]).
 fn first_lane_here(on: bool) -> bool {
     on && !super::by_hash::amd_fix(super::by_hash::AmdFix::PlainHeapIndex)
 }
@@ -1302,7 +1302,7 @@ impl Shader {
         if kind == 0 && super::defer_pixel_discards() {
             self.m.unify_pixel_discards();
         }
-        // (`CLANCY_JOIN_EDGES`: one exit block for a loop whose exits all lead
+        // (`VODKA_JOIN_EDGES`: one exit block for a loop whose exits all lead
         // to one join, as DXC writes them; before the latches are made one)
         if super::join_edges() {
             self.m.skip_empty_edges();
@@ -1452,7 +1452,7 @@ mod tests {
     use super::*;
     use crate::emit::lower::{heap_first_lane_for, with_lane_pairs};
 
-    /// Pure decision table for `CLANCY_HEAP_FIRST_LANE`: on by default on Windows
+    /// Pure decision table for `VODKA_HEAP_FIRST_LANE`: on by default on Windows
     /// AMD only, off on NVIDIA and under Wine, and explicitly overrideable.
     #[test]
     fn heap_first_lane_decision_table() {
@@ -1536,7 +1536,7 @@ mod tests {
         assert_eq!(ps_lp.flags & flags::WAVE_OPS, 0);
     }
 
-    /// A program `CLANCY_AMD_PLAIN_HEAP_INDEX` names keeps its heap indices as given where the
+    /// A program `VODKA_AMD_PLAIN_HEAP_INDEX` names keeps its heap indices as given where the
     /// host reads them as the first lane's; one it does not name, and a host that does not
     /// read them so, are as before.
     #[test]
@@ -1655,7 +1655,7 @@ mod directory_tests {
     use super::memory_pages_for;
 
     /// A title buffer past 128 GiB (`0x28_d0b2_0000`) has a directory entry
-    /// of its own with `CLANCY_MEMORY_40BIT=1`, and every address of the
+    /// of its own with `VODKA_MEMORY_40BIT=1`, and every address of the
     /// title's 40-bit range does; without it, it falls on the last entry,
     /// which is never filled.
     #[test]

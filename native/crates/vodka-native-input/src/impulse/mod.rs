@@ -13,8 +13,8 @@
 //! reads the pads ([`crate::pads`]). Bluetooth pads may not show Windows their trigger motors. What the vehicle does is read by the program
 //! around us, on the game's script thread ([`vehicle`]).
 //!
-//! `CLANCY_IMPULSE_TRIGGERS=0`: off. `CLANCY_IMPULSE_WHEELS=0`: slip guessed from the body's speed. `CLANCY_IMPULSE_GAIN` (0 to 2, 1): how strong.
-//! `CLANCY_IMPULSE_TEST=1`: the motors one after the other, over and over.
+//! `VODKA_IMPULSE_TRIGGERS=0`: off. `VODKA_IMPULSE_WHEELS=0`: slip guessed from the body's speed. `VODKA_IMPULSE_GAIN` (0 to 2, 1): how strong.
+//! `VODKA_IMPULSE_TEST=1`: the motors one after the other, over and over.
 
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{LazyLock, Mutex, PoisonError};
@@ -60,23 +60,23 @@ fn asked(name: &str) -> Option<String> {
 }
 
 pub fn enabled() -> bool {
-    static ON: LazyLock<bool> = LazyLock::new(|| asked("CLANCY_IMPULSE_TRIGGERS").is_none_or(|v| v != "0"));
+    static ON: LazyLock<bool> = LazyLock::new(|| asked("VODKA_IMPULSE_TRIGGERS").is_none_or(|v| v != "0"));
     *ON
 }
 
 fn test_mode() -> bool {
-    static ON: LazyLock<bool> = LazyLock::new(|| asked("CLANCY_IMPULSE_TEST").is_some_and(|v| v == "1"));
+    static ON: LazyLock<bool> = LazyLock::new(|| asked("VODKA_IMPULSE_TEST").is_some_and(|v| v == "1"));
     *ON
 }
 
 fn by_wheels() -> bool {
-    static ON: LazyLock<bool> = LazyLock::new(|| asked("CLANCY_IMPULSE_WHEELS").is_none_or(|v| v != "0"));
+    static ON: LazyLock<bool> = LazyLock::new(|| asked("VODKA_IMPULSE_WHEELS").is_none_or(|v| v != "0"));
     *ON
 }
 
 fn gain() -> f32 {
     static GAIN: LazyLock<f32> = LazyLock::new(|| {
-        asked("CLANCY_IMPULSE_GAIN").and_then(|v| v.parse::<f32>().ok()).filter(|g| g.is_finite()).map_or(1.0, |g| g.clamp(0.0, 2.0))
+        asked("VODKA_IMPULSE_GAIN").and_then(|v| v.parse::<f32>().ok()).filter(|g| g.is_finite()).map_or(1.0, |g| g.clamp(0.0, 2.0))
     });
     *GAIN
 }
@@ -195,7 +195,7 @@ fn find_pad() -> Option<Gamepad> {
 /// Begins to look for such a pad.
 pub(crate) fn start() {
     if !enabled() {
-        tracing::info!("impulse triggers: off (CLANCY_IMPULSE_TRIGGERS=0)");
+        tracing::info!("impulse triggers: off (VODKA_IMPULSE_TRIGGERS=0)");
         return;
     }
     if let Err(why) = std::thread::Builder::new().name("input: impulse triggers".into()).spawn(output) {
@@ -304,7 +304,7 @@ pub(crate) fn stop() {
     }
 }
 
-/// `CLANCY_IMPULSE_TEST=1`: grips low and high and triggers left and right, twelve seconds round.
+/// `VODKA_IMPULSE_TEST=1`: grips low and high and triggers left and right, twelve seconds round.
 fn test_levels(now: u64) -> (f32, f32, f32, f32) {
     match now % 12_000 {
         0..2_000 => (0.0, 0.0, 1.0, 0.0),

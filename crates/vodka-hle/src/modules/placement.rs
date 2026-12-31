@@ -9,7 +9,7 @@
 //! better ones, and a host has kinds: cores with a larger shared cache, or
 //! cores of a faster class.
 //!
-//! `CLANCY_CORES` says what is done:
+//! `VODKA_CORES` says what is done:
 //! - `fast`, the default: the threads that run the title are bound to the
 //!   host's better cores ([`better`]), with the layer's threads that do a
 //!   frame's work beside them, and the title's masks are not passed on: the
@@ -59,7 +59,7 @@
 //! - `free`: nothing is bound and no mask is passed on.
 //!
 //! The title's `SetThreadPriority` is this module's too, for how high its
-//! threads run ([`SetThreadPriority`], `CLANCY_TITLE_PRIORITY_CAP`).
+//! threads run ([`SetThreadPriority`], `VODKA_TITLE_PRIORITY_CAP`).
 #![allow(non_snake_case)]
 // Title code calls this through its import table, passing pointers the real
 // API would trust.
@@ -185,7 +185,7 @@ fn classed_cores() -> Result<Vec<(u8, u64)>, NoCores> {
 /// The processors under the largest L3 cache(s), restricted to the fastest core class.
 ///
 /// On symmetric multi-CCD CPUs the equally sized L3 domains are unioned (the
-/// cores are all alike), unless `one_domain` (`CLANCY_CORES=ccd`): then the
+/// cores are all alike), unless `one_domain` (`VODKA_CORES=ccd`): then the
 /// lowest-numbered domain is picked when it can provide all console
 /// processors; otherwise the union is kept.
 fn largest_cache_mask(caches: &[(u64, u64)], fast: u64, one_domain: bool) -> u64 {
@@ -219,7 +219,7 @@ fn largest_cache_mask(caches: &[(u64, u64)], fast: u64, one_domain: bool) -> u64
 
 /// The host's better cores, as a mask of their processors: of its cores of
 /// the fastest class, those under the largest third-level cache where cache
-/// sizes differ (or, with `CLANCY_CORES=ccd`, one sufficiently large domain
+/// sizes differ (or, with `VODKA_CORES=ccd`, one sufficiently large domain
 /// when equal-sized L3 caches span multiple CCDs); otherwise all of that class. `None` where the host
 /// does not describe its cores or has several processor groups.
 fn better() -> Option<u64> {
@@ -241,7 +241,7 @@ fn better() -> Option<u64> {
     Some(if under & fast != 0 { under & fast } else { fast })
 }
 
-/// What `CLANCY_CORES` asks for (the module's text).
+/// What `VODKA_CORES` asks for (the module's text).
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Mode {
     Fast,
@@ -255,18 +255,18 @@ enum Mode {
 fn mode() -> Mode {
     static MODE: OnceLock<Mode> = OnceLock::new();
     *MODE.get_or_init(|| {
-        let mode = parse_mode(std::env::var_os("CLANCY_CORES").as_deref());
+        let mode = parse_mode(std::env::var_os("VODKA_CORES").as_deref());
         if mode == Mode::Free {
-            tracing::info!("thread placement: CLANCY_CORES=free; nothing is bound");
+            tracing::info!("thread placement: VODKA_CORES=free; nothing is bound");
         }
         mode
     })
 }
 
-/// `CLANCY_CORES` (`fast`, `title` or `free`), as [`vodka_core::switch::word`]
+/// `VODKA_CORES` (`fast`, `title` or `free`), as [`vodka_core::switch::word`]
 /// reads it: anything else is [`Mode::Fast`].
 fn parse_mode(value: Option<&std::ffi::OsStr>) -> Mode {
-    match vodka_core::switch::word_in("CLANCY_CORES", value, &["fast", "ccd", "title", "free"]) {
+    match vodka_core::switch::word_in("VODKA_CORES", value, &["fast", "ccd", "title", "free"]) {
         Some("ccd") => Mode::Ccd,
         Some("title") => Mode::Title,
         Some("free") => Mode::Free,
@@ -574,7 +574,7 @@ const ABOVE_NORMAL: i32 = 1;
 const TIME_CRITICAL: i32 = 15;
 
 /// A title image's priority for a thread, held at above normal at most
-/// ([`capped`]) unless `CLANCY_TITLE_PRIORITY_CAP=0`. The title lifts some of
+/// ([`capped`]) unless `VODKA_TITLE_PRIORITY_CAP=0`. The title lifts some of
 /// its threads to highest; on the console each has cores set apart for it,
 /// but on a PC of few cores they take the processor from the threads the
 /// title waits on in a frame, and the frame waits on threads that cannot run
@@ -604,24 +604,24 @@ fn capped(priority: i32) -> i32 {
     if priority > ABOVE_NORMAL && priority < TIME_CRITICAL { ABOVE_NORMAL } else { priority }
 }
 
-/// `CLANCY_TITLE_PRIORITY_CAP`, read at the title's first call: as asked,
+/// `VODKA_TITLE_PRIORITY_CAP`, read at the title's first call: as asked,
 /// or on a small or a hybrid processor (`vodka_core::processors`).
 fn priority_cap() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let asked = parse_priority_cap(std::env::var_os("CLANCY_TITLE_PRIORITY_CAP").as_deref());
+        let asked = parse_priority_cap(std::env::var_os("VODKA_TITLE_PRIORITY_CAP").as_deref());
         let on = priority_cap_on(asked, vodka_core::processors::small() || vodka_core::processors::hybrid());
         // The title's top worker level, which a lock's holder is raised to
-        // with `CLANCY_LOCK_BOOST`: above normal under the cap, else highest.
+        // with `VODKA_LOCK_BOOST`: above normal under the cap, else highest.
         vodka_core::lockboost::set_level(if on { ABOVE_NORMAL } else { 2 });
         if on {
             tracing::info!(
                 "thread priority: the title's threads run at above normal at most (time critical kept, for its \
-                 audio); CLANCY_TITLE_PRIORITY_CAP=0 passes its priorities on as asked"
+                 audio); VODKA_TITLE_PRIORITY_CAP=0 passes its priorities on as asked"
             );
         } else {
             tracing::info!(
-                "thread priority: the title's threads run as it asks (asked with CLANCY_TITLE_PRIORITY_CAP=0, or a large \
+                "thread priority: the title's threads run as it asks (asked with VODKA_TITLE_PRIORITY_CAP=0, or a large \
                  processor of one kind of core; =all holds them at above normal there too)"
             );
         }
@@ -641,16 +641,16 @@ fn priority_cap_on(asked: Option<bool>, small_or_hybrid: bool) -> bool {
 fn parse_priority_cap(value: Option<&std::ffi::OsStr>) -> Option<bool> {
     let off = ["0", "off", "false", "no"];
     let words = ["0", "off", "false", "no", "1", "on", "true", "yes", "all"];
-    vodka_core::switch::word_in("CLANCY_TITLE_PRIORITY_CAP", value, &words).map(|w| !off.contains(&w))
+    vodka_core::switch::word_in("VODKA_TITLE_PRIORITY_CAP", value, &words).map(|w| !off.contains(&w))
 }
 
-/// `CLANCY_PRIORITY_BOOST=1` (read once, off by default): the title's calls that turn Windows' wake
+/// `VODKA_PRIORITY_BOOST=1` (read once, off by default): the title's calls that turn Windows' wake
 /// boost off are answered and not passed on. It turns the boost off for its whole process at its
 /// start, the layer's threads with it: a thread woken from a wait then waits for its turn at its base
 /// priority. A call that asks the boost on is always passed on.
 fn boost_answered(disable: i32) -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    disable != 0 && *ON.get_or_init(|| vodka_core::switch::on("CLANCY_PRIORITY_BOOST"))
+    disable != 0 && *ON.get_or_init(|| vodka_core::switch::on("VODKA_PRIORITY_BOOST"))
 }
 
 /// The title's `SetProcessPriorityBoost` ([`boost_answered`]).

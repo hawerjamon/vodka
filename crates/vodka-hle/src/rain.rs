@@ -1,5 +1,5 @@
 //! The title's rain that never falls, build 1.0.2.1 only: the settings'
-//! `rain_fix` row (`CLANCY_RAIN_FIX`).
+//! `rain_fix` row (`VODKA_RAIN_FIX`).
 //!
 //! The title's weather types are records of 0x38 bytes (loaded by
 //! +0x236f3f0): the name's hash, eight timecycle modifiers (the first the
@@ -42,7 +42,7 @@ use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicUsize, Ordering::
 
 use crate::weather::{self, Use, copy, mission};
 
-/// Whether the fix is on where the settings file and `CLANCY_RAIN_FIX` say
+/// Whether the fix is on where the settings file and `VODKA_RAIN_FIX` say
 /// nothing.
 pub const DEFAULT_ON: bool = true;
 
@@ -134,7 +134,7 @@ pub(crate) static PLACED: AtomicU8 = AtomicU8::new(weather::PLACED_NOT_ASKED);
 static CHANGED: AtomicBool = AtomicBool::new(false);
 static STATE: Mutex<State> = Mutex::new(State::new());
 
-/// The option's value (`crate::settings`: the file, or `CLANCY_RAIN_FIX`,
+/// The option's value (`crate::settings`: the file, or `VODKA_RAIN_FIX`,
 /// which wins); `None` is its default. Taken at the title's next weather
 /// update: off, what was changed goes back then.
 pub fn set(on: Option<bool>) {
@@ -717,7 +717,7 @@ pub(crate) unsafe fn updated(base: usize) {
     }
 }
 
-/// `CLANCY_WEATHER_TEST=<kind or type>`: a wet weather held for a test, so
+/// `VODKA_WEATHER_TEST=<kind or type>`: a wet weather held for a test, so
 /// that rain can be looked at without waiting for the title's schedule. A
 /// kind's word (`rain`, `heavyrain`, `shower`, `drizzle`, `thunder`,
 /// `thunderstorm`) takes the first of the cycles' types of that kind whose
@@ -742,7 +742,7 @@ pub(crate) mod held {
     fn asked() -> Option<&'static str> {
         ASKED
             .get_or_init(|| {
-                let word = std::env::var("CLANCY_WEATHER_TEST").ok()?.trim().to_ascii_lowercase();
+                let word = std::env::var("VODKA_WEATHER_TEST").ok()?.trim().to_ascii_lowercase();
                 (!matches!(word.as_str(), "" | "0" | "off")).then_some(word)
             })
             .as_deref()
@@ -795,12 +795,12 @@ pub(crate) mod held {
             None => {
                 let Some(index) = pick(&tables, word) else {
                     state.refused = true;
-                    tracing::warn!("weather test: no weather type for CLANCY_WEATHER_TEST={word}, nothing held");
+                    tracing::warn!("weather test: no weather type for VODKA_WEATHER_TEST={word}, nothing held");
                     return;
                 };
                 tracing::warn!(
                     index,
-                    "weather test: CLANCY_WEATHER_TEST={word} holds this weather type outside missions (for tests, not for playing)"
+                    "weather test: VODKA_WEATHER_TEST={word} holds this weather type outside missions (for tests, not for playing)"
                 );
                 state.index = Some(index as i32);
                 index as i32

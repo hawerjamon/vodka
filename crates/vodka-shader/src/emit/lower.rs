@@ -36,15 +36,15 @@ mod perm;
 /// RDNA2 IEEE `f32` divide chain recognizer (`v_div_scale`..`v_div_fixup` -> `fdiv`).
 #[path = "lower/div_f32.rs"]
 mod div_f32;
-/// SM 6.6 native bit/minmax/mul_hi intrinsics (`CLANCY_NATIVE_BIT_OPS`).
+/// SM 6.6 native bit/minmax/mul_hi intrinsics (`VODKA_NATIVE_BIT_OPS`).
 #[path = "lower/bit_native.rs"]
 mod bit_native;
-/// SM 6.6 native `half` lowering (`CLANCY_NATIVE_F16`).
+/// SM 6.6 native `half` lowering (`VODKA_NATIVE_F16`).
 #[path = "lower/f16_native.rs"]
 mod f16_native;
 pub(super) use f16_native::{HalfOp, checked_half_op};
 use f16_native::half_op_native;
-/// Coalescing consecutive one-half LDS accesses (`CLANCY_LDS_BATCH`).
+/// Coalescing consecutive one-half LDS accesses (`VODKA_LDS_BATCH`).
 #[path = "lower/lds_batch.rs"]
 pub(crate) mod lds_batch;
 /// `v_dot4_i32_i8` and `v_dot4c_i32_i8` lowering, a child module likewise.
@@ -197,7 +197,7 @@ const TWO_PI: f32 = std::f32::consts::TAU;
 /// `s_sendmsg` id of a mesh or NGG stage's output allocation request.
 const GS_ALLOC_REQ: u16 = 9;
 
-/// `CLANCY_MESH_COUNTS=exact` (off by default; ported from Darner's `DARNER_MESH_COUNTS`): a mesh
+/// `VODKA_MESH_COUNTS=exact` (off by default; ported from Darner's `DARNER_MESH_COUNTS`): a mesh
 /// program whose thread 0 requests the group's outputs (`s_sendmsg` GS_ALLOC_REQ) ahead of a
 /// barrier every thread passes once declares the counts it requested there
 /// ([`Lower::mesh_counts_now`]), not the declared maxima at its start, and culls primitives up
@@ -212,7 +212,7 @@ const GS_ALLOC_REQ: u16 = 9;
 fn mesh_counts_exact() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        std::env::var("CLANCY_MESH_COUNTS").is_ok_and(|v| v.trim().eq_ignore_ascii_case("exact"))
+        std::env::var("VODKA_MESH_COUNTS").is_ok_and(|v| v.trim().eq_ignore_ascii_case("exact"))
     })
 }
 
@@ -732,7 +732,7 @@ struct Lower<'a> {
     flat: Option<V>,
     /// Mesh: IR blocks whose `s_barrier` is left out.
     no_barrier: HashSet<usize>,
-    /// Mesh with `CLANCY_MESH_COUNTS=exact` ([`mesh_counts_exact`]): the IR block whose first
+    /// Mesh with `VODKA_MESH_COUNTS=exact` ([`mesh_counts_exact`]): the IR block whose first
     /// `s_barrier` is followed by the output counts, and the shared-memory dword the request
     /// is kept in (the next one: whether the request's own path exported a primitive).
     mesh_counts: Option<(usize, u32)>,
@@ -795,9 +795,9 @@ struct Lower<'a> {
     clane: Option<V>,
     /// The first exchange dword of this thread's console wave ([`Self::exchange_pair`]).
     pair: Option<V>,
-    /// Second bank of exchange dwords when double-buffering (`CLANCY_SHADER_LOWER_OPT`).
+    /// Second bank of exchange dwords when double-buffering (`VODKA_SHADER_LOWER_OPT`).
     pair_alt: Option<V>,
-    /// Double-buffered Wave64 exchange enabled (`CLANCY_SHADER_LOWER_OPT`).
+    /// Double-buffered Wave64 exchange enabled (`VODKA_SHADER_LOWER_OPT`).
     exchange_banks: bool,
     /// Stride (in dwords) between bank 0 and bank 1 of Wave64 exchange (`2 * waves`).
     exchange_bank_stride: u32,
@@ -805,7 +805,7 @@ struct Lower<'a> {
     exchange_next: u8,
     /// Whether the last double-buffered exchange has not yet been followed by a group sync.
     exchange_dirty: bool,
-    /// Matched RDNA2 `f32` divide chains (`CLANCY_HOST_FLOAT` bit 3 = `8`).
+    /// Matched RDNA2 `f32` divide chains (`VODKA_HOST_FLOAT` bit 3 = `8`).
     div_plan: div_f32::DivPlan,
     /// A console wave64 program in host waves of 32: the LDS dword counting the console threads
     /// handed to host waves (`wave_base`), and the base made in the entry block.
@@ -870,11 +870,11 @@ struct Lower<'a> {
     /// is served, at most once a value. [`Self::iteration_limit`] gives these the compute limit
     /// in every stage.
     wave_loops: HashSet<usize>,
-    /// `CLANCY_LOOP_EXIT` ([`super::loop_exit`]): latches (IR blocks that only jump back to a
+    /// `VODKA_LOOP_EXIT` ([`super::loop_exit`]): latches (IR blocks that only jump back to a
     /// counted header) whose one predecessor counted the iteration and folded the limit into
     /// its own exit branch ([`Self::folded_latch`]), with the count they carry back.
     latch_next: HashMap<usize, V>,
-    /// `CLANCY_LOOP_STUCK` ([`super::loop_stuck`]): the thread's own variable (i32, 0 at the
+    /// `VODKA_LOOP_STUCK` ([`super::loop_stuck`]): the thread's own variable (i32, 0 at the
     /// start) that says a folded loop ([`Self::folded_latch`]) stopped the lane at its iteration
     /// limit. From then on every folded loop leaves at its next latch, so the work after a limit
     /// stays bounded: a stuck inner loop no longer starts over, to its limit again, on each pass
@@ -1709,7 +1709,7 @@ fn need(block: usize) {
 /// wave-uniform data in VGPRs and fetches it with `v_readfirstlane`.
 /// shortcut: a value joined by a phi counts only where every predecessor is a block all lanes
 /// run (no lane branch can have split the arriving lanes); loop-carried values never do.
-/// `CLANCY_UNIFORM_LOADS` (on by default on NVIDIA hosts only, `=0` disables): [`lane_uniform`] also takes what an
+/// `VODKA_UNIFORM_LOADS` (on by default on NVIDIA hosts only, `=0` disables): [`lane_uniform`] also takes what an
 /// unaliased buffer load reads from a wave-uniform address, so a `v_readfirstlane` of it needs
 /// no exchange of the two host waves.
 pub(crate) fn uniform_loads_on() -> bool {
@@ -1718,7 +1718,7 @@ pub(crate) fn uniform_loads_on() -> bool {
         return on;
     }
     static ASKED: super::NvidiaSwitch = std::sync::OnceLock::new();
-    super::nvidia_switch(&ASKED, "CLANCY_UNIFORM_LOADS")
+    super::nvidia_switch(&ASKED, "VODKA_UNIFORM_LOADS")
 }
 
 #[cfg(test)]
@@ -2876,7 +2876,7 @@ thread_local! {
 
 /// Whether the legacy multiply (`0 x anything = 0`, [`Lower::legacy_mul`]) asks whether either of
 /// two factors the program computes is zero with one compare, `min(|a|, |b|) == 0`, in place of
-/// `a == 0 || b == 0`: only on an AMD host and where `CLANCY_AMD_LEGACY_MUL_MIN` asks for it. Off
+/// `a == 0 || b == 0`: only on an AMD host and where `VODKA_AMD_LEGACY_MUL_MIN` asks for it. Off
 /// by default in 2.0: a directional shadow regression (shadows move with the camera) is under
 /// investigation; `=1` turns it on.
 ///
@@ -2903,7 +2903,7 @@ pub(super) fn legacy_mul_one_compare() -> bool {
         return on;
     }
     static ASKED: super::NvidiaSwitch = std::sync::OnceLock::new();
-    host_is_amd() && super::switch_asked(&ASKED, "CLANCY_AMD_LEGACY_MUL_MIN") == Some(true)
+    host_is_amd() && super::switch_asked(&ASKED, "VODKA_AMD_LEGACY_MUL_MIN") == Some(true)
 }
 
 /// Whether [`set_host_amd`] said the host GPU is AMD.
@@ -2915,15 +2915,15 @@ pub(super) fn host_is_amd() -> bool {
     HOST_IS_AMD.load(std::sync::atomic::Ordering::Relaxed)
 }
 
-/// `CLANCY_COHERENT_VIEWS` (#1119): `1` on, `0` off; unset, off. On (it
+/// `VODKA_COHERENT_VIEWS` (#1119): `1` on, `0` off; unset, off. On (it
 /// was the default for AMD hosts upstream: a WGP's two CUs have separate
 /// vector caches) it fixes NPC mouths tearing on RDNA, but AMD's shader
 /// compiler then takes minutes on each compute pipeline it marks: on an
 /// RX 7800 XT the first start after a translation change made some 1,500 of
 /// 94,000 pipelines in 10 minutes with it, the whole set in about 5 without.
 /// The variable is read once.
-/// `CLANCY_CLAMP_HDR`: on by default on NVIDIA hosts ([`host_nvidia`]), off on other GPUs;
-/// `CLANCY_CLAMP_HDR=1|on|true` or `0|off|false` overrides (read once; any other value keeps
+/// `VODKA_CLAMP_HDR`: on by default on NVIDIA hosts ([`host_nvidia`]), off on other GPUs;
+/// `VODKA_CLAMP_HDR=1|on|true` or `0|off|false` overrides (read once; any other value keeps
 /// the host default). On pixel colour exports and `d16` float `image_store`s, replaces `NaN`
 /// with `0.0` and clamps to `[-60000.0, 60000.0]` so `R11G11B10_FLOAT` never overflows; on
 /// uncompressed float `image_store`s, scrubs arithmetic `NaN` to `0.0` and clamps `±Inf` to
@@ -2934,11 +2934,11 @@ pub fn clamp_hdr_enabled() -> bool {
         return on;
     }
     static ASKED: std::sync::OnceLock<Option<bool>> = std::sync::OnceLock::new();
-    let asked = *ASKED.get_or_init(|| clamp_hdr_asked(std::env::var("CLANCY_CLAMP_HDR").ok().as_deref()));
+    let asked = *ASKED.get_or_init(|| clamp_hdr_asked(std::env::var("VODKA_CLAMP_HDR").ok().as_deref()));
     asked.unwrap_or_else(host_nvidia)
 }
 
-/// `CLANCY_CLAMP_HDR` as an override: `None` (the host's default) unset or unread.
+/// `VODKA_CLAMP_HDR` as an override: `None` (the host's default) unset or unread.
 fn clamp_hdr_asked(value: Option<&str>) -> Option<bool> {
     let value = value?.trim();
     if ["1", "on", "true"].iter().any(|v| value.eq_ignore_ascii_case(v)) {
@@ -2958,14 +2958,14 @@ thread_local! {
 
 pub fn coherent_views_enabled() -> bool {
     static ASKED: std::sync::OnceLock<Option<bool>> = std::sync::OnceLock::new();
-    let asked = *ASKED.get_or_init(|| match std::env::var("CLANCY_COHERENT_VIEWS").as_deref().map(str::trim) {
+    let asked = *ASKED.get_or_init(|| match std::env::var("VODKA_COHERENT_VIEWS").as_deref().map(str::trim) {
         Ok("0") => Some(false),
         Ok("1") => Some(true),
         _ => None,
     });
     asked.unwrap_or(false)
 }
-/// `CLANCY_AMD_HELPER_NARROW`: on an AMD host ([`host_is_amd`]), a pixel program's helper lanes
+/// `VODKA_AMD_HELPER_NARROW`: on an AMD host ([`host_is_amd`]), a pixel program's helper lanes
 /// take a wave reduction over their own value (`Lower::helper_reads_own`) only where it steers a
 /// minimum waterfall (`Lower::waterfall_minimum`), and the wave's result everywhere else, in place
 /// of every minimum, maximum, AND and OR. A test for derivatives at edges: no reduction of the
@@ -2979,7 +2979,7 @@ fn amd_helper_narrow() -> bool {
         return on;
     }
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| switch_on(std::env::var_os("CLANCY_AMD_HELPER_NARROW").as_deref()))
+    *ON.get_or_init(|| switch_on(std::env::var_os("VODKA_AMD_HELPER_NARROW").as_deref()))
 }
 
 #[cfg(test)]
@@ -2999,7 +2999,7 @@ fn switch_on(value: Option<&std::ffi::OsStr>) -> bool {
     ["1", "on", "true", "yes"].iter().any(|w| text.eq_ignore_ascii_case(w))
 }
 
-/// `CLANCY_AMD_PLAIN_BRANCHES`: on an AMD host ([`host_is_amd`]), a branch on the negation of
+/// `VODKA_AMD_PLAIN_BRANCHES`: on an AMD host ([`host_is_amd`]), a branch on the negation of
 /// a condition is written as a branch on the condition with its targets exchanged
 /// (the clean-up passes of `bitcode::opt`): AMD's compiler was seen to get the negated form
 /// wrong (a scene without direct sunlight on an RX 7800 XT). On by default on AMD; `0`, `off`, `false` or
@@ -3011,7 +3011,7 @@ pub fn amd_plain_branches() -> bool {
         return on;
     }
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| plain_branches_on(std::env::var_os("CLANCY_AMD_PLAIN_BRANCHES").as_deref()))
+    *ON.get_or_init(|| plain_branches_on(std::env::var_os("VODKA_AMD_PLAIN_BRANCHES").as_deref()))
 }
 
 #[cfg(test)]
@@ -3044,21 +3044,21 @@ fn plain_branches_are_on_unless_turned_off() {
 }
 
 /// Whether a lane-skipped compute program is widened on an AMD host too
-/// (`CLANCY_AMD_WIDEN=1`; off by default: AMD's compiler crashed on the
+/// (`VODKA_AMD_WIDEN=1`; off by default: AMD's compiler crashed on the
 /// widened form on an RX 9070 XT, compute c1eee35dbc50a9ef, the AMD fork's
 /// issue 348). Read once; part of the translation cache key.
 pub fn amd_widen() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| matches!(std::env::var("CLANCY_AMD_WIDEN").ok().as_deref().map(str::trim), Some("1")))
+    *ON.get_or_init(|| matches!(std::env::var("VODKA_AMD_WIDEN").ok().as_deref().map(str::trim), Some("1")))
 }
 
 
 /// Whether BVH builder (`is_spilled`) atomic instructions emit a UAV device
 /// memory fence (`dx.op.barrier(2)`): on by default on AMD GPUs (port of
 /// VIctory-Belobug-AMD `72e748ea` / Darner `builder_fences`), off by default
-/// on NVIDIA, and overrideable via `CLANCY_BVH_FENCES=0|1`.
+/// on NVIDIA, and overrideable via `VODKA_BVH_FENCES=0|1`.
 pub fn bvh_fences_enabled() -> bool {
-    match std::env::var("CLANCY_BVH_FENCES").ok().as_deref().map(str::trim) {
+    match std::env::var("VODKA_BVH_FENCES").ok().as_deref().map(str::trim) {
         Some("1") => true,
         Some("0") => false,
         _ => HOST_IS_AMD.load(std::sync::atomic::Ordering::Relaxed),
@@ -3084,7 +3084,7 @@ pub(super) fn host_rdna2() -> bool {
 /// (`WaveReadLaneFirst`) before its handle is made ([`super::shader::Shader::heap_handle`]):
 /// on by default on AMD hosts (RDNA 2 needs it; RX 7000/9000 cards lost the device the same
 /// way in a few programs, and one got past it with it on), else off;
-/// `CLANCY_HEAP_FIRST_LANE=0|1` overrides.
+/// `VODKA_HEAP_FIRST_LANE=0|1` overrides.
 ///
 /// Why: AMD's Windows driver for RDNA 2 (amdxc64, GFX10.3) makes a wrong address from
 /// `createHandleFromHeap` with an index loaded per lane inside a pixel program's divergent
@@ -3098,7 +3098,7 @@ pub fn heap_first_lane() -> bool {
     // Read once: this runs for every heap handle of every program, and each read of the
     // environment takes the process's lock on it (12 translation workers queued on it).
     static ASKED: std::sync::OnceLock<Option<bool>> = std::sync::OnceLock::new();
-    let asked = ASKED.get_or_init(|| match std::env::var("CLANCY_HEAP_FIRST_LANE").ok().as_deref().map(str::trim) {
+    let asked = ASKED.get_or_init(|| match std::env::var("VODKA_HEAP_FIRST_LANE").ok().as_deref().map(str::trim) {
         Some("1") => Some(true),
         Some("0") => Some(false),
         _ => None,
@@ -3109,13 +3109,13 @@ pub fn heap_first_lane() -> bool {
 
 /// Whether a pixel program's live-quad test (`quad_live`: helper lanes and quad reads ahead of a
 /// discard) is made: off by default on [`set_host_rdna2`] hosts, on elsewhere;
-/// `CLANCY_QUAD_LIVE=0|1` overrides. Off, the quad counts as live (as where the test cannot be
+/// `VODKA_QUAD_LIVE=0|1` overrides. Off, the quad counts as live (as where the test cannot be
 /// made). Why: on AMD RDNA 2 under Windows, `createHandleFromHeap` inside the divergent code that
 /// test makes faulted even with a non-uniform index (a tester's measurements on an RX 6750 XT),
 /// and with heap indices read as one value ([`heap_first_lane`]) an RX 6800 XT still lost the
 /// device some seconds into the world.
 pub fn quad_live_on() -> bool {
-    match std::env::var("CLANCY_QUAD_LIVE").ok().as_deref().map(str::trim) {
+    match std::env::var("VODKA_QUAD_LIVE").ok().as_deref().map(str::trim) {
         Some("1") => true,
         Some("0") => false,
         // (on everywhere again: off on RDNA 2 left characters drawn as their hair alone)
@@ -3138,7 +3138,7 @@ pub fn quad_live_on() -> bool {
 /// On by default on [`set_host_rdna2`] AMD hosts with that one program. 3e7c51f5a390d0f0
 /// (indirect light, running at the crash in #19) is not in the default: one RX 6800 XT run with
 /// it marked (wizard369op/wizardslop issue #1) is all there is, so testers opt in.
-/// `CLANCY_HEAP_NONUNIFORM`: unset, empty or `default` the host's default; `on`/`1` the default
+/// `VODKA_HEAP_NONUNIFORM`: unset, empty or `default` the host's default; `on`/`1` the default
 /// list on any host; `off`/`0`/`none` none; or hashes of 16 hex digits (`0x` allowed) separated
 /// by commas, which replace the list (`default` among them adds the default list). A value with
 /// none of these keeps the default. Marking every index of non-pixel programs made amdxc64 crash
@@ -3277,10 +3277,10 @@ pub(super) fn heap_nonuniform_here() -> bool {
 /// [`heap_nonuniform_programs`]'s default list on RDNA 2 hosts.
 const HEAP_NONUNIFORM_RDNA2: &[u64] = &[0x3e28_ebd6_128b_d351];
 
-/// `CLANCY_HEAP_NONUNIFORM` as the process started with it (read once: every heap handle asks).
+/// `VODKA_HEAP_NONUNIFORM` as the process started with it (read once: every heap handle asks).
 fn heap_nonuniform_asked() -> &'static str {
     static ASKED: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-    ASKED.get_or_init(|| std::env::var("CLANCY_HEAP_NONUNIFORM").unwrap_or_default())
+    ASKED.get_or_init(|| std::env::var("VODKA_HEAP_NONUNIFORM").unwrap_or_default())
 }
 
 
@@ -3290,7 +3290,7 @@ pub fn heap_first_lane_enabled() -> bool {
 }
 
 /// What [`heap_first_lane`] gives for a host (`is_amd`, `on_wine`) and a value of
-/// `CLANCY_HEAP_FIRST_LANE` (`override_val`): `1` on, `0` off, else an AMD host not under Wine.
+/// `VODKA_HEAP_FIRST_LANE` (`override_val`): `1` on, `0` off, else an AMD host not under Wine.
 pub(super) fn heap_first_lane_for(is_amd: bool, on_wine: bool, override_val: Option<&str>) -> bool {
     match override_val.map(str::trim) {
         Some("1") => true,
@@ -3326,7 +3326,7 @@ pub(crate) fn resolve_host_float_bits(raw_bits: u32, is_nvidia: bool) -> u32 {
 /// - bit 1 (2): exact constant-normal `legacy_mul`
 /// - bit 2 (4): native `med3` clamp
 /// - bit 3 (8): IEEE `f32` divide collapse (`div_f32.rs`, ~95 DXIL ops -> 1 `fdiv`)
-/// Defaults to `0b1111` (15) on NVIDIA; set `CLANCY_HOST_FLOAT=0` (or a bitmask `1..15`) to override.
+/// Defaults to `0b1111` (15) on NVIDIA; set `VODKA_HOST_FLOAT=0` (or a bitmask `1..15`) to override.
 pub fn host_float_bits() -> u32 {
     #[cfg(test)]
     if let Some(bits) = TEST_HOST_FLOAT_BITS.get() {
@@ -3334,7 +3334,7 @@ pub fn host_float_bits() -> u32 {
     }
     static ASKED: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
     let bits = *ASKED.get_or_init(|| {
-        std::env::var("CLANCY_HOST_FLOAT").ok().and_then(|v| {
+        std::env::var("VODKA_HOST_FLOAT").ok().and_then(|v| {
             let s = v.trim();
             if s == "0" || s.eq_ignore_ascii_case("off") {
                 Some(0)
@@ -3403,7 +3403,7 @@ pub fn set_ps_keep_waterfall_default(on: bool) {
 /// the handle is uniform. Each lane still samples its own entry; derivatives inside that loop are
 /// what the console's code had, which RDNA 1 runs.
 ///
-/// Default from [`set_ps_keep_waterfall_default`]; `CLANCY_PS_KEEP_WATERFALL=1|on|true` or
+/// Default from [`set_ps_keep_waterfall_default`]; `VODKA_PS_KEEP_WATERFALL=1|on|true` or
 /// `0|off|false` overrides (read once).
 pub fn ps_keep_waterfall() -> bool {
     #[cfg(test)]
@@ -3411,11 +3411,11 @@ pub fn ps_keep_waterfall() -> bool {
         return keep;
     }
     static ASKED: std::sync::OnceLock<Option<bool>> = std::sync::OnceLock::new();
-    let asked = *ASKED.get_or_init(|| ps_keep_waterfall_asked(std::env::var("CLANCY_PS_KEEP_WATERFALL").ok().as_deref()));
+    let asked = *ASKED.get_or_init(|| ps_keep_waterfall_asked(std::env::var("VODKA_PS_KEEP_WATERFALL").ok().as_deref()));
     asked.unwrap_or_else(|| PS_KEEP_WATERFALL_DEFAULT.load(std::sync::atomic::Ordering::Relaxed))
 }
 
-/// `CLANCY_PS_KEEP_WATERFALL` as an override: `None` (the host's default) unset or unread.
+/// `VODKA_PS_KEEP_WATERFALL` as an override: `None` (the host's default) unset or unread.
 fn ps_keep_waterfall_asked(value: Option<&str>) -> Option<bool> {
     let value = value?.trim();
     if ["1", "on", "true"].iter().any(|v| value.eq_ignore_ascii_case(v)) {
@@ -3567,7 +3567,7 @@ thread_local! {
 /// what they sample past the kill has its derivatives; the lanes of a quad without a live lane
 /// run on where the console's are out of EXEC, as at a kill inside a per-lane branch (their
 /// stores and atomics stay behind the console's own live-mask guards).
-/// (`CLANCY_AMD_KILLS_GO_ON`, [`super::by_hash::AmdFix::KillsGoOn`].)
+/// (`VODKA_AMD_KILLS_GO_ON`, [`super::by_hash::AmdFix::KillsGoOn`].)
 pub(super) fn with_kills_going_on<R>(f: impl FnOnce() -> R) -> R {
     crate::setting::with(&KILLS_GO_ON, true, f)
 }
@@ -3587,7 +3587,7 @@ pub(super) fn with_quad_mask<R>(f: impl FnOnce() -> R) -> R {
 /// ([`super::shader::Shader::pair_lanes`]): a host wave of 32 then is a whole console wave.
 /// For the program as the console runs it (every branch on a lane mask taken by the wave,
 /// [`crate::structure::structure_wide`]); other programs are refused by the rewrite.
-/// `CLANCY_LOOP_STUCK` ([`super::loop_stuck`]) for this lowering: not in the lane-pairs form
+/// `VODKA_LOOP_STUCK` ([`super::loop_stuck`]) for this lowering: not in the lane-pairs form
 /// ([`with_lane_pairs`]), whose two console lanes a host thread would share the flag; that form
 /// is chosen for a program whose group meets in a loop each lane leaves on its own, which keeps
 /// its form of before.
@@ -3933,7 +3933,7 @@ impl<'a> Lower<'a> {
         // The console runs a group on one CU (shared vector cache); an AMD RDNA host runs it
         // on a WGP (two CUs with separate caches), where a read after the barrier can observe
         // stale bytes rewritten by the other CU (tearing NPC mouths in `0aa7934094794dbf`,
-        // #1119). On for AMD hosts; `CLANCY_COHERENT_VIEWS=0`/`1` forces it. (Ported from
+        // #1119). On for AMD hosts; `VODKA_COHERENT_VIEWS=0`/`1` forces it. (Ported from
         // blueoutpost/CNF-VODKA-linux-amd.)
         if matches!(x.native.stage, HwStage::Cs)
             && writes_uavs
@@ -4212,7 +4212,7 @@ impl<'a> Lower<'a> {
                     alloc_region.insert(b);
                 }
             }
-            // `CLANCY_MESH_COUNTS=exact`: the first block after the request that every thread
+            // `VODKA_MESH_COUNTS=exact`: the first block after the request that every thread
             // passes once, with a barrier ahead of every export the request does not dominate.
             if mesh_counts_exact()
                 && let [a] = alloc[..]
@@ -4877,7 +4877,7 @@ impl<'a> Lower<'a> {
         if prefix.is_some() || !idempotent || !self.s.pixel {
             return Ok(r);
         }
-        // `CLANCY_AMD_HELPER_NARROW=1` (AMD hosts, a test): only where the result steers a
+        // `VODKA_AMD_HELPER_NARROW=1` (AMD hosts, a test): only where the result steers a
         // minimum waterfall and nothing else ([`Self::waterfall_minimum`]); a result read as data
         // keeps the wave's in every lane of the quad, as on the console, where the helper lanes
         // take part in the reduction (their own value makes a derivative the console has not).
@@ -7016,7 +7016,7 @@ impl<'a> Lower<'a> {
         (is_arith_nan, is_inf, flt_max)
     }
 
-    /// `CLANCY_CLAMP_HDR` (on by default on NVIDIA hosts, off elsewhere):
+    /// `VODKA_CLAMP_HDR` (on by default on NVIDIA hosts, off elsewhere):
     /// - When `clamp_fp16` is true (pixel colour exports and `d16` float `image_store`s):
     ///   replaces any `NaN` with `0.0` and clamps to `[-60000.0, 60000.0]` so
     ///   `R11G11B10_FLOAT` never overflows.
@@ -7027,7 +7027,7 @@ impl<'a> Lower<'a> {
     ///   still convert `±FLT_MAX` to `Inf` on UAV write (left unclamped to FP16 so
     ///   `R32_FLOAT` UAV range is preserved).
     ///
-    /// Also in a program `CLANCY_AMD_CLAMP_HDR` names on an AMD host ([`super::by_hash::AmdFix`]).
+    /// Also in a program `VODKA_AMD_CLAMP_HDR` names on an AMD host ([`super::by_hash::AmdFix`]).
     fn sanitize_hdr_f32(&mut self, x: V, clamp_fp16: bool) -> V {
         if !clamp_hdr_enabled() && !super::by_hash::amd_fix(super::by_hash::AmdFix::ClampHdr) {
             return x;
@@ -8491,7 +8491,7 @@ impl<'a> Lower<'a> {
         Ok(())
     }
 
-    /// `CLANCY_MESH_COUNTS=exact`: the requesting thread keeps its request (m0: vertices in
+    /// `VODKA_MESH_COUNTS=exact`: the requesting thread keeps its request (m0: vertices in
     /// bits 0-11, primitives from bit 12) and, as yet, no export of its own path.
     fn mesh_request(&mut self, inst: &Inst) -> Result<(), Why> {
         let Some((_, base)) = self.mesh_counts else {
@@ -8508,7 +8508,7 @@ impl<'a> Lower<'a> {
         Ok(())
     }
 
-    /// `CLANCY_MESH_COUNTS=exact`, after the group barrier past the request: the requested
+    /// `VODKA_MESH_COUNTS=exact`, after the group barrier past the request: the requested
     /// counts (within the declared maxima), and where the request's own path exported, every
     /// primitive of them culled first (that path's culled primitive, left out there).
     fn mesh_counts_now(&mut self) {
@@ -9688,7 +9688,7 @@ impl<'a> Lower<'a> {
         {
             self.memory_fence();
         }
-        // (`CLANCY_MESH_COUNTS=exact`: the output counts follow the block's first barrier)
+        // (`VODKA_MESH_COUNTS=exact`: the output counts follow the block's first barrier)
         let counts_here = name == "s_barrier"
             && matches!(self.mesh_counts, Some((at, _)) if at == b)
             && self.x.p.blocks[b].insts.iter().position(|i| i.name() == "s_barrier") == Some(i);
@@ -17191,7 +17191,7 @@ impl<'a> Lower<'a> {
             return Err("a compressed export");
         }
         if self.alloc_region.contains(&b) {
-            // `CLANCY_MESH_COUNTS=exact`: the request's own path, ahead of the counts; its
+            // `VODKA_MESH_COUNTS=exact`: the request's own path, ahead of the counts; its
             // primitive is culled with the rest after them (`mesh_counts_now`)
             if e.target == Target::Primitive
                 && let Some((_, base)) = self.mesh_counts
@@ -17533,7 +17533,7 @@ impl<'a> Lower<'a> {
             .map_or(self.x.p.blocks[b].offset, |i| i.machine.offset);
         let term = match self.x.st.exits[b] {
             LaneExit::Jump(t) if self.latch_next.contains_key(&b) => {
-                // (`CLANCY_LOOP_EXIT`: counted and limited by the branch that led here)
+                // (`VODKA_LOOP_EXIT`: counted and limited by the branch that led here)
                 let next = self.latch_next[&b];
                 let c = self.cur;
                 self.counters.get_mut(&t).expect("header").1.push((next, c));
@@ -17639,7 +17639,7 @@ impl<'a> Lower<'a> {
                     |l: &Self, to: usize| l.counters.contains_key(&to) && l.rpo[to] <= l.rpo[b];
                 // (No `xor` of a compare: a loop exit testing one hung the
                 // AMD driver.)
-                // (`CLANCY_LOOP_EXIT`: a latch of its own behind this branch is counted here,
+                // (`VODKA_LOOP_EXIT`: a latch of its own behind this branch is counted here,
                 // and the limit leaves through the branch's other side, the loop's exit)
                 let cond = if let Some(h) = self.folded_latch(b, taken, not_taken)
                     && stuck_flag_on()
@@ -17769,7 +17769,7 @@ impl<'a> Lower<'a> {
         over
     }
 
-    /// `CLANCY_LOOP_EXIT` ([`super::loop_exit`]): the loop header `latch` jumps back to, when IR
+    /// `VODKA_LOOP_EXIT` ([`super::loop_exit`]): the loop header `latch` jumps back to, when IR
     /// block `latch` is a latch whose only predecessor is `from` (branching to it or to
     /// `other`) and `other` lies outside the loop. `from` then counts the iteration and leaves
     /// through `other` at the limit, as a branch straight back to a header does: the loop keeps
@@ -17805,7 +17805,7 @@ impl<'a> Lower<'a> {
         (!inside.contains(&other)).then_some(h)
     }
 
-    /// `CLANCY_LOOP_STUCK`: whether a folded loop ([`Self::folded_latch`]) leaves now, in the
+    /// `VODKA_LOOP_STUCK`: whether a folded loop ([`Self::folded_latch`]) leaves now, in the
     /// current block: at its own limit (`over`), or because the lane already met a limit in some
     /// folded loop ([`Self::stuck`]).
     fn halt_folded(&mut self, over: V) -> V {
@@ -17816,7 +17816,7 @@ impl<'a> Lower<'a> {
         self.s.m.bin(self.cur, Bin::Or, over, was)
     }
 
-    /// `CLANCY_LOOP_STUCK`: whether the folded loop of the back edge `latch` -> `h` keeps its own
+    /// `VODKA_LOOP_STUCK`: whether the folded loop of the back edge `latch` -> `h` keeps its own
     /// count alone, as before, with no stopped-lane flag ([`Self::stuck`]): a loop where the
     /// group meets ([`Self::loop_meets`]), which a lane, or a whole wave, leaving before the
     /// others would leave waiting at its meeting (NVIDIA's group barrier waits for every thread),
@@ -17854,7 +17854,7 @@ impl<'a> Lower<'a> {
             || self.halves.is_some() && latch_insts.iter().any(|i| !i.name().starts_with("s_branch"))
     }
 
-    /// `CLANCY_LOOP_STUCK`: the lanes where `stopped` holds have been stopped by a limit
+    /// `VODKA_LOOP_STUCK`: the lanes where `stopped` holds have been stopped by a limit
     /// ([`Self::stuck`]).
     fn mark_stuck(&mut self, stopped: V) {
         let flag = self.stuck_flag();
@@ -17974,7 +17974,7 @@ impl<'a> Lower<'a> {
     /// edge, and a contradiction (a lane that skipped an arm is not one that ran it) leaves
     /// the edge dead. A back edge forgets the branches (the loop redefines their
     /// conditions); so does a loop's exit, taken at the iteration limit too (also a forward
-    /// branch into a latch of its own that `CLANCY_LOOP_EXIT` counts, [`Self::folded_latch`]:
+    /// branch into a latch of its own that `VODKA_LOOP_EXIT` counts, [`Self::folded_latch`]:
     /// its other side, the loop's exit, takes the lanes the limit stops). A branch the
     /// whole wave takes together (`wide`), and the way out a wave with no lane left takes
     /// behind a branch a stripped form left out ([`Self::exit`]), say nothing of the lane's
@@ -18024,7 +18024,7 @@ impl<'a> Lower<'a> {
                     && self.rpo[not_taken] > self.rpo[q]
                     && !st.wide.contains(&q)
                     && !way
-                    // (`CLANCY_LOOP_EXIT`: a branch that counts its loop's latch also leaves
+                    // (`VODKA_LOOP_EXIT`: a branch that counts its loop's latch also leaves
                     // the loop at the limit, whatever its condition says)
                     && !self.latch_next.contains_key(&taken)
                     && !self.latch_next.contains_key(&not_taken)
@@ -18892,7 +18892,7 @@ mod int_image_load_tests {
     }
 
     /// How the wave minimum of `words` flows in the DXIL of a program of `stage` made for an AMD
-    /// host (`amd`) or another, with `narrow` as `CLANCY_AMD_HELPER_NARROW`.
+    /// host (`amd`) or another, with `narrow` as `VODKA_AMD_HELPER_NARROW`.
     fn minimum_flow(stage: HwStage, words: &[u32], amd: bool, narrow: bool) -> MinimumFlow {
         let was = (super::TEST_HOST_AMD.replace(Some(amd)), super::TEST_AMD_HELPER_NARROW.replace(Some(narrow)));
         let dxil = minimum_dxil(stage, words);
@@ -20168,7 +20168,7 @@ mod int_image_load_tests {
         super::TEST_CLAMP_HDR.set(Some(true));
         let on = emit_interp_f16_ps(0, false, 0);
         super::TEST_CLAMP_HDR.set(was);
-        assert!(on.len() > off.len(), "CLANCY_CLAMP_HDR should emit NaN/clamp ops: {} vs {}", on.len(), off.len());
+        assert!(on.len() > off.len(), "VODKA_CLAMP_HDR should emit NaN/clamp ops: {} vs {}", on.len(), off.len());
         assert!(!has_float(&off, 60000.0f32.to_bits()), "off path should not emit +60000 clamp");
         assert!(has_float(&on, 60000.0f32.to_bits()), "on path should emit +60000 clamp");
         assert!(has_float(&on, (-60000.0f32).to_bits()), "on path should emit -60000 clamp");

@@ -2,7 +2,7 @@
 //! DualSense's 11 bytes for each. The kinds and their values (bytes from the
 //! object's +0x10) are the PS5 handler's; the encodings are the pad's own.
 
-/// PS5-style adaptive trigger effect intensity (`CLANCY_DS_TRIGGER_STRENGTH` and
+/// PS5-style adaptive trigger effect intensity (`VODKA_DS_TRIGGER_STRENGTH` and
 /// live F10 setting): scales resistance and vibration amplitude while keeping
 /// active zones non-zero on `Weak`/`Medium` and cleanly releasing on `Off`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

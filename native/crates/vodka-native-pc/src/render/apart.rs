@@ -4,7 +4,7 @@
 //! writes some 5,000 entries and records of views a frame, and each was counted two to four times in one place. Here a thread has a line, which it
 //! shares only when there are more threads than lines; who wants to know the sum adds them up, once every some hundred frames.
 //!
-//! `CLANCY_NATIVE_RENDER_APART=0` has all threads add to one line again, to compare the two.
+//! `VODKA_NATIVE_RENDER_APART=0` has all threads add to one line again, to compare the two.
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering, Ordering::Relaxed};
 
@@ -23,7 +23,7 @@ pub(crate) struct Apart([Line; LINES]);
 #[inline]
 fn on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| super::stays_on("CLANCY_NATIVE_RENDER_APART"))
+    *ON.get_or_init(|| super::stays_on("VODKA_NATIVE_RENDER_APART"))
 }
 
 /// The line of the calling thread.

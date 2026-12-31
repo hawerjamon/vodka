@@ -111,12 +111,12 @@ fn the_field_says_where_everything_went() {
     assert!(rows.chunks(PITCH as usize).all(|row| row[..33 * 8].iter().all(|&b| b == 0)), "nothing turned");
 }
 
-/// The library turns a picture as far as it was told, and the strip that comes into view is not black. Only with `CLANCY_NATIVE_LATEWARP=1` and
-/// `CLANCY_DLSS_PATH` naming a folder that has it (the driver's part stays for the whole process, which has not been seen to
+/// The library turns a picture as far as it was told, and the strip that comes into view is not black. Only with `VODKA_NATIVE_LATEWARP=1` and
+/// `VODKA_DLSS_PATH` naming a folder that has it (the driver's part stays for the whole process, which has not been seen to
 /// end by itself after this test: the library waits for something as Windows takes it out).
 #[test]
 fn the_library_turns_a_picture() {
-    if std::env::var("CLANCY_NATIVE_LATEWARP").as_deref() != Ok("1") {
+    if std::env::var("VODKA_NATIVE_LATEWARP").as_deref() != Ok("1") {
         return;
     }
     let Some(gpu) = Gpu::get() else { return };

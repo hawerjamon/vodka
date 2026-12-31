@@ -12,7 +12,7 @@
 //!
 //! The engine forgets one thing, which nobody sees on the console because the caches are small there and what is in them reaches the memory
 //! soon enough: the record of a draw that no batch takes ([`super::hooks`], `draw_described`). We say that for it.
-//! `CLANCY_NATIVE_RENDER_CACHED_CHECK=1` looks for more of that kind, in the frame heaps at each of their turns and in all of it now and then.
+//! `VODKA_NATIVE_RENDER_CACHED_CHECK=1` looks for more of that kind, in the frame heaps at each of their turns and in all of it now and then.
 //!
 //! Exactly the bytes that were named are copied, though the console writes back whole lines of a cache: two threads that are done with
 //! neighbours in one line would else put the other's old bytes over its new ones.
@@ -74,11 +74,11 @@ impl LastingShadow {
     }
 }
 
-/// `CLANCY_CACHED_LASTING_DIFF`: `0` off (default: to compare took longer than to send, by its contributor's own measurement), `1` skip clean lines,
+/// `VODKA_CACHED_LASTING_DIFF`: `0` off (default: to compare took longer than to send, by its contributor's own measurement), `1` skip clean lines,
 /// `2` count dirty bytes while still writing all lines.
 fn lasting_diff_mode() -> u8 {
     static MODE: OnceLock<u8> = OnceLock::new();
-    *MODE.get_or_init(|| match std::env::var("CLANCY_CACHED_LASTING_DIFF").ok().as_deref().map(str::trim) {
+    *MODE.get_or_init(|| match std::env::var("VODKA_CACHED_LASTING_DIFF").ok().as_deref().map(str::trim) {
         Some("1") => 1,
         Some("2") => 2,
         _ => 0,
@@ -118,7 +118,7 @@ pub(crate) struct Cached {
     ww_primed: Mutex<Option<(usize, usize)>>,
     /// The copy is ordinary memory, and its like on the card gets what is marked here.
     marks: Option<Arc<Marks>>,
-    /// With `CLANCY_NATIVE_RENDER_CACHED_CHECK=1`.
+    /// With `VODKA_NATIVE_RENDER_CACHED_CHECK=1`.
     watch: Option<Watch>,
 }
 
@@ -148,7 +148,7 @@ pub(crate) type Unsaid = (usize, usize, usize);
 /// Whether what the engine never said is looked for.
 fn checked() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var("CLANCY_NATIVE_RENDER_CACHED_CHECK").is_ok_and(|v| v.trim() == "1"))
+    *ON.get_or_init(|| std::env::var("VODKA_NATIVE_RENDER_CACHED_CHECK").is_ok_and(|v| v.trim() == "1"))
 }
 
 impl Cached {

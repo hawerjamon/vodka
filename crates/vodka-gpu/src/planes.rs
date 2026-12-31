@@ -105,7 +105,7 @@ float4 texel(Corner c) : SV_Target {
 }
 "#;
 
-/// Live exposure offset in EV (`CLANCY_EXPOSURE`, -2.0 to +2.0, 0.0 = off), stored as f32 bits.
+/// Live exposure offset in EV (`VODKA_EXPOSURE`, -2.0 to +2.0, 0.0 = off), stored as f32 bits.
 static EXPOSURE_EV: AtomicU32 = AtomicU32::new(0);
 
 /// Sets the live exposure offset in EV (clamped to `-2.0..=2.0`, 0.0 = off).
@@ -319,7 +319,7 @@ impl Pass {
 /// client size `win` (`[win_w, win_h]`) so DWM's stretch onto 16:10 (`1920x1200`),
 /// 21:9 (`3440x1440`), or 32:9 (`5120x1440`) monitors produces unstretched square pixels
 /// with black letterbox/pillarbox bars (Issue #22). Returns `None` when the aspect ratio
-/// already matches within 1% (all 16:9 monitors) or when `CLANCY_STRETCH=1` is set.
+/// already matches within 1% (all 16:9 monitors) or when `VODKA_STRETCH=1` is set.
 pub(crate) fn aspect_viewport_for(buf: [u32; 2], win: [u32; 2]) -> Option<D3D12_VIEWPORT> {
     if buf[0] == 0 || buf[1] == 0 || win[0] == 0 || win[1] == 0 {
         return None;
@@ -349,10 +349,10 @@ pub(crate) fn aspect_viewport_for(buf: [u32; 2], win: [u32; 2]) -> Option<D3D12_
     })
 }
 
-/// `CLANCY_STRETCH=1`: every picture stretched over the window, no bars.
+/// `VODKA_STRETCH=1`: every picture stretched over the window, no bars.
 fn stretch_asked() -> bool {
     static STRETCH: OnceLock<bool> = OnceLock::new();
-    *STRETCH.get_or_init(|| std::env::var("CLANCY_STRETCH").is_ok_and(|v| v.trim() == "1"))
+    *STRETCH.get_or_init(|| std::env::var("VODKA_STRETCH").is_ok_and(|v| v.trim() == "1"))
 }
 
 /// Where a picture of size `buf` shows in a window of client size `client`, as
@@ -399,7 +399,7 @@ fn interface_area_for(client: [u32; 2], output: (u32, u32), stage: (u32, u32), s
 /// left and right (a wider viewport) or above and below (a taller one); `vp` itself when the
 /// two agree within 1%. `shown` is the aspect `vp` is seen at on the screen: the back
 /// buffer's, as [`aspect_viewport`] already undoes the window's stretch of it. A 16:9 picture
-/// on a 21:9 output made at the display's size (`CLANCY_DISPLAY_SIZE`) was stretched across it.
+/// on a 21:9 output made at the display's size (`VODKA_DISPLAY_SIZE`) was stretched across it.
 fn fit_aspect(vp: D3D12_VIEWPORT, src: [u64; 2], shown: f32) -> D3D12_VIEWPORT {
     if src[0] == 0 || src[1] == 0 || vp.Width <= 0.0 || vp.Height <= 0.0 || shown <= 0.0 {
         return vp;

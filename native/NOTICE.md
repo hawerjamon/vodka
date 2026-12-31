@@ -236,7 +236,7 @@ switches are those of today).
 - From VODKA's vi_patch, one of ZiZc3's VI-Patch effects for the PS5 build, by way of VIda, per VODKA's notes.
 
 `crates/vodka-native-game/src/settings.rs`:
-- (Hustler, 12-12: up to 240 in the menu too, for frame generation's headroom; the launch's CLANCY_FRAME_RATE already took any value. Added after the console's four, which keep their places. 116, 138, 158 and 224 are a little under what a monitor of 120, 144, 165 and 240 Hz shows: one that follows the frames (G-Sync, FreeSync) tears above its own rate.)
+- (Hustler, 12-12: up to 240 in the menu too, for frame generation's headroom; the launch's VODKA_FRAME_RATE already took any value. Added after the console's four, which keep their places. 116, 138, 158 and 224 are a little under what a monitor of 120, 144, 165 and 240 Hz shows: one that follows the frames (G-Sync, FreeSync) tears above its own rate.)
 
 `crates/vodka-native-input/src/haptics.rs`:
 - (`crates/victory-loader/src/haptics.rs`, f9b5585)

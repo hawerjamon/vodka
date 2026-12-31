@@ -166,7 +166,7 @@ fn folder() -> &'static Result<PathBuf, String> {
 
 /// `vodka.exe`, which can fetch them: it leaves word where it is ("..|..", as for `rr/made.rs`), and else is in the folder above this program's.
 pub(super) fn fetcher() -> Option<PathBuf> {
-    let said = std::env::var("CLANCY_NATIVE_RAW_BY").ok().and_then(|by| Some(PathBuf::from(by.split('|').next()?)));
+    let said = std::env::var("VODKA_NATIVE_RAW_BY").ok().and_then(|by| Some(PathBuf::from(by.split('|').next()?)));
     let above = || Some(std::env::current_exe().ok()?.parent()?.parent()?.join("vodka.exe"));
     said.filter(|exe| exe.is_file()).or_else(|| above().filter(|exe| exe.is_file()))
 }
@@ -261,7 +261,7 @@ fn load(folder: &Path, more: bool) -> Result<Api, String> {
     if more {
         match LIMIT.get_or_init(|| unlock::apply(fg.0, xell.0, unlock::ring2())) {
             Ok(unlock::Raised::Ours(ring)) => tracing::info!(
-                "frame generation: XeSS: Intel's limit of 2x on this card lifted in memory, up to {}x{} (Intel's library altered in this process only, its file untouched; CLANCY_XESS_FG_UNLOCK=0 leaves it as it is)",
+                "frame generation: XeSS: Intel's limit of 2x on this card lifted in memory, up to {}x{} (Intel's library altered in this process only, its file untouched; VODKA_XESS_FG_UNLOCK=0 leaves it as it is)",
                 unlock::MOST + 1,
                 if *ring { ", with a ring of two" } else { "" }
             ),

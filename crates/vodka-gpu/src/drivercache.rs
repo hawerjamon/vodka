@@ -1,5 +1,5 @@
 //! Taking the NVIDIA driver's shader cache files out of our working set
-//! (`CLANCY_DRIVER_CACHE_TRIM`).
+//! (`VODKA_DRIVER_CACHE_TRIM`).
 //!
 //! NVIDIA's driver maps its shader cache files (`%LOCALAPPDATA%\NVIDIA\DXCache`,
 //! the `.nvph` files and their tables of contents) into the process that
@@ -69,8 +69,8 @@ enum Why {
 impl Why {
     fn text(self) -> &'static str {
         match self {
-            Why::AskedOn => "asked (CLANCY_DRIVER_CACHE_TRIM=1)",
-            Why::AskedOff => "asked off (CLANCY_DRIVER_CACHE_TRIM=0)",
+            Why::AskedOn => "asked (VODKA_DRIVER_CACHE_TRIM=1)",
+            Why::AskedOff => "asked off (VODKA_DRIVER_CACHE_TRIM=0)",
             Why::SmallNvidiaPc => "an NVIDIA card on Windows with 24 GiB of memory or less",
             Why::NotNvidia => "not an NVIDIA card",
             Why::Wine => "under Wine",
@@ -80,7 +80,7 @@ impl Why {
     }
 }
 
-/// Whether to trim, for `CLANCY_DRIVER_CACHE_TRIM`'s value (`asked`), the
+/// Whether to trim, for `VODKA_DRIVER_CACHE_TRIM`'s value (`asked`), the
 /// card, Wine and the PC's memory in whole GiB: `1` (also `on`, `true`,
 /// `yes`) on, `0` (also `off`, `false`, `no`) off; unset, empty, `auto` or
 /// anything else by the PC.
@@ -138,14 +138,14 @@ static THREAD: OnceLock<std::thread::Thread> = OnceLock::new();
 pub(crate) fn start(nvidia: bool) {
     static STARTED: OnceLock<()> = OnceLock::new();
     STARTED.get_or_init(|| {
-        let asked = std::env::var("CLANCY_DRIVER_CACHE_TRIM").ok();
+        let asked = std::env::var("VODKA_DRIVER_CACHE_TRIM").ok();
         let wine = crate::host::on_wine();
         let ram_gib = crate::pipeline::total_ram_gib();
         let (on, why) = decide(asked.as_deref(), nvidia, wine, ram_gib);
         tracing::info!(
             on,
             why = why.text(),
-            "memory: driver shader cache trim (CLANCY_DRIVER_CACHE_TRIM; on: the driver's mapped cache files are \
+            "memory: driver shader cache trim (VODKA_DRIVER_CACHE_TRIM; on: the driver's mapped cache files are \
              dropped from our working set every minute and after pipeline bursts)"
         );
         if !on {
@@ -341,7 +341,7 @@ fn resident(
 const MAPPED_CACHE: usize = 1 << 30;
 
 /// Whether to map the driver's cache at the end of the loading ([`warm_after_phases`]), for
-/// `CLANCY_DRIVER_CACHE_WARM`'s value (`asked`), the card and Wine: `1` (also `on`, `true`,
+/// `VODKA_DRIVER_CACHE_WARM`'s value (`asked`), the card and Wine: `1` (also `on`, `true`,
 /// `yes`) on, `0` (also `off`, `false`, `no`) off; unset or anything else, on for an NVIDIA
 /// card on Windows.
 fn decide_warm(asked: Option<&str>, nvidia: bool, wine: bool) -> bool {
@@ -359,17 +359,17 @@ fn decide_warm(asked: Option<&str>, nvidia: bool, wine: bool) -> bool {
 /// GB). If none of the cache is mapped yet, a thread of ours has the driver compile a small
 /// compute pipeline, never used, whose code differs at each start so that it is never in the
 /// cache: the mapping is paid on the loading screen. Nothing waits for the thread. With the
-/// trim on (`CLANCY_DRIVER_CACHE_TRIM`) a walk follows, which takes the pages out of our
+/// trim on (`VODKA_DRIVER_CACHE_TRIM`) a walk follows, which takes the pages out of our
 /// working set again.
 pub(crate) fn warm_after_phases() {
     static ONCE: OnceLock<()> = OnceLock::new();
     ONCE.get_or_init(|| {
         let Some(host) = crate::host::host_if_initialized() else { return };
-        let asked = std::env::var("CLANCY_DRIVER_CACHE_WARM").ok();
+        let asked = std::env::var("VODKA_DRIVER_CACHE_WARM").ok();
         let on = decide_warm(asked.as_deref(), host.is_nvidia(), crate::host::on_wine());
         tracing::info!(
             on,
-            "pipelines: the driver's shader cache is mapped at the end of the loading (CLANCY_DRIVER_CACHE_WARM)"
+            "pipelines: the driver's shader cache is mapped at the end of the loading (VODKA_DRIVER_CACHE_WARM)"
         );
         if !on {
             return;

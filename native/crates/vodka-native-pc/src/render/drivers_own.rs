@@ -102,12 +102,12 @@ unsafe extern "system" fn asked(what: *mut Asked) -> i32 {
     answer
 }
 
-/// From here on what AMD's driver makes for itself has the highest rank. The device is there, its queues are not. (`CLANCY_NATIVE_DRIVERS_OWN=0`: it counts as
+/// From here on what AMD's driver makes for itself has the highest rank. The device is there, its queues are not. (`VODKA_NATIVE_DRIVERS_OWN=0`: it counts as
 /// Windows has it.)
 pub(super) fn stays() {
     static ONCE: Once = Once::new();
     ONCE.call_once(|| {
-        if std::env::var("CLANCY_NATIVE_DRIVERS_OWN").is_ok_and(|v| v.trim() == "0") || crate::panels::on_wine() {
+        if std::env::var("VODKA_NATIVE_DRIVERS_OWN").is_ok_and(|v| v.trim() == "0") || crate::panels::on_wine() {
             return;
         }
         let places = lead_through();

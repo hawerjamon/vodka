@@ -11,31 +11,31 @@ use crate::policy::ensure_outside_repo;
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct StoreConfig {
     /// Store IDs reported as owned offline (`[store] owned = [...]` in
-    /// `vodka.toml`, overridden by `CLANCY_OWNED`).
+    /// `vodka.toml`, overridden by `VODKA_OWNED`).
     pub owned: Vec<String>,
 }
 
 #[derive(Debug, Default, Clone)]
 pub struct Config {
-    /// The user's dump of the title (`CLANCY_GAME_DIR`).
+    /// The user's dump of the title (`VODKA_GAME_DIR`).
     pub game_dir: Option<PathBuf>,
-    /// Root for all derived data (`CLANCY_CACHE_DIR`). Always outside the
+    /// Root for all derived data (`VODKA_CACHE_DIR`). Always outside the
     /// repository.
     pub cache_dir: PathBuf,
     /// What titles write and must keep, persistent local storage
-    /// (`CLANCY_DATA_DIR`). Never inside the cache, which may be deleted at
+    /// (`VODKA_DATA_DIR`). Never inside the cache, which may be deleted at
     /// any time.
     pub data_dir: PathBuf,
     /// Offline store settings (`[store]` in `vodka.toml`, overridden by
-    /// `CLANCY_OWNED`).
+    /// `VODKA_OWNED`).
     pub store: StoreConfig,
 }
 
 impl Config {
     /// Loads configuration from `vodka.toml` (when present) and the environment.
     pub fn load() -> Result<Self> {
-        let cache_dir = env_path("CLANCY_CACHE_DIR").map_or_else(|| default_dir("cache"), Ok)?;
-        let data_dir = env_path("CLANCY_DATA_DIR").map_or_else(|| default_dir("data"), Ok)?;
+        let cache_dir = env_path("VODKA_CACHE_DIR").map_or_else(|| default_dir("cache"), Ok)?;
+        let data_dir = env_path("VODKA_DATA_DIR").map_or_else(|| default_dir("data"), Ok)?;
         let from_file = match find_config_toml(&data_dir) {
             Some(path) => {
                 let text = std::fs::read_to_string(&path)
@@ -45,13 +45,13 @@ impl Config {
             }
             None => StoreConfig::default(),
         };
-        let owned_env = std::env::var_os("CLANCY_OWNED")
+        let owned_env = std::env::var_os("VODKA_OWNED")
             .map(|v| v.to_string_lossy().into_owned());
         let store = StoreConfig {
             owned: resolve_owned(from_file.owned, owned_env.as_deref()),
         };
         Ok(Config {
-            game_dir: env_path("CLANCY_GAME_DIR"),
+            game_dir: env_path("VODKA_GAME_DIR"),
             cache_dir,
             data_dir,
             store,
@@ -79,14 +79,14 @@ fn subdir(root: &Path, sub: &str) -> Result<PathBuf> {
 /// What asked for a pipelines folder other than `<cache>/pipelines`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PipelinesFrom {
-    /// `CLANCY_PIPELINE_CACHE_DIR`.
+    /// `VODKA_PIPELINE_CACHE_DIR`.
     Env,
     /// `pipeline_cache_dir` in the title's settings file.
     Settings,
 }
 
 /// The pipelines folder asked for and what asked: the environment's
-/// (`CLANCY_PIPELINE_CACHE_DIR`) before the settings file's
+/// (`VODKA_PIPELINE_CACHE_DIR`) before the settings file's
 /// (`pipeline_cache_dir`). An empty value, or `default` in the file, asks
 /// for none: `<cache>/pipelines` is then the folder.
 pub fn pipelines_override(env: Option<&OsStr>, setting: Option<&str>) -> Option<(PathBuf, PipelinesFrom)> {
@@ -113,7 +113,7 @@ pub fn env_path(name: &str) -> Option<PathBuf> {
 }
 
 /// An environment value as a path: surrounding spaces and quotes go, as cmd
-/// keeps them (`set CLANCY_CACHE_DIR="D:\my cache"`); a value that is no
+/// keeps them (`set VODKA_CACHE_DIR="D:\my cache"`); a value that is no
 /// Unicode is taken as it is. Empty after that, as unset.
 fn env_path_value(v: &OsStr) -> Option<PathBuf> {
     let v = v.to_str().map_or(v, |s| OsStr::new(unquoted(s)));
@@ -130,7 +130,7 @@ pub fn cache_dir_at(dir: &Path) -> Result<PathBuf> {
     Ok(dir)
 }
 
-/// Parses a comma-separated list of store IDs (e.g. from `CLANCY_OWNED`).
+/// Parses a comma-separated list of store IDs (e.g. from `VODKA_OWNED`).
 pub fn parse_owned_list(value: &str) -> Vec<String> {
     unquoted(value)
         .split(',')
@@ -140,7 +140,7 @@ pub fn parse_owned_list(value: &str) -> Vec<String> {
         .collect()
 }
 
-/// Resolves `store.owned`: `CLANCY_OWNED` overrides `vodka.toml` when set.
+/// Resolves `store.owned`: `VODKA_OWNED` overrides `vodka.toml` when set.
 pub fn resolve_owned(from_file: Vec<String>, env: Option<&str>) -> Vec<String> {
     match env {
         Some(value) => parse_owned_list(value),
@@ -496,7 +496,7 @@ fn default_dir(name: &str) -> Result<PathBuf> {
         std::env::var_os("XDG_CACHE_HOME").as_deref(),
         std::env::var_os("HOME").as_deref(),
     )
-    .context("cannot determine a user directory; set CLANCY_CACHE_DIR and CLANCY_DATA_DIR")?;
+    .context("cannot determine a user directory; set VODKA_CACHE_DIR and VODKA_DATA_DIR")?;
     Ok(base.join("vodka").join(name))
 }
 
@@ -580,7 +580,7 @@ mod tests {
         );
     }
 
-    /// cmd keeps the quotes of `set CLANCY_PIPELINE_CACHE_DIR="D:\my pso"` and
+    /// cmd keeps the quotes of `set VODKA_PIPELINE_CACHE_DIR="D:\my pso"` and
     /// the space before `&&`; the variable is read as the file's value is.
     #[test]
     fn the_environment_value_is_trimmed_and_unquoted() {
@@ -601,7 +601,7 @@ mod tests {
         assert_eq!(env_path_value(OsStr::new(r"D:\pso")), Some(PathBuf::from(r"D:\pso")));
     }
 
-    /// cmd keeps the quotes of `set CLANCY_CACHE_DIR="D:\my pso"`; the value is
+    /// cmd keeps the quotes of `set VODKA_CACHE_DIR="D:\my pso"`; the value is
     /// read as `pipelines_override` reads it, and quotes alone are as unset.
     #[test]
     fn an_environment_path_value_is_trimmed_and_unquoted() {

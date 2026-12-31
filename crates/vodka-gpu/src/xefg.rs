@@ -1,5 +1,5 @@
-//! Intel XeSS frame generation (`CLANCY_XESS_FG=<2..4>`, the multiplier: 2x to 4x, within what the card offers) from
-//! Intel's `libxess_fg.dll` and `libxell.dll` in `CLANCY_XESS_PATH`. Unlike [`crate::dlssfg`], whose own pacer shows
+//! Intel XeSS frame generation (`VODKA_XESS_FG=<2..4>`, the multiplier: 2x to 4x, within what the card offers) from
+//! Intel's `libxess_fg.dll` and `libxell.dll` in `VODKA_XESS_PATH`. Unlike [`crate::dlssfg`], whose own pacer shows
 //! the frames it generates, XeSS FG is a swap chain: Intel's proxy is made in place of ours ([`swap_chain`]) and
 //! generates and paces the frames itself at each present. It needs Intel's latency library (XeLL) beside it, whose
 //! markers carry each frame's present id.
@@ -11,7 +11,7 @@
 //! simulation, submission and present begin and end, by the number the frame is presented under. The title's tick is
 //! on its update thread, a frame or two before the present: the numbers go with the frames as Reflex's do
 //! ([`crate::reflex`], which calls [`sleep_before`], [`begins`] and [`marker`] in the driver's place while Intel's
-//! swap chain presents). `CLANCY_XESS_FG_XELL_TICK=0` gives XeLL everything at the present instead, as before 2.0:
+//! swap chain presents). `VODKA_XESS_FG_XELL_TICK=0` gives XeLL everything at the present instead, as before 2.0:
 //! its wait then comes after the input was read, and reduces no latency.
 //!
 //! Each frame's inputs are the ones the upscaler's dispatch gives frame generation ([`crate::dlssfg::dispatched`]:
@@ -159,12 +159,12 @@ static API: OnceLock<Result<Api, String>> = OnceLock::new();
 static UNLOCK: OnceLock<Result<unlock::Raised, String>> = OnceLock::new();
 static VERSION: OnceLock<String> = OnceLock::new();
 
-/// The multiplier asked for (`CLANCY_XESS_FG`: 2 to 4; anything else: off).
-/// The multiplier this run is made for: `CLANCY_XESS_FG`, which wins, else the settings (the frame generator XeSS
+/// The multiplier asked for (`VODKA_XESS_FG`: 2 to 4; anything else: off).
+/// The multiplier this run is made for: `VODKA_XESS_FG`, which wins, else the settings (the frame generator XeSS
 /// and frame generation 2x to 4x, as `settings.ini` and the menu give them), fixed when Intel's swap chain is made.
 fn asked() -> u32 {
     static VARIABLE: OnceLock<u32> = OnceLock::new();
-    let variable = *VARIABLE.get_or_init(|| multiplier_of(std::env::var("CLANCY_XESS_FG").ok().as_deref()));
+    let variable = *VARIABLE.get_or_init(|| multiplier_of(std::env::var("VODKA_XESS_FG").ok().as_deref()));
     match (variable, STARTED.load(Relaxed)) {
         (n @ 2.., _) => n,
         (_, NOT_YET) => from_settings(crate::dlssfg::xess_asked(), crate::dlssfg::asked_count()),
@@ -172,7 +172,7 @@ fn asked() -> u32 {
     }
 }
 
-/// `CLANCY_XESS_FG`'s multiplier (2 to 4; 0: none).
+/// `VODKA_XESS_FG`'s multiplier (2 to 4; 0: none).
 fn multiplier_of(value: Option<&str>) -> u32 {
     value.and_then(|v| v.trim().trim_end_matches(['x', 'X']).parse().ok()).filter(|n| (2..=4).contains(n)).unwrap_or(0)
 }
@@ -184,9 +184,9 @@ fn from_settings(xess: bool, count: u32) -> u32 {
     if xess && count > 0 { (count + 1).min(4) } else { 0 }
 }
 
-/// Intel's swap chain was asked for by `CLANCY_XESS_FG`.
+/// Intel's swap chain was asked for by `VODKA_XESS_FG`.
 pub(crate) fn by_variable() -> bool {
-    multiplier_of(std::env::var("CLANCY_XESS_FG").ok().as_deref()) > 0
+    multiplier_of(std::env::var("VODKA_XESS_FG").ok().as_deref()) > 0
 }
 
 /// Intel's swap chain was to be made in this run (asked for at the start).
@@ -198,9 +198,9 @@ pub(crate) fn tried() -> bool {
 static STARTED: AtomicU32 = AtomicU32::new(NOT_YET);
 const NOT_YET: u32 = u32::MAX;
 
-/// The folder of Intel's libraries: `CLANCY_XESS_PATH`, else `xess` beside `vodka.exe`, where the launcher puts them.
+/// The folder of Intel's libraries: `VODKA_XESS_PATH`, else `xess` beside `vodka.exe`, where the launcher puts them.
 fn folder() -> Option<std::path::PathBuf> {
-    match std::env::var("CLANCY_XESS_PATH").ok().filter(|p| !p.trim().is_empty()) {
+    match std::env::var("VODKA_XESS_PATH").ok().filter(|p| !p.trim().is_empty()) {
         Some(dir) => Some(dir.into()),
         None => std::env::current_exe().ok()?.parent().map(|d| d.join("xess")),
     }
@@ -498,7 +498,7 @@ pub(crate) fn swap_chain(
                 unlock::Raised::Ours(ring) => {
                     tracing::info!(
                         ring_of_two = ring,
-                        "XeSS frame generation: Intel's limit of 2x on this card lifted in memory, up to {}x (Intel's library altered in this process only, its file untouched; CLANCY_XESS_FG_UNLOCK=0 leaves it as it is)",
+                        "XeSS frame generation: Intel's limit of 2x on this card lifted in memory, up to {}x (Intel's library altered in this process only, its file untouched; VODKA_XESS_FG_UNLOCK=0 leaves it as it is)",
                         unlock::MOST + 1
                     );
                     unlock::MOST
@@ -597,7 +597,7 @@ pub(crate) fn swap_chain(
         tracing::warn!(
             asked = asked(),
             most = most + 1,
-            "XeSS frame generation: Intel's library makes at most {}x on this card with its limit in place; MVFG (CLANCY_FRAME_GENERATOR=mvfg) makes 3x and 4x on any card",
+            "XeSS frame generation: Intel's library makes at most {}x on this card with its limit in place; MVFG (VODKA_FRAME_GENERATOR=mvfg) makes 3x and 4x on any card",
             most + 1
         );
     }
@@ -638,17 +638,17 @@ pub(crate) fn swap_chain(
     unsafe { IDXGISwapChain4::from_raw(chain) }.cast().ok()
 }
 
-/// `CLANCY_XESS_FG_XELL_TICK`: XeLL's wait and markers where the frame's tick, submission and present are; `0` gives
+/// `VODKA_XESS_FG_XELL_TICK`: XeLL's wait and markers where the frame's tick, submission and present are; `0` gives
 /// it all of them at the present, as before.
 fn xell_at_tick() -> bool {
-    at_tick(std::env::var("CLANCY_XESS_FG_XELL_TICK").ok().as_deref())
+    at_tick(std::env::var("VODKA_XESS_FG_XELL_TICK").ok().as_deref())
 }
 
 fn at_tick(value: Option<&str>) -> bool {
     !value.is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "off" | "false" | "no"))
 }
 
-/// `CLANCY_XESS_FG_STEADY`: how generation starts again after a pause, and whether XeLL waits at all.
+/// `VODKA_XESS_FG_STEADY`: how generation starts again after a pause, and whether XeLL waits at all.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Steady {
     /// As before 2.0 (`0`): generation on again at the first frame with inputs, switched on after its inputs are
@@ -659,7 +659,7 @@ enum Steady {
     Resume,
     /// As `Resume`, and XeLL is given its markers only (`1`, never by default): `xellSleep` is never called, neither before the game tick
     /// (#912) nor at the present. Latency reduction is then on in name only and reduces nothing, and
-    /// `CLANCY_XESS_FG_XELL_TICK` no longer changes any wait (only where the markers go).
+    /// `VODKA_XESS_FG_XELL_TICK` no longer changes any wait (only where the markers go).
     All,
 }
 
@@ -679,7 +679,7 @@ impl Steady {
 
 fn steady() -> Steady {
     static STEADY: OnceLock<Steady> = OnceLock::new();
-    *STEADY.get_or_init(|| Steady::parse(std::env::var("CLANCY_XESS_FG_STEADY").ok().as_deref()))
+    *STEADY.get_or_init(|| Steady::parse(std::env::var("VODKA_XESS_FG_STEADY").ok().as_deref()))
 }
 
 /// Whether a frame with inputs, the `streak`-th in a row, is to be generated from: at once while generation runs,
@@ -1014,7 +1014,7 @@ pub(crate) fn tag(
     Some([input.depth, input.vectors])
 }
 
-/// Generation paused for this frame: with `CLANCY_XESS_FG_STEADY`, it runs again after two frames with inputs.
+/// Generation paused for this frame: with `VODKA_XESS_FG_STEADY`, it runs again after two frames with inputs.
 fn pause(api: &Api, r: &mut Running) {
     r.streak = 0;
     set_enabled(api, r, false);

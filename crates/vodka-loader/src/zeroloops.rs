@@ -1,5 +1,5 @@
 //! The title's `clzero` zeroing loops, done by stores of ours on hosts
-//! without `clzero` (`CLANCY_ZERO_LOOPS`, on unless `0` / `off`; C1 of the
+//! without `clzero` (`VODKA_ZERO_LOOPS`, on unless `0` / `off`; C1 of the
 //! 09/12 audit).
 //!
 //! Measured on an RX 7800 XT with an Intel processor, the first two minutes
@@ -59,10 +59,10 @@ const STUB: usize = 96;
 /// The most loops patched (a block of stubs of 1.5 MiB at most).
 const MOST: usize = 16 << 10;
 
-/// Whether loops are to be patched: `CLANCY_ZERO_LOOPS` not `0` / `off`,
+/// Whether loops are to be patched: `VODKA_ZERO_LOOPS` not `0` / `off`,
 /// and the processor without `clzero` (CPUID 8000_0008h EBX bit 0).
 pub fn wanted() -> bool {
-    let asked = std::env::var("CLANCY_ZERO_LOOPS")
+    let asked = std::env::var("VODKA_ZERO_LOOPS")
         .ok()
         .map(|v| v.trim().to_ascii_lowercase())
         .is_none_or(|v| v != "0" && v != "off");

@@ -3,8 +3,8 @@
 // with ray tracing off, and everything else the program does stays. The build includes this
 // before the replacement's own source (`apps/vodka/build.rs`).
 
-#ifndef CLANCY_NO_RAYS_HLSLI
-#define CLANCY_NO_RAYS_HLSLI
+#ifndef VODKA_NO_RAYS_HLSLI
+#define VODKA_NO_RAYS_HLSLI
 
 template<uint FLAGS>
 struct NoRays

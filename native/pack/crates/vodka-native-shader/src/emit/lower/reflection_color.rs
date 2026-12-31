@@ -131,7 +131,7 @@ const OPAQUE: Resolve = Resolve { input: 48, outputs: [120, 136], owner: None, f
 /// The water resolve fills each pixel from the ray-grid texel at table dword 72. It takes the
 /// ray word's bits 24 and 25 as the pixel of a 2x2 block that traced, which the water prepass
 /// leaves 0 on the full grid, so three of four pixels take a random texel within 1.5 texels
-/// instead of their own. With `CLANCY_RR=1` each pixel with a ray stores that ray's sample.
+/// instead of their own. With `VODKA_RR=1` each pixel with a ray stores that ray's sample.
 /// A texel with bit 29 keeps the resolve's fill (water reflection temporal resolve 0x02b8..0x02f4).
 const WATER: Resolve = Resolve { input: 72, outputs: [80, 88], owner: Some(40), filled: 1 << 29, sparse_shift: Some(8), extent: crate::emit::WATER_RESOLVE_EXTENT };
 /// The alpha resolve (glass) has the water resolve's table layout. With fixed-rate sub-sampling

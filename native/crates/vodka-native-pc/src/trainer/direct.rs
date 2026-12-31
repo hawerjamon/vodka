@@ -581,9 +581,9 @@ mod tests {
 
     /// Every script function and every place of b99f876b's that the trainer uses is in the game's program where the tables say.
     #[test]
-    #[ignore = "needs the game's program (CLANCY_NATIVE_TEST_PROGRAM)"]
+    #[ignore = "needs the game's program (VODKA_NATIVE_TEST_PROGRAM)"]
     fn every_place_is_the_programs() {
-        let file = std::fs::read(std::env::var("CLANCY_NATIVE_TEST_PROGRAM").unwrap()).unwrap();
+        let file = std::fs::read(std::env::var("VODKA_NATIVE_TEST_PROGRAM").unwrap()).unwrap();
         let info = vodka_native_pe::ImageInfo::parse(&file).unwrap();
         let mut image = vec![0u8; info.size_of_image as usize];
         image[..0x1000].copy_from_slice(&file[..0x1000]);

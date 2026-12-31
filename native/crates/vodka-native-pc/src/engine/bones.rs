@@ -3,7 +3,7 @@
 //! for each bone it copies (one that read the emptied list wrote to 0xE0, at +0x523c7a5, after minutes of driving), does the same with two lists more,
 //! and gives back memory the other may give back too.
 //!
-//! Here an object is in the hands of one thread at a time. `CLANCY_ONE_HAND=0`: the engine's own.
+//! Here an object is in the hands of one thread at a time. `VODKA_ONE_HAND=0`: the engine's own.
 //!
 use std::cell::Cell;
 use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize, Ordering::*};
@@ -164,8 +164,8 @@ pub(crate) fn line() -> Option<String> {
 /// See [`super::install`].
 pub(super) unsafe fn install(base: usize) -> Result<(), String> {
     const WHAT: &str = "the animated objects";
-    if !super::stays_on("CLANCY_ONE_HAND") {
-        tracing::info!("the engine: two threads may have one animated object in hand, as it was (CLANCY_ONE_HAND=0)");
+    if !super::stays_on("VODKA_ONE_HAND") {
+        tracing::info!("the engine: two threads may have one animated object in hand, as it was (VODKA_ONE_HAND=0)");
         return Ok(());
     }
     let at = |rva, entry| Function { rva, entry, rip_relative: &[] };

@@ -1,4 +1,4 @@
-//! The log's lines written by a thread of their own (`CLANCY_ASYNC_LOG`).
+//! The log's lines written by a thread of their own (`VODKA_ASYNC_LOG`).
 //!
 //! A thread that logs formats its line as before and puts it in a bounded
 //! queue; the writer thread takes the lines in order and writes many of them

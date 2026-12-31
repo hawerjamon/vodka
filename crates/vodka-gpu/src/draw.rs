@@ -2065,12 +2065,12 @@ enum PassTurn<'a> {
     Owed(u64),
 }
 
-/// `CLANCY_HEAP_PASS_OWED` (read once): on unless turned off.
+/// `VODKA_HEAP_PASS_OWED` (read once): on unless turned off.
 fn pass_owed_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on_by_default("CLANCY_HEAP_PASS_OWED");
-        tracing::info!(on, "buffer views picked by index: a list records on while another thread runs the pass over them (CLANCY_HEAP_PASS_OWED)");
+        let on = vodka_core::switch::on_by_default("VODKA_HEAP_PASS_OWED");
+        tracing::info!(on, "buffer views picked by index: a list records on while another thread runs the pass over them (VODKA_HEAP_PASS_OWED)");
         on
     })
 }
@@ -2256,7 +2256,7 @@ fn look_at(
     Some((view.is_some(), now))
 }
 
-/// `CLANCY_HEAP_AHEAD`: the looks of [`State::heap_buffers`] made ahead of it by a thread of their
+/// `VODKA_HEAP_AHEAD`: the looks of [`State::heap_buffers`] made ahead of it by a thread of their
 /// own. The pass runs once a frame on the recording thread that needs it first, while the
 /// others that need it wait, and looks at every slot the title wrote since the frame before:
 /// some 5,000 a frame in the world, 15,000 in a frame that streams a lot at once (a player
@@ -2264,7 +2264,7 @@ fn look_at(
 /// few left. It names and looks exactly as the pass does, under the same lock; refreshing the
 /// copies is left to the pass, whose list they are for.
 ///
-/// `CLANCY_HEAP_FIRST_AHEAD`: the same thread from the making of the host heap until the first
+/// `VODKA_HEAP_FIRST_AHEAD`: the same thread from the making of the host heap until the first
 /// pass is done, whichever way the switch above is. The first pass is the one that enters the
 /// world: it made a copy of every buffer the title had loaded, 0.5 s in which seven recording
 /// threads stood at its lock (four runs). The buffers are there while the title loads: with it
@@ -2305,9 +2305,9 @@ pub(crate) mod ahead {
     pub(super) fn on() -> bool {
         static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         *ON.get_or_init(|| {
-            let on = vodka_core::switch::on("CLANCY_HEAP_AHEAD");
+            let on = vodka_core::switch::on("VODKA_HEAP_AHEAD");
             if on {
-                tracing::info!("perf: the heap's buffer views looked at ahead of their pass (CLANCY_HEAP_AHEAD)");
+                tracing::info!("perf: the heap's buffer views looked at ahead of their pass (VODKA_HEAP_AHEAD)");
             }
             on
         })
@@ -2317,9 +2317,9 @@ pub(crate) mod ahead {
     fn first_on() -> bool {
         static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         *ON.get_or_init(|| {
-            let on = vodka_core::switch::on_by_default("CLANCY_HEAP_FIRST_AHEAD");
+            let on = vodka_core::switch::on_by_default("VODKA_HEAP_FIRST_AHEAD");
             if on {
-                tracing::info!("perf: the heap's buffer views looked at while the title loads (CLANCY_HEAP_FIRST_AHEAD)");
+                tracing::info!("perf: the heap's buffer views looked at while the title loads (VODKA_HEAP_FIRST_AHEAD)");
             }
             on
         })
@@ -3458,7 +3458,7 @@ impl State {
     }
 
     /// The rest pipeline took a mesh pipeline's place on `list` since this
-    /// state last bound (`crate::arc`, `CLANCY_MESH_REST`): its pipeline is
+    /// state last bound (`crate::arc`, `VODKA_MESH_REST`): its pipeline is
     /// bound again, and with `draw` (which sets a root signature and a
     /// topology of its own) the graphics root signature and the topology
     /// too. Nothing where the rest is off: the list counts none.
@@ -3999,7 +3999,7 @@ impl State {
 
     /// [`State::set_again`]; with `heaps_kept` the list still has the heaps
     /// the title's draws last bound (the depth planes' pass made its views
-    /// in them, `CLANCY_PLANE_MAIN_HEAP`), which are not bound again.
+    /// in them, `VODKA_PLANE_MAIN_HEAP`), which are not bound again.
     fn set_again_with(&mut self, list: &HostList, heaps_kept: bool) {
         self.host_pipeline = 0;
         self.host_roots = [0; 2];
@@ -4421,7 +4421,7 @@ impl State {
         CAST_USE.with_borrow_mut(CastUse::clear);
         #[cfg(feature = "diagnostics")]
         self.watch_picks(p, compute);
-        // With `CLANCY_MESH_REST` (`crate::arc`): a mesh pipeline is not left bound when the
+        // With `VODKA_MESH_REST` (`crate::arc`): a mesh pipeline is not left bound when the
         // heaps change or a pipeline that is no mesh pipeline comes; nothing where it is off.
         if !p.mesh || self.host_heaps != self.heaps {
             list.leave_mesh();
@@ -4766,7 +4766,7 @@ impl State {
             crate::formatviews::both_ways(&p.name);
         }
         // A dispatch that traces rays runs: a dispatch of its program dropped later in this
-        // frame leaves its outputs as it wrote them (`CLANCY_RT_DROP_CLEAR`).
+        // frame leaves its outputs as it wrote them (`VODKA_RT_DROP_CLEAR`).
         if compute && crate::rt::drop_clear_on() {
             for stage in &p.stages {
                 if stage.heap_structures || stage.plan.structures || stage.plan.memory {
@@ -4777,7 +4777,7 @@ impl State {
         true
     }
 
-    /// `CLANCY_RT_DROP_CLEAR`: a ray-tracing dispatch of `stage` dropped for `why` has, on
+    /// `VODKA_RT_DROP_CLEAR`: a ray-tracing dispatch of `stage` dropped for `why` has, on
     /// `list` in its place, the texture views it would write cleared to what it writes where
     /// its rays find nothing (`crate::rt::drop_clear_bits`): the unordered views of the tables
     /// its program declares (its used resources, `Plan`), at the entries the bound tables hold
@@ -5024,7 +5024,7 @@ impl State {
         }
     }
 
-    /// `CLANCY_FAST_HEAP_TABLES=0` disables the early `(list.id(), heaps)` cache
+    /// `VODKA_FAST_HEAP_TABLES=0` disables the early `(list.id(), heaps)` cache
     /// check in `heap_buffers` and `view_shifts` (default: on).
     #[inline]
     fn fast_heap_tables() -> bool {
@@ -5639,7 +5639,7 @@ impl State {
         CELLS_READ.with(|c| c.set((std::ptr::from_ref(list) as usize, target, after)));
     }
 
-    /// With `CLANCY_DUMP_DRAW_BYTES`, in a frame whose targets are dumped,
+    /// With `VODKA_DUMP_DRAW_BYTES`, in a frame whose targets are dumped,
     /// after the draw's line in the frame's operations and before the draw:
     /// for each stage whose hash the switch names, the views its program
     /// reads, with where the host holds each one's bytes, to
@@ -6063,7 +6063,7 @@ impl State {
         text
     }
 
-    /// `CLANCY_WATCH_PICKS` (`crate::pickwatch`): for a stage of `p` that
+    /// `VODKA_WATCH_PICKS` (`crate::pickwatch`): for a stage of `p` that
     /// is the watched program, the slots it picks by the indices in its
     /// table, each with what the host heap holds there now, and the four
     /// floats of its constants.
@@ -8425,7 +8425,7 @@ impl State {
             // apply to it. Records executed in parts are clamped: a clamp
             // binds a compute pipeline of its own and copies clamped active
             // records into a place of a scratch buffer.
-            // With `CLANCY_GUARD_RT_DISPATCH=1`, a dispatch of a ray-traced lighting program
+            // With `VODKA_GUARD_RT_DISPATCH=1`, a dispatch of a ray-traced lighting program
             // (`crate::indirect::GUARDED`) is clamped too, its count kept; as made if the clamp
             // cannot take its record.
             let guarded = (parts.is_none()
@@ -8439,7 +8439,7 @@ impl State {
             })
             .flatten();
             if guarded.is_some() {
-                once!("indirect: a ray-traced lighting program's dispatch clamped (CLANCY_GUARD_RT_DISPATCH)");
+                once!("indirect: a ray-traced lighting program's dispatch clamped (VODKA_GUARD_RT_DISPATCH)");
             }
             let unclamped = parts.is_none() && guarded.is_none();
             let bounded = if parts.is_some() {
@@ -8837,19 +8837,19 @@ fn bytes_word(
 /// unit of 16 of the heap view by their place (`vodka_shader::emit::BYTES_PLACE`)
 /// in place of a view made at each bind: on AMD hosts that are not RDNA 2, whose
 /// translations read it (the translator's own word, `reads_bytes_place`, so the
-/// two always agree), unless `CLANCY_HEAP_BYTES_PLACE=0`. Read once, said once.
+/// two always agree), unless `VODKA_HEAP_BYTES_PLACE=0`. Read once, said once.
 fn bytes_placed() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
         let amd = vodka_shader::emit::reads_bytes_place();
         // (on by default: unset, or any word but an off one)
         let on = amd
-            && (std::env::var_os("CLANCY_HEAP_BYTES_PLACE").is_none() || vodka_core::switch::on("CLANCY_HEAP_BYTES_PLACE"));
+            && (std::env::var_os("VODKA_HEAP_BYTES_PLACE").is_none() || vodka_core::switch::on("VODKA_HEAP_BYTES_PLACE"));
         if amd {
             tracing::info!(
                 on,
                 "descriptor tables: raw views' bytes 4, 8 or 12 bytes into a unit of 16 named by their place \
-                 (CLANCY_HEAP_BYTES_PLACE)"
+                 (VODKA_HEAP_BYTES_PLACE)"
             );
         }
         on
@@ -10425,7 +10425,7 @@ impl State {
         }
         static HOOK_ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         let enabled = *HOOK_ON.get_or_init(|| {
-            std::env::var_os("CLANCY_RT_OMM_HOOK")
+            std::env::var_os("VODKA_RT_OMM_HOOK")
                 .is_none_or(|v| v != "0")
         });
         if !enabled || self.pipeline == 0 {
@@ -10464,7 +10464,7 @@ impl State {
                 geom_root_srvs = ?binding.geom_root_srvs,
                 geom_bindless = binding.geom_bindless,
                 inputs = ?iv,
-                "CLANCY_RT_OMM_HOOK: draw"
+                "VODKA_RT_OMM_HOOK: draw"
             );
         }
         let Some(heap) = self
@@ -10553,7 +10553,7 @@ impl State {
                     offset = source.uv_offset,
                     uv_fmt = source.uv_format,
                     base = base_vertex,
-                    "CLANCY_RT_OMM_HOOK: source registered"
+                    "VODKA_RT_OMM_HOOK: source registered"
                 );
             }
             if base_vertex > 0 {
@@ -10937,7 +10937,7 @@ impl State {
             tracing::info!(
                 mesh = binding.is_mesh,
                 bufs = ?summary,
-                "CLANCY_RT_OMM_HOOK: mesh/vertexless geometry candidates"
+                "VODKA_RT_OMM_HOOK: mesh/vertexless geometry candidates"
             );
         }
 
@@ -11015,7 +11015,7 @@ impl State {
                     uv_bytes = src.uv_buf_bytes,
                     uv_stride = src.uv_stride,
                     uv_fmt = src.uv_format,
-                    "CLANCY_RT_OMM_HOOK: source registered"
+                    "VODKA_RT_OMM_HOOK: source registered"
                 );
             }
             crate::rt_omm_bake::register_vertex_span(pos.title_va, pos.len_bytes, pos_stride, src);
@@ -11132,9 +11132,9 @@ fn indirect_root_heading_does_not_invent_a_grid() {
 
 #[cfg(all(test, feature = "diagnostics"))]
 #[test]
-#[ignore = "set CLANCY_CAPTURE to a fresh directory and CLANCY_CAPTURE_FRAMES=1; run in isolation"]
+#[ignore = "set VODKA_CAPTURE to a fresh directory and VODKA_CAPTURE_FRAMES=1; run in isolation"]
 fn indirect_compute_drop_records_the_list_and_its_roots() {
-    let folder = crate::capture::folder().expect("set CLANCY_CAPTURE");
+    let folder = crate::capture::folder().expect("set VODKA_CAPTURE");
     let path = folder.join("frame-1-ops.txt");
     assert!(!path.exists(), "use a fresh capture directory");
     let list = crate::host::host()

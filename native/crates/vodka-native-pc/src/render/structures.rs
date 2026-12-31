@@ -12,10 +12,10 @@ const BENCH_SMALL: u64 = 8 << 20;
 /// A larger one, made for one large build, goes when none has asked for so much in that time: kept for good, those of all recorders held up to 512 MiB
 /// of the card in players' sessions, where 256 do.
 const LARGE_FOR: Duration = Duration::from_secs(20);
-/// `CLANCY_NATIVE_BUILDS_ROOM_MB`: so many MiB at first on every card.
+/// `VODKA_NATIVE_BUILDS_ROOM_MB`: so many MiB at first on every card.
 fn bench_bytes() -> u64 {
     static SAID: std::sync::OnceLock<Option<u64>> = std::sync::OnceLock::new();
-    let said = *SAID.get_or_init(|| std::env::var("CLANCY_NATIVE_BUILDS_ROOM_MB").ok().and_then(|v| v.trim().parse().ok()).filter(|mib| (1..=256).contains(mib)));
+    let said = *SAID.get_or_init(|| std::env::var("VODKA_NATIVE_BUILDS_ROOM_MB").ok().and_then(|v| v.trim().parse().ok()).filter(|mib| (1..=256).contains(mib)));
     begins_with(said, super::super::card::small())
 }
 fn begins_with(said: Option<u64>, small: bool) -> u64 {
@@ -25,10 +25,10 @@ fn begins_with(said: Option<u64>, small: bool) -> u64 {
 const THREADS: u32 = 64;
 const TRIANGLES_A_THREAD: u32 = 2;
 
-/// `CLANCY_NATIVE_RAY_INPUTS_ANEW=0`: a structure's input that no buffer is announced for is not copied where another copy lies in the same 64 KiB.
+/// `VODKA_NATIVE_RAY_INPUTS_ANEW=0`: a structure's input that no buffer is announced for is not copied where another copy lies in the same 64 KiB.
 fn inputs_anew() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| super::super::stays_on("CLANCY_NATIVE_RAY_INPUTS_ANEW"))
+    *ON.get_or_init(|| super::super::stays_on("VODKA_NATIVE_RAY_INPUTS_ANEW"))
 }
 
 /// Memory of the card's for what lies between the engine's data and a structure: unpacked triangles and corners, the builder's own notes, and

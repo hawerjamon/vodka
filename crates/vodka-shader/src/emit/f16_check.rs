@@ -1,5 +1,5 @@
 //! What decides whether an AMD card runs 16-bit float operations as its own
-//! (`CLANCY_NATIVE_F16` there, [`super::NativeF16::Checked`]): the console operations the
+//! (`VODKA_NATIVE_F16` there, [`super::NativeF16::Checked`]): the console operations the
 //! translation would give the card, run on it both ways at the start and compared bit for bit.
 //!
 //! Each [`Probe`] is console code. [`programs`] translates them by the same lowering as the
@@ -513,7 +513,7 @@ mod tests {
             .collect()
     }
 
-    /// A program that reads its table's list through a constant buffer (`CLANCY_TABLE_CBV`) finds
+    /// A program that reads its table's list through a constant buffer (`VODKA_TABLE_CBV`) finds
     /// the views the raw list gives it, wherever the list lies: at a multiple of 64 KiB, in the
     /// middle of one and up to its end, for entries on each of a row's four places.
     #[cfg(windows)]

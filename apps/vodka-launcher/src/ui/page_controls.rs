@@ -143,7 +143,7 @@ impl App {
         };
     }
 
-    /// CLANCY'S KEYS: the keys of the layer's own `controls.ini`, read and written by `vodka.exe`
+    /// VODKA'S KEYS: the keys of the layer's own `controls.ini`, read and written by `vodka.exe`
     /// with F10's rules ([`controls`]), where it has those commands ([`caps::CONTROLS`]); an older
     /// one is told to be updated, one that did not answer is offered a retry. Nothing is written
     /// while the game runs (F10 writes the whole file as it saves, which would undo the change),

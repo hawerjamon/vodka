@@ -12,8 +12,8 @@
 //! 3840x2160, Series S 1920x1080), DLSS's mode as the upscaler's mode
 //! (DLAA as native), and texture quality as the base's texture detail. Its
 //! ray tracing and light rows are the rows other parts of the menu have for
-//! the same switches (`CLANCY_MENU_RT`, `CLANCY_AMBIENT`,
-//! `CLANCY_AMBIENT_SPECULAR`, `CLANCY_AMBIENT_AIR`), each set where there is
+//! the same switches (`VODKA_MENU_RT`, `VODKA_AMBIENT`,
+//! `VODKA_AMBIENT_SPECULAR`, `VODKA_AMBIENT_AIR`), each set where there is
 //! one with that value; repainted textures is not in this build (below).
 
 use std::sync::Mutex;
@@ -104,10 +104,10 @@ impl Preset {
             Set::Opt("resolution", resolution),
             Set::Opt("upscaler_mode", mode),
             Set::Opt("texture_detail", detail),
-            Set::Start("CLANCY_MENU_RT", self.rt),
-            Set::Start("CLANCY_AMBIENT", self.ambient),
-            Set::Start("CLANCY_AMBIENT_SPECULAR", self.specular),
-            Set::Start("CLANCY_AMBIENT_AIR", self.air),
+            Set::Start("VODKA_MENU_RT", self.rt),
+            Set::Start("VODKA_AMBIENT", self.ambient),
+            Set::Start("VODKA_AMBIENT_SPECULAR", self.specular),
+            Set::Start("VODKA_AMBIENT_AIR", self.air),
         ]
     }
 }

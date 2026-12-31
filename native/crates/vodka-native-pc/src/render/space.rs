@@ -260,10 +260,10 @@ pub(crate) enum Wants {
     Perhaps,
 }
 
-/// `CLANCY_NATIVE_RENDER_SPACE=1`: the log has every address that is named without a buffer, and every buffer that lies with others.
+/// `VODKA_NATIVE_RENDER_SPACE=1`: the log has every address that is named without a buffer, and every buffer that lies with others.
 fn says() -> bool {
     static SAYS: OnceLock<bool> = OnceLock::new();
-    *SAYS.get_or_init(|| std::env::var_os("CLANCY_NATIVE_RENDER_SPACE").is_some_and(|v| v == "1"))
+    *SAYS.get_or_init(|| std::env::var_os("VODKA_NATIVE_RENDER_SPACE").is_some_and(|v| v == "1"))
 }
 
 /// Tiles in a row, in a window and in a heap.
@@ -690,9 +690,9 @@ impl Space {
             mapper: if copies { Mapper::with_copies(device) } else { Mapper::new(device) }?,
             copies,
             any_copied: AtomicBool::new(false),
-            frames_on_card: frames_on_card(copies, std::env::var("CLANCY_NATIVE_RENDER_FRAMES_ON_CARD").ok().as_deref()),
+            frames_on_card: frames_on_card(copies, std::env::var("VODKA_NATIVE_RENDER_FRAMES_ON_CARD").ok().as_deref()),
             // (Tests write into the pages and tell nobody; the one that is about them turns it on.)
-            pages_on_card: !cfg!(test) && frames_on_card(copies, std::env::var("CLANCY_NATIVE_RENDER_PAGES_ON_CARD").ok().as_deref()),
+            pages_on_card: !cfg!(test) && frames_on_card(copies, std::env::var("VODKA_NATIVE_RENDER_PAGES_ON_CARD").ok().as_deref()),
             worker: AtomicBool::new(false),
             called: Condvar::new(),
             frame: AtomicU64::new(0),
@@ -1246,7 +1246,7 @@ impl Space {
             }
             // Memory that came from somewhere else: no more of it than somebody asks for, because of what that does to it (see [`pieces`]).
             _ => {
-                /// How many are told of; with `CLANCY_NATIVE_RENDER_SPACE=1` all.
+                /// How many are told of; with `VODKA_NATIVE_RENDER_SPACE=1` all.
                 const TOLD: u64 = 16;
                 let (from, to) = Self::committed(address, end)?;
                 let tell = self.counts.by_address.fetch_add(1, Relaxed) < TOLD || says();
@@ -1344,7 +1344,7 @@ impl Space {
         let with = Self::touched(address, len).map(|(g, _)| g).find(|&g| shown && others(&b, g));
         let needed = with.is_some();
         if let Some(g) = with {
-            /// How many are told of; with `CLANCY_NATIVE_RENDER_SPACE=1` all.
+            /// How many are told of; with `VODKA_NATIVE_RENDER_SPACE=1` all.
             const TOLD: u64 = 32;
             if says() || self.counts.with_others.load(Relaxed) < TOLD {
                 let held = b.held.get(&g).copied().unwrap_or(0);
@@ -2215,12 +2215,12 @@ impl Space {
 
 /// Ordinary memory of nought at this very address, for good. `false`: something lies there.
 /// Allocates `bytes` of private ordinary memory at `at`, trying `MEM_WRITE_WATCH` first
-/// (unless disabled via `CLANCY_WRITE_WATCH=0` or running under Wine) so `Cached` can query
+/// (unless disabled via `VODKA_WRITE_WATCH=0` or running under Wine) so `Cached` can query
 /// dirty 4 KiB pages without scanning clean memory. Returns `(allocated, write_watch)`.
 fn ordinary_at(at: usize, bytes: usize) -> (bool, bool) {
     const MEM_WRITE_WATCH: VIRTUAL_ALLOCATION_TYPE = VIRTUAL_ALLOCATION_TYPE(0x0020_0000);
     let want_ww = !crate::panels::on_wine()
-        && !std::env::var("CLANCY_WRITE_WATCH").is_ok_and(|v| matches!(v.trim(), "0" | "off"));
+        && !std::env::var("VODKA_WRITE_WATCH").is_ok_and(|v| matches!(v.trim(), "0" | "off"));
     // SAFETY: new memory where there is none, or nothing happens. What came elsewhere (the address was rounded) goes back at once.
     unsafe {
         if want_ww {
@@ -3448,7 +3448,7 @@ mod tests {
     /// PC then had less memory after each start of the game, until its own next one.)
     #[test]
     fn nothing_stays_behind_when_the_program_ends() {
-        const ENDS: &str = "CLANCY_NATIVE_TEST_ENDS";
+        const ENDS: &str = "VODKA_NATIVE_TEST_ENDS";
         const BYTES: usize = 128 << 20;
         let Some(gpu) = Gpu::get() else { return };
         if std::env::var_os(ENDS).is_some() {

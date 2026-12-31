@@ -344,13 +344,13 @@ pub fn placed() -> Option<Placed> {
 }
 
 /// Whether the settings menu and the pipelines' progress are the painted cards of 2.0
-/// (`CLANCY_MENU_CARD`, on unless `0`, `off` or `false`): the menu at the right of the output with
+/// (`VODKA_MENU_CARD`, on unless `0`, `off` or `false`): the menu at the right of the output with
 /// the mouse, the progress a card at the top. Off, both are as in 1.x.
 pub fn cards() -> bool {
     static ON: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
-        let on = cards_from(std::env::var("CLANCY_MENU_CARD").ok().as_deref());
+        let on = cards_from(std::env::var("VODKA_MENU_CARD").ok().as_deref());
         if !on {
-            tracing::info!("overlay: the 1.x settings menu and pipelines' progress (CLANCY_MENU_CARD=0)");
+            tracing::info!("overlay: the 1.x settings menu and pipelines' progress (VODKA_MENU_CARD=0)");
         }
         on
     });

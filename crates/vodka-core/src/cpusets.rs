@@ -1,7 +1,7 @@
 //! Which processors the layer's background and frame threads prefer, by
 //! Windows' CPU sets, on two kinds of host. Both off by default:
 //!
-//! - `CLANCY_SLOW_FIRST=1`, a hybrid processor only (cores of two efficiency
+//! - `VODKA_SLOW_FIRST=1`, a hybrid processor only (cores of two efficiency
 //!   classes within the process's processors): the layer's pipeline workers
 //!   prefer the cores of the lowest class while nothing waits for them. A
 //!   worker a draw waits for is raised by its waiter (the pipeline module's
@@ -9,7 +9,7 @@
 //!   that pipeline; it goes back to the slow cores before it takes the next
 //!   ([`background_thread`]). Storage and audio threads stay where Windows
 //!   puts them: a late storage read is a late texture.
-//! - `CLANCY_SMT_SPLIT=1`, a processor of one class whose cores all have two
+//! - `VODKA_SMT_SPLIT=1`, a processor of one class whose cores all have two
 //!   hardware threads, six cores or fewer within the process's processors
 //!   (4C/8T, 6C/12T): the layer's frame threads prefer the first hardware
 //!   thread of each core ([`frame_thread`]), and its pipeline workers the
@@ -23,8 +23,8 @@
 
 use std::sync::OnceLock;
 
-const SLOW_FIRST: &str = "CLANCY_SLOW_FIRST";
-const SMT_SPLIT: &str = "CLANCY_SMT_SPLIT";
+const SLOW_FIRST: &str = "VODKA_SLOW_FIRST";
+const SMT_SPLIT: &str = "VODKA_SMT_SPLIT";
 
 /// One CPU set: its id, its logical processor (group 0), its core and the
 /// core's efficiency class.

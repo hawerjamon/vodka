@@ -4,20 +4,20 @@
 //! `vodka run` before the title starts).
 //!
 //! What each row does in this build:
-//! - Find DLC (`CLANCY_DLC_OWNED`): the store answers that the
+//! - Find DLC (`VODKA_DLC_OWNED`): the store answers that the
 //!   player owns the title's add-ons, for players who own them on their console
 //!   (`vodka_hle` `xstore.rs`; default off).
-//! - Early depth test (`CLANCY_EARLY_DEPTH`): the base's early depth test of
+//! - Early depth test (`VODKA_EARLY_DEPTH`): the base's early depth test of
 //!   the translation, `0` takes it away (`vodka_native_shader::emit::early_depth_on`).
-//! - Card compares from (`CLANCY_CARD_BUFFERS_MIN_KB`): the least size of a
+//! - Card compares from (`VODKA_CARD_BUFFERS_MIN_KB`): the least size of a
 //!   title buffer copy in the card's memory (`vodka_gpu` `shadow::card_least`;
 //!   the base's 1024 stays its default).
-//! - Recording threads (`CLANCY_RECORDING_THREADS`): the base's added
+//! - Recording threads (`VODKA_RECORDING_THREADS`): the base's added
 //!   recording threads (`apps/vodka` `subrender.rs`; the base's default,
 //!   the most the build allows, stays).
-//! - Rain fog fix (`CLANCY_RAIN_RANGE`), Record set guard
-//!   (`CLANCY_RECORD_GUARD`), Step over game checks
-//!   (`CLANCY_SKIP_TITLE_ASSERTS`): fixes of the title's code
+//! - Rain fog fix (`VODKA_RAIN_RANGE`), Record set guard
+//!   (`VODKA_RECORD_GUARD`), Step over game checks
+//!   (`VODKA_SKIP_TITLE_ASSERTS`): fixes of the title's code
 //!   (`apps/vodka` `hooks.rs`, `record_guard.rs`; `vodka_native_loader` `crash.rs`).
 //!
 //! The others ([`WAITING`]) drive parts of VODKA's renderer the base does

@@ -863,7 +863,7 @@ pub fn resolution_for_monitor((w, h): (u32, u32)) -> Option<&'static str> {
 /// reports). The menu's `resolution_fitted` key keeps this to once.
 pub fn fit_resolution_to_monitor(settings: &Path, series_s: bool, monitor: Option<(u32, u32)>) {
     let Some(monitor) = monitor else { return };
-    if series_s || std::env::var_os("CLANCY_RESOLUTION").is_some_and(|v| !v.is_empty()) {
+    if series_s || std::env::var_os("VODKA_RESOLUTION").is_some_and(|v| !v.is_empty()) {
         return;
     }
     let mut values = super::menu_values(settings);

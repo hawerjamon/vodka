@@ -5,7 +5,7 @@ static EDGES: AtomicBool = AtomicBool::new(false);
 static SCALE: AtomicU32 = AtomicU32::new(1.0f32.to_bits());
 static LIVE: AtomicBool = AtomicBool::new(false);
 static ACTIVE_STAGE: AtomicU64 = AtomicU64::new(0);
-/// The `ultrawide_menus` option (`CLANCY_UW_MENUS`): on unless asked off.
+/// The `ultrawide_menus` option (`VODKA_UW_MENUS`): on unless asked off.
 static WIDE_MENUS_ASKED: AtomicBool = AtomicBool::new(true);
 /// The stage of the output's shape the title lays its interface out on in
 /// this run, once it is placed (0: none, the 16:9 stage).
@@ -41,12 +41,12 @@ pub fn ask_scale(value: f64) {
     SCALE.store(value.to_bits(), Ordering::Relaxed);
 }
 
-/// `CLANCY_EXPERIMENTAL_VIRTUAL_HUD=1`: the experimental virtual HUD, read
+/// `VODKA_EXPERIMENTAL_VIRTUAL_HUD=1`: the experimental virtual HUD, read
 /// once for the run. Every reader of the switch asks here, so all agree.
 pub fn virtual_hud() -> bool {
     static VIRTUAL: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *VIRTUAL.get_or_init(|| {
-        let value = std::env::var("CLANCY_EXPERIMENTAL_VIRTUAL_HUD").ok();
+        let value = std::env::var("VODKA_EXPERIMENTAL_VIRTUAL_HUD").ok();
         virtual_hud_said(value.as_deref())
     })
 }
@@ -291,7 +291,7 @@ mod tests {
         assert_eq!(wide_menus_stage((16384, 360)), None);
     }
 
-    /// cmd keeps the space in `set CLANCY_EXPERIMENTAL_VIRTUAL_HUD=1 && vodka ...`.
+    /// cmd keeps the space in `set VODKA_EXPERIMENTAL_VIRTUAL_HUD=1 && vodka ...`.
     #[test]
     fn the_virtual_hud_switch_ignores_surrounding_whitespace() {
         for on in ["1", "1 ", " 1", "1\r\n"] {

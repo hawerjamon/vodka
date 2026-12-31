@@ -1,4 +1,4 @@
-//! Mouse and keyboard as a pad, from `bindings.ini` (`CLANCY_MNK_BINDINGS`,
+//! Mouse and keyboard as a pad, from `bindings.ini` (`VODKA_MNK_BINDINGS`,
 //! the file's path; unset or a file that does not read: off). Ported from
 //! VODKA's `mnk.rs` (v2026.12.04.01): keys and mouse buttons press the
 //! pad's buttons, triggers and left stick as the file binds them; the
@@ -322,7 +322,7 @@ fn parse_auto_center_key(input: &str) -> Option<u8> {
 }
 
 fn default_auto_center_key() -> u8 {
-    std::env::var("CLANCY_AUTO_CENTER_KEY")
+    std::env::var("VODKA_AUTO_CENTER_KEY")
         .ok()
         .and_then(|v| parse_auto_center_key(&v))
         .unwrap_or(DEFAULT_AUTO_CENTER_KEY)
@@ -1406,13 +1406,13 @@ fn resolve_bindings_path(
 }
 
 fn fallback_base() -> Option<PathBuf> {
-    std::env::var_os("CLANCY_DATA_DIR")
+    std::env::var_os("VODKA_DATA_DIR")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("LOCALAPPDATA").map(PathBuf::from))
 }
 
 fn configured_path() -> (PathBuf, bool) {
-    let env_path = std::env::var_os("CLANCY_MNK_BINDINGS").map(PathBuf::from);
+    let env_path = std::env::var_os("VODKA_MNK_BINDINGS").map(PathBuf::from);
     let exe_dir = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf));
     resolve_bindings_path(env_path, exe_dir.as_deref(), fallback_base().as_deref())
 }
@@ -1429,7 +1429,7 @@ pub(crate) fn turned_off() -> bool {
     if crate::library::controls_are_a_mods() {
         return true;
     }
-    let variable = std::env::var("CLANCY_MNK").ok().and_then(|v| flag(&v));
+    let variable = std::env::var("VODKA_MNK").ok().and_then(|v| flag(&v));
     let (path, exists) = configured_path();
     let file = || exists.then(|| text_of(&path).ok()).flatten().and_then(|text| understood(&text, false).ok());
     variable.map_or_else(|| file().is_some_and(|(b, _)| !b.enabled), |on| !on)
@@ -1446,12 +1446,12 @@ fn store() -> Option<&'static LiveStore> {
     static STORE: OnceLock<Option<LiveStore>> = OnceLock::new();
     STORE
         .get_or_init(|| {
-            if std::env::var("CLANCY_MNK")
+            if std::env::var("VODKA_MNK")
                 .ok()
                 .and_then(|v| flag(&v))
                 == Some(false)
             {
-                tracing::info!("mouse and keyboard: off (CLANCY_MNK=0)");
+                tracing::info!("mouse and keyboard: off (VODKA_MNK=0)");
                 return None;
             }
             if crate::library::controls_are_a_mods() {
@@ -1624,7 +1624,7 @@ impl BindingWatch {
 
 /// Set where a test edits the file itself, and no other reader may come between.
 #[cfg(test)]
-const UNWATCHED: &str = "CLANCY_NATIVE_TEST_BINDINGS_UNWATCHED";
+const UNWATCHED: &str = "VODKA_NATIVE_TEST_BINDINGS_UNWATCHED";
 
 fn watch_bindings() {
     #[cfg(test)]
@@ -2664,17 +2664,17 @@ fn eval_pad(
     }
 }
 
-/// How far keys push the sticks while the map is up, as the bits of 0.1 to 1. 0: `CLANCY_KEY_STICK_MENU` was not looked at yet.
+/// How far keys push the sticks while the map is up, as the bits of 0.1 to 1. 0: `VODKA_KEY_STICK_MENU` was not looked at yet.
 static KEY_STICK_MENU: AtomicU32 = AtomicU32::new(0);
 
 fn key_stick_menu() -> f32 {
     if KEY_STICK_MENU.load(Relaxed) == 0 {
-        set_key_stick_menu(&std::env::var("CLANCY_KEY_STICK_MENU").unwrap_or_default());
+        set_key_stick_menu(&std::env::var("VODKA_KEY_STICK_MENU").unwrap_or_default());
     }
     f32::from_bits(KEY_STICK_MENU.load(Relaxed))
 }
 
-/// From now on, as `CLANCY_KEY_STICK_MENU` would say it. (Nothing is kept.)
+/// From now on, as `VODKA_KEY_STICK_MENU` would say it. (Nothing is kept.)
 pub fn set_key_stick_menu(said: &str) {
     KEY_STICK_MENU.store(menu_push(Some(said)).to_bits(), Relaxed);
 }
@@ -3005,9 +3005,9 @@ pub(super) fn sample(window: Option<HWND>, lost: bool, mut keys: Keys, physical:
     Some(m.triggers.finish(pad, on_foot && !unlocked))
 }
 
-/// `CLANCY_FLIGHT_MOUSE=1`: in the pilot's seat the mouse tilts the aircraft (the left stick) and leaves the camera alone.
+/// `VODKA_FLIGHT_MOUSE=1`: in the pilot's seat the mouse tilts the aircraft (the left stick) and leaves the camera alone.
 static FLIGHT_MOUSE: std::sync::LazyLock<bool> =
-    std::sync::LazyLock::new(|| std::env::var("CLANCY_FLIGHT_MOUSE").is_ok_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true" | "yes")));
+    std::sync::LazyLock::new(|| std::env::var("VODKA_FLIGHT_MOUSE").is_ok_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true" | "yes")));
 
 /// Of the mouse and the keys on the same stick the one that pushes harder counts, each way by itself.
 fn with_keys(mouse: [f32; 2], keys: [f32; 2]) -> [f32; 2] {
@@ -3521,12 +3521,12 @@ mod tests {
     fn alone_with_bindings(test: &str, watched: bool) -> Option<PathBuf> {
         let (_, name) = test.rsplit_once("::").unwrap();
         let ini = std::env::temp_dir().join(format!("vodka-{name}-{}.ini", std::process::id()));
-        let mut variables: Vec<(&str, &dyn AsRef<std::ffi::OsStr>)> = vec![("CLANCY_MNK", &"1"), ("CLANCY_MNK_BINDINGS", &ini)];
+        let mut variables: Vec<(&str, &dyn AsRef<std::ffi::OsStr>)> = vec![("VODKA_MNK", &"1"), ("VODKA_MNK_BINDINGS", &ini)];
         if !watched {
             variables.push((UNWATCHED, &"1"));
         }
         if crate::alone(test, &variables) {
-            let ini = PathBuf::from(std::env::var_os("CLANCY_MNK_BINDINGS").unwrap());
+            let ini = PathBuf::from(std::env::var_os("VODKA_MNK_BINDINGS").unwrap());
             assert!(ini.starts_with(std::env::temp_dir()));
             assert_eq!(bindings_path().as_ref(), Some(&ini));
             return Some(ini);
@@ -3543,13 +3543,13 @@ mod tests {
         const MINE: &str = "MoveUp = Z\nHorn = Qx\nLS = C\n";
         let this = concat!(module_path!(), "::a_file_out_of_reach_is_not_written_over");
         let ini = std::env::temp_dir().join(format!("vodka-reach-{}.ini", std::process::id()));
-        if !crate::alone(this, &[("CLANCY_MNK", &"1"), ("CLANCY_MNK_BINDINGS", &ini)]) {
+        if !crate::alone(this, &[("VODKA_MNK", &"1"), ("VODKA_MNK_BINDINGS", &ini)]) {
             for file in [ini.clone(), ini.with_extension("ini.old")] {
                 std::fs::remove_file(file).unwrap();
             }
             return;
         }
-        let ini = PathBuf::from(std::env::var_os("CLANCY_MNK_BINDINGS").unwrap());
+        let ini = PathBuf::from(std::env::var_os("VODKA_MNK_BINDINGS").unwrap());
         assert!(ini.starts_with(std::env::temp_dir()));
         std::fs::write(&ini, MINE).unwrap();
         let held = std::fs::File::options().read(true).share_mode(0).open(&ini).unwrap();

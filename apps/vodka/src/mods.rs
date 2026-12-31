@@ -1,24 +1,24 @@
 //! Native mod DLL/ASI loader and MFG Unlocker loader for `vodka`.
 //!
-//! - `CLANCY_MFG_UNLOCKER=1` (or `true`/`on`) or `CLANCY_MFG_UNLOCKER_DLL=<path>`: enables the
+//! - `VODKA_MFG_UNLOCKER=1` (or `true`/`on`) or `VODKA_MFG_UNLOCKER_DLL=<path>`: enables the
 //!   built-in native MFG unlocker (`2x`–`6x` on RTX 40 Ada / RTX 50 Blackwell) and also loads
 //!   an external MFG Unlocker DLL (`winmm.dll` or `MFGUnlocker.dll`) before the D3D12 device or
 //!   Streamline initializes when present (picking Streamline automatically if external proxy +
 //!   Streamline files exist on RTX 30/20-series GPUs via `fg_choice`).
-//!   With the DLSS INT8 package making the generated frames (`CLANCY_DLSS_INT8`,
-//!   `CLANCY_DLSS_INT8_FG`), no unlocker is loaded by any way below (its own loader, a
+//!   With the DLSS INT8 package making the generated frames (`VODKA_DLSS_INT8`,
+//!   `VODKA_DLSS_INT8_FG`), no unlocker is loaded by any way below (its own loader, a
 //!   `winmm.dll` beside `vodka.exe` that is the unlocker, an unlocker in `mods\`), and the
 //!   Streamline backend is picked for the package.
 //! - Built-in `mods\` loader: loads every `.dll` / `.asi` in `<vodka-root>\mods`, `<exe-dir>\mods`,
-//!   and `%LOCALAPPDATA%\vodka\mods` (deduplicated by filename). Set `CLANCY_NO_MODS=1` to disable.
+//!   and `%LOCALAPPDATA%\vodka\mods` (deduplicated by filename). Set `VODKA_NO_MODS=1` to disable.
 //!   Every `.dll` goes before every `.asi` (an `.asi` often imports a `.dll`), an `.asi` that fails
 //!   with Windows error 126 or 127 is tried again after the others, a mod that another mod already
 //!   loaded is not loaded again, and a failure is told only if the module is not in the process at
-//!   the end. `CLANCY_MODS_LEGACY_ORDER=1` goes back to file name order, one try each.
+//!   the end. `VODKA_MODS_LEGACY_ORDER=1` goes back to file name order, one try each.
 //! - A `winmm.dll` proxy beside `vodka.exe`: `winmm.dll` is delay-loaded (`build.rs`), so it is
 //!   loaded here, first, by its full path, instead of while Windows starts the process (the
 //!   log and the run summary say which `winmm.dll` was loaded and from where).
-//! - `CLANCY_HOST_NAME=<file name>` (`host_name`): the main module goes by that name while all of
+//! - `VODKA_HOST_NAME=<file name>` (`host_name`): the main module goes by that name while all of
 //!   the above load, for mods that only start in a host program they know.
 
 use std::collections::HashSet;
@@ -60,12 +60,12 @@ pub fn mfg_loaded() -> bool {
     vodka_hle::mfg::external_loaded()
 }
 
-/// Whether MFG Unlocker is asked for: `CLANCY_MFG_UNLOCKER=1`/`true`/`on` (the
+/// Whether MFG Unlocker is asked for: `VODKA_MFG_UNLOCKER=1`/`true`/`on` (the
 /// environment's, or the settings menu's start option),
-/// `CLANCY_MFG_UNLOCKER_DLL`, or the unlocker itself in vodka's folder
+/// `VODKA_MFG_UNLOCKER_DLL`, or the unlocker itself in vodka's folder
 /// ([`mfg_installed`]).
 fn mfg_asked() -> bool {
-    std::env::var_os("CLANCY_MFG_UNLOCKER_DLL").is_some_and(|v| !v.is_empty())
+    std::env::var_os("VODKA_MFG_UNLOCKER_DLL").is_some_and(|v| !v.is_empty())
         || vodka_hle::mfg::enabled()
         || mfg_installed().is_some()
 }
@@ -73,17 +73,17 @@ fn mfg_asked() -> bool {
 /// MFG Unlocker in vodka's own folder (`bin\mfg`, `mfg`, or as `winmm.dll`
 /// beside `vodka.exe`), known by its version resource
 /// (`fgtools::identify`), when nobody asked for it or against it. It is
-/// then used as if `CLANCY_MFG_UNLOCKER=1` were set: a `winmm.dll` beside
+/// then used as if `VODKA_MFG_UNLOCKER=1` were set: a `winmm.dll` beside
 /// `vodka.exe` is loaded in any case ([`load_winmm`]), and an unlocker
 /// loaded without the Streamline backend refuses DLSS frame generation
-/// (`0xBAD00001`) and holds the menu at 2x. `CLANCY_MFG_UNLOCKER=0` (or
+/// (`0xBAD00001`) and holds the menu at 2x. `VODKA_MFG_UNLOCKER=0` (or
 /// `false`, `off`, `no`) keeps this out.
 fn mfg_installed() -> Option<PathBuf> {
     let found = crate::fgtools::found().unlocker.clone();
     installed_unlocker(
         found,
         vodka_hle::mfg::explicitly_off(),
-        vodka_hle::mfg::enabled() || std::env::var_os("CLANCY_MFG_UNLOCKER_DLL").is_some_and(|v| !v.is_empty()),
+        vodka_hle::mfg::enabled() || std::env::var_os("VODKA_MFG_UNLOCKER_DLL").is_some_and(|v| !v.is_empty()),
     )
 }
 
@@ -95,10 +95,10 @@ fn installed_unlocker(found: Option<PathBuf>, off: bool, asked: bool) -> Option<
 }
 
 /// Where an external MFG Unlocker DLL (`winmm.dll` or `MFGUnlocker.dll`) is
-/// looked for, in order: `CLANCY_MFG_UNLOCKER_DLL` alone when set, else the
+/// looked for, in order: `VODKA_MFG_UNLOCKER_DLL` alone when set, else the
 /// `mfg` folders, falling back to a `winmm.dll` proxy beside `vodka.exe`.
 fn mfg_candidates() -> Vec<PathBuf> {
-    if let Some(explicit) = std::env::var_os("CLANCY_MFG_UNLOCKER_DLL")
+    if let Some(explicit) = std::env::var_os("VODKA_MFG_UNLOCKER_DLL")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
     {
@@ -155,7 +155,7 @@ struct FgChoice {
 /// frame generation through only once Streamline has started; on vodka's own
 /// NGX path it refuses every creation (`0xBAD00001`). So with the unlocker
 /// asked for (`unlocker`), no backend named by the user (`backend_named`:
-/// `CLANCY_FG_BACKEND` is set), Streamline's files found (`streamline`) and
+/// `VODKA_FG_BACKEND` is set), Streamline's files found (`streamline`) and
 /// the unlocker's `winmm.dll` found (`proxy`), Streamline is picked. A
 /// backend the user named stands; without the unlocker nothing is done.
 /// Whatever is missing is warned of once and the backend left as it was.
@@ -192,7 +192,7 @@ fn fg_warning(missing: Missing, streamline: Option<&vodka_hle::slfg::MissingFile
             "MFG Unlocker: its winmm.dll was not found (looked for: {}), so it is not loaded",
             folders(proxy)
         ));
-        lines.push("put it in the mfg folder beside vodka.exe, or set CLANCY_MFG_UNLOCKER_DLL to the file".to_owned());
+        lines.push("put it in the mfg folder beside vodka.exe, or set VODKA_MFG_UNLOCKER_DLL to the file".to_owned());
     }
     if matches!(missing, Missing::Streamline | Missing::Both) {
         let nowhere: &[PathBuf] = &[];
@@ -204,7 +204,7 @@ fn fg_warning(missing: Missing, streamline: Option<&vodka_hle::slfg::MissingFile
         ));
         lines.push(
             "put sl.interposer.dll, sl.common.dll, sl.dlss_g.dll, sl.reflex.dll and sl.pcl.dll in the streamline \
-             folder beside vodka.exe, or set CLANCY_STREAMLINE_DIR to their folder"
+             folder beside vodka.exe, or set VODKA_STREAMLINE_DIR to their folder"
                 .to_owned(),
         );
     }
@@ -221,7 +221,7 @@ fn should_use_builtin_unlocker(has_dll: bool, explicit_dll: bool, arch: vodka_hl
 pub fn load_mfg() {
     use vodka_hle::dlssint8::Settled;
     let asked = mfg_asked();
-    let named = std::env::var_os("CLANCY_FG_BACKEND").is_some_and(|v| !v.to_string_lossy().trim().is_empty());
+    let named = std::env::var_os("VODKA_FG_BACKEND").is_some_and(|v| !v.to_string_lossy().trim().is_empty());
     let int8 = vodka_hle::dlssint8::settle(asked, named, || vodka_hle::slfg::find_runtime().is_ok());
     let int8_frames = matches!(int8, Settled::FrameGeneration { .. });
     INT8_FRAMES.store(int8_frames, Ordering::Release);
@@ -230,14 +230,14 @@ pub fn load_mfg() {
             if vodka_hle::slfg::prefer() {
                 tracing::info!(
                     "frame generation: Streamline backend picked for the DLSS INT8 package's frame generation \
-                     (CLANCY_FG_BACKEND is not set)"
+                     (VODKA_FG_BACKEND is not set)"
                 );
             }
         }
         Settled::NeedsStreamline => tracing::warn!(
             "DLSS INT8: its frame generation goes through Streamline, whose files were not found (put \
              sl.interposer.dll, sl.common.dll, sl.dlss_g.dll, sl.reflex.dll and sl.pcl.dll in the streamline folder \
-             beside vodka.exe, or set CLANCY_STREAMLINE_DIR); the package runs without frame generation"
+             beside vodka.exe, or set VODKA_STREAMLINE_DIR); the package runs without frame generation"
         ),
         _ => {}
     }
@@ -247,16 +247,16 @@ pub fn load_mfg() {
     if int8_frames {
         tracing::info!(
             "MFG Unlocker: not loaded; the DLSS INT8 package makes the generated frames (both hook NGX and fault \
-             together at the first DLSS call; CLANCY_DLSS_INT8_FG=0 keeps the unlocker instead)"
+             together at the first DLSS call; VODKA_DLSS_INT8_FG=0 keeps the unlocker instead)"
         );
         return;
     }
-    let explicit_dll = std::env::var_os("CLANCY_MFG_UNLOCKER_DLL").is_some_and(|v| !v.is_empty());
+    let explicit_dll = std::env::var_os("VODKA_MFG_UNLOCKER_DLL").is_some_and(|v| !v.is_empty());
     let installed = mfg_installed();
     if let Some(dll) = &installed {
         tracing::info!(
             path = %dll.display(),
-            "MFG Unlocker found in vodka's folder: used as with CLANCY_MFG_UNLOCKER=1 (CLANCY_MFG_UNLOCKER=0 keeps it out)"
+            "MFG Unlocker found in vodka's folder: used as with VODKA_MFG_UNLOCKER=1 (VODKA_MFG_UNLOCKER=0 keeps it out)"
         );
     }
     // Found without being asked for: that file alone, not another install's.
@@ -267,11 +267,11 @@ pub fn load_mfg() {
     if should_use_builtin_unlocker(dll.is_some() || beside_proxy.is_some(), explicit_dll, arch) {
         tracing::info!(
             ?arch,
-            "CLANCY_MFG_UNLOCKER=1: built-in native MFG unlocker active (no external mfg\\winmm.dll needed on RTX 40/50)"
+            "VODKA_MFG_UNLOCKER=1: built-in native MFG unlocker active (no external mfg\\winmm.dll needed on RTX 40/50)"
         );
         return;
     }
-    let backend_named = std::env::var_os("CLANCY_FG_BACKEND").is_some_and(|v| !v.to_string_lossy().trim().is_empty());
+    let backend_named = std::env::var_os("VODKA_FG_BACKEND").is_some_and(|v| !v.to_string_lossy().trim().is_empty());
     let streamline = vodka_hle::slfg::find_runtime();
     let has_proxy = dll.is_some() || beside_proxy.is_some();
     let choice = fg_choice(true, backend_named, streamline.is_ok(), has_proxy);
@@ -294,7 +294,7 @@ pub fn load_mfg() {
         {
             tracing::info!(
                 streamline = %dir.display(),
-                "frame generation: Streamline backend picked for MFG Unlocker (CLANCY_FG_BACKEND is not set)"
+                "frame generation: Streamline backend picked for MFG Unlocker (VODKA_FG_BACKEND is not set)"
             );
         }
         tracing::info!(
@@ -322,7 +322,7 @@ pub fn load_mfg() {
             {
                 tracing::info!(
                     streamline = %dir.display(),
-                    "frame generation: Streamline backend picked for MFG Unlocker (CLANCY_FG_BACKEND is not set)"
+                    "frame generation: Streamline backend picked for MFG Unlocker (VODKA_FG_BACKEND is not set)"
                 );
             }
             tracing::info!(path = %dll.display(), "MFG Unlocker loaded (Backspace opens its menu)");
@@ -351,7 +351,7 @@ fn note_fg_tools() {
     if let Some((dll, ini)) = &found.optiscaler {
         tracing::info!(path = %dll.display(), ini = ini.is_some(), "OptiScaler found beside vodka.exe (not part of vodka; docs/frame-generation.md)");
     }
-    let backend = std::env::var("CLANCY_FG_BACKEND").ok().filter(|v| !v.trim().is_empty());
+    let backend = std::env::var("VODKA_FG_BACKEND").ok().filter(|v| !v.trim().is_empty());
     let streamline = vodka_hle::slfg::find_runtime();
     let plan = crate::fgtools::plan(
         found.optiscaler.as_ref().map(|(_, ini)| ini.as_ref()),
@@ -423,7 +423,7 @@ fn warn_ampere_external_unlocker_dlss() {
     tracing::warn!(
         "MFG Unlocker (external): on RTX 20/30 the unlocker's NGX detours often make vodka's DLSS \
          upscaler fail with 0xBAD00004; Streamline frame generation still works. For DLSS \
-         SuperSampling without that error, unset CLANCY_MFG_UNLOCKER or remove the unlocker DLL \
+         SuperSampling without that error, unset VODKA_MFG_UNLOCKER or remove the unlocker DLL \
          (see #818 / #1080)."
     );
 }
@@ -436,9 +436,9 @@ fn is_mod_file(path: &Path) -> bool {
         .is_some_and(|ext| ext.eq_ignore_ascii_case("dll") || ext.eq_ignore_ascii_case("asi"))
 }
 
-/// Whether `CLANCY_NO_MODS` keeps every mod out (`1`).
+/// Whether `VODKA_NO_MODS` keeps every mod out (`1`).
 pub(crate) fn no_mods() -> bool {
-    std::env::var("CLANCY_NO_MODS").is_ok_and(|v| v.trim() == "1")
+    std::env::var("VODKA_NO_MODS").is_ok_and(|v| v.trim() == "1")
 }
 
 /// The mods folders, in the order they are read: `<vodka-root>\mods`, `<exe-dir>\mods`, and
@@ -501,7 +501,7 @@ pub fn load_mods() {
         !skip
     });
 
-    let legacy = std::env::var("CLANCY_MODS_LEGACY_ORDER").is_ok_and(|v| switch_on(&v));
+    let legacy = std::env::var("VODKA_MODS_LEGACY_ORDER").is_ok_and(|v| switch_on(&v));
     load_in_order(dlls, &mut Process, legacy, note_mod);
 }
 
@@ -619,7 +619,7 @@ fn module_in_process(_path: &Path) -> bool {
 /// - A failure is told ([`Event::Failed`]) only at the end, and only if the file is not in the
 ///   process then.
 ///
-/// With `legacy` (`CLANCY_MODS_LEGACY_ORDER`) none of this: file name order, one try each, a
+/// With `legacy` (`VODKA_MODS_LEGACY_ORDER`) none of this: file name order, one try each, a
 /// failure told at once.
 fn load_in_order(files: Vec<PathBuf>, process: &mut impl ModProcess, legacy: bool, mut note: impl FnMut(&Path, Event)) {
     if legacy {
@@ -821,7 +821,7 @@ fn load_winmm(host_name: Option<&str>) {
     println!("mods           winmm.dll: {path} ({kind}, {when}); program {host} while it loaded");
     if !is_system && !mfg_asked() {
         tracing::info!(
-            "if this winmm.dll is MFG Unlocker, enable F10 -> Start -> MFG Unlocker (or CLANCY_MFG_UNLOCKER=1) and place Streamline DLLs in bin\\streamline\\"
+            "if this winmm.dll is MFG Unlocker, enable F10 -> Start -> MFG Unlocker (or VODKA_MFG_UNLOCKER=1) and place Streamline DLLs in bin\\streamline\\"
         );
     }
     if is_system && beside.is_some() {
@@ -904,7 +904,7 @@ mod int8_tests {
         let beside = PathBuf::from(r"C:\c\bin\winmm.dll");
         let unlocker = PathBuf::from(r"c:\C\BIN\WINMM.DLL");
         assert_eq!(winmm_beside(Some(beside.clone()), Some(&unlocker), true), None);
-        // Without the package's frames (CLANCY_DLSS_INT8_FG=0 too) the proxy is loaded as before.
+        // Without the package's frames (VODKA_DLSS_INT8_FG=0 too) the proxy is loaded as before.
         assert_eq!(winmm_beside(Some(beside.clone()), Some(&unlocker), false), Some(beside.clone()));
         // A winmm.dll that is not the unlocker (OptiScaler's, say) stays.
         let elsewhere = PathBuf::from(r"C:\c\mfg\MFGUnlocker.dll");
@@ -989,7 +989,7 @@ mod fg_choice_tests {
         let text = fg_warning(Missing::Streamline, Some(&streamline), &[]);
         assert!(text.contains("Streamline's sl.interposer.dll was not found"), "{text}");
         assert!(text.contains(r"C:\vodka\bin\streamline, C:\vodka\bin\dlss"), "{text}");
-        assert!(text.contains("CLANCY_STREAMLINE_DIR"), "{text}");
+        assert!(text.contains("VODKA_STREAMLINE_DIR"), "{text}");
         assert!(!text.contains("winmm.dll"), "{text}");
         assert_eq!(text.lines().count(), 2, "{text}");
     }
@@ -1006,7 +1006,7 @@ mod fg_choice_tests {
         let proxy = [PathBuf::from(r"C:\vodka\bin\mfg\winmm.dll"), PathBuf::from(r"C:\vodka\mfg\winmm.dll")];
         let text = fg_warning(Missing::Proxy, None, &proxy);
         assert!(text.contains(r"looked for: C:\vodka\bin\mfg\winmm.dll, C:\vodka\mfg\winmm.dll"), "{text}");
-        assert!(text.contains("CLANCY_MFG_UNLOCKER_DLL"), "{text}");
+        assert!(text.contains("VODKA_MFG_UNLOCKER_DLL"), "{text}");
         assert!(!text.contains("Streamline"), "{text}");
         assert_eq!(text.lines().count(), 2, "{text}");
     }
@@ -1029,7 +1029,7 @@ mod fg_choice_tests {
     fn an_unlocker_in_vodkas_folder_is_used_unless_said_off_or_asked_for_otherwise() {
         let dll = || Some(PathBuf::from("winmm.dll"));
         assert_eq!(installed_unlocker(dll(), false, false), dll());
-        assert_eq!(installed_unlocker(dll(), true, false), None, "CLANCY_MFG_UNLOCKER=0");
+        assert_eq!(installed_unlocker(dll(), true, false), None, "VODKA_MFG_UNLOCKER=0");
         assert_eq!(installed_unlocker(dll(), false, true), None, "asked for: the usual search");
         assert_eq!(installed_unlocker(None, false, false), None, "a stock folder");
     }
@@ -1074,7 +1074,7 @@ mod fg_choice_tests {
 
     #[test]
     fn mfg_candidates_falls_back_to_winmm_beside_exe() {
-        if std::env::var_os("CLANCY_MFG_UNLOCKER_DLL").is_some_and(|v| !v.is_empty()) {
+        if std::env::var_os("VODKA_MFG_UNLOCKER_DLL").is_some_and(|v| !v.is_empty()) {
             return;
         }
         let cands = mfg_candidates();

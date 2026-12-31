@@ -610,7 +610,7 @@ mod tests {
     #[test]
     #[ignore = "measures this computer"]
     fn a_whole_frame() {
-        if !crate::alone(concat!(module_path!(), "::a_whole_frame"), &[("CLANCY_DUALSENSE", &"0"), ("CLANCY_MNK", &"0")]) {
+        if !crate::alone(concat!(module_path!(), "::a_whole_frame"), &[("VODKA_DUALSENSE", &"0"), ("VODKA_MNK", &"0")]) {
             return;
         }
         begin(None);

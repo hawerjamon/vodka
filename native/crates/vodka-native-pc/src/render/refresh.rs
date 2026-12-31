@@ -1,5 +1,5 @@
 //! How a present goes with the screen's refreshes (`docs/PC_RENDER.md`, "Pace"), as the player wants it: at once, on every so many of them
-//! (`sync_interval`, or `CLANCY_VSYNC=1` for each), or evenly (`pace`).
+//! (`sync_interval`, or `VODKA_VSYNC=1` for each), or evenly (`pace`).
 //!
 //! Frames come out of the card at uneven times, and a screen without a variable rate shows each for as many refreshes as that happens to take. With a
 //! pace each frame of the world stays for the same number of them: the present waits for the refresh its frame is due after. One that is late goes at
@@ -24,7 +24,7 @@ pub(crate) fn set_pace(refreshes: i32) {
     PACE.store(refreshes.clamp(EVEN, 64), Relaxed);
 }
 
-/// Every present waits for so many refreshes; nothing: as `CLANCY_VSYNC` has it.
+/// Every present waits for so many refreshes; nothing: as `VODKA_VSYNC` has it.
 pub(crate) fn set_interval(refreshes: Option<u32>) {
     INTERVAL.store(refreshes.unwrap_or(0).min(4), Relaxed);
 }
@@ -40,7 +40,7 @@ pub(super) fn interval() -> u32 {
 /// The same while the settings say nothing. (The title's own number for it, which waits at its console's screen, is not read here.)
 pub(crate) fn unsaid() -> u32 {
     static ALWAYS: OnceLock<bool> = OnceLock::new();
-    u32::from(*ALWAYS.get_or_init(|| super::screen::on("CLANCY_VSYNC")))
+    u32::from(*ALWAYS.get_or_init(|| super::screen::on("VODKA_VSYNC")))
 }
 
 /// How even it is to be, and has been.

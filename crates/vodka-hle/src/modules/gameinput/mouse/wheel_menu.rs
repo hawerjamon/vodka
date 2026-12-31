@@ -15,14 +15,14 @@
 //! until it is pressed again ([`Carried`]); one that drives (gas, brake,
 //! steering, the handbrake) acts at once when the vehicle is given back.
 //!
-//! `CLANCY_WHEEL_MENU_KEYS=0` turns all of it off.
+//! `VODKA_WHEEL_MENU_KEYS=0` turns all of it off.
 
 use super::*;
 
-/// `CLANCY_WHEEL_MENU_KEYS`: on unless set to an off word. Read once.
+/// `VODKA_WHEEL_MENU_KEYS`: on unless set to an off word. Read once.
 pub(super) fn enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| wanted(std::env::var("CLANCY_WHEEL_MENU_KEYS").ok().as_deref()))
+    *ON.get_or_init(|| wanted(std::env::var("VODKA_WHEEL_MENU_KEYS").ok().as_deref()))
 }
 
 pub(super) fn wanted(value: Option<&str>) -> bool {
@@ -271,7 +271,7 @@ pub(super) static CARRIED: Mutex<Carried> = Mutex::new(Carried::new());
 /// One log line per screen that opens or closes over the wheel.
 pub(super) fn note(from: Place, to: Place) {
     if from.from_the_wheel() && to.from_the_wheel() {
-        tracing::info!(?from, ?to, "keys at the wheel: the title's screen changed (CLANCY_WHEEL_MENU_KEYS)");
+        tracing::info!(?from, ?to, "keys at the wheel: the title's screen changed (VODKA_WHEEL_MENU_KEYS)");
     }
 }
 

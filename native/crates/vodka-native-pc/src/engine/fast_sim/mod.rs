@@ -135,7 +135,7 @@ impl Plan {
 /// # Safety
 /// Called once on the first thread with the verified Native image, before the engine runs.
 pub(super) unsafe fn install(base: usize) -> Result<(), String> {
-    if !enabled(std::env::var("CLANCY_FAST_SIM").ok().as_deref()) {
+    if !enabled(std::env::var("VODKA_FAST_SIM").ok().as_deref()) {
         return Ok(());
     }
     if crate::title::BUILD != BUILD {

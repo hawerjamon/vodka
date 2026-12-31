@@ -1,4 +1,4 @@
-//! The lighting's recording job in two to four parts, each on a thread of its own (`CLANCY_LIGHTING_PARTS=2` to `4`; whole unless it is asked for).
+//! The lighting's recording job in two to four parts, each on a thread of its own (`VODKA_LIGHTING_PARTS=2` to `4`; whole unless it is asked for).
 //!
 //! It is by far the longest of a frame's jobs, and with it first (`order.rs`) a frame can be recorded no faster than this one. Here it is cut at places
 //! where no pass is open, its parts go into the ring one behind the other, so the card runs them as before, and each waits for what it reads of the
@@ -8,8 +8,8 @@
 //! job too, which its thread may have from another one. Two tables that only this job fills are filled by the part that does it in the whole job. In
 //! four parts the first one ends only after the second has written the buffers both read; were that ever late, three parts are used from then on.
 //!
-//! For measuring: `CLANCY_LIGHTING_PROF=1` says the parts' times; `CLANCY_SUBRENDER_LPT`, `CLANCY_LPT_DYNAMIC_POP`, `CLANCY_SUBRENDER_FIFO_RESERVE`,
-//! `CLANCY_LIGHTING_BOOST`, `CLANCY_RT_PHASE_BOOST` and `CLANCY_SUBRENDER_BOOST_PRIORITY` are the order's.
+//! For measuring: `VODKA_LIGHTING_PROF=1` says the parts' times; `VODKA_SUBRENDER_LPT`, `VODKA_LPT_DYNAMIC_POP`, `VODKA_SUBRENDER_FIFO_RESERVE`,
+//! `VODKA_LIGHTING_BOOST`, `VODKA_RT_PHASE_BOOST` and `VODKA_SUBRENDER_BOOST_PRIORITY` are the order's.
 use std::cell::{Cell, UnsafeCell};
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU8, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Condvar, Mutex, OnceLock};
@@ -30,10 +30,10 @@ pub(super) fn wanted() -> bool {
     parts() > 1
 }
 
-/// How many parts are asked for (`CLANCY_LIGHTING_PARTS`), 1 for the job as it is.
+/// How many parts are asked for (`VODKA_LIGHTING_PARTS`), 1 for the job as it is.
 fn parts() -> u8 {
     static PARTS: OnceLock<u8> = OnceLock::new();
-    *PARTS.get_or_init(|| parts_of(std::env::var("CLANCY_LIGHTING_PARTS").ok().as_deref()))
+    *PARTS.get_or_init(|| parts_of(std::env::var("VODKA_LIGHTING_PARTS").ok().as_deref()))
 }
 
 fn parts_of(value: Option<&str>) -> u8 {
@@ -192,7 +192,7 @@ const SITE_WAKE: CallSitePatch = CallSitePatch { name: "lpt_defer_wake", rva: 0x
 const SITE_POP_LOCK: CallSitePatch = CallSitePatch { name: "lpt_worker_lock_and_pick", rva: 0x43C_42AC, expected: [0xE8, 0x8F, 0x73, 0xAD, 0x00] };
 const SITE_EXEC: CallSitePatch = CallSitePatch { name: "lpt_exec_task", rva: 0x43C_430F, expected: [0xE8, 0x5C, 0x00, 0x00, 0x00] };
 /// The two `call 0x4e9b630` (`unlock(queue_mutex)`) that end the flush loop
-/// begun at `SITE_LOCK` (`CLANCY_SUBRENDER_UNLOCK_WAKE`).
+/// begun at `SITE_LOCK` (`VODKA_SUBRENDER_UNLOCK_WAKE`).
 const SITE_UNLOCK: CallSitePatch = CallSitePatch { name: "lpt_unlock_and_wake", rva: 0x43C_3B96, expected: [0xE8, 0x95, 0x7A, 0xAD, 0x00] };
 const SITE_UNLOCK_FULL: CallSitePatch =
     CallSitePatch { name: "lpt_unlock_and_wake (full ring)", rva: 0x43C_3C08, expected: [0xE8, 0x23, 0x7A, 0xAD, 0x00] };
@@ -200,7 +200,7 @@ const SITE_UNLOCK_FULL: CallSitePatch =
 const QUEUE_LOCK_RVA: usize = 0x4E9_B640;
 const QUEUE_UNLOCK_RVA: usize = 0x4E9_B630;
 
-// The end of a wave in `run_phases` (`CLANCY_SUBRENDER_DEFER_WAKE`). For each
+// The end of a wave in `run_phases` (`VODKA_SUBRENDER_DEFER_WAKE`). For each
 // worker it woke, the render thread takes the queue mutex (`SITE_LOCK`),
 // queues one NULL sentinel, leaves the mutex and releases the queue's
 // semaphore (`0x43c3b3e..0x43c3bf1`); a full ring skips the sentinel. Then
@@ -556,7 +556,7 @@ const P11_TARGET_CHECKS: [ByteCheck; 7] = [
     },
 ];
 
-/// Subrender worker-queue scheduling mode (`CLANCY_SUBRENDER_LPT`):
+/// Subrender worker-queue scheduling mode (`VODKA_SUBRENDER_LPT`):
 /// - `Off`: passthrough FIFO (baseline).
 /// - `TopN(n)`: hoist the `n` heaviest ready phases to the front of the
 ///   parallel batch while keeping remaining tasks in original FIFO order.
@@ -594,10 +594,10 @@ fn parse_lpt_mode(val: Option<&str>) -> LptMode {
 
 fn lpt_mode() -> LptMode {
     static MODE: OnceLock<LptMode> = OnceLock::new();
-    *MODE.get_or_init(|| parse_lpt_mode(std::env::var("CLANCY_SUBRENDER_LPT").ok().as_deref()))
+    *MODE.get_or_init(|| parse_lpt_mode(std::env::var("VODKA_SUBRENDER_LPT").ok().as_deref()))
 }
 
-/// Parses `CLANCY_LPT_HOIST_DEP`:
+/// Parses `VODKA_LPT_HOIST_DEP`:
 /// - `"0"` / `"off"` -> never hoist `dep_sem != 0` phases
 /// - `"cap5"` / `"cap6"` (default) / `"cap7"` -> hoist ready `dep_sem != 0`
 ///   phases up to the hoist cap (further bounded by `workers - 2` so at least
@@ -615,11 +615,11 @@ fn parse_hoist_dep_mode(val: Option<&str>) -> (bool, usize, &'static str) {
     }
 }
 
-/// `CLANCY_LPT_HOIST_DEP` as parsed once, shared by the wave reorder
+/// `VODKA_LPT_HOIST_DEP` as parsed once, shared by the wave reorder
 /// (`lpt_lock_and_wake`) and the dynamic worker pop (`lpt_worker_lock_and_pick`).
 fn hoist_dep_cfg() -> (bool, usize, &'static str) {
     static DEP_CFG: OnceLock<(bool, usize, &'static str)> = OnceLock::new();
-    *DEP_CFG.get_or_init(|| parse_hoist_dep_mode(std::env::var("CLANCY_LPT_HOIST_DEP").ok().as_deref()))
+    *DEP_CFG.get_or_init(|| parse_hoist_dep_mode(std::env::var("VODKA_LPT_HOIST_DEP").ok().as_deref()))
 }
 
 /// Whether a ready phase may be moved ahead of FIFO order: a phase with a
@@ -642,7 +642,7 @@ static DEFERRED_WAVES: AtomicU64 = AtomicU64::new(0);
 static DEFER_WAKE_FALLBACKS: AtomicU64 = AtomicU64::new(0);
 
 /// Lock-free EMA duration table (microseconds) for dynamic full-wave LPT.
-/// Slots `0..499` = mixed `(pid, fn_rva)` (or `pid & 0x7F` when `CLANCY_LPT_DYNAMIC_POP=0`);
+/// Slots `0..499` = mixed `(pid, fn_rva)` (or `pid & 0x7F` when `VODKA_LPT_DYNAMIC_POP=0`);
 /// `500..506` = split sub-phases.
 const EMA_LIGHT_A: usize = 500;
 const EMA_LIGHT_A2: usize = 501;
@@ -688,27 +688,27 @@ fn parse_default_on(val: Option<&str>) -> bool {
     )
 }
 
-/// O(1) `SEGMENT_BOUND` fast path in the worker pop (`CLANCY_SUBRENDER_FAST_POP`,
+/// O(1) `SEGMENT_BOUND` fast path in the worker pop (`VODKA_SUBRENDER_FAST_POP`,
 /// default on; `0`/`off` scans the whole segment on every pop).
 fn fast_pop_enabled() -> bool {
     static ENABLED: OnceLock<bool> = OnceLock::new();
     CREDIT_HOOKS_READY.load(Ordering::Relaxed)
         && *ENABLED.get_or_init(|| {
-            let on = parse_default_on(std::env::var("CLANCY_SUBRENDER_FAST_POP").ok().as_deref());
-            tracing::info!("perf: O(1) segment-bound subrender pop (CLANCY_SUBRENDER_FAST_POP) on={on}");
+            let on = parse_default_on(std::env::var("VODKA_SUBRENDER_FAST_POP").ok().as_deref());
+            tracing::info!("perf: O(1) segment-bound subrender pop (VODKA_SUBRENDER_FAST_POP) on={on}");
             on
         })
 }
 
-/// Orders four-way Part A2 ahead of Part B (`CLANCY_SUBRENDER_A2_FIRST`,
+/// Orders four-way Part A2 ahead of Part B (`VODKA_SUBRENDER_A2_FIRST`,
 /// default on). B (~7.5 ms) outweighs A2 (~6 ms), so weight order alone
 /// pops B first and parks its worker on `LIGHT_SYNC` until A2 reaches
 /// Marker 0x46; producer-first keeps every lighting worker busy.
 fn a2_first_enabled() -> bool {
     static ENABLED: OnceLock<bool> = OnceLock::new();
     *ENABLED.get_or_init(|| {
-        let on = parse_default_on(std::env::var("CLANCY_SUBRENDER_A2_FIRST").ok().as_deref());
-        tracing::info!("perf: four-way lighting A2-before-B producer ordering (CLANCY_SUBRENDER_A2_FIRST) on={on}");
+        let on = parse_default_on(std::env::var("VODKA_SUBRENDER_A2_FIRST").ok().as_deref());
+        tracing::info!("perf: four-way lighting A2-before-B producer ordering (VODKA_SUBRENDER_A2_FIRST) on={on}");
         on
     })
 }
@@ -717,12 +717,12 @@ fn a2_first_enabled() -> bool {
 // so C rarely has to park while A1 finishes the tiled sun-shadow mask.
 fn a1_first_enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| parse_default_on(std::env::var("CLANCY_SUBRENDER_A1_FIRST").ok().as_deref()))
+    *ON.get_or_init(|| parse_default_on(std::env::var("VODKA_SUBRENDER_A1_FIRST").ok().as_deref()))
 }
 
 fn c_after_a1_enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| parse_default_on(std::env::var("CLANCY_LIGHTING_4WAY_C_AFTER_A1").ok().as_deref()))
+    *ON.get_or_init(|| parse_default_on(std::env::var("VODKA_LIGHTING_4WAY_C_AFTER_A1").ok().as_deref()))
 }
 
 /// The three-way producer is the exact Part A instance, until a worker takes it.
@@ -736,7 +736,7 @@ struct LightingOrder {
 
 impl LightingOrder {
     /// The ordering still owed this frame: a consumer whose wait the producer
-    /// has already released (B on `PAST_46`, C on its `CLANCY_LIGHTING_3WAY_SYNC`
+    /// has already released (B on `PAST_46`, C on its `VODKA_LIGHTING_3WAY_SYNC`
     /// condition) no longer needs it. Once both are released and A1 has
     /// been claimed, the remaining phases can take the O(1) fast pop again.
     fn current(split_3way: bool, split_4way: bool) -> Option<Self> {
@@ -849,9 +849,9 @@ fn order_lighting_producer(tasks: &mut [usize], producer: usize, consumer: usize
 /// Strict-FIFO workers kept out of hoisting outside the cases below.
 const FIFO_RESERVE_DEFAULT: u32 = 2;
 
-/// Strict-FIFO workers a wave keeps (`CLANCY_SUBRENDER_FIFO_RESERVE`): `auto`
+/// Strict-FIFO workers a wave keeps (`VODKA_SUBRENDER_FIFO_RESERVE`): `auto`
 /// (default) keeps one when the wave has 5 workers (async compute
-/// `CLANCY_SUBRENDER_WORKERS=auto`) or while a lighting split set is in flight
+/// `VODKA_SUBRENDER_WORKERS=auto`) or while a lighting split set is in flight
 /// on 4..=6 workers, so all four lighting parts (A1, A2, B, C) can launch at
 /// once instead of Part C waiting behind FIFO. `2`/`legacy` always keeps two.
 ///
@@ -871,8 +871,8 @@ fn fifo_reserve(workers: u32, lighting_in_flight: bool, legacy: bool) -> u32 {
 fn fifo_reserve_legacy() -> bool {
     static LEGACY: OnceLock<bool> = OnceLock::new();
     *LEGACY.get_or_init(|| {
-        let legacy = parse_fifo_reserve_legacy(std::env::var("CLANCY_SUBRENDER_FIFO_RESERVE").ok().as_deref());
-        tracing::info!("perf: subrender FIFO reserve (CLANCY_SUBRENDER_FIFO_RESERVE) legacy_two={legacy}");
+        let legacy = parse_fifo_reserve_legacy(std::env::var("VODKA_SUBRENDER_FIFO_RESERVE").ok().as_deref());
+        tracing::info!("perf: subrender FIFO reserve (VODKA_SUBRENDER_FIFO_RESERVE) legacy_two={legacy}");
         legacy
     })
 }
@@ -1124,10 +1124,10 @@ fn lpt_dynamic_pop_enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
         let on = !matches!(
-            std::env::var("CLANCY_LPT_DYNAMIC_POP").ok().as_deref().map(str::trim),
+            std::env::var("VODKA_LPT_DYNAMIC_POP").ok().as_deref().map(str::trim),
             Some("0" | "false" | "off" | "no")
         );
-        tracing::info!("perf: dynamic ready-aware subrender pop + collision-free EMA (CLANCY_LPT_DYNAMIC_POP) on={on}");
+        tracing::info!("perf: dynamic ready-aware subrender pop + collision-free EMA (VODKA_LPT_DYNAMIC_POP) on={on}");
         on
     })
 }
@@ -1601,16 +1601,16 @@ extern "system" fn lpt_lock_and_wake(mutex: usize) -> usize {
     res
 }
 
-/// The unlock sites of the flush loop are hooked (`CLANCY_SUBRENDER_UNLOCK_WAKE`).
+/// The unlock sites of the flush loop are hooked (`VODKA_SUBRENDER_UNLOCK_WAKE`).
 static UNLOCK_WAKE_READY: AtomicBool = AtomicBool::new(false);
 
-/// `CLANCY_SUBRENDER_UNLOCK_WAKE` (default on; `0`/`off`/`false`/`no` keeps
+/// `VODKA_SUBRENDER_UNLOCK_WAKE` (default on; `0`/`off`/`false`/`no` keeps
 /// the wakes under `queue_mutex`): the deferred worker wakes fire after the
 /// flush loop releases `queue_mutex` instead of while it still holds it,
 /// where every woken worker first queued on that lock.
 fn unlock_wake_enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| default_on_flag(std::env::var("CLANCY_SUBRENDER_UNLOCK_WAKE").ok().as_deref()))
+    *ON.get_or_init(|| default_on_flag(std::env::var("VODKA_SUBRENDER_UNLOCK_WAKE").ok().as_deref()))
 }
 
 fn default_on_flag(raw: Option<&str>) -> bool {
@@ -1652,7 +1652,7 @@ extern "system" fn lpt_unlock_and_wake(mutex: usize) -> usize {
     release_then_flush(|| unlock_fn(mutex), lpt_flush_pending_wakes)
 }
 
-/// Computes the ready status, whether it may be hoisted (`CLANCY_LPT_HOIST_DEP`
+/// Computes the ready status, whether it may be hoisted (`VODKA_LPT_HOIST_DEP`
 /// honored: with `off` a phase with a dependency semaphore is never hoisted),
 /// and the EMA/seed weight (microseconds) for a queued phase object.
 ///
@@ -1818,7 +1818,7 @@ fn lighting_boost_enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
         !matches!(
-            std::env::var("CLANCY_LIGHTING_BOOST").ok().as_deref().map(str::trim),
+            std::env::var("VODKA_LIGHTING_BOOST").ok().as_deref().map(str::trim),
             Some("0" | "false" | "off" | "no")
         )
     })
@@ -1827,14 +1827,14 @@ fn lighting_boost_enabled() -> bool {
 /// Wake workers outside the queue mutex once every sentinel is queued.
 fn subrender_defer_wake_enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| default_on_flag(std::env::var("CLANCY_SUBRENDER_DEFER_WAKE").ok().as_deref()))
+    *ON.get_or_init(|| default_on_flag(std::env::var("VODKA_SUBRENDER_DEFER_WAKE").ok().as_deref()))
 }
 
 fn lighting_split_enabled() -> bool {
     parts() > 1
 }
 
-/// Without a wait (`CLANCY_LIGHTING_3WAY_SYNC=none`) there is no third part: it must not run beside the writes ahead of `0x47`.
+/// Without a wait (`VODKA_LIGHTING_3WAY_SYNC=none`) there is no third part: it must not run beside the writes ahead of `0x47`.
 fn allow_three_way(sync: ThreeWaySync, parts: u8) -> bool {
     sync != ThreeWaySync::None && parts > 2
 }
@@ -1854,10 +1854,10 @@ fn rt_phase_boost_enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
         let on = !matches!(
-            std::env::var("CLANCY_RT_PHASE_BOOST").ok().as_deref().map(str::trim),
+            std::env::var("VODKA_RT_PHASE_BOOST").ok().as_deref().map(str::trim),
             Some("0" | "false" | "off" | "no")
         );
-        tracing::info!("perf: critical-path priority boost for RT phase=78 (CLANCY_RT_PHASE_BOOST) on={on}");
+        tracing::info!("perf: critical-path priority boost for RT phase=78 (VODKA_RT_PHASE_BOOST) on={on}");
         on
     })
 }
@@ -1872,7 +1872,7 @@ fn parse_p11_split(value: Option<&str>) -> bool {
 
 fn p11_split_enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| parse_p11_split(std::env::var("CLANCY_P11_SPLIT").ok().as_deref()))
+    *ON.get_or_init(|| parse_p11_split(std::env::var("VODKA_P11_SPLIT").ok().as_deref()))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -1900,14 +1900,14 @@ fn parse_three_way_sync(val: Option<&str>) -> ThreeWaySync {
 
 fn lighting_3way_sync() -> ThreeWaySync {
     static MODE: OnceLock<ThreeWaySync> = OnceLock::new();
-    *MODE.get_or_init(|| parse_three_way_sync(std::env::var("CLANCY_LIGHTING_3WAY_SYNC").ok().as_deref()))
+    *MODE.get_or_init(|| parse_three_way_sync(std::env::var("VODKA_LIGHTING_3WAY_SYNC").ok().as_deref()))
 }
 
 fn lighting_prof_enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
         matches!(
-            std::env::var("CLANCY_LIGHTING_PROF").ok().as_deref().map(str::trim),
+            std::env::var("VODKA_LIGHTING_PROF").ok().as_deref().map(str::trim),
             Some("1" | "true" | "on" | "yes")
         )
     })
@@ -2117,7 +2117,7 @@ static P11_58_RESUME: AtomicUsize = AtomicUsize::new(0);
 #[unsafe(no_mangle)]
 static P11_6D_RESUME: AtomicUsize = AtomicUsize::new(0);
 
-// Lightweight optional profiler counters (`CLANCY_LIGHTING_PROF=1`)
+// Lightweight optional profiler counters (`VODKA_LIGHTING_PROF=1`)
 static LIGHT_PROF_FRAMES: AtomicU64 = AtomicU64::new(0);
 static LIGHT_PROF_A_US: AtomicU64 = AtomicU64::new(0);
 static LIGHT_PROF_A2_US: AtomicU64 = AtomicU64::new(0);
@@ -3134,11 +3134,11 @@ extern "system" fn light_at_49b(a: usize, b: usize, c: usize, d: usize) -> u64 {
     result
 }
 
-/// `CLANCY_LIGHTING_REFLECTION_SYNC` (default on; `0`/`off`/`false`/`no`: Part B
+/// `VODKA_LIGHTING_REFLECTION_SYNC` (default on; `0`/`off`/`false`/`no`: Part B
 /// lights the reflection rays without waiting for Part A / A2).
 fn reflection_sync_enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| parse_default_on(std::env::var("CLANCY_LIGHTING_REFLECTION_SYNC").ok().as_deref()))
+    *ON.get_or_init(|| parse_default_on(std::env::var("VODKA_LIGHTING_REFLECTION_SYNC").ok().as_deref()))
 }
 
 fn light_wait_at_62eb(sync: bool) {
@@ -3253,7 +3253,7 @@ unsafe fn rebind_deferred_mirror_cbvs(base: usize, gctx: usize, exact: Option<u3
 
 /// Replaces `0x15b644a: call 0x369a50` (`Marker 0x4e`). In 2-way mode, Part B
 /// waits for `PART_A_DONE`; in 3/4-way mode, Part C syncs at `0x15b63b4` via
-/// `CLANCY_LIGHTING_3WAY_SYNC` (default `past46`).
+/// `VODKA_LIGHTING_3WAY_SYNC` (default `past46`).
 extern "system" fn light_at_4e(ctx: usize, marker_id: u32) -> u64 {
     let role = TLS_LIGHT_ROLE.with(Cell::get);
     if role == 2 || role == 3 {
@@ -3502,7 +3502,7 @@ vodka_p11_at_6d:
     resume_p11_6d = sym P11_6D_RESUME,
 );
 
-/// Parses `CLANCY_SUBRENDER_BOOST_PRIORITY`, the priority critical-path phases
+/// Parses `VODKA_SUBRENDER_BOOST_PRIORITY`, the priority critical-path phases
 /// (see [`BoostScope`]) run at. Defaults to `above` (+1) so
 /// critical recording stays ahead of background work while staying strictly
 /// below Opus/DSP audio workers (`HIGHEST`, +2) and XMA/mixer (`TIME_CRITICAL`,
@@ -3528,7 +3528,7 @@ enum BoostScope {
     /// `phase=78`. Four-way A1 and Part B run at `NORMAL`, so at most two
     /// boosted subrender threads preempt the threads that make the lists.
     Producers,
-    /// Every lighting part but C, plus RT `phase=78` (`CLANCY_SUBRENDER_BOOST_PRIORITY=all`).
+    /// Every lighting part but C, plus RT `phase=78` (`VODKA_SUBRENDER_BOOST_PRIORITY=all`).
     All,
 }
 
@@ -3550,15 +3550,15 @@ fn boost_scope() -> BoostScope {
 fn boost_config() -> (Option<i32>, BoostScope) {
     static CONFIG: OnceLock<(Option<i32>, BoostScope)> = OnceLock::new();
     *CONFIG.get_or_init(|| {
-        let val = std::env::var("CLANCY_SUBRENDER_BOOST_PRIORITY").ok();
+        let val = std::env::var("VODKA_SUBRENDER_BOOST_PRIORITY").ok();
         let (priority, scope) = (parse_boost_priority(val.as_deref()), parse_boost_scope(val.as_deref()));
-        tracing::info!(?priority, ?scope, "perf: critical-path subrender priority boost (CLANCY_SUBRENDER_BOOST_PRIORITY)");
+        tracing::info!(?priority, ?scope, "perf: critical-path subrender priority boost (VODKA_SUBRENDER_BOOST_PRIORITY)");
         (priority, scope)
     })
 }
 
 /// Whether a worker about to run `kind` (lighting set tier `tier`) boosts.
-/// `lighting` / `rt` are `CLANCY_LIGHTING_BOOST` / `CLANCY_RT_PHASE_BOOST`.
+/// `lighting` / `rt` are `VODKA_LIGHTING_BOOST` / `VODKA_RT_PHASE_BOOST`.
 fn boost_wanted(kind: ExecKind, tier: u8, lighting: bool, rt: bool, scope: BoostScope) -> bool {
     if kind.rt_bvh {
         return rt;
@@ -3691,7 +3691,7 @@ fn split_part_bits(kind: ExecKind) -> (u32, u32) {
 
 /// Replaces `0x43c430f: call 0x43c4370` in the subrender worker loop so the
 /// critical-path producers (`Part A2`, or Part A without A2, and RT BVH
-/// `phase=78`; every part but C with `CLANCY_SUBRENDER_BOOST_PRIORITY=all`)
+/// `phase=78`; every part but C with `VODKA_SUBRENDER_BOOST_PRIORITY=all`)
 /// run at the boost priority (`THREAD_PRIORITY_ABOVE_NORMAL` by default), track
 /// split roles / profiling cleanly, release each split part's in-flight bit
 /// after its last signal, and feed the live dynamic EMA LPT table.
@@ -3955,7 +3955,7 @@ pub(super) fn install(blake3_hex: &str, s: &Subrender, base: usize, threads: usi
             match placed {
                 Ok(()) => {
                     DEFER_WAKE_READY.store(true, Ordering::Release);
-                    tracing::info!("subrender wake: a wave's workers wake after its sentinels (CLANCY_SUBRENDER_DEFER_WAKE)");
+                    tracing::info!("subrender wake: a wave's workers wake after its sentinels (VODKA_SUBRENDER_DEFER_WAKE)");
                 }
                 Err(e) => tracing::warn!("subrender wake: not deferred, using first-sentinel wakes: {e}"),
             }
@@ -3975,12 +3975,12 @@ pub(super) fn install(blake3_hex: &str, s: &Subrender, base: usize, threads: usi
                 match install_sites(base, &[(SITE_UNLOCK, call(unlock)), (SITE_UNLOCK_FULL, call(unlock))]) {
                     Ok(()) => {
                         UNLOCK_WAKE_READY.store(true, Ordering::Release);
-                        tracing::info!("subrender LPT: first-sentinel wakes fire after queue_mutex unlock (CLANCY_SUBRENDER_UNLOCK_WAKE=1)");
+                        tracing::info!("subrender LPT: first-sentinel wakes fire after queue_mutex unlock (VODKA_SUBRENDER_UNLOCK_WAKE=1)");
                     }
                     Err(e) => tracing::warn!("subrender LPT: unlock hooks not placed ({e}); first-sentinel wakes stay under queue_mutex"),
                 }
             } else {
-                tracing::info!("subrender LPT: first-sentinel wakes fire under queue_mutex (CLANCY_SUBRENDER_UNLOCK_WAKE=0)");
+                tracing::info!("subrender LPT: first-sentinel wakes fire under queue_mutex (VODKA_SUBRENDER_UNLOCK_WAKE=0)");
             }
         }
 
@@ -6397,7 +6397,7 @@ mod title_tests {
 
     /// Everything goes into the build's own code, which the hooks before it (the full ring's) have changed or not.
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn every_place_is_the_builds() {
         let base = crate::engine::title_exe::mapped();
         let sites = [

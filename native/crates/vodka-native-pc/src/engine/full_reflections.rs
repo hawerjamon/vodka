@@ -176,7 +176,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_table_is_the_builds() {
         let base = crate::engine::title_exe::mapped();
         // SAFETY: the copy.

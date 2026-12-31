@@ -1,4 +1,4 @@
-//! Where every thread is: `CLANCY_STACKS=<seconds>[,<seconds>...]` logs
+//! Where every thread is: `VODKA_STACKS=<seconds>[,<seconds>...]` logs
 //! each thread's unwound stack as `module+rva` that many seconds after
 //! [`dump_stacks_on_schedule`], to find what a title waits on.
 
@@ -21,10 +21,10 @@ use windows_sys::Win32::System::Threading::{
 
 use crate::crash::{MAX_FRAMES, locate, unwind_into, within_limits};
 
-/// Reads `CLANCY_STACKS` and, if set, starts a thread that logs every
+/// Reads `VODKA_STACKS` and, if set, starts a thread that logs every
 /// thread's stack at each listed time (seconds from now).
 pub fn dump_stacks_on_schedule() {
-    let Ok(list) = std::env::var("CLANCY_STACKS") else {
+    let Ok(list) = std::env::var("VODKA_STACKS") else {
         return;
     };
     let mut times: Vec<f64> = list

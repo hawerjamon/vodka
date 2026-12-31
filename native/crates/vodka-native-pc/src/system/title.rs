@@ -105,10 +105,10 @@ pub(super) extern "system" fn kind() -> u32 {
     if game().model.ends_with('S') { SMALL } else { LARGE }
 }
 
-/// The language the player's Windows speaks, by which the game picks its own; or the one asked for with `CLANCY_GAME_LANGUAGE` ("fr-FR").
+/// The language the player's Windows speaks, by which the game picks its own; or the one asked for with `VODKA_GAME_LANGUAGE` ("fr-FR").
 pub(super) extern "system" fn language(out: *mut u16, room: i32) -> i32 {
     static WISH: OnceLock<Option<String>> = OnceLock::new();
-    let wish = WISH.get_or_init(|| std::env::var("CLANCY_GAME_LANGUAGE").ok().and_then(|wish| language_of(&wish)));
+    let wish = WISH.get_or_init(|| std::env::var("VODKA_GAME_LANGUAGE").ok().and_then(|wish| language_of(&wish)));
     match wish {
         Some(wish) => put_wide(wish, out, room),
         // SAFETY: the engine's room for it.
@@ -122,7 +122,7 @@ fn language_of(wish: &str) -> Option<String> {
     let none = ["", "auto", "default", "system"].iter().any(|none| wish.eq_ignore_ascii_case(none));
     let plain = wish.len() <= 32 && wish.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
     if !none && !plain {
-        tracing::warn!("CLANCY_GAME_LANGUAGE: {wish} is no language");
+        tracing::warn!("VODKA_GAME_LANGUAGE: {wish} is no language");
     }
     (!none && plain).then(|| wish.replace('_', "-"))
 }

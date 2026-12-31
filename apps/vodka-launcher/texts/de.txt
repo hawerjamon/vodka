@@ -273,7 +273,7 @@ engine = Engine
 engine_note = Nativ: Das Spiel läuft als eigenes Windows-Programm. Normal: die Übersetzung der früheren Versionen. Gleiche Spielstände und Einstellungen in beiden. Beim ersten Mal dauert die Vorbereitung von Nativ einige Minuten.
 exposure = Belichtung (EV)
 exposure_note = Helleres oder dunkleres Bild; Doppelklick: zurück auf 0
-extra = CLANCY_NAME=Wert; getrennt durch ;  (docs\\environment-variables.md)
+extra = VODKA_NAME=Wert; getrennt durch ;  (docs\\environment-variables.md)
 extra_title = Umgebungsvariablen
 fg_backend = Backend der DLSS-Frame-Generierung
 fg_backend_note = Benötigt DLSS-Frame-Generierung; wirkt ab dem nächsten Start.
@@ -661,7 +661,7 @@ mods_folders = Mod-Ordner
 mods_folders_note = vodka.exe lädt beim Spielstart jede .dll und .asi dieser Ordner.\n{0}
 mods_folders_note_more = Von zwei Dateien mit gleichem Namen die erste. Ein hier ausgeschalteter Mod wird in .off umbenannt.
 mods_load = Mods laden
-mods_load_note = Aus: vodka.exe lädt keinen der Mods unten (CLANCY_NO_MODS=1)
+mods_load_note = Aus: vodka.exe lädt keinen der Mods unten (VODKA_NO_MODS=1)
 mods_none = Keine Mods in diesen Ordnern. Legen Sie die .dll oder .asi eines Mods in den ersten (Öffnen).
 mods_trust = Installieren Sie Mods nur aus Quellen, denen Sie vertrauen: VODKA kann für sie nicht bürgen.
 mods_trust_more = Ein Mod führt eigenen Code im Spiel aus, mit Ihren Rechten.
@@ -793,7 +793,7 @@ rr_rx9000_only = Nur auf AMD Radeon RX 9000: FSR Ray Regeneration läuft auf die
 rt_omm = Opacity Micromaps
 rt_omm_no = Braucht DirectX-Raytracing 1.2 (GeForce RTX 40 oder 50). Das Spiel läuft ohne sie genauso.
 rt_omm_note = Beschleunigt Raytracing in Szenen mit viel Vegetation auf Karten, die es unterstützen.\nDer erste Start erstellt die Raytracing-Pipelines neu.
-rt_omm_note_more = Standardmäßig an auf Karten, die es unterstützen (DirectX Raytracing 1.2: GeForce RTX 40 oder 50 mit aktuellem Treiber); auf anderen Karten bewirkt es nichts. Auf der RTX 30, die keine Hardware dafür hat, standardmäßig aus (CLANCY_RT_OMM=1 unter Hilfe > Weitere Variablen schaltet sie dort ein). Blätter, Zäune und Gitter haben durchsichtige Stellen; ohne Micromaps hält die Karte bei jedem Strahl, der sie trifft, an, um die Textur zu prüfen. Mit ihnen sagt eine einmal pro Objekt erstellte Karte schon, welche Teile fest und welche durchsichtig sind, und die Karte klärt das in ihrer Raytracing-Hardware: weniger Arbeit bei Raytracing-Schatten und -Spiegelungen in Szenen mit viel Vegetation. Wird beim Start gelesen.
+rt_omm_note_more = Standardmäßig an auf Karten, die es unterstützen (DirectX Raytracing 1.2: GeForce RTX 40 oder 50 mit aktuellem Treiber); auf anderen Karten bewirkt es nichts. Auf der RTX 30, die keine Hardware dafür hat, standardmäßig aus (VODKA_RT_OMM=1 unter Hilfe > Weitere Variablen schaltet sie dort ein). Blätter, Zäune und Gitter haben durchsichtige Stellen; ohne Micromaps hält die Karte bei jedem Strahl, der sie trifft, an, um die Textur zu prüfen. Mit ihnen sagt eine einmal pro Objekt erstellte Karte schon, welche Teile fest und welche durchsichtig sind, und die Karte klärt das in ihrer Raytracing-Hardware: weniger Arbeit bei Raytracing-Schatten und -Spiegelungen in Szenen mit viel Vegetation. Wird beim Start gelesen.
 rtss_note = Das Overlay von RivaTuner (MSI Afterburner) läuft, und OptiScaler liegt im Spielordner: Zusammen haben sie das Bild angehalten, wenn OptiScaler Frames erzeugt. Schließe RivaTuner oder stelle dort für vodka.exe 'Application detection level' auf 'None'.
 save_backup = Spielstände vor dem Spielen sichern
 save_backup_note = Kopiert Ihre Spielstände vor jedem Start und behält die letzten fünf (wenige MB).

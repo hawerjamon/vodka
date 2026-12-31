@@ -102,7 +102,7 @@ pub(super) fn ran(number: u64, queue: usize) {
     }
 }
 
-/// The textures somebody watches, by number: `CLANCY_NATIVE_RENDER_WATCH=<width>x<height>x<format of the card's>` has every call logged that writes such
+/// The textures somebody watches, by number: `VODKA_NATIVE_RENDER_WATCH=<width>x<height>x<format of the card's>` has every call logged that writes such
 /// a one, in every frame. (What a texture shows may have been drawn long before the frame that is written down.)
 static WATCHED: Mutex<BTreeSet<u32>> = Mutex::new(BTreeSet::new());
 static WATCHES: AtomicBool = AtomicBool::new(false);
@@ -117,7 +117,7 @@ pub(super) fn watches() -> bool {
 pub(super) fn made(id: u32, width: u64, height: u32, format: u32) {
     static WANTED: OnceLock<Option<[u64; 3]>> = OnceLock::new();
     let wanted = WANTED.get_or_init(|| {
-        let of = std::env::var("CLANCY_NATIVE_RENDER_WATCH").ok()?;
+        let of = std::env::var("VODKA_NATIVE_RENDER_WATCH").ok()?;
         of.split('x').filter_map(|n| n.trim().parse().ok()).collect::<Vec<u64>>().try_into().ok()
     });
     if *wanted == Some([width, height.into(), format.into()]) {
@@ -132,12 +132,12 @@ pub(super) fn watched(id: u32) -> bool {
     WATCHED.lock().unwrap_or_else(|e| e.into_inner()).contains(&id)
 }
 
-/// Whether what a draw or dispatch reads is wanted byte by byte: one of its programs is named in `CLANCY_NATIVE_RENDER_LOOK`, and had no turn in
+/// Whether what a draw or dispatch reads is wanted byte by byte: one of its programs is named in `VODKA_NATIVE_RENDER_LOOK`, and had no turn in
 /// this frame. `names`: as [`super::programs::Program::names`] gives them.
 pub(super) fn wanted(names: &str) -> bool {
     static NAMED: OnceLock<Vec<String>> = OnceLock::new();
     let named = NAMED.get_or_init(|| {
-        let of = std::env::var("CLANCY_NATIVE_RENDER_LOOK").unwrap_or_default();
+        let of = std::env::var("VODKA_NATIVE_RENDER_LOOK").unwrap_or_default();
         of.split(|c: char| !c.is_ascii_hexdigit()).filter(|h| h.len() == 16).map(str::to_ascii_lowercase).collect()
     });
     let Some(name) = named.iter().find(|h| names.contains(h.as_str())) else { return false };
@@ -155,10 +155,10 @@ pub(super) fn look(call: &str, bytes: &str) {
     }
 }
 
-/// Whether all that rays can hit is wanted some time: `CLANCY_NATIVE_RENDER_LOOK` says `rays`, among others.
+/// Whether all that rays can hit is wanted some time: `VODKA_NATIVE_RENDER_LOOK` says `rays`, among others.
 pub(super) fn follows_rays() -> bool {
     static NAMED: OnceLock<bool> = OnceLock::new();
-    let named = || std::env::var("CLANCY_NATIVE_RENDER_LOOK").is_ok_and(|v| v.split(|c: char| !c.is_ascii_alphanumeric()).any(|w| w == "rays"));
+    let named = || std::env::var("VODKA_NATIVE_RENDER_LOOK").is_ok_and(|v| v.split(|c: char| !c.is_ascii_alphanumeric()).any(|w| w == "rays"));
     *NAMED.get_or_init(named)
 }
 

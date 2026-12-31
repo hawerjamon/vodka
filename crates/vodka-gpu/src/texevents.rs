@@ -1773,7 +1773,7 @@ pub(crate) fn left(view: &View) {
 
 /// The entry at `address` is another's, or none, from now on: a staged view
 /// of it (`crate::descriptor::stage`) is made again at its next use. A mip
-/// handle's, with `CLANCY_MIP_CHANGES_APART` on, apart from the changes of
+/// handle's, with `VODKA_MIP_CHANGES_APART` on, apart from the changes of
 /// buffer memory (`stage::mips_changed`).
 fn told(address: u64) {
     told_as(address, crate::descriptor::stage::mips_apart());
@@ -2900,7 +2900,7 @@ pub(crate) fn handle_sent(handle: u64, hosted: &Arc<Hosted>) {
 /// [`handle_sent`] of each of a drain's `sent`, in the order they were
 /// exchanged, all under one lock of the registry, and the handles whose
 /// entry changed told together after it, each once
-/// (`stage::mips_changed`): with `CLANCY_MIP_CHANGES_APART` on
+/// (`stage::mips_changed`): with `VODKA_MIP_CHANGES_APART` on
 /// (`Host::mips_send`).
 pub(crate) fn handles_sent(sent: &[(u64, Arc<Hosted>)]) {
     if sent.is_empty() {

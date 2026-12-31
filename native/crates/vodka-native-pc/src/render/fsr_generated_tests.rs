@@ -137,10 +137,10 @@ fn a_frame_is_three_calls_of_one_number_and_a_refusal_says_which() {
     assert_eq!(GONE.load(Relaxed), 0x55);
 }
 
-/// AMD's own library puts what moved in the middle of its way. Only where `CLANCY_FSR_PATH` names a folder that has it.
+/// AMD's own library puts what moved in the middle of its way. Only where `VODKA_FSR_PATH` names a folder that has it.
 #[test]
 fn the_library_makes_the_picture_between_two() {
-    let Some(folder) = std::env::var_os("CLANCY_FSR_PATH").map(PathBuf::from).filter(|f| f.join(PART).is_file()) else { return };
+    let Some(folder) = std::env::var_os("VODKA_FSR_PATH").map(PathBuf::from).filter(|f| f.join(PART).is_file()) else { return };
     let Some(gpu) = Gpu::get() else { return };
     let library: &'static Library = Box::leak(Box::new(load(&folder).unwrap().0));
     println!("{:?}", versions(library, &gpu.device, CREATE));
@@ -315,10 +315,10 @@ fn a_depth_is_what_the_camera_before_saw_of_what_stands_still() {
     assert!(complaints.is_empty(), "{}", complaints.join(" | "));
 }
 
-/// The road that has just come out from under the car does not get the car's back. Only where `CLANCY_FSR_PATH` names AMD's folder.
+/// The road that has just come out from under the car does not get the car's back. Only where `VODKA_FSR_PATH` names AMD's folder.
 #[test]
 fn the_library_draws_no_second_car_on_the_road() {
-    let Some(folder) = std::env::var_os("CLANCY_FSR_PATH").map(PathBuf::from).filter(|f| f.join(PART).is_file()) else { return };
+    let Some(folder) = std::env::var_os("VODKA_FSR_PATH").map(PathBuf::from).filter(|f| f.join(PART).is_file()) else { return };
     let Some(gpu) = Gpu::get() else { return };
     let library: &'static Library = Box::leak(Box::new(load(&folder).unwrap().0));
     const SIZE: [u32; 2] = [1280, 720];
@@ -356,10 +356,10 @@ fn the_library_draws_no_second_car_on_the_road() {
     assert!(complaints.is_empty(), "{}", complaints.join(" | "));
 }
 
-/// The shadow under the car stays there, and is not drawn again on the road behind it. Only where `CLANCY_FSR_PATH` names AMD's folder.
+/// The shadow under the car stays there, and is not drawn again on the road behind it. Only where `VODKA_FSR_PATH` names AMD's folder.
 #[test]
 fn the_library_leaves_a_cars_shadow_under_it() {
-    let Some(folder) = std::env::var_os("CLANCY_FSR_PATH").map(PathBuf::from).filter(|f| f.join(PART).is_file()) else { return };
+    let Some(folder) = std::env::var_os("VODKA_FSR_PATH").map(PathBuf::from).filter(|f| f.join(PART).is_file()) else { return };
     let Some(gpu) = Gpu::get() else { return };
     let library: &'static Library = Box::leak(Box::new(load(&folder).unwrap().0));
     const SIZE: [u32; 2] = [1280, 720];

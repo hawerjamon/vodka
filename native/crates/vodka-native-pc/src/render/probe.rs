@@ -1,4 +1,4 @@
-//! Which of our memory lies outside the card (`CLANCY_NATIVE_PROBE=1`; for tests only: `docs/PC_RENDER.md`).
+//! Which of our memory lies outside the card (`VODKA_NATIVE_PROBE=1`; for tests only: `docs/PC_RENDER.md`).
 //!
 //! Windows says how much it has moved out ([`super::strayed`]) and never what. The card itself knows: it reads what lies in the PC's memory over the bus, many
 //! times slower. So a queue of our own reads a stretch of every piece of memory there is, with the time beside it, and the log says which were slow.
@@ -39,15 +39,15 @@ static ALL: Mutex<Vec<Piece>> = Mutex::new(Vec::new());
 
 fn on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var("CLANCY_NATIVE_PROBE").is_ok_and(|v| v.trim() == "1"))
+    *ON.get_or_init(|| std::env::var("VODKA_NATIVE_PROBE").is_ok_and(|v| v.trim() == "1"))
 }
 
-/// `CLANCY_NATIVE_AWAY=<kind>[/n],...`: memory of this kind (each n-th piece of it) is made beside the card, as if Windows had moved it out. To find out
+/// `VODKA_NATIVE_AWAY=<kind>[/n],...`: memory of this kind (each n-th piece of it) is made beside the card, as if Windows had moved it out. To find out
 /// what the card is slow with then.
 pub(super) fn away(kind: &str, bytes: u64) -> bool {
     static KINDS: OnceLock<Vec<(String, u64, std::sync::atomic::AtomicU64)>> = OnceLock::new();
     let kinds = KINDS.get_or_init(|| {
-        let said = std::env::var("CLANCY_NATIVE_AWAY").unwrap_or_default();
+        let said = std::env::var("VODKA_NATIVE_AWAY").unwrap_or_default();
         let one = |k: &str| {
             let (kind, n) = k.trim().split_once('/').unwrap_or((k.trim(), "1"));
             (!kind.is_empty()).then(|| (kind.to_owned(), n.parse().unwrap_or(1).max(1), Default::default()))
@@ -61,10 +61,10 @@ pub(super) fn away(kind: &str, bytes: u64) -> bool {
     its
 }
 
-/// `CLANCY_NATIVE_CROWD=<MiB>,<from>,<to>,<MiB>[,<at>,<MiB>]`: between these two seconds from now this process holds so much of the card's memory for nothing, above all
+/// `VODKA_NATIVE_CROWD=<MiB>,<from>,<to>,<MiB>[,<at>,<MiB>]`: between these two seconds from now this process holds so much of the card's memory for nothing, above all
 /// that the game has, and the next number of it from then on, or until the last second. To have Windows move out what it moves out on the players' full cards.
 pub(super) fn crowds(device: &ID3D12Device) {
-    let Ok(said) = std::env::var("CLANCY_NATIVE_CROWD") else { return };
+    let Ok(said) = std::env::var("VODKA_NATIVE_CROWD") else { return };
     let all: Vec<u64> = said.split(',').filter_map(|n| n.trim().parse().ok()).collect();
     let Some(&[most, from, to, after]) = all.first_chunk::<4>() else { return };
     let last = all.get(4..6).map(<[u64]>::to_vec);

@@ -1,5 +1,5 @@
 //! Which pages of a buffer object changed since its bytes last went up to the card
-//! (`CLANCY_BUFOBJ_PAGES`, `crate::shadow` `object_pages_up`).
+//! (`VODKA_BUFOBJ_PAGES`, `crate::shadow` `object_pages_up`).
 //!
 //! The title closes write locks on buffer objects of a megabyte or two every frame and writes
 //! little of them, and each close sent the whole object up again. [`Last`] keeps a sum of each

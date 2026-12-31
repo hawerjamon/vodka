@@ -20,11 +20,11 @@ fn the_quality_is_the_nearest_of_those_that_take_the_size() {
     assert_eq!([[2560, 1440], [1704, 960], [1280, 720], [640, 360]].map(|render| quality(render, &all).map(|(q, _)| q)), [Some(106), Some(103), Some(101), None]);
 }
 
-/// Intel's own library, where `CLANCY_XESS_PATH` names a folder with it: a light square is as sharp and where it was in the larger picture, a change
-/// of the size drawn makes another context, and a size it does not take is refused. With `CLANCY_NATIVE_D3D_DEBUG=1` Direct3D's debug layer looks on.
+/// Intel's own library, where `VODKA_XESS_PATH` names a folder with it: a light square is as sharp and where it was in the larger picture, a change
+/// of the size drawn makes another context, and a size it does not take is refused. With `VODKA_NATIVE_D3D_DEBUG=1` Direct3D's debug layer looks on.
 #[test]
 fn the_library_makes_a_picture_larger() {
-    let Some(path) = std::env::var_os("CLANCY_XESS_PATH").map(|f| PathBuf::from(f).join(FILE)).filter(|f| f.is_file()) else { return };
+    let Some(path) = std::env::var_os("VODKA_XESS_PATH").map(|f| PathBuf::from(f).join(FILE)).filter(|f| f.is_file()) else { return };
     let Some(gpu) = Gpu::get() else { return };
     let api = API.get_or_init(|| load(&path)).as_ref().unwrap_or_else(|e| panic!("{e}"));
     const SMALL: [u32; 2] = [640, 360];
@@ -103,7 +103,7 @@ fn the_library_makes_a_picture_larger() {
     picture(&mut side, [432, 240], false).unwrap();
     assert!(!side.is_gone() && !side.left.is_empty(), "the one before waits for the card");
     drop(side);
-    if std::env::var("CLANCY_NATIVE_D3D_DEBUG").is_ok_and(|v| v == "1") {
+    if std::env::var("VODKA_NATIVE_D3D_DEBUG").is_ok_and(|v| v == "1") {
         assert!(gpu.device.cast::<ID3D12InfoQueue>().is_ok(), "the debug layer is not there to complain");
     }
     let complaints = gpu.complaints();

@@ -1,5 +1,5 @@
 //! All pads through SDL3's gamepad API, if there is an `SDL3.dll`: Xbox pads, Switch, 8BitDo, Stadia and generic ones, with their motors and the
-//! buttons no Xbox pad has. Looked for in `CLANCY_SDL_PATH`'s folder, beside the program and in the folder above. Without it the pads come from
+//! buttons no Xbox pad has. Looked for in `VODKA_SDL_PATH`'s folder, beside the program and in the folder above. Without it the pads come from
 //! [`crate::xinput`], [`crate::generic`] and [`crate::stadia`]. (VODKA's `gameinput/sdl.rs`, GPL-3.0-or-later.)
 //!
 //! One thread owns SDL: every [`TICK`] it updates the pads, opens those that came and closes those that went, writes what each reads into a
@@ -46,7 +46,7 @@ fn nintendo_kind(kind: c_int) -> bool {
 }
 
 /// The bits of one reading: on PlayStation pads Back (Create) is ours, View
-/// only with `CLANCY_PS_CREATE_SELECT=1`; the touchpad click also sets its bit.
+/// only with `VODKA_PS_CREATE_SELECT=1`; the touchpad click also sets its bit.
 fn pad_bits(buttons: u32, back: bool, touchpad: bool, sony: bool) -> u32 {
     let mut bits = buttons;
     if touchpad {
@@ -65,9 +65,9 @@ fn pad_bits(buttons: u32, back: bool, touchpad: bool, sony: bool) -> u32 {
     bits
 }
 
-/// Whether Create gives the game's View as well (`CLANCY_PS_CREATE_SELECT=1`).
+/// Whether Create gives the game's View as well (`VODKA_PS_CREATE_SELECT=1`).
 fn create_is_select() -> bool {
-    static ON: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var("CLANCY_PS_CREATE_SELECT").is_ok_and(|v| v.trim() == "1"));
+    static ON: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var("VODKA_PS_CREATE_SELECT").is_ok_and(|v| v.trim() == "1"));
     *ON
 }
 
@@ -139,7 +139,7 @@ const HINTS: [(&CStr, &CStr); 3] = [
 /// light bar and haptics, which SDL would not give.
 const PLAYSTATION_HINTS: [(&CStr, &CStr); 2] = [(c"SDL_JOYSTICK_HIDAPI_PS4", c"0"), (c"SDL_JOYSTICK_HIDAPI_PS5", c"0")];
 
-/// Whether VODKA reads the DualSense and DualShock 4 itself (`CLANCY_DUALSENSE`
+/// Whether VODKA reads the DualSense and DualShock 4 itself (`VODKA_DUALSENSE`
 /// not `0`): then SDL leaves them out and they fill the slots SDL leaves empty,
 /// as where XInput reads the pads.
 fn native_playstation() -> bool {
@@ -204,8 +204,8 @@ api! {
 }
 
 /// Why a pad SDL lists is left out, if it is: F1 > Controls' STADIA
-/// CONTROLLER (`CLANCY_HID_PADS=0`) and OTHER CONTROLLERS
-/// (`CLANCY_GENERIC_PADS=0`), as where XInput reads the pads
+/// CONTROLLER (`VODKA_HID_PADS=0`) and OTHER CONTROLLERS
+/// (`VODKA_GENERIC_PADS=0`), as where XInput reads the pads
 /// ([`crate::stadia`], [`crate::generic`]). `kind` is SDL's `SDL_GamepadType`:
 /// 2 and 3 the Xbox pads, 4 to 6 the PlayStation ones; any other is an
 /// other controller.
@@ -214,15 +214,15 @@ fn left_out(kind: c_int, vendor: u16, product: u16, generic: bool, stadia: bool,
         return Some("read by our own PlayStation reader");
     }
     if crate::stadia::is_stadia_ids(vendor, product) {
-        return (!stadia).then_some("CLANCY_HID_PADS=0");
+        return (!stadia).then_some("VODKA_HID_PADS=0");
     }
-    (!generic && !(2..=6).contains(&kind)).then_some("CLANCY_GENERIC_PADS=0")
+    (!generic && !(2..=6).contains(&kind)).then_some("VODKA_GENERIC_PADS=0")
 }
 
 impl Api {
     /// The first `SDL3.dll` there is ([`self`]), and its path.
     fn load() -> Result<(Api, PathBuf), String> {
-        let named = std::env::var_os("CLANCY_SDL_PATH").filter(|p| !p.is_empty()).map(PathBuf::from);
+        let named = std::env::var_os("VODKA_SDL_PATH").filter(|p| !p.is_empty()).map(PathBuf::from);
         let exe = std::env::current_exe().unwrap_or_default();
         let beside = exe.ancestors().skip(1).take(2).map(PathBuf::from);
         let path = named.into_iter().chain(beside).map(|folder| folder.join("SDL3.dll")).find(|path| path.is_file());
@@ -735,16 +735,16 @@ mod tests {
         // Unknown, standard, Switch Pro: other controllers.
         for kind in [0, 1, 7] {
             assert_eq!(left_out(kind, 0x057E, 0x2009, true, false, false), None);
-            assert_eq!(left_out(kind, 0x057E, 0x2009, false, true, false), Some("CLANCY_GENERIC_PADS=0"));
+            assert_eq!(left_out(kind, 0x057E, 0x2009, false, true, false), Some("VODKA_GENERIC_PADS=0"));
         }
         // The Stadia controller follows its own row, whatever the other.
         assert_eq!(left_out(1, 0x18D1, 0x9400, false, true, false), None);
-        assert_eq!(left_out(1, 0x18D1, 0x9400, true, false, false), Some("CLANCY_HID_PADS=0"));
+        assert_eq!(left_out(1, 0x18D1, 0x9400, true, false, false), Some("VODKA_HID_PADS=0"));
     }
 
     #[test]
     fn sony_pads_are_left_to_our_own_reader_when_it_is_on() {
-        // DualSense and DualShock 4: VODKA's reader, unless CLANCY_DUALSENSE=0.
+        // DualSense and DualShock 4: VODKA's reader, unless VODKA_DUALSENSE=0.
         for (product, kind) in [(0x0CE6, 6), (0x0DF2, 6), (0x09CC, 5)] {
             assert_eq!(left_out(kind, 0x054C, product, true, true, true), Some("read by our own PlayStation reader"));
             assert_eq!(left_out(kind, 0x054C, product, true, true, false), None);
@@ -809,7 +809,7 @@ mod tests {
         assert_eq!(unknown(&[1], &[], &mut named), [1]);
     }
 
-    /// With `CLANCY_SDL_PATH` naming the folder of an `SDL3.dll`. Turns no motor.
+    /// With `VODKA_SDL_PATH` naming the folder of an `SDL3.dll`. Turns no motor.
     #[test]
     #[ignore = "needs SDL3.dll"]
     fn sdl_starts_and_lists_the_pads() {

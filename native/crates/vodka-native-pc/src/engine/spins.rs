@@ -4,7 +4,7 @@
 //! holds it, and nothing between two of them; the queue (`+0x4d9da60`) is tried again at once. Two threads of one core slow each other down so, and
 //! the one that has the lock the most.
 //!
-//! `CLANCY_SPIN_FIX=0`: the engine's own.
+//! `VODKA_SPIN_FIX=0`: the engine's own.
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
@@ -39,20 +39,20 @@ pub(super) const FIXES: SpinFixes = SpinFixes {
 /// The owner word of a free `sysCriticalSectionToken` (no owner, count 0).
 const CS_FREE_OWNER: u64 = 0xFFFF_FFFF_0000_0000;
 /// Probes of a held lock before the title's slow waiter (a lock's own spin
-/// count at `+0x1C`, at most this, unless `CLANCY_SPIN_FIX_CAP` says).
+/// count at `+0x1C`, at most this, unless `VODKA_SPIN_FIX_CAP` says).
 const CS_TTAS_SPIN_CAP_DEFAULT: u32 = 1024;
 const MPMC_RING_MASK: u32 = 0x7FF;
 const MPMC_RING_STRIDE: u32 = 0x800;
 
-/// `CLANCY_SPIN_FIX_CAP`: 0..=16384 probes, in place of the default cap.
+/// `VODKA_SPIN_FIX_CAP`: 0..=16384 probes, in place of the default cap.
 fn cs_ttas_spin_cap() -> Option<u32> {
     static CAP: OnceLock<Option<u32>> = OnceLock::new();
     *CAP.get_or_init(|| {
-        std::env::var("CLANCY_SPIN_FIX_CAP").ok().and_then(|s| s.trim().parse::<u32>().ok()).filter(|&v| v <= 16_384)
+        std::env::var("VODKA_SPIN_FIX_CAP").ok().and_then(|s| s.trim().parse::<u32>().ok()).filter(|&v| v <= 16_384)
     })
 }
 
-/// `CLANCY_SPIN_FIX` (default on; `0`/`off`/`false`/`no` keeps the title's own).
+/// `VODKA_SPIN_FIX` (default on; `0`/`off`/`false`/`no` keeps the title's own).
 fn ttas_spinfix_requested(raw: Option<&str>) -> bool {
     !raw.map(str::trim).is_some_and(|v| ["0", "off", "false", "no"].iter().any(|o| v.eq_ignore_ascii_case(o)))
 }
@@ -227,8 +227,8 @@ extern "system" fn mpmc_pop_hook(queue: usize) -> u64 {
 /// pop's. Each is placed on its own and only when its entry bytes are what the
 /// table names.
 pub(super) fn install(base: usize) {
-    if !ttas_spinfix_requested(std::env::var("CLANCY_SPIN_FIX").ok().as_deref()) {
-        tracing::info!("the engine: its lock and its jobs' queue stay its own (CLANCY_SPIN_FIX=0)");
+    if !ttas_spinfix_requested(std::env::var("VODKA_SPIN_FIX").ok().as_deref()) {
+        tracing::info!("the engine: its lock and its jobs' queue stay its own (VODKA_SPIN_FIX=0)");
         return;
     }
     if super::places().is_err() {
@@ -242,8 +242,8 @@ pub(super) fn install(base: usize) {
     // SAFETY: the retail image mapped at `base`, before any title thread
     // runs; the state is published above.
     match unsafe { install_sites(base, &fixes) } {
-        [Ok(()), Ok(())] => tracing::info!("the engine: waits for its lock and its jobs' queue give way (CLANCY_SPIN_FIX)"),
-        [lock, pop] => tracing::warn!("the engine: only partly: its lock {lock:?}, its jobs' queue {pop:?} (CLANCY_SPIN_FIX)"),
+        [Ok(()), Ok(())] => tracing::info!("the engine: waits for its lock and its jobs' queue give way (VODKA_SPIN_FIX)"),
+        [lock, pop] => tracing::warn!("the engine: only partly: its lock {lock:?}, its jobs' queue {pop:?} (VODKA_SPIN_FIX)"),
     }
 }
 

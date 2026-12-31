@@ -1578,7 +1578,7 @@ mod tests {
             ("kept-folder", "in bin\\mods\r\n"),
             ("folder", "in bin\\shader-replace\r\n"),
             ("dots", "in ..\\outside.txt\r\n"),
-            ("short", "in bin\\CLANCY~1.EXE\r\n"),
+            ("short", "in bin\\VODKA~1.EXE\r\n"),
             ("dot", "out VERSION.\r\n"),
             ("link", "in bin\\linked\\x.dll\r\n"),
         ];
@@ -2000,7 +2000,7 @@ mod tests {
         assert_eq!(keep_rel(&d, Path::new(r"c:\games\vodka\Data")), Ok(Some("data".to_owned())));
         assert_eq!(keep_rel(&d, Path::new(r"C:\Games\VODKA 2\data")), Ok(None));
         assert_eq!(keep_rel(&d, Path::new("")), Ok(None));
-        for bad in [r"C:\Games\VODKA", r"C:\Games", r"C:\Games\CLANCY~1\data", r"C:\Games\VODKA\data.", r"C:\Games\VODKA\a\..\data", r"\\?\C:\Games\VODKA\data", r"\\nas\games\data", r"data"] {
+        for bad in [r"C:\Games\VODKA", r"C:\Games", r"C:\Games\VODKA~1\data", r"C:\Games\VODKA\data.", r"C:\Games\VODKA\a\..\data", r"\\?\C:\Games\VODKA\data", r"\\nas\games\data", r"data"] {
             assert!(keep_rel(&d, Path::new(bad)).is_err(), "{bad}");
         }
         for (name, ok) in [("data", true), ("data.", false), ("data ", false), ("STREAM~1", false), ("a:b", false), ("", false)] {

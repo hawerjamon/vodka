@@ -32,7 +32,7 @@
 //! The minute's figures are read only when a line needs them
 //! ([`Watch::feed`]'s `figures`); the steps' look reads the card's use and
 //! the account's total once a second.
-//! `CLANCY_SESSION_WATCH=0` (or `off`, `false`, `no`) writes none.
+//! `VODKA_SESSION_WATCH=0` (or `off`, `false`, `no`) writes none.
 
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::sync::{Mutex, OnceLock};
@@ -329,7 +329,7 @@ impl Watch {
         });
         let stream = stream();
         lines.push(Line::Info(format!(
-            "session watch (CLANCY_SESSION_WATCH=0 for none): minute {}: {world}{best}; MB and counts now, with the change since \
+            "session watch (VODKA_SESSION_WATCH=0 for none): minute {}: {world}{best}; MB and counts now, with the change since \
              the last line: {}{}",
             self.minutes,
             all(self.last.as_deref(), &now),
@@ -587,7 +587,7 @@ fn flag_on(value: Option<&std::ffi::OsStr>) -> bool {
 
 fn enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| flag_on(std::env::var_os("CLANCY_SESSION_WATCH").as_deref()))
+    *ON.get_or_init(|| flag_on(std::env::var_os("VODKA_SESSION_WATCH").as_deref()))
 }
 
 /// The account's figures as they stand: the system's count, the layer's

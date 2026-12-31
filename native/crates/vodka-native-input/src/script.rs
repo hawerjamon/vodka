@@ -1,4 +1,4 @@
-//! Scripted gamepad input, `CLANCY_INPUT_SCRIPT=<path>`: timed steps that
+//! Scripted gamepad input, `VODKA_INPUT_SCRIPT=<path>`: timed steps that
 //! press host pad slot 0's buttons, sticks and triggers, for runs nobody
 //! plays. Slot 0 is then always connected: the script's state on top of the
 //! host pad there (buttons added, a stick or trigger the script sets taking
@@ -334,10 +334,10 @@ fn process_start() -> Instant {
     }
 }
 
-/// The script `CLANCY_INPUT_SCRIPT` names, played on slot 0; none when it is
+/// The script `VODKA_INPUT_SCRIPT` names, played on slot 0; none when it is
 /// unset, unreadable or has a bad line.
 pub(super) fn load() -> Option<Scripted> {
-    let path = std::env::var_os("CLANCY_INPUT_SCRIPT").filter(|p| !p.is_empty())?;
+    let path = std::env::var_os("VODKA_INPUT_SCRIPT").filter(|p| !p.is_empty())?;
     let path = std::path::PathBuf::from(path);
     let text = match std::fs::read_to_string(&path) {
         Ok(text) => text,

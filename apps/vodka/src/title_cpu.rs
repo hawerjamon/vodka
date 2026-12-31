@@ -7,21 +7,21 @@
 //! after vodka's other changes to the title's code, so that none of them
 //! takes a place one of those wants.
 //!
-//! - [`cas`] (`CLANCY_TITLE_CAS_ADD`): 44 loops of `lock cmpxchg` that move a
+//! - [`cas`] (`VODKA_TITLE_CAS_ADD`): 44 loops of `lock cmpxchg` that move a
 //!   count of the graphics context are one `lock xadd` each.
-//! - [`scan`] (`CLANCY_TITLE_FAST_SCAN`): the sweep of the context's 17,984
+//! - [`scan`] (`VODKA_TITLE_FAST_SCAN`): the sweep of the context's 17,984
 //!   bytes of slots reads 128 bytes at a time with AVX2 and calls the
 //!   title's own code for each slot that holds something, as the title's
 //!   loop does; on a processor without AVX2 the title's loop stays.
-//! - [`pso`] (`CLANCY_TITLE_PSO_CACHE`): each thread keeps the pipeline
+//! - [`pso`] (`VODKA_TITLE_PSO_CACHE`): each thread keeps the pipeline
 //!   objects the title's lookup gave it, by everything the lookup's hash is
 //!   made of, until the title tears its table of pipelines down.
-//! - [`ring`] (`CLANCY_TITLE_JOB_RING`): the job ring's next place is found
+//! - [`ring`] (`VODKA_TITLE_JOB_RING`): the job ring's next place is found
 //!   without a 32-bit division.
 //!
 //! None of them changes what the title draws: the same results, the same
-//! objects, the same order. Not yet measured in game. `CLANCY_AB=<seconds>,CLANCY_TITLE_PSO_CACHE` or
-//! `CLANCY_TITLE_FAST_SCAN` turns those two on and off by phases in one run.
+//! objects, the same order. Not yet measured in game. `VODKA_AB=<seconds>,VODKA_TITLE_PSO_CACHE` or
+//! `VODKA_TITLE_FAST_SCAN` turns those two on and off by phases in one run.
 
 mod cas;
 mod pso;
@@ -45,7 +45,7 @@ unsafe fn holds(base: usize, rva: usize, expected: &[u8]) -> bool {
     unsafe { std::slice::from_raw_parts((base + rva) as *const u8, expected.len()) == expected }
 }
 
-/// The phase bit of `switch` when `CLANCY_AB` names it.
+/// The phase bit of `switch` when `VODKA_AB` names it.
 fn phase_of(switch: &str) -> Option<u32> {
     vodka_gpu::ab_switch_bit(switch)
 }
@@ -64,7 +64,7 @@ pub fn install(blake3_hex: &str, base: usize) {
         return;
     }
     if blake3_hex != RETAIL_BUILD {
-        tracing::info!("title cpu: none for this build (CLANCY_TITLE_CAS_ADD, CLANCY_TITLE_FAST_SCAN, CLANCY_TITLE_PSO_CACHE, CLANCY_TITLE_JOB_RING)");
+        tracing::info!("title cpu: none for this build (VODKA_TITLE_CAS_ADD, VODKA_TITLE_FAST_SCAN, VODKA_TITLE_PSO_CACHE, VODKA_TITLE_JOB_RING)");
         return;
     }
     if cas {
@@ -119,7 +119,7 @@ mod tests {
     /// start (a loop's own `jne` back to its `lea` aside), nor does a
     /// function begin or end there.
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn nothing_enters_what_is_rewritten_but_at_its_start() {
         let base = crate::title_exe::mapped();
         let mut spans: Vec<(usize, usize, Option<usize>)> =

@@ -13,7 +13,7 @@
 //! the ray-traced shadows of the local lights, which the same bytes turn on, are as they were.
 //! The list of boxes is bounded (+0x516e2d0 drops a box when it is full), so more boxes cannot
 //! run past its end. The title's bytes are compared first; another build is left alone.
-//! `CLANCY_HAIR_TILE_SHADOWS=0` leaves the title as it is.
+//! `VODKA_HAIR_TILE_SHADOWS=0` leaves the title as it is.
 //!
 //! (Origin: NOTICE.md.)
 
@@ -44,16 +44,16 @@ fn matches(base: usize, size: usize, at: usize, bytes: &[u8]) -> bool {
 }
 
 /// Applies the patch to the title image of `size` bytes at `base`, unless
-/// `CLANCY_HAIR_TILE_SHADOWS=off`. Call before the title runs.
+/// `VODKA_HAIR_TILE_SHADOWS=off`. Call before the title runs.
 pub(super) fn install(base: usize, size: usize) {
-    let mode = std::env::var("CLANCY_HAIR_TILE_SHADOWS").unwrap_or_default();
+    let mode = std::env::var("VODKA_HAIR_TILE_SHADOWS").unwrap_or_default();
     let mode = mode.trim().to_ascii_lowercase();
     if matches!(mode.as_str(), "off" | "0") {
-        tracing::info!("title patch: hair tile shadows left as the title has them (CLANCY_HAIR_TILE_SHADOWS=off)");
+        tracing::info!("title patch: hair tile shadows left as the title has them (VODKA_HAIR_TILE_SHADOWS=off)");
         return;
     }
     if !matches!(mode.as_str(), "" | "on" | "1") {
-        tracing::warn!("title patch: CLANCY_HAIR_TILE_SHADOWS={mode} is not known (on, off); on");
+        tracing::warn!("title patch: VODKA_HAIR_TILE_SHADOWS={mode} is not known (on, off); on");
     }
     // (Not in the line itself: what a line says is not worked out where no log is kept.)
     let what = hair_tile_shadows(base, size);
@@ -74,7 +74,7 @@ fn hair_tile_shadows(base: usize, size: usize) -> String {
     {
         return format!("hair tile shadows: title+{BIT28_AT:#x} not patched: {e}");
     }
-    "hair in the hair tile shadows whatever rt_local_shadows is (CLANCY_HAIR_TILE_SHADOWS=off leaves it out)".into()
+    "hair in the hair tile shadows whatever rt_local_shadows is (VODKA_HAIR_TILE_SHADOWS=off leaves it out)".into()
 }
 
 #[cfg(test)]

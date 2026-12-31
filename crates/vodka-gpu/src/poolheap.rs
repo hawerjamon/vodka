@@ -47,7 +47,7 @@
 //! last resource in it.
 //!
 //! Sharing is on for every card (`crate::cardmem::share_pool`;
-//! `CLANCY_ALIAS_SHARE=0` gives each member memory of its own, and nothing
+//! `VODKA_ALIAS_SHARE=0` gives each member memory of its own, and nothing
 //! here is used).
 //!
 //! Lock order: [`STATE`] is taken under a texture's own lock
@@ -251,14 +251,14 @@ const APART_MORE: u64 = 256 << 20;
 /// the system's budget lowered for a while. On an RX 7800 XT (native to 0.67, 10.6 GB used of a
 /// budget of 13.1 GB, 15.4 a second later) the members went shared by [`crate::cardmem::apart_fits`]
 /// and the frames went from 9 ms on the GPU to 80-190 for the rest of the run, in every mode
-/// after (1.9.1 the same); apart (`CLANCY_ALIAS_SHARE=0`) twelve mode changes kept 4-8 ms at
+/// after (1.9.1 the same); apart (`VODKA_ALIAS_SHARE=0`) twelve mode changes kept 4-8 ms at
 /// 9.3 GB. The first layout was weighed with the whole stream still to come and a slack.
 fn keeps_apart(own: u64, most: u64, used: u64, budget: u64) -> bool {
     most > 0 && own <= most.saturating_add(APART_MORE) && used <= budget
 }
 
 /// A layout is laid out in a heap of a layout the title let go, where one
-/// is large enough, instead of a heap made anew; `CLANCY_ALIAS_REUSE=0`
+/// is large enough, instead of a heap made anew; `VODKA_ALIAS_REUSE=0`
 /// makes every layout's heaps anew, as before.
 ///
 /// The title frees its pool's reservation at a frame reset (an upscaler
@@ -282,16 +282,16 @@ fn keeps_apart(own: u64, most: u64, used: u64, budget: u64) -> bool {
 /// the console too.
 fn reuse() -> bool {
     static ON: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
-        let on = std::env::var("CLANCY_ALIAS_REUSE").as_deref().map(str::trim) != Ok("0");
+        let on = std::env::var("VODKA_ALIAS_REUSE").as_deref().map(str::trim) != Ok("0");
         if !on {
-            tracing::info!("alias pool: every layout's heaps made anew (CLANCY_ALIAS_REUSE=0)");
+            tracing::info!("alias pool: every layout's heaps made anew (VODKA_ALIAS_REUSE=0)");
         }
         on
     });
     *ON
 }
 
-/// `CLANCY_ALIAS_INIT` (on; `0` turns it off): each texture placed in the pool's heap is
+/// `VODKA_ALIAS_INIT` (on; `0` turns it off): each texture placed in the pool's heap is
 /// initialised (a barrier from the undefined layout to the one it was made
 /// in, with the discard flag) on the graphics queue ahead of the first
 /// submission after it was made ([`to_init`], `crate::host`
@@ -303,13 +303,13 @@ fn reuse() -> bool {
 /// budget under the pool's own memory (8 GB cards), 12 of 54 runs lost the
 /// device at the world's first frames with the pool shared, 0 of 30 with
 /// it unshared (committed), and 1 of 15 with every member placed apart
-/// (`CLANCY_ALIAS_OWN` every format); with this on, 0 of 25, the frame
+/// (`VODKA_ALIAS_OWN` every format); with this on, 0 of 25, the frame
 /// times alike.
 pub(crate) fn init_on() -> bool {
     static ON: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
-        let on = std::env::var("CLANCY_ALIAS_INIT").as_deref().map(str::trim) != Ok("0");
+        let on = std::env::var("VODKA_ALIAS_INIT").as_deref().map(str::trim) != Ok("0");
         if !on {
-            tracing::info!("alias pool: members placed in its heap are not initialised ahead of their first use (CLANCY_ALIAS_INIT=0)");
+            tracing::info!("alias pool: members placed in its heap are not initialised ahead of their first use (VODKA_ALIAS_INIT=0)");
         }
         on
     });
@@ -589,7 +589,7 @@ enum Why {
 }
 
 /// Whether the heaps of the pool's let go of are evicted when nothing can read them any more
-/// (`CLANCY_ALIAS_EVICT`, on; `0` leaves them to the last host copy in them, as in 1.9.4).
+/// (`VODKA_ALIAS_EVICT`, on; `0` leaves them to the last host copy in them, as in 1.9.4).
 ///
 /// A heap of a layout the title freed (or a spare past [`SPARES`], or one too small for the
 /// next layout) is no longer the pool's, but every host copy placed in it holds it, and the
@@ -608,9 +608,9 @@ enum Why {
 /// let go as before, unevicted. Nothing of the pool's lays out in a heap once let go of.
 fn evict_on() -> bool {
     static ON: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
-        let on = std::env::var("CLANCY_ALIAS_EVICT").as_deref().map(str::trim) != Ok("0");
+        let on = std::env::var("VODKA_ALIAS_EVICT").as_deref().map(str::trim) != Ok("0");
         if !on {
-            tracing::info!("alias pool: heaps let go of are not evicted (CLANCY_ALIAS_EVICT=0)");
+            tracing::info!("alias pool: heaps let go of are not evicted (VODKA_ALIAS_EVICT=0)");
         }
         on
     });
@@ -667,7 +667,7 @@ impl Drop for Evicted {
                 COUNT[EVICTED_BYTES].fetch_add(bytes, Relaxed);
                 tracing::info!(
                     mb = bytes >> 20,
-                    "alias pool: a heap let go of was evicted (CLANCY_ALIAS_EVICT=0 leaves it to its last host copy)"
+                    "alias pool: a heap let go of was evicted (VODKA_ALIAS_EVICT=0 leaves it to its last host copy)"
                 );
             }
             Err(e) => tracing::warn!(error = %e, mb = bytes >> 20, "alias pool: a heap let go of could not be evicted"),
@@ -719,13 +719,13 @@ fn overlap(from: u64, to: u64, at: u64, end: u64) -> u64 {
 }
 
 /// Whether two members overlap by no more than their bytes in common ([`bytes_in_common`]):
-/// `CLANCY_ALIAS_BYTES=1`. Off by default: on an 8 GB card's limits (`--card-budget 7178`, Series
+/// `VODKA_ALIAS_BYTES=1`. Off by default: on an 8 GB card's limits (`--card-budget 7178`, Series
 /// S, 1.8.7) the shared pool came to 1,928 MB against 1,287 MB overlapping wherever the rules let
 /// them (2,314 MB unshared), and the card's use to 7.8 GB against 7.1 GB, past its target; for
 /// the coloured outlines along edges where memory is to spare.
 fn alias_bytes() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("CLANCY_ALIAS_BYTES").is_ok_and(|v| matches!(v.trim(), "1" | "on")))
+    *ON.get_or_init(|| std::env::var("VODKA_ALIAS_BYTES").is_ok_and(|v| matches!(v.trim(), "1" | "on")))
 }
 
 fn lay_out(
@@ -823,10 +823,10 @@ fn lay_out(
     // lives from one frame into the next) keeps the rest to itself, as on
     // the console, where an overlap here would be the whole of it.
     let min = share_min();
-    // `CLANCY_ALIAS_WHOLE`: a pair with a member of a format named there overlaps here only where
+    // `VODKA_ALIAS_WHOLE`: a pair with a member of a format named there overlaps here only where
     // the title shares all of the smaller one's pages, whatever `min` is.
     let whole_ones: Vec<bool> = ones.iter().map(|o| whole_format(o.desc.Format.0)).collect();
-    // `CLANCY_ALIAS_OWN`: a member of a format named there overlaps no other (more than all of
+    // `VODKA_ALIAS_OWN`: a member of a format named there overlaps no other (more than all of
     // the smaller one's pages is never shared).
     let own_ones: Vec<bool> = ones.iter().map(|o| own_format(o.desc.Format.0)).collect();
     let need = |i: usize, j: usize| {
@@ -872,7 +872,7 @@ fn lay_out(
             );
         }
         tracing::debug!(
-            "alias pool: {} pairs the title shares in part, {} of all pairs sharing; CLANCY_ALIAS_SHARE_MIN {}",
+            "alias pool: {} pairs the title shares in part, {} of all pairs sharing; VODKA_ALIAS_SHARE_MIN {}",
             partial.len(),
             common.len(),
             min
@@ -915,7 +915,7 @@ fn lay_out(
     // The heaps' tops of a packing: what its heaps come to.
     let tops = |placed: &[Vec<(u64, u64, usize)>]| -> u64 { placed.iter().map(|t| t.iter().map(|p| p.1).max().unwrap_or(0)).sum() };
     let (offsets, placed) = if min < 1.0 && pack_best() {
-        // `CLANCY_ALIAS_PACK_BEST`: packed again with fewer pairs allowed to overlap (a higher
+        // `VODKA_ALIAS_PACK_BEST`: packed again with fewer pairs allowed to overlap (a higher
         // part of the smaller one's pages asked of each), the smallest kept ([`pick_pack`]).
         let tried: Vec<(f64, (Vec<u64>, Vec<Vec<(u64, u64, usize)>>))> = pack_thresholds(min, true)
             .into_iter()
@@ -938,7 +938,7 @@ fn lay_out(
         let k = pick_pack(&sizes);
         tracing::info!(
             "alias pool: packed asking {} of the smaller one's pages for an overlap, {} MB, against {} MB asking {} \
-             (CLANCY_ALIAS_PACK_BEST; tried {})",
+             (VODKA_ALIAS_PACK_BEST; tried {})",
             sizes[k].0,
             sizes[k].1 >> 20,
             sizes[0].1 >> 20,
@@ -963,11 +963,11 @@ fn lay_out(
             said.push(format!("{limit}: {} MB", tops(&pack(&s).1) >> 20));
         }
         if whole_ones.iter().any(|&w| w) {
-            said.push(format!("this layout's (CLANCY_ALIAS_WHOLE, {} members): {} MB", whole_ones.iter().filter(|&&w| w).count(), tops(&placed) >> 20));
+            said.push(format!("this layout's (VODKA_ALIAS_WHOLE, {} members): {} MB", whole_ones.iter().filter(|&&w| w).count(), tops(&placed) >> 20));
         }
-        tracing::debug!("alias pool: the heaps by CLANCY_ALIAS_SHARE_MIN: {}", said.join(", "));
+        tracing::debug!("alias pool: the heaps by VODKA_ALIAS_SHARE_MIN: {}", said.join(", "));
     }
-    // The automatic way (`CLANCY_ALIAS_SHARE` unset): each member its own memory where that still
+    // The automatic way (`VODKA_ALIAS_SHARE` unset): each member its own memory where that still
     // fits with the world's streaming and a slack ([`crate::cardmem::apart_fits`]); else shared.
     let own: u64 = ones.iter().map(|o| o.size).sum();
     if crate::cardmem::sharing() == crate::cardmem::Sharing::Auto {
@@ -986,7 +986,7 @@ fn lay_out(
             used_mb = crate::cardmem::figures().map_or(0, |f| f.used >> 20),
             target_mb = crate::cardmem::figures().map_or(0, |f| f.target() >> 20),
             apart_most_mb = most >> 20,
-            "alias pool: {} (CLANCY_ALIAS_SHARE unset: memory of their own where it fits with the stream and {} MB more)",
+            "alias pool: {} (VODKA_ALIAS_SHARE unset: memory of their own where it fits with the stream and {} MB more)",
             if apart { "each member with memory of its own" } else { "members shared, their own does not fit" },
             crate::cardmem::figures().map_or(crate::cardmem::APART_SLACK, crate::cardmem::apart_slack) >> 20,
         );
@@ -1056,7 +1056,7 @@ fn lay_out(
         // (they are let go once nothing placed in them is left). Kept beside the new heap, a mode
         // change from a small layout to a larger one (an upscaler mode to native, RX 7800 XT) held
         // both, and the frame stayed at 4-5 fps on the new one, also when it was taken again
-        // later (26-27 fps with `CLANCY_ALIAS_REUSE=0`, which never keeps them). Spares of the
+        // later (26-27 fps with `VODKA_ALIAS_REUSE=0`, which never keeps them). Spares of the
         // other kinds stay for this layout's other heaps.
         let mine = of_spares.iter().filter(|d| d.2 == desc.Flags).count();
         if mine > 0 {
@@ -1104,7 +1104,7 @@ fn lay_out(
         // buffers; with a host copy each they are committed and tagged by
         // `crate::resource` (`residency::for_texture_flags`), placed here
         // they take their heap's priority, which is theirs (high) unless
-        // turned off (`residency::alias_pool`, CLANCY_RESIDENCY_ALIAS_POOL=0).
+        // turned off (`residency::alias_pool`, VODKA_RESIDENCY_ALIAS_POOL=0).
         if crate::residency::alias_pool() {
             crate::residency::set_heap(&host.device, &heap, crate::residency::Priority::Critical);
         }
@@ -1142,7 +1142,7 @@ fn lay_out(
 }
 
 /// The part of the smaller one's pages two members of the pool must share on
-/// the title's side to overlap on the host (`CLANCY_ALIAS_SHARE_MIN`, 0 to 1).
+/// the title's side to overlap on the host (`VODKA_ALIAS_SHARE_MIN`, 0 to 1).
 /// See [`lay_out`].
 ///
 /// By default 1 (all of them) on a card with 10 GiB of its own or more, 0 (any page
@@ -1152,29 +1152,29 @@ fn lay_out(
 /// R11G11B10, six mips) overlapped, as one range of the heap, the whole of
 /// members the title has it share 13 to 99% of its pages with, and the
 /// water's edge took texels of them (coloured dots along every waterline,
-/// RX 7800 XT, `cap-water*`, gone with 1 and with `CLANCY_ALIAS_SHARE=0`).
+/// RX 7800 XT, `cap-water*`, gone with 1 and with `VODKA_ALIAS_SHARE=0`).
 /// The heap at 1440p native, the same place: 1129 MB at 0, 1219 at 0.5,
 /// 1760 at 0.9, 2045 at 1; 3391 with memory of its own each.
-/// Whether `format` is one of the formats `CLANCY_ALIAS_WHOLE` names (none by default): its members overlap
+/// Whether `format` is one of the formats `VODKA_ALIAS_WHOLE` names (none by default): its members overlap
 /// another only where the title shares all of the smaller one's pages.
 fn whole_format(format: i32) -> bool {
     static NAMED: std::sync::OnceLock<Vec<i32>> = std::sync::OnceLock::new();
-    NAMED.get_or_init(|| formats_named(std::env::var("CLANCY_ALIAS_WHOLE").ok().as_deref(), &[])).contains(&format)
+    NAMED.get_or_init(|| formats_named(std::env::var("VODKA_ALIAS_WHOLE").ok().as_deref(), &[])).contains(&format)
 }
 
 /// Whether `format` is one of the formats whose members have memory of their own
-/// (`CLANCY_ALIAS_OWN`, else R11G11B10, 26, on every card).
+/// (`VODKA_ALIAS_OWN`, else R11G11B10, 26, on every card).
 ///
 /// That is the colour copy of the scene the water reads in the next frame. Shared with
 /// another member it took that one's texels at its edge: dots along waterlines. Sharing only
-/// where the title shares all of the smaller one's pages (`CLANCY_ALIAS_SHARE_MIN=1`, then
-/// `CLANCY_ALIAS_WHOLE=26`) kept it clean on the RX 7800 XT, not on an RX 9070 XT 16 GB (fewer
-/// dots, still there), whose dots went only with no sharing at all (`CLANCY_ALIAS_SHARE=0`):
+/// where the title shares all of the smaller one's pages (`VODKA_ALIAS_SHARE_MIN=1`, then
+/// `VODKA_ALIAS_WHOLE=26`) kept it clean on the RX 7800 XT, not on an RX 9070 XT 16 GB (fewer
+/// dots, still there), whose dots went only with no sharing at all (`VODKA_ALIAS_SHARE=0`):
 /// even a whole overlap the title asks for is not safe there, the texel layout of the PC's not
 /// being the console's. Its own memory costs the copy's size (~20 MB at 1440p).
 fn own_format(format: i32) -> bool {
     static NAMED: std::sync::OnceLock<Vec<i32>> = std::sync::OnceLock::new();
-    NAMED.get_or_init(|| formats_named(std::env::var("CLANCY_ALIAS_OWN").ok().as_deref(), &[26])).contains(&format)
+    NAMED.get_or_init(|| formats_named(std::env::var("VODKA_ALIAS_OWN").ok().as_deref(), &[26])).contains(&format)
 }
 
 /// DXGI format numbers by commas or spaces (empty, or no number: none); `default` when the
@@ -1195,7 +1195,7 @@ fn the_water_copy_has_its_own_memory_by_default_and_the_variables_win() {
     assert_eq!(formats_named(Some("none"), &[26]), Vec::<i32>::new());
 }
 
-/// `CLANCY_ALIAS_PACK_BEST` (off; `1` turns it on): where members overlap wherever the title has
+/// `VODKA_ALIAS_PACK_BEST` (off; `1` turns it on): where members overlap wherever the title has
 /// them share any of their pages ([`share_min`] under 1: cards under 10 GiB, or a budget named
 /// under that), the layout is also
 /// packed asking more of each pair ([`PACK_TRIES`]), and the packing whose heaps come to the
@@ -1209,9 +1209,9 @@ fn the_water_copy_has_its_own_memory_by_default_and_the_variables_win() {
 fn pack_best() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = pack_best_asked(std::env::var("CLANCY_ALIAS_PACK_BEST").ok().as_deref());
+        let on = pack_best_asked(std::env::var("VODKA_ALIAS_PACK_BEST").ok().as_deref());
         if on {
-            tracing::info!("alias pool: each layout packed at several parts of the pages shared, the smallest kept (CLANCY_ALIAS_PACK_BEST)");
+            tracing::info!("alias pool: each layout packed at several parts of the pages shared, the smallest kept (VODKA_ALIAS_PACK_BEST)");
         }
         on
     })
@@ -1243,7 +1243,7 @@ fn pick_pack(sizes: &[(f64, u64)]) -> usize {
 }
 
 /// Whether two members, the smaller one with `part` of its pages shared with the other, may
-/// overlap on the host: `need` is what their formats ask (`CLANCY_ALIAS_OWN`, `CLANCY_ALIAS_WHOLE`
+/// overlap on the host: `need` is what their formats ask (`VODKA_ALIAS_OWN`, `VODKA_ALIAS_WHOLE`
 /// or [`share_min`]), `floor` the part the packing asks ([`pack_thresholds`]). A higher floor
 /// lets only pairs a lower one lets.
 fn may_overlap(part: f64, need: f64, floor: f64) -> bool {
@@ -1290,13 +1290,13 @@ fn packing_again_lets_overlap_only_pairs_the_title_shares_and_keeps_the_smallest
 fn share_min() -> f64 {
     static MIN: std::sync::OnceLock<f64> = std::sync::OnceLock::new();
     *MIN.get_or_init(|| {
-        let asked = std::env::var("CLANCY_ALIAS_SHARE_MIN")
+        let asked = std::env::var("VODKA_ALIAS_SHARE_MIN")
             .ok()
             .and_then(|v| v.trim().parse::<f64>().ok())
             .filter(|v| v.is_finite())
             .map(|v| v.clamp(0.0, 1.0));
         if let Some(min) = asked {
-            tracing::info!(min, "alias pool: targets overlap where the title has them share this part of the smaller one's pages, by CLANCY_ALIAS_SHARE_MIN");
+            tracing::info!(min, "alias pool: targets overlap where the title has them share this part of the smaller one's pages, by VODKA_ALIAS_SHARE_MIN");
             return min;
         }
         let physical = crate::host::host().map_or(0, |h| h.adapter_memory());
@@ -1306,7 +1306,7 @@ fn share_min() -> f64 {
             memory_mb = memory >> 20,
             card_mb = physical >> 20,
             "alias pool: targets overlap where the title has them share this part of the smaller one's pages (1 at \
-             10 GiB or more, 0 under; CLANCY_ALIAS_SHARE_MIN sets it), by the card's memory from {}",
+             10 GiB or more, 0 under; VODKA_ALIAS_SHARE_MIN sets it), by the card's memory from {}",
             from.said()
         );
         min

@@ -13,9 +13,9 @@ use std::io::Write;
 /// in the README's "Commands for the launcher". Nothing else changes: the
 /// command prints the list in this order.
 pub(crate) const FEATURES: &[(&str, u32)] = &[
-    // `CLANCY_SHADER_THREADS`: the most threads that prepare shaders and pipelines.
+    // `VODKA_SHADER_THREADS`: the most threads that prepare shaders and pipelines.
     ("shader_threads", 1),
-    // `CLANCY_DLSS_INT8`: the DLSS INT8 package's loading (experimental, off unless asked).
+    // `VODKA_DLSS_INT8`: the DLSS INT8 package's loading (experimental, off unless asked).
     ("dlss_int8", 1),
     // `prompts` in the settings catalog: the button prompt looks (xbox360, ps4, steamdeck and the rest).
     ("prompts", 1),
@@ -34,12 +34,12 @@ pub(crate) const FEATURES: &[(&str, u32)] = &[
     ("autoconfig", 1),
     // `report-bundle`: a crash's report in a zip, and the issue's title and body (format 1).
     ("report_bundle", 1),
-    // `CLANCY_XESS_FG` up to 4 on any card with Intel's libraries of the XeSS SDK 3.0.2 (the limit off Intel's cards
-    // lifted in memory, `CLANCY_XESS_FG_UNLOCK`), and off, 2x, 3x and 4x from the menu while the game runs.
+    // `VODKA_XESS_FG` up to 4 on any card with Intel's libraries of the XeSS SDK 3.0.2 (the limit off Intel's cards
+    // lifted in memory, `VODKA_XESS_FG_UNLOCK`), and off, 2x, 3x and 4x from the menu while the game runs.
     ("xess_mfg", 1),
-    // `CLANCY_UPSCALER=xess`: Intel XeSS super resolution, any card, from `libxess.dll` in `CLANCY_XESS_PATH`.
+    // `VODKA_UPSCALER=xess`: Intel XeSS super resolution, any card, from `libxess.dll` in `VODKA_XESS_PATH`.
     ("xess_sr", 1),
-    // `mods\vise\vise_core.dll` started by vodka itself, without its `xinput1_4.dll` (`CLANCY_VISE`,
+    // `mods\vise\vise_core.dll` started by vodka itself, without its `xinput1_4.dll` (`VODKA_VISE`,
     // `script_host`), with the script fault recovery through its detour.
     ("vise", 1),
 ];

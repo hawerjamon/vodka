@@ -1,5 +1,5 @@
 //! AMD FSR Ray Regeneration on the picture FSR upscales, before it does
-//! (`CLANCY_FSR_RAY_REGEN=1`, or the `F10` row `fsr_ray_regen`; off by default, experimental).
+//! (`VODKA_FSR_RAY_REGEN=1`, or the `F10` row `fsr_ray_regen`; off by default, experimental).
 //!
 //! Ray Regeneration is AMD's machine-learning denoiser for ray-traced light
 //! (`ffx_denoiser.h` of the FidelityFX SDK 2.4.0, version 1.2.1), in
@@ -128,15 +128,15 @@ const WANT_UNSET: u8 = 0;
 const WANT_OFF: u8 = 1;
 const WANT_ON: u8 = 2;
 
-/// The settings' row (`WANT_UNSET`: `CLANCY_FSR_RAY_REGEN` decides).
+/// The settings' row (`WANT_UNSET`: `VODKA_FSR_RAY_REGEN` decides).
 static WANTED: AtomicU8 = AtomicU8::new(WANT_UNSET);
 
 fn env_requested() -> bool {
     static ASKED: OnceLock<bool> = OnceLock::new();
     *ASKED.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_FSR_RAY_REGEN");
+        let on = vodka_core::switch::on("VODKA_FSR_RAY_REGEN");
         if on {
-            tracing::info!("CLANCY_FSR_RAY_REGEN=1: AMD FSR Ray Regeneration asked for (experimental; RX 9000 under FSR)");
+            tracing::info!("VODKA_FSR_RAY_REGEN=1: AMD FSR Ray Regeneration asked for (experimental; RX 9000 under FSR)");
         }
         on
     })

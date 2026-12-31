@@ -1,5 +1,5 @@
 //! Global illumination after Ultra (the F10 `gi_after_ultra` row,
-//! `CLANCY_GI_AFTER_ULTRA`), build 1.0.2.1 only, off by default.
+//! `VODKA_GI_AFTER_ULTRA`), build 1.0.2.1 only, off by default.
 //!
 //! Two things the title keeps from Ultra when global illumination is turned
 //! down from it within a run (the option is taken at the title's frame
@@ -26,7 +26,7 @@
 
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering::Relaxed};
 
-/// Off where the settings file and `CLANCY_GI_AFTER_ULTRA` say nothing: its
+/// Off where the settings file and `VODKA_GI_AFTER_ULTRA` say nothing: its
 /// cost in frame time is not measured.
 pub const DEFAULT_ON: bool = false;
 
@@ -67,7 +67,7 @@ const PLACED_OTHER_BUILD: u8 = 2;
 const PLACED_DIFFERS: u8 = 3;
 
 /// The option's value as the run starts (`crate::settings`: the file, or
-/// `CLANCY_GI_AFTER_ULTRA`, which wins); `None` is its default. Both go in at
+/// `VODKA_GI_AFTER_ULTRA`, which wins); `None` is its default. Both go in at
 /// start only, so a change in the menu is for the next start.
 pub fn set(on: Option<bool>) {
     ON.store(on.unwrap_or(DEFAULT_ON), Relaxed);
@@ -113,7 +113,7 @@ pub unsafe fn install(blake3_hex: &str, base: usize, size: usize) {
 /// As [`install`].
 unsafe fn place(wanted: bool, blake3_hex: &str, base: usize, size: usize) -> u8 {
     if !wanted {
-        tracing::debug!("GI after Ultra: off (the gi_after_ultra option or CLANCY_GI_AFTER_ULTRA=1 turns it on), nothing placed");
+        tracing::debug!("GI after Ultra: off (the gi_after_ultra option or VODKA_GI_AFTER_ULTRA=1 turns it on), nothing placed");
         return PLACED_NOT_ASKED;
     }
     if !blake3_hex.eq_ignore_ascii_case(RETAIL_BUILD) {
@@ -145,7 +145,7 @@ unsafe fn place(wanted: bool, blake3_hex: &str, base: usize, size: usize) -> u8 
     match placed {
         Ok(()) => {
             tracing::info!(
-                "GI after Ultra: on for build 1.0.2.1 (screen probes sized for the current level, the reflections' tile lists kept apart); gi_after_ultra = off or CLANCY_GI_AFTER_ULTRA=0 turns it off"
+                "GI after Ultra: on for build 1.0.2.1 (screen probes sized for the current level, the reflections' tile lists kept apart); gi_after_ultra = off or VODKA_GI_AFTER_ULTRA=0 turns it off"
             );
             PLACED_YES
         }

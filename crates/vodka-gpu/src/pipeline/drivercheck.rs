@@ -7,7 +7,7 @@
 //! - A run whose loads take as long as compiles ([`SLOW_US`], [`says_lost`]) says so in the
 //!   record ([`note_load`]): the launcher then prepares before the next game.
 //!
-//! `CLANCY_DRIVER_SHADERS_CHECK=0`: neither.
+//! `VODKA_DRIVER_SHADERS_CHECK=0`: neither.
 
 use std::sync::{Mutex, OnceLock};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
@@ -43,9 +43,9 @@ fn exe() -> Option<String> {
     std::env::current_exe().ok()?.file_name()?.to_str().map(str::to_owned)
 }
 
-/// `CLANCY_DRIVER_SHADERS_CHECK`.
+/// `VODKA_DRIVER_SHADERS_CHECK`.
 pub(super) fn asked() -> bool {
-    vodka_core::switch::on_by_default("CLANCY_DRIVER_SHADERS_CHECK")
+    vodka_core::switch::on_by_default("VODKA_DRIVER_SHADERS_CHECK")
 }
 
 /// Whether this host's blobs are references: an AMD card on Windows itself.

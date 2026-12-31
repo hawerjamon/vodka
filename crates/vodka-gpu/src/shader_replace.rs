@@ -1,7 +1,7 @@
 //! Our own compiled shaders in place of the translator's output, chosen by
 //! the title program's hash (the binding contract: `shaders/replace/README.md`).
 //!
-//! The folder ([`folder`]) is `CLANCY_SHADER_REPLACE=<folder>` when that is
+//! The folder ([`folder`]) is `VODKA_SHADER_REPLACE=<folder>` when that is
 //! set, else the first that exists of `shader-replace` in the executable's
 //! folder (a distribution's layout), then the build tree's
 //! `target\shader-replace`, where the build compiles the replacements
@@ -36,12 +36,12 @@
 //!
 //! An AMD card leaves the seven ray-walk replacements ([`RAY_WALKS`]) to the
 //! translation, whose own host ray queries take the walks' place, unless
-//! `CLANCY_RT_WALK_REPLACE=1`; other cards use them.
+//! `VODKA_RT_WALK_REPLACE=1`; other cards use them.
 //!
 //! A replacement reads a committed hit's instance, geometry, primitive, face
 //! and barycentrics only behind the test that there is a hit: D3D12 leaves
 //! those reads undefined on a miss, and a card may remove the device on one.
-//! `CLANCY_RT_HIT_GUARD=0` ([`hit_guard`]) takes, for the programs that have
+//! `VODKA_RT_HIT_GUARD=0` ([`hit_guard`]) takes, for the programs that have
 //! one, the build of the source as it was before (`unguarded/<name>`, from
 //! `shaders/replace-unguarded`), which read them first and dropped the values
 //! of a miss after.
@@ -177,14 +177,14 @@ struct File {
     /// Sidecar `-Od` build for drivers whose compiler OOMs on the `-O3` binary.
     od: Option<Box<File>>,
     /// The build that reads a committed hit before testing for one (`unguarded/`), for
-    /// `CLANCY_RT_HIT_GUARD=0` ([`hit_reads`]); with its own wide build.
+    /// `VODKA_RT_HIT_GUARD=0` ([`hit_reads`]); with its own wide build.
     unguarded: Option<Box<File>>,
     /// The build for host waves of any width (`wave-any/`, the source built with
-    /// `CLANCY_WAVE_ANY`), which an Intel card takes ([`wave_width`]); with its own wide build.
+    /// `VODKA_WAVE_ANY`), which an Intel card takes ([`wave_width`]); with its own wide build.
     wave_any: Option<Box<File>>,
     /// The build that stores and reads the local shadows' atlas in the console's layout
-    /// (`atlas-console/`, the source built with `CLANCY_ATLAS_CONSOLE`), taken with
-    /// `CLANCY_SHADOW_ATLAS=0` ([`atlas_layout`]); with its own wide build.
+    /// (`atlas-console/`, the source built with `VODKA_ATLAS_CONSOLE`), taken with
+    /// `VODKA_SHADOW_ATLAS=0` ([`atlas_layout`]); with its own wide build.
     atlas_console: Option<Box<File>>,
 }
 
@@ -220,7 +220,7 @@ pub(crate) fn identity() -> [u8; 32] {
     // Whether the builds of the console's atlas layout are taken ([`atlas_layout`]).
     hash.update(&[u8::from(!vodka_shader::emit::shadow_atlas_layout())]);
     // The hashes `read` leaves to the translated game shaders.
-    let native = std::env::var("CLANCY_NATIVE_SHADERS").unwrap_or_default();
+    let native = std::env::var("VODKA_NATIVE_SHADERS").unwrap_or_default();
     let mut native: Vec<&str> = native.split_ascii_whitespace().collect();
     native.sort_unstable();
     native.dedup();
@@ -330,7 +330,7 @@ fn entry(hash: &str, stage: &str) -> Option<&'static File> {
 
 /// The build of a replacement for the host's view heap. Every 1M-slot build
 /// has the portable heap's null, title-end and heap-view slots built in, so on
-/// the wide heap (`CLANCY_VIEW_HEAP=uncapped`) only a `heap-2097152` build is
+/// the wide heap (`VODKA_VIEW_HEAP=uncapped`) only a `heap-2097152` build is
 /// usable: without one the program is the translation's, as on `main`.
 fn pick_heap_variant<'a>(hash: &str, stage: &str, file: &'a File) -> Option<&'a File> {
     if vodka_shader::emit::view_heap_limit() == (1 << 21) - 1 {
@@ -350,7 +350,7 @@ fn file(hash: &str, stage: &str) -> Option<&'static File> {
 }
 
 /// `vodka_shader::emit::shadow_atlas_layout`: the local shadows' atlas in the host's layout
-/// (`CLANCY_SHADOW_ATLAS`, on unless said off), as the translated writers of the atlas store it.
+/// (`VODKA_SHADOW_ATLAS`, on unless said off), as the translated writers of the atlas store it.
 fn host_atlas() -> bool {
     vodka_shader::emit::shadow_atlas_layout()
 }
@@ -384,7 +384,7 @@ fn atlas_layout(file: &File, host: bool) -> &File {
             if !SAID.swap(true, Relaxed) {
                 tracing::warn!(
                     path = %file.path.display(),
-                    "shader replacement: CLANCY_SHADOW_ATLAS=0 but no build of the console's atlas layout \
+                    "shader replacement: VODKA_SHADOW_ATLAS=0 but no build of the console's atlas layout \
                      (atlas-console/) beside it; the host's is used, and the local shadows may show squares"
                 );
             }
@@ -403,20 +403,20 @@ fn wave_width(file: &File, any: bool) -> &File {
     }
 }
 
-/// `CLANCY_RT_HIT_GUARD`, read once: on unless `0`, `off`, `false` or `no`. Off, a program
+/// `VODKA_RT_HIT_GUARD`, read once: on unless `0`, `off`, `false` or `no`. Off, a program
 /// whose replacement has a build of the source from before its hit reads were guarded
 /// (`unguarded/`) uses that build.
 fn hit_guard() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
         let word = vodka_core::switch::word(
-            "CLANCY_RT_HIT_GUARD",
+            "VODKA_RT_HIT_GUARD",
             &["0", "off", "false", "no", "1", "on", "true", "yes"],
         );
         let on = !matches!(word, Some("0" | "off" | "false" | "no"));
         if !on {
             tracing::info!(
-                "CLANCY_RT_HIT_GUARD=0: the replacements read a committed hit before testing for one, as before"
+                "VODKA_RT_HIT_GUARD=0: the replacements read a committed hit before testing for one, as before"
             );
         }
         on
@@ -433,7 +433,7 @@ fn hit_reads(base: &File, guard: bool) -> &File {
 }
 
 /// Active replacements that have no wide-heap build (`descriptor::host`'s
-/// `CLANCY_VIEW_HEAP=auto` takes the wide heap only when there are none).
+/// `VODKA_VIEW_HEAP=auto` takes the wide heap only when there are none).
 /// None before the folder is read ([`open`]; tests that probe the view limit).
 pub(super) fn missing_wide_variants() -> usize {
     FOLDER
@@ -450,7 +450,7 @@ pub fn open() -> Result<(), String> {
         .get_or_init(|| {
             if switched_off() {
                 tracing::info!(
-                    "shader replacements: off (CLANCY_SHADER_REPLACE=0), every shader is the translation's"
+                    "shader replacements: off (VODKA_SHADER_REPLACE=0), every shader is the translation's"
                 );
                 return Ok(HashMap::new());
             }
@@ -465,14 +465,14 @@ pub fn open() -> Result<(), String> {
         .map_err(Clone::clone)
 }
 
-/// `CLANCY_SHADER_REPLACE=0` (or `off`): no replacement is read and every
+/// `VODKA_SHADER_REPLACE=0` (or `off`): no replacement is read and every
 /// shader is the translation's, to tell a fault that goes with a
 /// replacement from one that does not without moving the folder.
 fn switched_off() -> bool {
-    std::env::var("CLANCY_SHADER_REPLACE").is_ok_and(|v| off_value(&v))
+    std::env::var("VODKA_SHADER_REPLACE").is_ok_and(|v| off_value(&v))
 }
 
-/// Whether a `CLANCY_SHADER_REPLACE` value is an off value: `0`, `off` or
+/// Whether a `VODKA_SHADER_REPLACE` value is an off value: `0`, `off` or
 /// `none`, in any case, the spaces around it left out. (`OFF` was taken
 /// for a folder of that name, and `vodka run` stopped at the start.)
 fn off_value(value: &str) -> bool {
@@ -480,7 +480,7 @@ fn off_value(value: &str) -> bool {
     ["0", "off", "none"].iter().any(|off| value.eq_ignore_ascii_case(off))
 }
 
-/// The folder a `CLANCY_SHADER_REPLACE` value names, the spaces around it
+/// The folder a `VODKA_SHADER_REPLACE` value names, the spaces around it
 /// left out: a cmd line's `set X=<folder> && ...` keeps the one before
 /// `&&`, no Windows name ends in a space, and the folder with it could not
 /// be read, which stopped `vodka run` at the start. Spaces alone name none
@@ -497,11 +497,11 @@ fn files() -> &'static HashMap<(ReplacementHash, &'static str), File> {
     FOLDER.get().and_then(|f| f.as_ref().ok()).expect("shader_replace::open succeeded at the start")
 }
 
-/// The replacements' folder: `CLANCY_SHADER_REPLACE` when set (and not
+/// The replacements' folder: `VODKA_SHADER_REPLACE` when set (and not
 /// [`switched_off`]), else the
 /// first that exists of [`candidates`].
 fn folder() -> Result<PathBuf, String> {
-    if let Some(dir) = std::env::var_os("CLANCY_SHADER_REPLACE").as_deref().and_then(named_folder) {
+    if let Some(dir) = std::env::var_os("VODKA_SHADER_REPLACE").as_deref().and_then(named_folder) {
         return Ok(dir);
     }
     let exe = std::env::current_exe()
@@ -511,7 +511,7 @@ fn folder() -> Result<PathBuf, String> {
     first_folder(&looked).ok_or_else(|| {
         let looked: Vec<String> = looked.iter().map(|d| d.display().to_string()).collect();
         format!(
-            "no replacement shaders: none of these folders exists: {} (CLANCY_SHADER_REPLACE=<folder> names another)",
+            "no replacement shaders: none of these folders exists: {} (VODKA_SHADER_REPLACE=<folder> names another)",
             looked.join(", ")
         )
     })
@@ -545,7 +545,7 @@ fn read(dir: &Path) -> Result<HashMap<(String, &'static str), File>, String> {
     let mut refused = 0u64;
     // Profiles can keep the translated game shaders for replacements that
     // are incompatible with their host descriptor layout.
-    let native = std::env::var("CLANCY_NATIVE_SHADERS").unwrap_or_default();
+    let native = std::env::var("VODKA_NATIVE_SHADERS").unwrap_or_default();
     let native: std::collections::HashSet<_> = native.split_ascii_whitespace().collect();
     let entries = std::fs::read_dir(dir)
         .map_err(|e| format!("the replacement shaders' folder {} cannot be read: {e}", dir.display()))?;
@@ -755,7 +755,7 @@ fn nothing_usable(usable: usize, names: &[String]) -> Option<String> {
         )
     } else {
         "no usable replacement in the folder: every program runs as translated, and ray traced shadows and \
-         reflections are missing (CLANCY_SHADER_REPLACE=0 is the way to run without them on purpose)"
+         reflections are missing (VODKA_SHADER_REPLACE=0 is the way to run without them on purpose)"
             .to_owned()
     })
 }
@@ -1087,13 +1087,13 @@ fn with_views(host: &HostShader, views: &[View]) -> Result<HostShader, String> {
     Ok(with)
 }
 
-/// The replacements an AMD card leaves to the translation when `CLANCY_AMD_REPLACE_EXCLUDE` does not
+/// The replacements an AMD card leaves to the translation when `VODKA_AMD_REPLACE_EXCLUDE` does not
 /// say: `a1bf269d5b19f025` (CS_SortRayTiles, the scattering chain's radix sort), whose replacement
 /// costs more on AMD cards than the translation, which runs there in the console's waves of 64.
 const AMD_EXCLUDED: &[&str] = &["a1bf269d5b19f025"];
 
 /// Whether the replacement of program `hash` of `stage` is left out on this card (`amd`):
-/// on AMD cards those of `CLANCY_AMD_REPLACE_EXCLUDE` (`asked`; hashes, separated by spaces or
+/// on AMD cards those of `VODKA_AMD_REPLACE_EXCLUDE` (`asked`; hashes, separated by spaces or
 /// commas; set but empty leaves none out) or, unset, [`AMD_EXCLUDED`]'s; on other cards none.
 fn amd_excluded(hash: &str, stage: &str, amd: bool, asked: Option<&str>) -> bool {
     if !amd || stage != "compute" {
@@ -1125,14 +1125,14 @@ const RAY_WALKS: [&str; 7] = [
     "f607780aa8e502d0",
 ];
 
-/// `CLANCY_RT_WALK_REPLACE`, read once: on, AMD cards use the [`RAY_WALKS`] replacements as
+/// `VODKA_RT_WALK_REPLACE`, read once: on, AMD cards use the [`RAY_WALKS`] replacements as
 /// other cards do. Off (unset), an AMD card runs those programs' translations.
 fn walk_replace() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_RT_WALK_REPLACE");
+        let on = vodka_core::switch::on("VODKA_RT_WALK_REPLACE");
         if on {
-            tracing::info!("CLANCY_RT_WALK_REPLACE: AMD cards use the ray-walk replacements as other cards do");
+            tracing::info!("VODKA_RT_WALK_REPLACE: AMD cards use the ray-walk replacements as other cards do");
         }
         on
     })
@@ -1141,7 +1141,7 @@ fn walk_replace() -> bool {
 /// Whether the replacement of program `hash` of `stage` is one of the [`RAY_WALKS`] an AMD card
 /// (`amd`, by the device's vendor id) leaves to the translation: every AMD generation, since the
 /// removals in these passes were seen on RX 6000, RX 7000 and RX 9000 cards alike, unless
-/// `CLANCY_RT_WALK_REPLACE` asks for them (`replace`). Other cards keep them.
+/// `VODKA_RT_WALK_REPLACE` asks for them (`replace`). Other cards keep them.
 fn ray_walk_left_out(hash: &str, stage: &str, amd: bool, replace: bool) -> bool {
     amd && !replace && stage == "compute" && RAY_WALKS.contains(&hash)
 }
@@ -1159,7 +1159,7 @@ enum NvidiaShadowPolicy {
 ///   (#249/#230/#520/#750); it automatically selects the `-Od` sidecar (falling back to
 ///   `SkipMissingOd` if `nvidia-od/` is absent).
 /// - Ada/Ampere/Turing (`#1201`) keep the `-O3` replacement so blocky shadows do not regress.
-/// - `CLANCY_NVIDIA_SHADOW_REPLACE` overrides: `1`/`o3`/`on`, `od`, or `0`/`off`/`skip`.
+/// - `VODKA_NVIDIA_SHADOW_REPLACE` overrides: `1`/`o3`/`on`, `od`, or `0`/`off`/`skip`.
 fn nvidia_shadow_policy(
     hash: &str,
     stage: &str,
@@ -1200,12 +1200,12 @@ pub fn apply(hash: &str, stage: &str, host: &mut HostShader) -> Option<&'static 
     let base = entry(hash, stage)?;
     // (read once: the variable does not change in a run)
     static ASKED: OnceLock<Option<String>> = OnceLock::new();
-    let asked = ASKED.get_or_init(|| std::env::var("CLANCY_AMD_REPLACE_EXCLUDE").ok());
+    let asked = ASKED.get_or_init(|| std::env::var("VODKA_AMD_REPLACE_EXCLUDE").ok());
     if amd_excluded(hash, stage, vodka_shader::emit::host_is_amd_now(), asked.as_deref()) {
         tracing::info!(
             hash,
             stage,
-            "shader replacement left out on this AMD card: the translation is used (CLANCY_AMD_REPLACE_EXCLUDE)"
+            "shader replacement left out on this AMD card: the translation is used (VODKA_AMD_REPLACE_EXCLUDE)"
         );
         return None;
     }
@@ -1214,21 +1214,21 @@ pub fn apply(hash: &str, stage: &str, host: &mut HostShader) -> Option<&'static 
             hash,
             stage,
             "shader replacement left out on this AMD card: the translation's own ray queries are used \
-             (CLANCY_RT_WALK_REPLACE=1 uses the replacement)"
+             (VODKA_RT_WALK_REPLACE=1 uses the replacement)"
         );
         return None;
     }
     let o3_variant =
         pick_heap_variant(hash, stage, wave_width(atlas_layout(hit_reads(base, hit_guard()), host_atlas()), crate::arc::wave_any()));
     let od_variant = base.od.as_deref().and_then(|f| pick_heap_variant(hash, stage, f));
-    let env = std::env::var("CLANCY_NVIDIA_SHADOW_REPLACE").ok();
+    let env = std::env::var("VODKA_NVIDIA_SHADOW_REPLACE").ok();
     let file = if stage == "compute" && hash == "191ecaed66eea3b1" {
         let host_info = crate::host::host();
         let ver = host_info.and_then(|h| h.nvidia_driver_version());
         let blackwell = host_info.is_some_and(|h| h.is_nvidia_blackwell());
         match nvidia_shadow_policy(hash, stage, env.as_deref(), ver, blackwell, od_variant.is_some()) {
             NvidiaShadowPolicy::SkipByOverride => {
-                tracing::warn!(hash, "shader replacement skipped by CLANCY_NVIDIA_SHADOW_REPLACE override");
+                tracing::warn!(hash, "shader replacement skipped by VODKA_NVIDIA_SHADOW_REPLACE override");
                 return None;
             }
             NvidiaShadowPolicy::SkipMissingOd => {
@@ -1236,7 +1236,7 @@ pub fn apply(hash: &str, stage: &str, host: &mut HostShader) -> Option<&'static 
                     tracing::warn!(
                         hash,
                         driver = format_args!("{}.{:02}", version / 100, version % 100),
-                        "shader replacement skipped on NVIDIA Blackwell 616-620 driver (nvidia-od sidecar missing; set CLANCY_NVIDIA_SHADOW_REPLACE=1 to force)"
+                        "shader replacement skipped on NVIDIA Blackwell 616-620 driver (nvidia-od sidecar missing; set VODKA_NVIDIA_SHADOW_REPLACE=1 to force)"
                     );
                 } else {
                     tracing::warn!(hash, "shader replacement skipped (nvidia-od sidecar missing)");
@@ -1261,7 +1261,7 @@ pub fn apply(hash: &str, stage: &str, host: &mut HostShader) -> Option<&'static 
                     tracing::warn!(
                         hash,
                         stage,
-                        "CLANCY_NVIDIA_SHADOW_REPLACE=od requested, but nvidia-od variant is missing; falling back to default replacement"
+                        "VODKA_NVIDIA_SHADOW_REPLACE=od requested, but nvidia-od variant is missing; falling back to default replacement"
                     );
                 }
                 o3_variant?
@@ -1802,7 +1802,7 @@ mod env_tests {
 
     #[test]
     fn a_named_folder_is_taken_without_the_spaces_around_it() {
-        // `set CLANCY_SHADER_REPLACE=D:\x && vodka ...` in cmd keeps the space
+        // `set VODKA_SHADER_REPLACE=D:\x && vodka ...` in cmd keeps the space
         // before `&&`; Windows names never end in a space.
         assert_eq!(named_folder(OsStr::new(r"D:\vodka\shader-replace ")), Some(PathBuf::from(r"D:\vodka\shader-replace")));
         assert_eq!(named_folder(OsStr::new(r"D:\vodka\shader-replace")), Some(PathBuf::from(r"D:\vodka\shader-replace")));

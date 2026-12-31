@@ -1,7 +1,7 @@
 //! Opt-in SM 6.6 native DXIL bit, perm, and integer min/max lowering
-//! (`CLANCY_NATIVE_BIT_OPS=1`: `Ubfe`/`Ibfe`, `Msad`, `IMax`/`IMin`/`UMax`/`UMin`,
+//! (`VODKA_NATIVE_BIT_OPS=1`: `Ubfe`/`Ibfe`, `Msad`, `IMax`/`IMin`/`UMax`/`UMin`,
 //! hoisted dynamic `v_perm_b32`, and coalesced constant `v_perm_b32`) and quad-local
-//! `ds_swizzle_b32` lifting (`CLANCY_QUAD_SWIZZLE=1`).
+//! `ds_swizzle_b32` lifting (`VODKA_QUAD_SWIZZLE=1`).
 
 use super::super::bitcode::{Attr, Bin, V, pred};
 use super::super::shader::flags;

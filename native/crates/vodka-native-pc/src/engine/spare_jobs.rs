@@ -1,4 +1,4 @@
-//! Room for more jobs than the title's pool has (`CLANCY_SPARE_JOBS`).
+//! Room for more jobs than the title's pool has (`VODKA_SPARE_JOBS`).
 //!
 //! What the title hands to its workers it takes from a pool of a fixed count, and a job goes back once a worker has done
 //! it. Where the pool is empty the thread that wants one waits, up to 10,000 looks, and then the title stops itself.
@@ -10,7 +10,7 @@
 //! itself is taken from and given to by the title's own code, as before. A caller that wants the job's number in the pool
 //! as well (none in the title's code) waits as before, and so do all once the layer's are taken too.
 //!
-//! On by default: it only stands in for that wait. `CLANCY_SPARE_JOBS=0` (or `off`) leaves the title's code. Nothing is
+//! On by default: it only stands in for that wait. `VODKA_SPARE_JOBS=0` (or `off`) leaves the title's code. Nothing is
 //! placed unless the code is the one read.
 //!
 //! (Behind a job of the pool's own the title counts the pages of the pool's memory in use, where it keeps such a count. Ours are no part of
@@ -98,7 +98,7 @@ unsafe extern "system" fn lend(pool: *const u8) -> usize {
     drop(places);
     let lent = LENT.fetch_add(1, Ordering::Relaxed) + 1;
     if lent.is_power_of_two() {
-        tracing::warn!("spare jobs: the title's pool of jobs was empty; {lent} of ours stood in so far (CLANCY_SPARE_JOBS)");
+        tracing::warn!("spare jobs: the title's pool of jobs was empty; {lent} of ours stood in so far (VODKA_SPARE_JOBS)");
     }
     first + place * PLACE
 }
@@ -171,8 +171,8 @@ pub(super) fn install(hash: &str, base: usize) {
     if !crate::title::BUILD.eq_ignore_ascii_case(hash) {
         return;
     }
-    if !super::stays_on("CLANCY_SPARE_JOBS") {
-        tracing::info!("spare jobs: off (CLANCY_SPARE_JOBS)");
+    if !super::stays_on("VODKA_SPARE_JOBS") {
+        tracing::info!("spare jobs: off (VODKA_SPARE_JOBS)");
         return;
     }
     if let Some(at) = other_code(base) {
@@ -189,7 +189,7 @@ pub(super) fn install(hash: &str, base: usize) {
             return;
         }
     }
-    tracing::info!("hook: an empty pool of jobs is no wait without end (CLANCY_SPARE_JOBS)");
+    tracing::info!("hook: an empty pool of jobs is no wait without end (VODKA_SPARE_JOBS)");
 }
 
 /// The first place whose code is not the one read.
@@ -308,7 +308,7 @@ mod tests {
 
     /// The code is the one read, and nothing branches into the two instructions that are replaced.
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_two_places_are_entered_at_their_start_alone() {
         use iced_x86::{Decoder, DecoderOptions};
         let base = crate::engine::title_exe::mapped();

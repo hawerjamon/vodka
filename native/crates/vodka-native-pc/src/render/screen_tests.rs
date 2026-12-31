@@ -585,13 +585,13 @@ fn an_interface_for_an_ordinary_screen_is_brought_to_a_bright_one() {
     assert!(said.is_empty(), "{}", said.join(" | "));
 }
 
-/// The driver's own library makes pictures between ours and the window shows them all, in turn. Only with `CLANCY_NATIVE_DLSSG=1` (the library stays for the
-/// whole process), on a card that has it; `CLANCY_NATIVE_DLSSG=neural`: of what neural rendering makes of ours; `CLANCY_NATIVE_DLSSG=fsr`: by AMD's library, from
-/// the folder `CLANCY_FSR_PATH` names; `CLANCY_NATIVE_DLSSG=xess`: by Intel's, from the folder `CLANCY_XESS_PATH` names, at the window's own present.
+/// The driver's own library makes pictures between ours and the window shows them all, in turn. Only with `VODKA_NATIVE_DLSSG=1` (the library stays for the
+/// whole process), on a card that has it; `VODKA_NATIVE_DLSSG=neural`: of what neural rendering makes of ours; `VODKA_NATIVE_DLSSG=fsr`: by AMD's library, from
+/// the folder `VODKA_FSR_PATH` names; `VODKA_NATIVE_DLSSG=xess`: by Intel's, from the folder `VODKA_XESS_PATH` names, at the window's own present.
 #[test]
 fn a_library_makes_pictures_between_those_of_a_window() {
     use super::super::{dlss, fsr, generate, neural, nvidia_files};
-    let how = std::env::var("CLANCY_NATIVE_DLSSG").unwrap_or_default();
+    let how = std::env::var("VODKA_NATIVE_DLSSG").unwrap_or_default();
     let (neural_too, amds) = (how == "neural", how == "fsr");
     let intels = how == "xess";
     if how != "1" && !neural_too && !amds && !intels {
@@ -609,7 +609,7 @@ fn a_library_makes_pictures_between_those_of_a_window() {
         println!("{:?}", dlss::prepare(&gpu.device, &nvidia_files::folders()));
     }
     neural::ask(neural_too);
-    generate::ask(std::env::var("CLANCY_NATIVE_DLSSG_EACH").ok().and_then(|n| n.parse().ok()).unwrap_or(1));
+    generate::ask(std::env::var("VODKA_NATIVE_DLSSG_EACH").ok().and_then(|n| n.parse().ok()).unwrap_or(1));
     let each = generate::wanted().unwrap();
     assert!(each > 0);
     let textures = Arc::new(Textures::new(&gpu.device).unwrap());
@@ -707,14 +707,14 @@ fn a_library_makes_pictures_between_those_of_a_window() {
 }
 
 /// A card that has all it can do, with the processor two frames ahead of it as the engine is: the pictures between two frames come in even steps all the
-/// same. `CLANCY_NATIVE_DLSSG_EACH`: so many to a frame; `CLANCY_NATIVE_DLSSG_LOAD`: milliseconds of the card's to a frame; `CLANCY_NATIVE_DLSSG_LONG`: half of them are
+/// same. `VODKA_NATIVE_DLSSG_EACH`: so many to a frame; `VODKA_NATIVE_DLSSG_LOAD`: milliseconds of the card's to a frame; `VODKA_NATIVE_DLSSG_LONG`: half of them are
 /// programs that take so many milliseconds in one piece, as large effects do.
 #[test]
 #[ignore = "keeps the card busy for some seconds, on one with DLSS frame generation: by name, alone"]
 fn generated_pictures_come_evenly_on_a_busy_card() {
     use super::super::{dlss, nvidia_files};
     let number = |name: &str, or: u32| std::env::var(name).ok().and_then(|n| n.parse().ok()).unwrap_or(or);
-    let (each, load) = (number("CLANCY_NATIVE_DLSSG_EACH", 2), f64::from(number("CLANCY_NATIVE_DLSSG_LOAD", 26)));
+    let (each, load) = (number("VODKA_NATIVE_DLSSG_EACH", 2), f64::from(number("VODKA_NATIVE_DLSSG_LOAD", 26)));
     const AHEAD: usize = 2;
     const LISTS: usize = AHEAD + 2;
     let gpu = Gpu::get().unwrap();
@@ -739,7 +739,7 @@ fn generated_pictures_come_evenly_on_a_busy_card() {
         gpu.run(|l| works(l, 100));
         takes = began.elapsed().as_secs_f64() * 10.0;
     }
-    let long = f64::from(number("CLANCY_NATIVE_DLSSG_LONG", 5));
+    let long = f64::from(number("VODKA_NATIVE_DLSSG_LONG", 5));
     let slow = (long > 0.0).then(|| Slow::new(&gpu, long)).flatten();
     let pieces = if slow.is_some() { (load / 2.0 / long).round().max(1.0) as u32 } else { 0 };
     let times = ((load - f64::from(pieces) * long) / takes).round().max(1.0) as u32;
@@ -854,7 +854,7 @@ impl Slow {
 
 /// Streamline itself, on a window nobody sees: it makes pictures at our presents, stops and begins again, takes buffers of another size, and once it is
 /// left alone the same window shows pictures without it, and our own generator goes on. It stays for the whole process, so this runs by itself:
-/// `CLANCY_STREAMLINE_DIR` and `CLANCY_DLSS_PATH` name the folder with its files, on a card with DLSS frame generation.
+/// `VODKA_STREAMLINE_DIR` and `VODKA_DLSS_PATH` name the folder with its files, on a card with DLSS frame generation.
 #[test]
 #[ignore = "loads NVIDIA's Streamline into the process: by name, alone"]
 fn streamline_makes_pictures_and_leaves_the_window_to_ours() {
@@ -938,7 +938,7 @@ fn streamline_makes_pictures_and_leaves_the_window_to_ours() {
 fn the_game_ends_when_the_device_is_gone() {
     use windows::Win32::Graphics::Direct3D::D3D_FEATURE_LEVEL_12_0;
     use windows::Win32::Graphics::Dxgi::{CreateDXGIFactory2, DXGI_CREATE_FACTORY_FLAGS, IDXGIAdapter, IDXGIFactory4};
-    const CHILD: &str = "CLANCY_TEST_GONE";
+    const CHILD: &str = "VODKA_TEST_GONE";
     if std::env::var_os(CHILD).is_none() {
         let name = std::thread::current().name().unwrap().to_owned();
         let ended = std::process::Command::new(std::env::current_exe().unwrap()).args([&name, "--exact", "--nocapture"]).env(CHILD, "1").output().unwrap();

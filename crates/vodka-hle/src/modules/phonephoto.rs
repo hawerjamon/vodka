@@ -13,8 +13,8 @@
 //! be done with it (no handle of the title's may write it any more), reads
 //! the JPEG out of it as the title wrote it (no new encoding: the game's
 //! own picture, its filter in) and writes it into the photo mode's folder
-//! (`CLANCY_PHOTOS`) as `<date and time>-phone.jpg`. The title's file is
-//! only read. `CLANCY_PHONE_PHOTOS=0` turns this off.
+//! (`VODKA_PHOTOS`) as `<date and time>-phone.jpg`. The title's file is
+//! only read. `VODKA_PHONE_PHOTOS=0` turns this off.
 
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
@@ -47,15 +47,15 @@ static PENDING: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
 /// is not saved twice.
 static SAVED: Mutex<Vec<u64>> = Mutex::new(Vec::new());
 
-/// `CLANCY_PHONE_PHOTOS`: on unless set to an off word. Read once.
+/// `VODKA_PHONE_PHOTOS`: on unless set to an off word. Read once.
 fn on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let name = "CLANCY_PHONE_PHOTOS";
+        let name = "VODKA_PHONE_PHOTOS";
         let on = std::env::var_os(name).is_none() || vodka_core::switch::on(name);
         tracing::info!(
             on,
-            "phone photos: copied as JPEG files into the photo folder (CLANCY_PHONE_PHOTOS)"
+            "phone photos: copied as JPEG files into the photo folder (VODKA_PHONE_PHOTOS)"
         );
         on
     })

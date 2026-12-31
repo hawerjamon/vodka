@@ -1,4 +1,4 @@
-//! The benchmark record (`CLANCY_BENCH_CSV=<file>`): one row for every frame the window shows, with the names Classic's has
+//! The benchmark record (`VODKA_BENCH_CSV=<file>`): one row for every frame the window shows, with the names Classic's has
 //! (`crates/vodka-gpu/src/bench.rs`), so the kit's report reads both. What this program has no figure for has no column here.
 //!
 //! The thread that shows the frames only hands a row on; another writes them. A file that is there already is not written over.
@@ -40,7 +40,7 @@ struct Record {
 static RECORD: OnceLock<Record> = OnceLock::new();
 
 pub(super) fn begins() {
-    let Some(path) = std::env::var_os("CLANCY_BENCH_CSV").filter(|path| !path.is_empty()).map(PathBuf::from) else { return };
+    let Some(path) = std::env::var_os("VODKA_BENCH_CSV").filter(|path| !path.is_empty()).map(PathBuf::from) else { return };
     let file = match File::create_new(&path) {
         Ok(file) => file,
         Err(e) => return tracing::warn!("bench: no record, {} could not be made: {e}", path.display()),

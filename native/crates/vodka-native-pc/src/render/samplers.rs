@@ -50,15 +50,15 @@ impl Samplers {
     }
 }
 
-/// The texels of the menu's row (`CLANCY_ANISO`), else of the launcher's switch (`CLANCY_ANISOTROPY`); without either as the engine wants it. They
-/// count for the samplers that ask for several themselves; with `CLANCY_ANISO_ALL=1` for those that mix two levels as well.
+/// The texels of the menu's row (`VODKA_ANISO`), else of the launcher's switch (`VODKA_ANISOTROPY`); without either as the engine wants it. They
+/// count for the samplers that ask for several themselves; with `VODKA_ANISO_ALL=1` for those that mix two levels as well.
 fn finer() -> (u32, bool) {
     static SAID: OnceLock<(u32, bool)> = OnceLock::new();
     *SAID.get_or_init(|| {
         let var = |name| std::env::var(name).ok();
-        let texels = texels_asked(var("CLANCY_ANISO").as_deref(), var("CLANCY_ANISOTROPY").as_deref());
+        let texels = texels_asked(var("VODKA_ANISO").as_deref(), var("VODKA_ANISOTROPY").as_deref());
         tracing::info!("samplers: surfaces seen at a slant are read with {}", if texels < 2 { "what the engine asks for".to_owned() } else { format!("at least {texels} texels") });
-        (texels, var("CLANCY_ANISO_ALL").is_some_and(|v| v.trim() == "1"))
+        (texels, var("VODKA_ANISO_ALL").is_some_and(|v| v.trim() == "1"))
     })
 }
 

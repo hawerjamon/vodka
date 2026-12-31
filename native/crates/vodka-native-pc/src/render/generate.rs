@@ -294,7 +294,7 @@ const HOLDS: u32 = 120;
 /// So many frames in a row that nothing was made as large as the screen for are a loading screen. (Those of the map and the pause menu do not count.)
 const LOADS: u32 = 30;
 
-/// `CLANCY_FSR_FG_HOLD_FRAMES`: so many on any card, 0: none. Not set, [`HOLDS`] where the `maker`'s card asks for it.
+/// `VODKA_FSR_FG_HOLD_FRAMES`: so many on any card, 0: none. Not set, [`HOLDS`] where the `maker`'s card asks for it.
 fn holds(asked: Option<&str>, maker: Option<u32>, wine: bool) -> u32 {
     asked.and_then(|v| v.trim().parse().ok()).unwrap_or(if matches!(maker, Some(0x1002 | 0x8086)) && !wine { HOLDS } else { 0 })
 }
@@ -332,10 +332,10 @@ pub(super) fn held_back(who: Generator, inputs: bool) -> bool {
     }
     static FRAMES: OnceLock<u32> = OnceLock::new();
     let frames = *FRAMES.get_or_init(|| {
-        let asked = std::env::var("CLANCY_FSR_FG_HOLD_FRAMES").ok();
+        let asked = std::env::var("VODKA_FSR_FG_HOLD_FRAMES").ok();
         let frames = holds(asked.as_deref(), super::figures::card_ids().map(|(maker, ..)| maker), crate::panels::on_wine());
         if frames > 0 {
-            tracing::info!("frame generation: {who} makes none to the world's first {frames} frames, nor to those after a loading screen (CLANCY_FSR_FG_HOLD_FRAMES=0: it does)");
+            tracing::info!("frame generation: {who} makes none to the world's first {frames} frames, nor to those after a loading screen (VODKA_FSR_FG_HOLD_FRAMES=0: it does)");
         }
         frames
     });

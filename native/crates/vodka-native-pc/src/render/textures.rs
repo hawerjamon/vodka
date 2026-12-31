@@ -1293,7 +1293,7 @@ mod tests {
     }
 
     /// Every kind of texture the game draws into, made on the card, with views of every kind made of it: the debug layer has no word
-    /// against any (`CLANCY_NATIVE_D3D_DEBUG=1`), and formats turn out as the views need them.
+    /// against any (`VODKA_NATIVE_D3D_DEBUG=1`), and formats turn out as the views need them.
     #[test]
     fn textures_and_their_views_are_what_the_card_takes() {
         let Some(gpu) = Gpu::get() else { return };

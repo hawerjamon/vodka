@@ -1,5 +1,5 @@
 //! A neural rendering network on AMD RX 7000 and RX 9000 cards, on the picture FSR upscales
-//! (`CLANCY_NEURAL_RENDERING=1`, or the `F10` row `neural_rendering`; off by default,
+//! (`VODKA_NEURAL_RENDERING=1`, or the `F10` row `neural_rendering`; off by default,
 //! experimental).
 //!
 //! The network is NVIDIA's DLSS neural rendering network, run on the card's own D3D12 device by a
@@ -14,7 +14,7 @@
 //! of the frame: the inputs FSR's dispatch already has (`crate::fsr`). Before FSR (the default) it
 //! gets a copy of the colour at the render size, of the layer's, and FSR upscales that copy in
 //! place of the title's colour; the title's texture is not written. After FSR
-//! (`CLANCY_NEURAL_RENDERING_AFTER=1`) it works on FSR's output, at the output size, which costs
+//! (`VODKA_NEURAL_RENDERING_AFTER=1`) it works on FSR's output, at the output size, which costs
 //! more. A frame it does not run on (not ready yet, refused) goes on as FSR would make it.
 //!
 //! The network changes the look of the picture by design, so it is off unless asked for, on
@@ -155,16 +155,16 @@ const WANT_UNSET: u8 = 0;
 const WANT_OFF: u8 = 1;
 const WANT_ON: u8 = 2;
 
-/// The settings' row (`WANT_UNSET`: `CLANCY_NEURAL_RENDERING` decides).
+/// The settings' row (`WANT_UNSET`: `VODKA_NEURAL_RENDERING` decides).
 static WANTED: AtomicU8 = AtomicU8::new(WANT_UNSET);
 
 fn env_requested() -> bool {
     static ASKED: OnceLock<bool> = OnceLock::new();
     *ASKED.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_NEURAL_RENDERING");
+        let on = vodka_core::switch::on("VODKA_NEURAL_RENDERING");
         if on {
             tracing::info!(
-                "CLANCY_NEURAL_RENDERING=1: the neural rendering network asked for (experimental; AMD RX 7000 and RX 9000 \
+                "VODKA_NEURAL_RENDERING=1: the neural rendering network asked for (experimental; AMD RX 7000 and RX 9000 \
                  under FSR)"
             );
         }
@@ -195,14 +195,14 @@ pub fn set(on: bool) {
     }
 }
 
-/// Whether it runs on FSR's output (`CLANCY_NEURAL_RENDERING_AFTER=1`) rather than on the colour
+/// Whether it runs on FSR's output (`VODKA_NEURAL_RENDERING_AFTER=1`) rather than on the colour
 /// FSR is given.
 pub(crate) fn after_upscaling() -> bool {
     static AFTER: OnceLock<bool> = OnceLock::new();
     *AFTER.get_or_init(|| {
-        let after = vodka_core::switch::on("CLANCY_NEURAL_RENDERING_AFTER");
+        let after = vodka_core::switch::on("VODKA_NEURAL_RENDERING_AFTER");
         if after && requested() {
-            tracing::info!("CLANCY_NEURAL_RENDERING_AFTER=1: the network runs on FSR's output, at the output size");
+            tracing::info!("VODKA_NEURAL_RENDERING_AFTER=1: the network runs on FSR's output, at the output size");
         }
         after
     })
@@ -1217,7 +1217,7 @@ mod tests {
     #[test]
     fn nothing_is_asked_for_by_default() {
         // The variable unset in tests and the row untouched: off.
-        if std::env::var_os("CLANCY_NEURAL_RENDERING").is_none() && WANTED.load(Relaxed) == WANT_UNSET {
+        if std::env::var_os("VODKA_NEURAL_RENDERING").is_none() && WANTED.load(Relaxed) == WANT_UNSET {
             assert!(!requested());
             assert!(!wanted_at(true) && !wanted_at(false));
         }

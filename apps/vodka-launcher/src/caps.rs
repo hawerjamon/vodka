@@ -10,9 +10,9 @@ pub const CONTROLS: &str = "controls";
 pub const PROMPTS: &str = "prompts";
 /// The settings catalogue's `cost` lines: what each option costs, shown beside its row.
 pub const COST: &str = "cost";
-/// The cores shaders are compiled on (`CLANCY_SHADER_THREADS`).
+/// The cores shaders are compiled on (`VODKA_SHADER_THREADS`).
 pub const SHADER_THREADS: &str = "shader_threads";
-/// The DLSS INT8 package's loading (`CLANCY_DLSS_INT8`, experimental): the Mods page offers it only
+/// The DLSS INT8 package's loading (`VODKA_DLSS_INT8`, experimental): the Mods page offers it only
 /// where `vodka.exe` has it ([`crate::dlssint8`]).
 pub const DLSS_INT8: &str = "dlss_int8";
 /// The preparation of the shaders says its progress (`logs\prepare-progress.txt`), what the cache
@@ -24,9 +24,9 @@ pub const PRELOAD_PROGRESS: &str = "preload_progress";
 pub const SAVE_IMPORT: &str = "save_import";
 
 /// Intel XeSS as the upscaler (`upscaler = xess`, experimental, any card), from `libxess.dll` in
-/// `CLANCY_XESS_PATH`.
+/// `VODKA_XESS_PATH`.
 pub const XESS_SR: &str = "xess_sr";
-/// Intel XeSS frame generation at 3x and 4x on any card (`CLANCY_XESS_FG_UNLOCK`); without it, 2x.
+/// Intel XeSS frame generation at 3x and 4x on any card (`VODKA_XESS_FG_UNLOCK`); without it, 2x.
 pub const XESS_MFG: &str = "xess_mfg";
 /// `vodka.exe benchmark` (the Performance page's run, its result and code to share); version 2:
 /// `--scene`, the default scene ([`crate::bench`]).

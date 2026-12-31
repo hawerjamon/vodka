@@ -399,10 +399,10 @@ class AnalyzeTests(unittest.TestCase):
         summary = support.make_summary(
             vodka=r"C:\Users\Alice\builds\vodka.exe",
             env={
-                "CLANCY_DATA_DIR": r"D:\vodka-measure\data",
-                "CLANCY_CONTACT": "alice@example.com",
-                "CLANCY_SHARE": r"\\fileserver\share\data",
-                "CLANCY_UPSCALER": "dlss",
+                "VODKA_DATA_DIR": r"D:\vodka-measure\data",
+                "VODKA_CONTACT": "alice@example.com",
+                "VODKA_SHARE": r"\\fileserver\share\data",
+                "VODKA_UPSCALER": "dlss",
             },
             extra_args=r"--note 192.168.1.50 TESTHOST C:\Users\Alice\secret",
         )
@@ -417,10 +417,10 @@ class AnalyzeTests(unittest.TestCase):
         self.assertNotIn("vodka-measure\\\\data", text)
         self.assertNotIn("C:\\\\", text)  # no absolute drive paths, even JSON-escaped
         self.assertNotIn("\\\\\\\\", text)  # no UNC paths
-        self.assertEqual(report["env"]["CLANCY_DATA_DIR"], "<PATH>")
-        self.assertEqual(report["env"]["CLANCY_CONTACT"], "<EMAIL>")
-        self.assertEqual(report["env"]["CLANCY_SHARE"], "<UNC>")
-        self.assertEqual(report["env"]["CLANCY_UPSCALER"], "dlss")
+        self.assertEqual(report["env"]["VODKA_DATA_DIR"], "<PATH>")
+        self.assertEqual(report["env"]["VODKA_CONTACT"], "<EMAIL>")
+        self.assertEqual(report["env"]["VODKA_SHARE"], "<UNC>")
+        self.assertEqual(report["env"]["VODKA_UPSCALER"], "dlss")
         self.assertEqual(report["identity"]["vodka_name"], "vodka.exe")
         self.assertIn("<IP>", report["extra_args"])
         self.assertIn("<HOST>", report["extra_args"])
@@ -444,7 +444,7 @@ class AnalyzeTests(unittest.TestCase):
             "/opt/vodka/bin/vodka": "<PATH>",
             "file:///home/alice/run.log": "<PATH>",
             "--cache /home/alice/cache --x": "--cache <USER> --x",
-            "CLANCY_DATA_DIR=/srv/vodka/data": "CLANCY_DATA_DIR=<PATH>",
+            "VODKA_DATA_DIR=/srv/vodka/data": "VODKA_DATA_DIR=<PATH>",
             "/home/alice/a -b/c --flag": "<USER> --flag",
             "--out=/home/alice/x --log /tmp/y": "--out=<USER> --log <PATH>",
         }
@@ -474,10 +474,10 @@ class AnalyzeTests(unittest.TestCase):
     def test_no_suffix_of_a_path_survives_punctuation_or_spaces(self):
         summary = support.make_summary(
             env={
-                "CLANCY_DATA_DIR": r"D:\private\project,secret\capture.csv",
-                "CLANCY_CACHE_DIR": r"C:\Users\alice\Work;confidential\capture.csv",
-                "CLANCY_SHADER_REPLACE": "/home/alice/My Documents/vodka/cache",
-                "CLANCY_DLSS_PATH": r"E:\tools (x86)\dlss [old]\nvngx",
+                "VODKA_DATA_DIR": r"D:\private\project,secret\capture.csv",
+                "VODKA_CACHE_DIR": r"C:\Users\alice\Work;confidential\capture.csv",
+                "VODKA_SHADER_REPLACE": "/home/alice/My Documents/vodka/cache",
+                "VODKA_DLSS_PATH": r"E:\tools (x86)\dlss [old]\nvngx",
             },
             extra_args=r"--out D:\private\project,secret\capture.csv --log /home/alice/My Documents/run.log",
         )
@@ -486,10 +486,10 @@ class AnalyzeTests(unittest.TestCase):
         for leak in ("alice", "private", "secret", "confidential", "capture.csv", "Documents", "cache", "tools (x86)",
                      "dlss [old]", "run.log"):
             self.assertNotIn(leak, text)
-        self.assertEqual(report["env"]["CLANCY_DATA_DIR"], "<PATH>")
-        self.assertEqual(report["env"]["CLANCY_CACHE_DIR"], "<USER>")
-        self.assertEqual(report["env"]["CLANCY_SHADER_REPLACE"], "<USER>")
-        self.assertEqual(report["env"]["CLANCY_DLSS_PATH"], "<PATH>")
+        self.assertEqual(report["env"]["VODKA_DATA_DIR"], "<PATH>")
+        self.assertEqual(report["env"]["VODKA_CACHE_DIR"], "<USER>")
+        self.assertEqual(report["env"]["VODKA_SHADER_REPLACE"], "<USER>")
+        self.assertEqual(report["env"]["VODKA_DLSS_PATH"], "<PATH>")
 
     def test_relative_paths_urls_and_ratios_are_kept(self):
         for text in ("tools/measure/out", "https://github.com/gamingwithhomie/vodka/issues/663",
@@ -500,10 +500,10 @@ class AnalyzeTests(unittest.TestCase):
         summary = support.make_summary(
             vodka="/home/alice/vodka/target/release/vodka",
             env={
-                "CLANCY_DATA_DIR": "/home/alice/.local/share/vodka",
-                "CLANCY_CACHE_DIR": "/Users/alice/Library/Caches/vodka",
-                "CLANCY_SHADER_REPLACE": "/mnt/c/Users/alice/vodka/shader-replace",
-                "CLANCY_UPSCALER": "dlss",
+                "VODKA_DATA_DIR": "/home/alice/.local/share/vodka",
+                "VODKA_CACHE_DIR": "/Users/alice/Library/Caches/vodka",
+                "VODKA_SHADER_REPLACE": "/mnt/c/Users/alice/vodka/shader-replace",
+                "VODKA_UPSCALER": "dlss",
             },
             extra_args="--save /home/alice/saves/slot1 --see https://github.com/gamingwithhomie/vodka",
         )
@@ -511,13 +511,13 @@ class AnalyzeTests(unittest.TestCase):
         text = paths["report"].read_text(encoding="utf-8") + "\n" + (md or "")
         for leak in ("alice", "/home/", "/Users/", "/mnt/c"):
             self.assertNotIn(leak, text)
-        self.assertEqual(report["env"]["CLANCY_UPSCALER"], "dlss")
+        self.assertEqual(report["env"]["VODKA_UPSCALER"], "dlss")
         self.assertIn("https://github.com/gamingwithhomie/vodka", text)
 
     def test_forward_slash_paths_are_redacted(self):
         summary = support.make_summary(
             vodka="C:/Users/bob/builds/vodka.exe",
-            env={"CLANCY_DATA_DIR": "C:/Users/bob/data", "CLANCY_GAME_DIR": "D:/game"},
+            env={"VODKA_DATA_DIR": "C:/Users/bob/data", "VODKA_GAME_DIR": "D:/game"},
             extra_args="--cache C:/Users/bob/cache",
         )
         code, report, md, paths = self.run_case(summary=summary)
@@ -525,8 +525,8 @@ class AnalyzeTests(unittest.TestCase):
         text = paths["report"].read_text(encoding="utf-8") + "\n" + (md or "")
         for leak in ("bob", "C:/Users", "D:/game", "C:/Users/bob/cache"):
             self.assertNotIn(leak, text)
-        self.assertEqual(report["env"]["CLANCY_DATA_DIR"], "<USER>")
-        self.assertEqual(report["env"]["CLANCY_GAME_DIR"], "<PATH>")
+        self.assertEqual(report["env"]["VODKA_DATA_DIR"], "<USER>")
+        self.assertEqual(report["env"]["VODKA_GAME_DIR"], "<PATH>")
 
     def test_identity_hashes(self):
         files = {}

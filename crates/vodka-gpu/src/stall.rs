@@ -8,7 +8,7 @@
 //! on the paths that do not wait.
 //!
 //! A thread of ours ([`start`]) looks at the frame count once a second.
-//! When no frame has begun for `CLANCY_STALL_S` seconds (20 by default; 0
+//! When no frame has begun for `VODKA_STALL_S` seconds (20 by default; 0
 //! turns it off) it says, once per stall, every slot that is not idle: the
 //! thread (its id and name), what it waits for, where, and for how long;
 //! and the state of the locks it can look at without waiting (the guards'
@@ -109,7 +109,7 @@ static SLOT: [Slot; SLOTS] = [const {
 static COARSE: AtomicU64 = AtomicU64::new(0);
 
 /// [`COARSE`], or the clock itself while nothing keeps it (the watching
-/// thread not started, or `CLANCY_STALL_S=0`).
+/// thread not started, or `VODKA_STALL_S=0`).
 fn coarse() -> u64 {
     match COARSE.load(Relaxed) {
         0 => now_ms(),
@@ -238,14 +238,14 @@ pub(crate) fn took(which: usize) {
 }
 
 /// The seconds without a new frame after which the stall is said
-/// (`CLANCY_STALL_S`, 20 by default; 0: never).
+/// (`VODKA_STALL_S`, 20 by default; 0: never).
 fn after_s() -> u64 {
     static S: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
-    *S.get_or_init(|| parse_stall_s(std::env::var("CLANCY_STALL_S").ok().as_deref()))
+    *S.get_or_init(|| parse_stall_s(std::env::var("VODKA_STALL_S").ok().as_deref()))
 }
 
 /// The stacks' reason at the `said`-th report of one stall: the first report
-/// and the second, so a stall that ends before three times `CLANCY_STALL_S` -
+/// and the second, so a stall that ends before three times `VODKA_STALL_S` -
 /// a tester's 20.7 s gap on a 20 s threshold, whose submitting thread sat
 /// between submissions while a DirectStorage thread held the guards' lock -
 /// still dumps every thread's stack, which names the waiter behind the lock
@@ -258,8 +258,8 @@ fn stack_reason(said: u32) -> Option<&'static str> {
     }
 }
 
-/// `CLANCY_STALL_S`'s value in seconds, 20 when unset or not a number.
-/// Trimmed like the other env numbers: `set CLANCY_STALL_S=0 && ...` in
+/// `VODKA_STALL_S`'s value in seconds, 20 when unset or not a number.
+/// Trimmed like the other env numbers: `set VODKA_STALL_S=0 && ...` in
 /// cmd keeps the space, and a padded `0` must still turn the watcher off.
 fn parse_stall_s(value: Option<&str>) -> u64 {
     value.and_then(|v| v.trim().parse().ok()).unwrap_or(20)
@@ -400,12 +400,12 @@ impl CardWatch {
     }
 }
 
-/// Whether the card watch runs (`CLANCY_STALL_FEEDS`, on unless `0` / `off`).
+/// Whether the card watch runs (`VODKA_STALL_FEEDS`, on unless `0` / `off`).
 fn stall_feeds_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = crate::perf_flags::flag_on(std::env::var_os("CLANCY_STALL_FEEDS").as_deref());
-        tracing::info!(on, "stall: the title's watchdog is fed while the card stands still (CLANCY_STALL_FEEDS)");
+        let on = crate::perf_flags::flag_on(std::env::var_os("VODKA_STALL_FEEDS").as_deref());
+        tracing::info!(on, "stall: the title's watchdog is fed while the card stands still (VODKA_STALL_FEEDS)");
         on
     })
 }
@@ -476,7 +476,7 @@ fn start_card_watch() {
     });
 }
 
-/// `CLANCY_HITCH_STACKS=<ms>`: how long a frame may take before every
+/// `VODKA_HITCH_STACKS=<ms>`: how long a frame may take before every
 /// thread's stack is printed; unset, `0` or not a number, none is.
 fn hitch_stacks_ms(value: Option<&str>) -> Option<u64> {
     value.and_then(|v| v.trim().parse().ok()).filter(|&ms| ms > 0)
@@ -500,8 +500,8 @@ fn hitch_stacks_due(ms: u64, from: u64, done: u64) -> bool {
 fn start_hitch_stacks() {
     static ONCE: std::sync::Once = std::sync::Once::new();
     ONCE.call_once(|| {
-        let Some(from) = hitch_stacks_ms(std::env::var("CLANCY_HITCH_STACKS").ok().as_deref()) else { return };
-        tracing::info!(from, "stall: every thread's stack is taken while a frame lasts longer, printed after it or its last sample (CLANCY_HITCH_STACKS)");
+        let Some(from) = hitch_stacks_ms(std::env::var("VODKA_HITCH_STACKS").ok().as_deref()) else { return };
+        tracing::info!(from, "stall: every thread's stack is taken while a frame lasts longer, printed after it or its last sample (VODKA_HITCH_STACKS)");
         let _ = std::thread::Builder::new().name("vodka-hitch-stacks".into()).spawn(move || {
             let (mut frame, mut since) = (crate::frame::current(), std::time::Instant::now());
             let (mut done, mut run) = (0, 0);
@@ -585,10 +585,10 @@ pub(crate) fn stacks_with(dump: fn(), sample: fn(Option<String>)) {
 
 /// Every thread's stack, once per run: where each thread waits during a
 /// stall (at a lock of ours, the title's, or in the system). At the first
-/// report of a stall, `CLANCY_STALL_S` without a frame, and again at the
+/// report of a stall, `VODKA_STALL_S` without a frame, and again at the
 /// second, three times it (the guard above makes the second a no-op): a
 /// title that has stopped for good says nothing else, and no debugger
-/// attaches from outside under Proton. `CLANCY_STACKS` (diagnostics
+/// attaches from outside under Proton. `VODKA_STACKS` (diagnostics
 /// builds) prints them at set times instead.
 fn stacks(why: &str) {
     static DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -671,10 +671,10 @@ pub(crate) fn say(why: &str) {
         taker(1),
         locks.2
     );
-    // Into a file of its own first (`stalls.log` in `CLANCY_DATA_DIR`):
+    // Into a file of its own first (`stalls.log` in `VODKA_DATA_DIR`):
     // if what stopped the title is the log itself (a writer that no
     // longer reads the output), the lines below never come out.
-    if let Some(dir) = std::env::var_os("CLANCY_DATA_DIR") {
+    if let Some(dir) = std::env::var_os("VODKA_DATA_DIR") {
         use std::io::Write;
         if let Ok(mut file) =
             std::fs::OpenOptions::new().create(true).append(true).open(std::path::Path::new(&dir).join("stalls.log"))
@@ -837,7 +837,7 @@ mod tests {
     }
 
     /// The first report dumps the stacks as well as the second, so a stall
-    /// that ends between `CLANCY_STALL_S` and three times it still names what
+    /// that ends between `VODKA_STALL_S` and three times it still names what
     /// the threads were waiting on; after the second there is nothing new to
     /// dump (`stacks` is once per run).
     #[test]

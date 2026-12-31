@@ -1,6 +1,6 @@
 //! Three entries in the game's pause menu, before its Settings row: "Achievements" opens their page ([`super::page`]), "VODKA menu" the settings',
 //! "Quit game" the same with its "Save and close game" chosen, which waits for a second press.
-//! (VODKA's `achievements/pause.rs`, GPL-3.0-or-later.) `CLANCY_PAUSE_ENTRIES=0`: none; without achievements the other two.
+//! (VODKA's `achievements/pause.rs`, GPL-3.0-or-later.) `VODKA_PAUSE_ENTRIES=0`: none; without achievements the other two.
 //!
 //! Each entry is a copy that the engine's own code makes of the Settings row, with its own memory in place of what it shares with that row and its
 //! text key changed to one of ours; the engine's text lookup, looked at on its way in, answers our keys. Two callbacks of the page (pointers in
@@ -321,8 +321,8 @@ pub(crate) fn changed_by_another() -> bool {
 /// # Safety
 /// The program of this build is mapped at `base` and nothing of it runs yet.
 pub(crate) unsafe fn install(base: usize) {
-    if !entries_on(std::env::var("CLANCY_PAUSE_ENTRIES").ok().as_deref()) {
-        return tracing::info!("pause menu entries: none (CLANCY_PAUSE_ENTRIES=0)");
+    if !entries_on(std::env::var("VODKA_PAUSE_ENTRIES").ok().as_deref()) {
+        return tracing::info!("pause menu entries: none (VODKA_PAUSE_ENTRIES=0)");
     }
     if !layout_ok(base, crate::scripthook::image_size(base)) {
         CHANGED.store(true, O);

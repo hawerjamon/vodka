@@ -136,11 +136,11 @@ mod tests {
         assert!(page(&Figures::default(), &Also::default()).text().contains(&"Not known yet"));
     }
 
-    /// The page in four languages as PPM pictures (`CLANCY_TEST_PICTURES`: a folder), on grey, at 1440 lines.
+    /// The page in four languages as PPM pictures (`VODKA_TEST_PICTURES`: a folder), on grey, at 1440 lines.
     #[test]
     #[ignore = "pictures to look at"]
     fn its_pictures() {
-        let to = std::path::PathBuf::from(std::env::var("CLANCY_TEST_PICTURES").unwrap());
+        let to = std::path::PathBuf::from(std::env::var("VODKA_TEST_PICTURES").unwrap());
         let f = Figures { frame: Some(20.0), card: Some(88.0), card_memory: Some([98, 100].map(|n| n << 26)), ..Figures::default() };
         let also = Also { reflex: Some(12.0), promise: Some(1 << 30), slow_memory: Some((4800, 6000)), ..Also::default() };
         for language in ["pt-BR", "fr", "de", "ru"] {

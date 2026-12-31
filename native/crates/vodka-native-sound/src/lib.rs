@@ -47,9 +47,9 @@ pub struct Host {
 }
 
 impl Host {
-    /// As the environment says: `CLANCY_NATIVE_SOUND_RECORD=<folder>`.
+    /// As the environment says: `VODKA_NATIVE_SOUND_RECORD=<folder>`.
     pub fn from_env() -> Host {
-        Host { record: std::env::var_os("CLANCY_NATIVE_SOUND_RECORD").filter(|folder| !folder.is_empty()).map(PathBuf::from) }
+        Host { record: std::env::var_os("VODKA_NATIVE_SOUND_RECORD").filter(|folder| !folder.is_empty()).map(PathBuf::from) }
     }
 }
 

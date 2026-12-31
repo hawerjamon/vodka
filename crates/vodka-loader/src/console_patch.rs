@@ -1,5 +1,5 @@
 //! Console instructions replaced where they first fault, on a processor that
-//! lacks them (`CLANCY_CONSOLE_INSN_PATCH`, on unless `0` / `off`).
+//! lacks them (`VODKA_CONSOLE_INSN_PATCH`, on unless `0` / `off`).
 //!
 //! `crate::console_insn` does the work of an instruction of the console's
 //! processor that this one lacks in an exception, at every execution. Three
@@ -61,9 +61,9 @@ use windows_sys::Win32::System::Memory::{
 use windows_sys::Win32::System::Threading::{FlushProcessWriteBuffers, GetCurrentProcess};
 
 /// The switch.
-const SWITCH: &str = "CLANCY_CONSOLE_INSN_PATCH";
+const SWITCH: &str = "VODKA_CONSOLE_INSN_PATCH";
 /// The seconds between the counts in the log (`0` / `off`: none).
-const REPORT_SWITCH: &str = "CLANCY_LOG_CONSOLE_FAULTS";
+const REPORT_SWITCH: &str = "VODKA_LOG_CONSOLE_FAULTS";
 const REPORT_SECONDS: u64 = 60;
 
 /// What a faulting instruction becomes.
@@ -620,7 +620,7 @@ pub struct Installed {
 }
 
 /// Turns the replacement on for what the host lacks, unless
-/// `CLANCY_CONSOLE_INSN_PATCH` is `0` / `off`; for `insertq`, the block of
+/// `VODKA_CONSOLE_INSN_PATCH` is `0` / `off`; for `insertq`, the block of
 /// thunks is made within a call's reach of the image at `[base, base +
 /// size)`. Before the title runs.
 pub fn install(base: usize, size: usize) -> Installed {
@@ -699,7 +699,7 @@ fn describe(before: &Counts, now: &Counts, secs: f64) -> Option<String> {
     ))
 }
 
-/// Logs the counts every `CLANCY_LOG_CONSOLE_FAULTS` seconds (60 unless
+/// Logs the counts every `VODKA_LOG_CONSOLE_FAULTS` seconds (60 unless
 /// set; `0` / `off`: never) when they moved, on a thread of its own.
 pub fn start_report() {
     let secs = match std::env::var(REPORT_SWITCH).map(|v| v.trim().to_ascii_lowercase()) {

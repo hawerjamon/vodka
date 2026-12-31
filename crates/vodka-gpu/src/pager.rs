@@ -256,7 +256,7 @@ pub fn install(title: Title, in_flight: fn(usize, usize) -> bool, budget: Option
 /// staying near the 2500 MB the setup guide recommends there.
 /// [`lower_budget`] still only ever lowers.
 ///
-/// Sized by the card (the default since 1.6.4; `CLANCY_STREAM_AUTO=third` keeps the third): a
+/// Sized by the card (the default since 1.6.4; `VODKA_STREAM_AUTO=third` keeps the third): a
 /// card under 7 GiB gets [`AUTO_SMALL_MB`], one under 10 GiB [`AUTO_MEDIUM_MB`]. The third gave
 /// some 1745 MB on 6 GB cards, under the title's own stop at a starved pool (0x80000003 at
 /// +0x2279daa, seen at 2000 MB and below), and some 2400 MB on 8 GB cards, where players'
@@ -340,16 +340,16 @@ const FIFTHS_MOST: u64 = 4000 << 20;
 /// The least [`fifths_budget`] gives (at most half the process's budget).
 const FIFTHS_LEAST: u64 = 2880 << 20;
 
-/// `CLANCY_STREAM_AUTO_FIFTHS` (off; `1` turns it on): the automatic pool
+/// `VODKA_STREAM_AUTO_FIFTHS` (off; `1` turns it on): the automatic pool
 /// budget of a card from 7 to 10 GiB is [`fifths_budget`] instead of
 /// [`AUTO_MEDIUM_MB`]. Read once.
 fn stream_auto_fifths() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| vodka_core::switch::on("CLANCY_STREAM_AUTO_FIFTHS"))
+    *ON.get_or_init(|| vodka_core::switch::on("VODKA_STREAM_AUTO_FIFTHS"))
 }
 
 /// The automatic pool budget of a card of `memory` bytes from 7 to 10 GiB
-/// with the process's card budget `process` (`CLANCY_STREAM_AUTO_FIFTHS`):
+/// with the process's card budget `process` (`VODKA_STREAM_AUTO_FIFTHS`):
 /// three fifths of the smaller of the two, at most [`FIFTHS_MOST`] and at
 /// least [`FIFTHS_LEAST`] (or half the process's budget, if less), and never
 /// past two thirds of the process's budget; a multiple of 64 KiB. `None` for
@@ -364,9 +364,9 @@ fn fifths_budget(process: u64, memory: u64) -> Option<u64> {
 }
 
 /// Whether the automatic budget is sized by the card ([`auto_stream_budget`]): on unless
-/// `CLANCY_STREAM_AUTO=third`.
+/// `VODKA_STREAM_AUTO=third`.
 fn auto_sized() -> bool {
-    !std::env::var("CLANCY_STREAM_AUTO").is_ok_and(|v| v.trim().eq_ignore_ascii_case("third"))
+    !std::env::var("VODKA_STREAM_AUTO").is_ok_and(|v| v.trim().eq_ignore_ascii_case("third"))
 }
 
 /// Where the title's pool budget came from: [`BUDGET_TITLES`] until
@@ -383,8 +383,8 @@ fn budget_from(from: u8) -> &'static str {
     match from {
         BUDGET_ASKED => "asked for at launch",
         BUDGET_AUTO => "automatic for this card's memory",
-        BUDGET_RAISED => "raised for a card of 14 GiB or more (CLANCY_STREAM_POOL_12G)",
-        BUDGET_ROOM => "the title's own, raised by the card's room (CLANCY_SERIES_S_TEXTURE_ROOM)",
+        BUDGET_RAISED => "raised for a card of 14 GiB or more (VODKA_STREAM_POOL_12G)",
+        BUDGET_ROOM => "the title's own, raised by the card's room (VODKA_SERIES_S_TEXTURE_ROOM)",
         _ => "the title's own",
     }
 }
@@ -405,7 +405,7 @@ static FREE_CLAMP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool
 /// The pool's budget was raised ([`lower_budget`]): the detour clamps from now on.
 static RAISED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// `CLANCY_STREAM_POOL_12G` (off; `1` turns it on): on a card of 14 GiB or
+/// `VODKA_STREAM_POOL_12G` (off; `1` turns it on): on a card of 14 GiB or
 /// more the title's pool budget, 6236 MB as Series X, is raised to 12 GiB
 /// (or to a budget asked for at launch above the title's, up to 16 GiB),
 /// within three fifths of the card's memory (three quarters for one asked
@@ -415,9 +415,9 @@ static RAISED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::ne
 pub fn stream_pool_12g() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_STREAM_POOL_12G");
+        let on = vodka_core::switch::on("VODKA_STREAM_POOL_12G");
         if on {
-            tracing::info!("streamed memory: the pool may be raised past the title's budget on cards of 14 GiB or more (CLANCY_STREAM_POOL_12G)");
+            tracing::info!("streamed memory: the pool may be raised past the title's budget on cards of 14 GiB or more (VODKA_STREAM_POOL_12G)");
         }
         on
     })
@@ -481,7 +481,7 @@ fn raise_budget(asked: u64, card: u64) -> bool {
     if !FREE_CLAMP.load(std::sync::atomic::Ordering::Acquire) {
         tracing::warn!(
             title_mb = own >> 20,
-            "streamed memory: the pool is not raised (CLANCY_STREAM_POOL_12G): the title's mip job allocation is not              detoured to clamp its free pages; the title's budget stays"
+            "streamed memory: the pool is not raised (VODKA_STREAM_POOL_12G): the title's mip job allocation is not              detoured to clamp its free pages; the title's budget stays"
         );
         return true;
     }
@@ -491,7 +491,7 @@ fn raise_budget(asked: u64, card: u64) -> bool {
             title_mb = own >> 20,
             arena_mb = arena >> 20,
             card_mb = card >> 20,
-            "streamed memory: the pool is not raised (CLANCY_STREAM_POOL_12G): no room above the title's budget"
+            "streamed memory: the pool is not raised (VODKA_STREAM_POOL_12G): no room above the title's budget"
         );
         return true;
     };
@@ -511,7 +511,7 @@ fn raise_budget(asked: u64, card: u64) -> bool {
     BUDGET_FROM.store(if asked > own { BUDGET_ASKED } else { BUDGET_RAISED }, Relaxed);
     let mb = |i: usize| categories.iter().map(|c| format!("{:.1}", c[i] as f64 / 1048576.0)).collect::<Vec<_>>().join(", ");
     tracing::info!(
-        "streamed memory: the title's pool budget raised from {} MB to {} MB (CLANCY_STREAM_POOL_12G, its mip job's \
+        "streamed memory: the title's pool budget raised from {} MB to {} MB (VODKA_STREAM_POOL_12G, its mip job's \
          free pages clamped), its category budgets from {} MB to {} MB",
         own >> 20,
         target >> 20,
@@ -606,7 +606,7 @@ fn lower_budget() {
             .flatten();
         match fifths {
             Some(fifths) => {
-                tracing::info!(mb = fifths >> 20, "streamed memory: the automatic budget at three fifths of the card's (CLANCY_STREAM_AUTO_FIFTHS)");
+                tracing::info!(mb = fifths >> 20, "streamed memory: the automatic budget at three fifths of the card's (VODKA_STREAM_AUTO_FIFTHS)");
                 fifths
             }
             None => auto_stream_budget_for_adapter(figures, dedicated, named, uma, auto_sized()),
@@ -768,14 +768,14 @@ impl Locked {
     }
     /// Whether the title is known to be outside its streaming pause
     /// ([`STREAMING_PAUSE`]): false where its pause byte is not known. Not
-    /// gone by `CLANCY_STREAM_LOAN`, which is the loan's switch alone.
+    /// gone by `VODKA_STREAM_LOAN`, which is the loan's switch alone.
     fn outside_streaming_pause(&self) -> bool {
         // SAFETY: as in `streaming_pause`.
         self.0.pause != 0 && unsafe { (self.0.pause as *const u8).read_volatile() } & STREAMING_PAUSE == 0
     }
 
     /// Whether the title holds its streaming pause ([`STREAMING_PAUSE`]);
-    /// never with `CLANCY_STREAM_LOAN=0` ([`stream_loan_on`]), which leaves
+    /// never with `VODKA_STREAM_LOAN=0` ([`stream_loan_on`]), which leaves
     /// the lowered budget as before the loan.
     fn streaming_pause(&self) -> bool {
         if !stream_loan_on() {
@@ -1761,7 +1761,7 @@ fn slots_for(size: u64) -> u32 {
 /// As [`alloc_map`].
 pub unsafe fn free_map(map: *mut u8) {
     // The textures made for placed views of the GPU memory given back
-    // (`CLANCY_PLACED_UNMAP_RELEASE`): detached under the locks, told and
+    // (`VODKA_PLACED_UNMAP_RELEASE`): detached under the locks, told and
     // handed to the running submissions after both are let go (made first,
     // so it drops last, on every return).
     let mut placed = crate::resource::PlacedUnmapped::new();
@@ -2066,7 +2066,7 @@ const ELASTIC_CALM: u64 = 300;
 // console's memory. On a card of 10 GB or more nothing lowers it, and the pool
 // stood full with millions of hand-outs refused a minute while driving, with
 // some 2 GB of the card free (a 12 GB card's log, minute after minute): roads
-// and buildings stayed blurred. `CLANCY_SERIES_S_TEXTURE_ROOM` (on unless an
+// and buildings stayed blurred. `VODKA_SERIES_S_TEXTURE_ROOM` (on unless an
 // off word) lets the budget rise past the title's own, at most to Series X's
 // ([`SERIES_X_POOL`]), by what the card holds with room to spare: the pool's
 // use and the card's room under the target of the lowest budget the system
@@ -2095,11 +2095,11 @@ const ROOM_DOWN: u64 = 32 << 20;
 /// How far under the budget the ceiling falls before the budget follows it.
 const ROOM_BAND: u64 = 256 << 20;
 
-/// `CLANCY_SERIES_S_TEXTURE_ROOM`: on unless set to an off word. Read once.
+/// `VODKA_SERIES_S_TEXTURE_ROOM`: on unless set to an off word. Read once.
 pub fn series_s_texture_room() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        std::env::var_os("CLANCY_SERIES_S_TEXTURE_ROOM").is_none() || vodka_core::switch::on("CLANCY_SERIES_S_TEXTURE_ROOM")
+        std::env::var_os("VODKA_SERIES_S_TEXTURE_ROOM").is_none() || vodka_core::switch::on("VODKA_SERIES_S_TEXTURE_ROOM")
     })
 }
 
@@ -2119,7 +2119,7 @@ static ROOM_BUDGETS: Mutex<std::collections::VecDeque<(std::time::Instant, u64)>
 /// detoured (`clamp`); or why it may not.
 fn room_most(own: u64, card: u64, arena: u64, on: bool, clamp: bool) -> Result<u64, &'static str> {
     if !on {
-        return Err("off (CLANCY_SERIES_S_TEXTURE_ROOM=0)");
+        return Err("off (VODKA_SERIES_S_TEXTURE_ROOM=0)");
     }
     if card < ROOM_LEAST_CARD {
         return Err("the card has less than 10 GB");
@@ -2207,7 +2207,7 @@ fn open_room(card: u64) {
     tracing::info!(
         "streamed memory: the title's pool budget of {} MB may rise to {} MB (Series X's at most) by what this card of {} \
          MB holds with {} MB to spare under the lowest budget of the last {} s; it comes back down, never under what is \
-         loaded, where that room falls (CLANCY_SERIES_S_TEXTURE_ROOM=0: the title's budget)",
+         loaded, where that room falls (VODKA_SERIES_S_TEXTURE_ROOM=0: the title's budget)",
         own >> 20,
         most >> 20,
         card >> 20,
@@ -2531,7 +2531,7 @@ const GIVEN_UP_EVERY: std::time::Duration = std::time::Duration::from_secs(60);
 /// camera does this constantly. Said at INFO every minute it would bury the
 /// file it is meant to help read, and it would stop meaning "something went
 /// missing". One INFO line states the fact once; the rate is what the log is
-/// for, and `CLANCY_LOG` can turn the rest on.
+/// for, and `VODKA_LOG` can turn the rest on.
 struct GivenUp {
     /// When the last line was said; `None` before the first.
     said: Option<std::time::Instant>,
@@ -2741,14 +2741,14 @@ pub(crate) fn line(frames: f64) {
 }
 
 /// Whether the budget is lent while the title waits on its streaming pause
-/// (`CLANCY_STREAM_LOAN`, on unless `0` or `off`): the title's own deadlock
+/// (`VODKA_STREAM_LOAN`, on unless `0` or `off`): the title's own deadlock
 /// check (`int3` at +0x2279daa) ends the game when the lowered budget of an
 /// 8 GB card leaves the pool full of what it may not give back while the
 /// game is held for streaming.
 fn stream_loan_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let off = std::env::var("CLANCY_STREAM_LOAN").ok().is_some_and(|v| {
+        let off = std::env::var("VODKA_STREAM_LOAN").ok().is_some_and(|v| {
             let v = v.trim();
             v == "0" || v.eq_ignore_ascii_case("off")
         });
@@ -2757,7 +2757,7 @@ fn stream_loan_on() -> bool {
 }
 
 /// Whether a streaming pause lends past the card's room, up to the title's
-/// own budget (`CLANCY_STREAM_LOAN_PAST_ROOM`, on unless `0` or `off`).
+/// own budget (`VODKA_STREAM_LOAN_PAST_ROOM`, on unless `0` or `off`).
 /// Players' logs (RX 9060 XT 8 GB, 1.5.0): the card full, the pause's ceiling
 /// was the pool's use (card_room_mb=0), the budget stood under it, no loan
 /// was made, and loading a save ended in the title's deadlock check
@@ -2771,7 +2771,7 @@ fn loan_past_room() -> bool {
     {
         static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         *ON.get_or_init(|| {
-            let off = std::env::var("CLANCY_STREAM_LOAN_PAST_ROOM").ok().is_some_and(|v| {
+            let off = std::env::var("VODKA_STREAM_LOAN_PAST_ROOM").ok().is_some_and(|v| {
                 let v = v.trim();
                 v == "0" || v.eq_ignore_ascii_case("off")
             });
@@ -2869,7 +2869,7 @@ mod tests {
         let (base, most, target) = (2400 * MB, 3977 * MB, 6645 * MB);
         let (used, card) = (2769 * MB, 5900 * MB);
         // What the pressure ends at, the pool's use taken against `full` of the budget, with
-        // a full pool holding the level (`CLANCY_STREAM_FULL_POOL_CALM=0`) or not.
+        // a full pool holding the level (`VODKA_STREAM_FULL_POOL_CALM=0`) or not.
         let after_with = |full: &dyn Fn(u64) -> u64, full_holds: bool| {
             let mut p = Pressure::default();
             while p.level < MOST_PRESSURE {
@@ -2991,7 +2991,7 @@ mod tests {
             assert_eq!(auto_stream_budget(0, 0, 0, sized), 0);
             assert_eq!(auto_stream_budget(0, 8 << 30, 0, sized), 0);
         }
-        // The third (CLANCY_STREAM_AUTO=third): of the smaller of process
+        // The third (VODKA_STREAM_AUTO=third): of the smaller of process
         // budget and the adapter's physical memory.
         assert_eq!(auto_stream_budget(0, 8 << 30, 8 << 30, false), ((8 << 30) / 3) & !0xFFFF);
         assert_eq!(auto_stream_budget(0, 6 << 30, 8 << 30, false), 2 << 30);

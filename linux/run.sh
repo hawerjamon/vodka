@@ -31,7 +31,7 @@ Options:
   --setup                  Run linux/setup.sh before launching
   --profile <name>         Binary profile: release (default), diag, or tracy
   --engine <name>          classic (default) or native: the engine the Windows version uses
-                           (experimental on Linux; or CLANCY_ENGINE in linux.env)
+                           (experimental on Linux; or VODKA_ENGINE in linux.env)
   --gpu <auto|nvidia|amd>  Override GPU vendor detection
   --no-tail                Do not stream play.log to stdout while running
   --print-env              Print resolved environment and command, then exit
@@ -71,7 +71,7 @@ while [[ $# -gt 0 ]]; do
         printf 'error: --gpu requires auto, nvidia, or amd.\n' >&2
         exit 1
       fi
-      export CLANCY_LINUX_GPU="$2"
+      export VODKA_LINUX_GPU="$2"
       shift 2
       ;;
     --no-tail)
@@ -114,7 +114,7 @@ case "$PROFILE" in
     ;;
 esac
 
-ENGINE="${ENGINE:-${CLANCY_ENGINE:-classic}}"
+ENGINE="${ENGINE:-${VODKA_ENGINE:-classic}}"
 case "$ENGINE" in
   classic|native) ;;
   *)
@@ -138,10 +138,10 @@ if [[ "$PRINT_ENV" -eq 0 ]] && ! command -v umu-run >/dev/null 2>&1; then
   exit 1
 fi
 
-GAME_INPUT="${GAME_ARG:-${CLANCY_GAME_EXE:-}}"
+GAME_INPUT="${GAME_ARG:-${VODKA_GAME_EXE:-}}"
 if [[ -z "$GAME_INPUT" ]]; then
   printf 'error: no game executable specified.\n' >&2
-  printf 'Pass /path/to/game_scarlett_master.exe or set CLANCY_GAME_EXE in ~/.config/vodka/linux.env.\n' >&2
+  printf 'Pass /path/to/game_scarlett_master.exe or set VODKA_GAME_EXE in ~/.config/vodka/linux.env.\n' >&2
   exit 1
 fi
 
@@ -165,13 +165,13 @@ fi
 GAME_EXE="$(vodka_abspath "$GAME_EXE")"
 GAME_DIR="$(dirname "$GAME_EXE")"
 
-CLANCY_EXE="$REPO_ROOT/target/x86_64-pc-windows-msvc/$PROFILE/vodka.exe"
-if [[ ! -f "$CLANCY_EXE" && -f "$REPO_ROOT/bin/vodka.exe" ]]; then
+VODKA_EXE="$REPO_ROOT/target/x86_64-pc-windows-msvc/$PROFILE/vodka.exe"
+if [[ ! -f "$VODKA_EXE" && -f "$REPO_ROOT/bin/vodka.exe" ]]; then
   # Release package layout: prebuilt binary beside the linux/ folder.
-  CLANCY_EXE="$REPO_ROOT/bin/vodka.exe"
+  VODKA_EXE="$REPO_ROOT/bin/vodka.exe"
 fi
-if [[ ! -f "$CLANCY_EXE" ]]; then
-  printf 'error: vodka.exe not found at %s\n' "$CLANCY_EXE" >&2
+if [[ ! -f "$VODKA_EXE" ]]; then
+  printf 'error: vodka.exe not found at %s\n' "$VODKA_EXE" >&2
   printf 'Build it first with: %s/build.sh%s, or use a release package (bin/vodka.exe).\n' "$SCRIPT_DIR" "$([[ "$PROFILE" == "release" ]] || printf ' --%s' "$PROFILE")" >&2
   exit 1
 fi
@@ -190,8 +190,8 @@ elif ! vodka_has_native_d3dcompiler; then
   printf 'warning: native d3dcompiler_47.dll is not installed in %s/pfx; host ray tracing will stay disabled until %s/setup.sh runs.\n' "$WINEPREFIX" "$SCRIPT_DIR" >&2
 fi
 
-if [[ -n "${CLANCY_RESOLUTION:-}" ]]; then
-  printf 'warning: CLANCY_RESOLUTION=%s is set; Xbox Series X builds allocate a fixed 64 MiB 4K backbuffer arena and can assert on lower resolutions.\n' "$CLANCY_RESOLUTION" >&2
+if [[ -n "${VODKA_RESOLUTION:-}" ]]; then
+  printf 'warning: VODKA_RESOLUTION=%s is set; Xbox Series X builds allocate a fixed 64 MiB 4K backbuffer arena and can assert on lower resolutions.\n' "$VODKA_RESOLUTION" >&2
 fi
 
 GPU_VENDOR="$(vodka_detect_gpu)"
@@ -206,33 +206,33 @@ DSTORAGE_DEFAULT="$(( (CPUS * 2) / 3 ))"
 
 export GAMEID="${GAMEID:-umu-default}"
 export PROTONPATH="$PROTON_DIR"
-# When CLANCY_PIPELINE_BLOBS=0 (#732 RADV/RDNA2 workaround), avoid forcing
+# When VODKA_PIPELINE_BLOBS=0 (#732 RADV/RDNA2 workaround), avoid forcing
 # vkd3d-proton's pipeline_library_app_cache unless the user set VKD3D_CONFIG.
-_blobs_lower="${CLANCY_PIPELINE_BLOBS:-1}"
+_blobs_lower="${VODKA_PIPELINE_BLOBS:-1}"
 _blobs_lower="${_blobs_lower,,}"
 if [[ "$_blobs_lower" != "0" && "$_blobs_lower" != "off" ]]; then
   export VKD3D_CONFIG="${VKD3D_CONFIG:-pipeline_library_app_cache}"
 fi
 
-export CLANCY_CACHE_DIR="${CLANCY_CACHE_DIR:-$(vodka_to_wine_path "$CLANCY_LINUX_CACHE")}"
-export CLANCY_DATA_DIR="${CLANCY_DATA_DIR:-$(vodka_to_wine_path "$CLANCY_LINUX_DATA/data")}"
+export VODKA_CACHE_DIR="${VODKA_CACHE_DIR:-$(vodka_to_wine_path "$VODKA_LINUX_CACHE")}"
+export VODKA_DATA_DIR="${VODKA_DATA_DIR:-$(vodka_to_wine_path "$VODKA_LINUX_DATA/data")}"
 
 SHADER_REPLACE_DIR="$REPO_ROOT/target/shader-replace"
 if [[ ! -d "$SHADER_REPLACE_DIR" && -d "$REPO_ROOT/bin/shader-replace" ]]; then
   # Release package layout.
   SHADER_REPLACE_DIR="$REPO_ROOT/bin/shader-replace"
 fi
-if [[ -d "$SHADER_REPLACE_DIR" && -z "${CLANCY_SHADER_REPLACE:-}" ]]; then
-  export CLANCY_SHADER_REPLACE
-  CLANCY_SHADER_REPLACE="$(vodka_to_wine_path "$SHADER_REPLACE_DIR")"
+if [[ -d "$SHADER_REPLACE_DIR" && -z "${VODKA_SHADER_REPLACE:-}" ]]; then
+  export VODKA_SHADER_REPLACE
+  VODKA_SHADER_REPLACE="$(vodka_to_wine_path "$SHADER_REPLACE_DIR")"
 fi
 
-export CLANCY_FRAME_RATE="${CLANCY_FRAME_RATE:-60}"
-# Leave CLANCY_PRELOAD_THREADS unset unless the user chose one so vodka's
+export VODKA_FRAME_RATE="${VODKA_FRAME_RATE:-60}"
+# Leave VODKA_PRELOAD_THREADS unset unless the user chose one so vodka's
 # RAM- and UMA-aware worker cap protects 16 GB systems and handhelds (#456, #755).
-export CLANCY_DSTORAGE_WORKERS="${CLANCY_DSTORAGE_WORKERS:-$DSTORAGE_DEFAULT}"
-export CLANCY_DSTORAGE_STAGING_MB="${CLANCY_DSTORAGE_STAGING_MB:-128}"
-export CLANCY_DSTORAGE_CACHE_GB="${CLANCY_DSTORAGE_CACHE_GB:-64}"
+export VODKA_DSTORAGE_WORKERS="${VODKA_DSTORAGE_WORKERS:-$DSTORAGE_DEFAULT}"
+export VODKA_DSTORAGE_STAGING_MB="${VODKA_DSTORAGE_STAGING_MB:-128}"
+export VODKA_DSTORAGE_CACHE_GB="${VODKA_DSTORAGE_CACHE_GB:-64}"
 
 dlss_symlinks=()
 case "$GPU_VENDOR" in
@@ -242,21 +242,21 @@ case "$GPU_VENDOR" in
     export DXVK_FILTER_DEVICE_NAME="${DXVK_FILTER_DEVICE_NAME:-NVIDIA}"
     export __GL_SHADER_DISK_CACHE="${__GL_SHADER_DISK_CACHE:-1}"
     export __GL_SHADER_DISK_CACHE_SKIP_CLEANUP="${__GL_SHADER_DISK_CACHE_SKIP_CLEANUP:-1}"
-    export __GL_SHADER_DISK_CACHE_PATH="${__GL_SHADER_DISK_CACHE_PATH:-$CLANCY_LINUX_CACHE/gl-shader-cache}"
+    export __GL_SHADER_DISK_CACHE_PATH="${__GL_SHADER_DISK_CACHE_PATH:-$VODKA_LINUX_CACHE/gl-shader-cache}"
 
-    if [[ -e "$CLANCY_LINUX_DLSS_DIR/nvngx_dlss.dll" ]]; then
-      export CLANCY_DLSS_PATH="${CLANCY_DLSS_PATH:-$(vodka_to_wine_path "$CLANCY_LINUX_DLSS_DIR")}"
-      export CLANCY_UPSCALER="${CLANCY_UPSCALER:-dlss}"
-      export CLANCY_UPSCALER_SCALE="${CLANCY_UPSCALER_SCALE:-balanced}"
-      export CLANCY_REFLEX="${CLANCY_REFLEX:-boost}"
-      dlss_symlinks+=("$CLANCY_LINUX_DLSS_DIR/nvngx_dlss.dll")
-      if [[ -e "$CLANCY_LINUX_DLSS_DIR/nvngx_dlssg.dll" ]]; then
-        export CLANCY_FRAME_GENERATION="${CLANCY_FRAME_GENERATION:-2x}"
-        export CLANCY_FRAME_GENERATOR="${CLANCY_FRAME_GENERATOR:-dlss}"
-        dlss_symlinks+=("$CLANCY_LINUX_DLSS_DIR/nvngx_dlssg.dll")
+    if [[ -e "$VODKA_LINUX_DLSS_DIR/nvngx_dlss.dll" ]]; then
+      export VODKA_DLSS_PATH="${VODKA_DLSS_PATH:-$(vodka_to_wine_path "$VODKA_LINUX_DLSS_DIR")}"
+      export VODKA_UPSCALER="${VODKA_UPSCALER:-dlss}"
+      export VODKA_UPSCALER_SCALE="${VODKA_UPSCALER_SCALE:-balanced}"
+      export VODKA_REFLEX="${VODKA_REFLEX:-boost}"
+      dlss_symlinks+=("$VODKA_LINUX_DLSS_DIR/nvngx_dlss.dll")
+      if [[ -e "$VODKA_LINUX_DLSS_DIR/nvngx_dlssg.dll" ]]; then
+        export VODKA_FRAME_GENERATION="${VODKA_FRAME_GENERATION:-2x}"
+        export VODKA_FRAME_GENERATOR="${VODKA_FRAME_GENERATOR:-dlss}"
+        dlss_symlinks+=("$VODKA_LINUX_DLSS_DIR/nvngx_dlssg.dll")
       fi
-      if [[ -e "$CLANCY_LINUX_DLSS_DIR/nvngx_dlssd.dll" ]]; then
-        dlss_symlinks+=("$CLANCY_LINUX_DLSS_DIR/nvngx_dlssd.dll")
+      if [[ -e "$VODKA_LINUX_DLSS_DIR/nvngx_dlssd.dll" ]]; then
+        dlss_symlinks+=("$VODKA_LINUX_DLSS_DIR/nvngx_dlssd.dll")
       fi
     fi
     ;;
@@ -264,29 +264,29 @@ case "$GPU_VENDOR" in
     export AMD_VULKAN_ICD="${AMD_VULKAN_ICD:-RADV}"
     # The glass prepass is left out for AMD's Windows compiler (amdxc64), which
     # RADV is not: keep it.
-    export CLANCY_AMD_GLASS_PREPASS="${CLANCY_AMD_GLASS_PREPASS:-1}"
+    export VODKA_AMD_GLASS_PREPASS="${VODKA_AMD_GLASS_PREPASS:-1}"
     # FSR 4 in place of FSR 3.1, when this Proton can (vodka_proton_has_fsr4).
     if vodka_proton_has_fsr4 "$PROTON_DIR"; then
       export PROTON_FSR4_UPGRADE="${PROTON_FSR4_UPGRADE:-1}"
     fi
-    if [[ -z "${CLANCY_FSR_PATH:-}" && -f "$CLANCY_LINUX_FSR_DIR/amd_fidelityfx_loader_dx12.dll" ]]; then
-      CLANCY_FSR_PATH="$(vodka_to_wine_path "$CLANCY_LINUX_FSR_DIR")"
-      export CLANCY_FSR_PATH
-    elif [[ -z "${CLANCY_FSR_PATH:-}" && -f "$REPO_ROOT/bin/fsr/amd_fidelityfx_loader_dx12.dll" ]]; then
+    if [[ -z "${VODKA_FSR_PATH:-}" && -f "$VODKA_LINUX_FSR_DIR/amd_fidelityfx_loader_dx12.dll" ]]; then
+      VODKA_FSR_PATH="$(vodka_to_wine_path "$VODKA_LINUX_FSR_DIR")"
+      export VODKA_FSR_PATH
+    elif [[ -z "${VODKA_FSR_PATH:-}" && -f "$REPO_ROOT/bin/fsr/amd_fidelityfx_loader_dx12.dll" ]]; then
       # Release package: the DLLs it ships.
-      CLANCY_FSR_PATH="$(vodka_to_wine_path "$REPO_ROOT/bin/fsr")"
-      export CLANCY_FSR_PATH
+      VODKA_FSR_PATH="$(vodka_to_wine_path "$REPO_ROOT/bin/fsr")"
+      export VODKA_FSR_PATH
     fi
-    if [[ "${CLANCY_RADV_TRANSFER_QUEUE:-0}" == "1" ]]; then
+    if [[ "${VODKA_RADV_TRANSFER_QUEUE:-0}" == "1" ]]; then
       case ",${RADV_EXPERIMENTAL:-}," in
         *,transfer_queue,*) ;;
         ,,) export RADV_EXPERIMENTAL="transfer_queue" ;;
         *) export RADV_EXPERIMENTAL="${RADV_EXPERIMENTAL},transfer_queue" ;;
       esac
     fi
-    if [[ -n "${CLANCY_FSR_PATH:-}" ]]; then
-      export CLANCY_UPSCALER="${CLANCY_UPSCALER:-fsr}"
-      export CLANCY_UPSCALER_SCALE="${CLANCY_UPSCALER_SCALE:-balanced}"
+    if [[ -n "${VODKA_FSR_PATH:-}" ]]; then
+      export VODKA_UPSCALER="${VODKA_UPSCALER:-fsr}"
+      export VODKA_UPSCALER_SCALE="${VODKA_UPSCALER_SCALE:-balanced}"
     fi
     ;;
 esac
@@ -294,18 +294,18 @@ esac
 PV_RW="$(vodka_collect_pv_paths \
   "$REPO_ROOT" \
   "$GAME_DIR" \
-  "$CLANCY_LINUX_DATA" \
-  "$CLANCY_LINUX_CACHE" \
+  "$VODKA_LINUX_DATA" \
+  "$VODKA_LINUX_CACHE" \
   "$WINEPREFIX" \
-  "$CLANCY_LINUX_DLSS_DIR" \
+  "$VODKA_LINUX_DLSS_DIR" \
   "${dlss_symlinks[@]}")"
 if [[ -n "$PV_RW" ]]; then
   export PRESSURE_VESSEL_FILESYSTEMS_RW="$PV_RW"
 fi
 
-CLANCY_EXE_WIN="$(vodka_to_wine_path "$CLANCY_EXE")"
+VODKA_EXE_WIN="$(vodka_to_wine_path "$VODKA_EXE")"
 GAME_EXE_WIN="$(vodka_to_wine_path "$GAME_EXE")"
-LOG_WIN="$(vodka_to_wine_path "$CLANCY_LINUX_LOG")"
+LOG_WIN="$(vodka_to_wine_path "$VODKA_LINUX_LOG")"
 
 RUN_ARGS=("run" "$GAME_EXE_WIN")
 if [[ "$DRY_RUN" -eq 0 ]]; then
@@ -319,30 +319,30 @@ Engine:                       $ENGINE
 GPU vendor:                   $GPU_VENDOR
 PROTONPATH:                   $PROTONPATH
 WINEPREFIX:                   $WINEPREFIX
-CLANCY_LINUX_DATA:              $CLANCY_LINUX_DATA
-CLANCY_LINUX_CACHE:             $CLANCY_LINUX_CACHE
+VODKA_LINUX_DATA:              $VODKA_LINUX_DATA
+VODKA_LINUX_CACHE:             $VODKA_LINUX_CACHE
 PRESSURE_VESSEL_FILESYSTEMS_RW=${PRESSURE_VESSEL_FILESYSTEMS_RW:-}
-CLANCY_CACHE_DIR:               $CLANCY_CACHE_DIR
-CLANCY_DATA_DIR:                $CLANCY_DATA_DIR
-CLANCY_SHADER_REPLACE:          ${CLANCY_SHADER_REPLACE:-}
-CLANCY_DLSS_PATH:               ${CLANCY_DLSS_PATH:-}
-CLANCY_UPSCALER:                ${CLANCY_UPSCALER:-}
-CLANCY_UPSCALER_SCALE:          ${CLANCY_UPSCALER_SCALE:-}
-CLANCY_FRAME_GENERATION:        ${CLANCY_FRAME_GENERATION:-}
-CLANCY_FRAME_GENERATOR:         ${CLANCY_FRAME_GENERATOR:-}
-CLANCY_REFLEX:                  ${CLANCY_REFLEX:-}
-CLANCY_DISPLAY_MODE:            ${CLANCY_DISPLAY_MODE:-}
-CLANCY_PRELOAD_THREADS:         ${CLANCY_PRELOAD_THREADS:-}
-CLANCY_DSTORAGE_WORKERS:        ${CLANCY_DSTORAGE_WORKERS:-}
-CLANCY_EXE_WIN:                 $CLANCY_EXE_WIN
+VODKA_CACHE_DIR:               $VODKA_CACHE_DIR
+VODKA_DATA_DIR:                $VODKA_DATA_DIR
+VODKA_SHADER_REPLACE:          ${VODKA_SHADER_REPLACE:-}
+VODKA_DLSS_PATH:               ${VODKA_DLSS_PATH:-}
+VODKA_UPSCALER:                ${VODKA_UPSCALER:-}
+VODKA_UPSCALER_SCALE:          ${VODKA_UPSCALER_SCALE:-}
+VODKA_FRAME_GENERATION:        ${VODKA_FRAME_GENERATION:-}
+VODKA_FRAME_GENERATOR:         ${VODKA_FRAME_GENERATOR:-}
+VODKA_REFLEX:                  ${VODKA_REFLEX:-}
+VODKA_DISPLAY_MODE:            ${VODKA_DISPLAY_MODE:-}
+VODKA_PRELOAD_THREADS:         ${VODKA_PRELOAD_THREADS:-}
+VODKA_DSTORAGE_WORKERS:        ${VODKA_DSTORAGE_WORKERS:-}
+VODKA_EXE_WIN:                 $VODKA_EXE_WIN
 GAME_EXE_WIN:                 $GAME_EXE_WIN
 LOG_WIN:                      $LOG_WIN
 EOF
   exit 0
 fi
 
-mkdir -p "$(dirname "$CLANCY_LINUX_LOG")" "$CLANCY_LINUX_DATA/data" "$CLANCY_LINUX_CACHE/gl-shader-cache"
-: > "$CLANCY_LINUX_LOG"
+mkdir -p "$(dirname "$VODKA_LINUX_LOG")" "$VODKA_LINUX_DATA/data" "$VODKA_LINUX_CACHE/gl-shader-cache"
+: > "$VODKA_LINUX_LOG"
 
 BATCH_ARGS=()
 for arg in "${RUN_ARGS[@]}"; do
@@ -354,15 +354,15 @@ for arg in "${RUN_ARGS[@]}"; do
   fi
 done
 
-BATCH_FILE="$(mktemp -p "$CLANCY_LINUX_CACHE" vodka-launch.XXXXXX.cmd)"
+BATCH_FILE="$(mktemp -p "$VODKA_LINUX_CACHE" vodka-launch.XXXXXX.cmd)"
 BATCH_WIN="$(vodka_to_wine_path "$BATCH_FILE")"
 
 cat > "$BATCH_FILE" <<EOF
 @echo off
-"$CLANCY_EXE_WIN" ${BATCH_ARGS[*]} > "$LOG_WIN" 2>&1
-set CLANCY_RC=%ERRORLEVEL%
-echo [vodka exited with code %CLANCY_RC%] >> "$LOG_WIN"
-exit /b %CLANCY_RC%
+"$VODKA_EXE_WIN" ${BATCH_ARGS[*]} > "$LOG_WIN" 2>&1
+set VODKA_RC=%ERRORLEVEL%
+echo [vodka exited with code %VODKA_RC%] >> "$LOG_WIN"
+exit /b %VODKA_RC%
 EOF
 
 TAIL_PID=""
@@ -377,7 +377,7 @@ cleanup() {
 trap cleanup EXIT
 
 if [[ "$NO_TAIL" -eq 0 && "$ENGINE" == classic ]]; then
-  tail -n +1 -f "$CLANCY_LINUX_LOG" &
+  tail -n +1 -f "$VODKA_LINUX_LOG" &
   TAIL_PID=$!
 fi
 
@@ -388,9 +388,9 @@ fi
 # AMD's FidelityFX frame generation reads the Windows build and does not start on a Windows 10
 # build, which is what a Proton prefix reports ("the context could not be made (FidelityFX 6)").
 # Report Windows 11 to vodka.exe only (Wine's per-program setting), once per prefix.
-# CLANCY_WIN11=0 leaves the prefix as it is.
-if [[ "$DRY_RUN" -eq 0 && "$GPU_VENDOR" == "amd" && -n "${CLANCY_FSR_PATH:-}" && "${CLANCY_WIN11:-1}" != "0" ]]     && ! vodka_has_win11_appdefault "$WINEPREFIX/pfx/user.reg"; then
-  printf 'Reporting Windows 11 to vodka.exe for FSR frame generation (CLANCY_WIN11=0 skips this)...
+# VODKA_WIN11=0 leaves the prefix as it is.
+if [[ "$DRY_RUN" -eq 0 && "$GPU_VENDOR" == "amd" && -n "${VODKA_FSR_PATH:-}" && "${VODKA_WIN11:-1}" != "0" ]]     && ! vodka_has_win11_appdefault "$WINEPREFIX/pfx/user.reg"; then
+  printf 'Reporting Windows 11 to vodka.exe for FSR frame generation (VODKA_WIN11=0 skips this)...
 '
   if ! umu-run reg add 'HKCU\Software\Wine\AppDefaults\vodka.exe' /v Version /t REG_SZ /d win11 /f >/dev/null 2>&1; then
     printf 'warning: could not set Windows 11 for vodka.exe: FSR frame generation may not start.
@@ -400,19 +400,19 @@ fi
 
 if [[ "$ENGINE" == native ]]; then
   # The same per-program setting for the native engine's game.
-  if [[ "$DRY_RUN" -eq 0 && "$GPU_VENDOR" == "amd" && -n "${CLANCY_FSR_PATH:-}" && "${CLANCY_WIN11:-1}" != "0" ]] &&
+  if [[ "$DRY_RUN" -eq 0 && "$GPU_VENDOR" == "amd" && -n "${VODKA_FSR_PATH:-}" && "${VODKA_WIN11:-1}" != "0" ]] &&
     ! vodka_has_win11_appdefault "$WINEPREFIX/pfx/user.reg" vodka-game; then
     umu-run reg add 'HKCU\Software\Wine\AppDefaults\vodka-game.exe' /v Version /t REG_SZ /d win11 /f >/dev/null 2>&1 ||
       printf 'warning: could not set Windows 11 for vodka-game.exe: FSR frame generation may not start.\n' >&2
   fi
-  CONSOLE="${CLANCY_CONSOLE:-series-x}"
+  CONSOLE="${VODKA_CONSOLE:-series-x}"
   for ((i = 0; i < ${#PASS_ARGS[@]}; i++)); do
     if [[ "${PASS_ARGS[i]}" == --console ]]; then
       CONSOLE="${PASS_ARGS[i + 1]:-$CONSOLE}"
     fi
   done
   RC=0
-  vodka_native_play "$(dirname "$CLANCY_EXE")/native" "$GAME_EXE" "$PROTON_DIR" "$CONSOLE" "$((1 - DRY_RUN))" || RC=$?
+  vodka_native_play "$(dirname "$VODKA_EXE")/native" "$GAME_EXE" "$PROTON_DIR" "$CONSOLE" "$((1 - DRY_RUN))" || RC=$?
   exit "$RC"
 fi
 
@@ -422,15 +422,15 @@ UMU_RC=$?
 set -e
 
 sleep 0.2
-CLANCY_RC="$(sed -n 's/^\[vodka exited with code \([0-9-]*\)\].*/\1/p' "$CLANCY_LINUX_LOG" | tail -n 1 | tr -d '\r')"
+VODKA_RC="$(sed -n 's/^\[vodka exited with code \([0-9-]*\)\].*/\1/p' "$VODKA_LINUX_LOG" | tail -n 1 | tr -d '\r')"
 
 # A run that ended before its first frame (#4000): say what is known and which
 # Proton to try, whatever the exit status was.
-vodka_no_first_frame_hint "$CLANCY_LINUX_LOG" "$PROTON_DIR"
+vodka_no_first_frame_hint "$VODKA_LINUX_LOG" "$PROTON_DIR"
 
 if [[ "$UMU_RC" -ne 0 ]]; then
   exit "$UMU_RC"
 fi
-if [[ -n "$CLANCY_RC" && "$CLANCY_RC" -ne 0 ]]; then
-  exit "$CLANCY_RC"
+if [[ -n "$VODKA_RC" && "$VODKA_RC" -ne 0 ]]; then
+  exit "$VODKA_RC"
 fi

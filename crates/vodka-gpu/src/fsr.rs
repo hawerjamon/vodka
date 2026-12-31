@@ -114,13 +114,13 @@ static PRE_EXPOSURE: OnceLock<Option<f32>> = OnceLock::new();
 static WITHOUT_MASKS: OnceLock<bool> = OnceLock::new();
 
 /// Whether the title's reactive and transparency masks are given to the
-/// runtime: not with `CLANCY_FSR_MASKS=0` (`off`, `false`, `no`), a test of
+/// runtime: not with `VODKA_FSR_MASKS=0` (`off`, `false`, `no`), a test of
 /// whether they are what spoils a picture (FSR and DittoSR, every card).
 fn masks_given() -> bool {
     !*WITHOUT_MASKS.get_or_init(|| {
-        let off = parse_without_auto_exposure(std::env::var("CLANCY_FSR_MASKS").ok().as_deref());
+        let off = parse_without_auto_exposure(std::env::var("VODKA_FSR_MASKS").ok().as_deref());
         if off {
-            tracing::info!("upscaler (FidelityFX): the title's reactive and transparency masks are not given (CLANCY_FSR_MASKS=0)");
+            tracing::info!("upscaler (FidelityFX): the title's reactive and transparency masks are not given (VODKA_FSR_MASKS=0)");
         }
         off
     })
@@ -138,7 +138,7 @@ fn parse_without_auto_exposure(value: Option<&str>) -> bool {
 
 fn without_auto_exposure() -> bool {
     *WITHOUT_AUTO_EXPOSURE.get_or_init(|| {
-        parse_without_auto_exposure(std::env::var("CLANCY_FSR_AUTO_EXPOSURE").ok().as_deref())
+        parse_without_auto_exposure(std::env::var("VODKA_FSR_AUTO_EXPOSURE").ok().as_deref())
     })
 }
 
@@ -152,7 +152,7 @@ fn parse_pre_exposure(value: Option<&str>) -> Option<f32> {
 
 fn pre_exposure_override() -> Option<f32> {
     *PRE_EXPOSURE
-        .get_or_init(|| parse_pre_exposure(std::env::var("CLANCY_FSR_PRE_EXPOSURE").ok().as_deref()))
+        .get_or_init(|| parse_pre_exposure(std::env::var("VODKA_FSR_PRE_EXPOSURE").ok().as_deref()))
 }
 
 /// Each runtime's answer ([`ffx::Library`]), at the first ask.
@@ -202,7 +202,7 @@ pub fn version(library: ffx::Library) -> Option<String> {
 
 /// The settings' FSR 4 model row (`fsr4_model`) asks for `value` (0 or `None` the runtime's own
 /// pick, 1 INT8, 2 INT8 for RX 6000, 3 Lite): taken when FSR is made ready, at start;
-/// `CLANCY_FSR4_MODEL` wins over it.
+/// `VODKA_FSR4_MODEL` wins over it.
 pub fn ask_fsr4_model(value: Option<u32>) {
     crate::fsr4model::ask(value);
 }
@@ -220,13 +220,13 @@ pub fn fsr4_model_unused() -> Option<&'static str> {
     let fsr = crate::dlss::upscaler() == crate::dlss::FSR;
     let fsr3 = match running_version(ffx::Library::Amd) {
         Some(v) => v.starts_with('3'),
-        None => std::env::var("CLANCY_FSR_VERSION").is_ok_and(|v| v.trim().starts_with('3')),
+        None => std::env::var("VODKA_FSR_VERSION").is_ok_and(|v| v.trim().starts_with('3')),
     };
     fsr4_model_unused_why(crate::fsr4model::applies(amd, crate::amdgen::host()), fsr, fsr3)
 }
 
 /// [`fsr4_model_unused`] from its parts: an AMD RX 6000, 7000 or 9000 card (`card`), FSR the
-/// upscaler (`fsr`), FSR 3 its version (`fsr3`, the launcher's FSR 3.1 or `CLANCY_FSR_VERSION=3`).
+/// upscaler (`fsr`), FSR 3 its version (`fsr3`, the launcher's FSR 3.1 or `VODKA_FSR_VERSION=3`).
 pub(crate) fn fsr4_model_unused_why(card: bool, fsr: bool, fsr3: bool) -> Option<&'static str> {
     if !card {
         Some("status.fsr4_model_card")
@@ -264,7 +264,7 @@ fn with_model(version: String, model: Option<crate::fsr4model::Model>) -> String
     }
 }
 
-/// The upscaler version asked for when `CLANCY_FSR_VERSION` is not set (`amd`: AMD's runtime on
+/// The upscaler version asked for when `VODKA_FSR_VERSION` is not set (`amd`: AMD's runtime on
 /// an AMD host): FSR 3 on an RDNA 1 card; FSR 4 on RDNA 2 and RDNA 3 (RX 6000, RX 7000), where the
 /// runtime offers it but does not pick it by itself; else none (the newest the runtime offers,
 /// FSR 4 on RX 9000). A version the runtime does not offer leaves its newest.
@@ -490,10 +490,10 @@ pub(crate) fn create(library: ffx::Library, title: &Made, replaced: bool) -> (Co
     let Some(mut backend) = ffx::backend() else { return refused("no host device", ffx::ERROR) };
     let version = title.version;
     let mut version_desc = UpscaleVersion { header: Header::new(ffx::CREATE_UPSCALE_VERSION), version: version.unwrap_or(0) };
-    let asked = std::env::var("CLANCY_FSR_VERSION").ok().map(|s| s.trim().to_owned()).filter(|s| !s.is_empty());
+    let asked = std::env::var("VODKA_FSR_VERSION").ok().map(|s| s.trim().to_owned()).filter(|s| !s.is_empty());
     // Not asked: on an RX 5000 card the newest FSR 3; on RX 6000 and RX 7000 cards FSR 4, asked
     // for by name (the runtime offers it there but picks it by itself only on RX 9000). On an
-    // 8 GB card the launcher's FSR 3.1 (or CLANCY_FSR_VERSION=3) costs less card memory (#987).
+    // 8 GB card the launcher's FSR 3.1 (or VODKA_FSR_VERSION=3) costs less card memory (#987).
     let by_default = asked.is_none();
     let asked = asked.or_else(|| {
         let default = default_version(
@@ -502,7 +502,7 @@ pub(crate) fn create(library: ffx::Library, title: &Made, replaced: bool) -> (Co
         )?;
         tracing::info!(
             version = default,
-            "FSR: the version asked for this card by default (CLANCY_FSR_VERSION sets another)"
+            "FSR: the version asked for this card by default (VODKA_FSR_VERSION sets another)"
         );
         Some(default.to_owned())
     });
@@ -512,7 +512,7 @@ pub(crate) fn create(library: ffx::Library, title: &Made, replaced: bool) -> (Co
                 .into_iter()
                 .find(|(_, name)| name == &want || name.starts_with(&format!("{want}.")))
                 .map(|(id, name)| {
-                    tracing::info!(requested = %want, selected = %name, id = format_args!("{id:#x}"), "FSR: overriding upscaler version (CLANCY_FSR_VERSION)");
+                    tracing::info!(requested = %want, selected = %name, id = format_args!("{id:#x}"), "FSR: overriding upscaler version (VODKA_FSR_VERSION)");
                     ffx::OverrideVersion {
                         header: Header::new(ffx::OVERRIDE_VERSION),
                         version_id: id,
@@ -549,7 +549,7 @@ pub(crate) fn create(library: ffx::Library, title: &Made, replaced: bool) -> (Co
     memory("right before the upscaler's FidelityFX context is made");
     // FSR 4's support checks asked so far: those asked while it is made say its model.
     let checks_before = crate::fsr4model::asked_so_far();
-    // The FSR 4 model CLANCY_FSR4_MODEL asks for, as installed when the making begins.
+    // The FSR 4 model VODKA_FSR4_MODEL asks for, as installed when the making begins.
     let model_asked = if library == ffx::Library::Amd { crate::fsr4model::chosen() } else { None };
     // SAFETY: the runtime's call with a chain of our descriptions, alive
     // for the call.
@@ -811,10 +811,10 @@ pub(crate) fn dispatch(ctx: &Context, ctx_flags: u32, desc: *const u8, title_lis
     let mut ran = false;
     crate::list::with_state(title_list, |list, state| {
         ran = true;
-        // Time the dispatch as its own zone in the `CLANCY_CARD_TIMES` sums.
+        // Time the dispatch as its own zone in the `VODKA_CARD_TIMES` sums.
         crate::cardzones::own(list, "layer: upscaler (FSR)");
         let mut named = title.resources.map(|r| r.resource as This);
-        // `CLANCY_FSR_MASKS=0`: the reactive and transparency masks are
+        // `VODKA_FSR_MASKS=0`: the reactive and transparency masks are
         // not given, as if the title named none.
         if !masks_given() {
             named[REACTIVE] = std::ptr::null_mut();
@@ -968,7 +968,7 @@ pub(crate) fn dispatch(ctx: &Context, ctx_flags: u32, desc: *const u8, title_lis
                 unsafe { (api.dispatch)(&mut *context, &d.header) }
             }));
             drop(context);
-            // Experimental (`crate::nrnet`, `CLANCY_NEURAL_RENDERING_AFTER=1`): the network on
+            // Experimental (`crate::nrnet`, `VODKA_NEURAL_RENDERING_AFTER=1`): the network on
             // FSR's output, in place, once FSR has written it.
             if result.is_some_and(|(code, _)| code == ffx::OK)
                 && let Some(inputs) = &neural

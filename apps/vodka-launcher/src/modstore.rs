@@ -20,7 +20,7 @@ use crate::update::Progress;
 pub const CATALOG_URL: &str = "https://portwatch-vi.xyz/data/mods.json";
 pub const TRACKER_URL: &str = "https://portwatch-vi.xyz/data/tracker.json";
 /// The catalogue's name of VODKA's build in a mod's `works` (an id only).
-const CLANCY_BUILD: &str = "vodka-larp";
+const VODKA_BUILD: &str = "vodka-larp";
 /// The most bytes of a mod's file.
 const ASSET_MOST: u64 = 200 << 20;
 /// The most files and bytes a package may put into `mods\`.
@@ -230,7 +230,7 @@ pub fn catalog(mods: &str, flagged: &HashSet<String>, vise: bool) -> Option<Vec<
                 return None;
             }
             let description = gh.get("description").text().or_else(|| gh.get("lead").text()).unwrap_or("").to_owned();
-            let works = m.get("works").list().iter().filter(|w| w.get("build").text() == Some(CLANCY_BUILD)).fold((0, 0), |(y, n), w| {
+            let works = m.get("works").list().iter().filter(|w| w.get("build").text() == Some(VODKA_BUILD)).fold((0, 0), |(y, n), w| {
                 (y + w.get("yes").number().unwrap_or(0.0) as u32, n + w.get("n").number().unwrap_or(0.0) as u32)
             });
             let said = format!("{} {}", description, gh.get("lead").text().unwrap_or("")).to_ascii_lowercase();
@@ -1465,12 +1465,12 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// With `CLANCY_TEST_MOD_FETCH` set: the verified Kerosene fetched from its release, checked,
+    /// With `VODKA_TEST_MOD_FETCH` set: the verified Kerosene fetched from its release, checked,
     /// and only its mod's files copied (nothing run), its keys set, then removed.
-    /// Every mod of the list from its release, each beside the others (downloads some 100 MB: only with `CLANCY_TEST_MOD_FETCH`).
+    /// Every mod of the list from its release, each beside the others (downloads some 100 MB: only with `VODKA_TEST_MOD_FETCH`).
     #[test]
     fn every_listed_mod_is_fetched_and_installed_beside_the_others() {
-        if std::env::var_os("CLANCY_TEST_MOD_FETCH").is_none() {
+        if std::env::var_os("VODKA_TEST_MOD_FETCH").is_none() {
             return;
         }
         let dir = std::env::temp_dir().join(format!("vodka-modfetch-all-{}", std::process::id()));
@@ -1489,7 +1489,7 @@ mod tests {
 
     #[test]
     fn the_verified_kerosene_is_fetched_and_only_its_files_copied() {
-        if std::env::var_os("CLANCY_TEST_MOD_FETCH").is_none() {
+        if std::env::var_os("VODKA_TEST_MOD_FETCH").is_none() {
             return;
         }
         let dir = std::env::temp_dir().join(format!("vodka-modfetch-{}", std::process::id()));
@@ -1587,12 +1587,12 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// With `CLANCY_TEST_VISE_FETCH` set: VISE and No Honor fetched from their releases, each file
+    /// With `VODKA_TEST_VISE_FETCH` set: VISE and No Honor fetched from their releases, each file
     /// checked, all of them under `mods\vise\` and none at the folder's top, VISE's update check off;
     /// then both removed.
     #[test]
     fn vise_and_a_mod_on_it_are_fetched_into_their_own_folder() {
-        if std::env::var_os("CLANCY_TEST_VISE_FETCH").is_none() {
+        if std::env::var_os("VODKA_TEST_VISE_FETCH").is_none() {
             return;
         }
         let dir = std::env::temp_dir().join(format!("vodka-visefetch-{}", std::process::id()));

@@ -14,7 +14,7 @@ makes their rain fall. Either works without the other.
 
 - `F10` → *Weather fix* and *Rain fix* (New Look: Display → Weather; Classic: the Picture page), at once, or
 - `weather_fix = on` or `off`, `rain_fix = on` or `off` in `data\7952987A\settings.ini`, or
-- `CLANCY_WEATHER_FIX=1` or `0`, `CLANCY_RAIN_FIX=1` or `0`, which win over the file.
+- `VODKA_WEATHER_FIX=1` or `0`, `VODKA_RAIN_FIX=1` or `0`, which win over the file.
 
 An `on` or `off` someone chose is kept; `default` (nothing chosen) follows the default. `play.log` has one line for
 each at the start, `weather fix: for build 1.0.2.1 ...` and `rain fix: for build 1.0.2.1 ...`, or why one was left out. On any
@@ -95,6 +95,6 @@ type's precipitation modifier too, which is what the sound of the rain follows.
   (`launcher_weather.ini`), once, before the weather fix first acts.
 - The title's tables behind pointers are bounded by the title's own counts; one that is not as expected is left alone.
 
-`CLANCY_WEATHER_TEST=<rain, heavyrain, shower, drizzle, thunder, thunderstorm or a type's number>` holds one wet
+`VODKA_WEATHER_TEST=<rain, heavyrain, shower, drizzle, thunder, thunderstorm or a type's number>` holds one wet
 weather outside missions, to test the rain fix with, and writes the time the two fixes take to the log every ten
 seconds. It is for tests, not for playing.

@@ -1,6 +1,6 @@
 //! The generation of an AMD card, by its PCI device id rather than by what its driver offers.
 //!
-//! The RX 6000 workarounds (`CLANCY_HEAP_FIRST_LANE`, `CLANCY_HEAP_NONUNIFORM`) used to follow a
+//! The RX 6000 workarounds (`VODKA_HEAP_FIRST_LANE`, `VODKA_HEAP_NONUNIFORM`) used to follow a
 //! driver property alone: an AMD card whose driver offers no byte offset views
 //! (`D3D12_OPTIONS22`) was taken for an RX 6000 card. An RX 9070 XT with the March 2026 driver
 //! (Adrenalin 26.3.1, 32.0.23033.1002) offers none either, so it got the RX 6000 workarounds

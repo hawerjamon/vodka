@@ -37,7 +37,7 @@
 //!   writable view of memory its read-only views lie in (one of the whole
 //!   graphics heap, where its constants are).
 //!
-//! Which passes run is `emit::shader_opt()` (`CLANCY_SHADER_OPT`), part of
+//! Which passes run is `emit::shader_opt()` (`VODKA_SHADER_OPT`), part of
 //! the translation and so of the shader cache's key.
 
 use std::hash::{Hash, Hasher};
@@ -637,7 +637,7 @@ impl Module {
 }
 
 impl Module {
-    /// [`FACTS`] on AMD hosts with `CLANCY_AMD_REPEAT_FIX` ([`amd_repeat_fix`]): a test made
+    /// [`FACTS`] on AMD hosts with `VODKA_AMD_REPEAT_FIX` ([`amd_repeat_fix`]): a test made
     /// again behind a join, for every program. The lowering joins a register's "not found"
     /// constant (`v_mov_b32 v, -1` ahead of a search the console code skips when a uniform test
     /// says so) with what the search found, asks whether the join is that constant, and the
@@ -5033,7 +5033,7 @@ mod tests {
 }
 
 /// Whether a test made again behind a join is threaded in every program ([`Module::thread`]):
-/// on AMD hosts only, and there only with `CLANCY_AMD_REPEAT_FIX` `1`, `on` or `true` (any
+/// on AMD hosts only, and there only with `VODKA_AMD_REPEAT_FIX` `1`, `on` or `true` (any
 /// case; read once). Off by default: the one program known to need it has its own fold
 /// ([`Module::fold_repeated_count_test`]). A translation switch (`crate::LATER_SWITCHES`).
 fn amd_repeat_fix() -> bool {
@@ -5043,10 +5043,10 @@ fn amd_repeat_fix() -> bool {
     }
     static ASKED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     crate::emit::lower::host_is_amd()
-        && *ASKED.get_or_init(|| amd_repeat_fix_asked(std::env::var("CLANCY_AMD_REPEAT_FIX").ok().as_deref()))
+        && *ASKED.get_or_init(|| amd_repeat_fix_asked(std::env::var("VODKA_AMD_REPEAT_FIX").ok().as_deref()))
 }
 
-/// A `CLANCY_AMD_REPEAT_FIX` value: on for `1`, `on` or `true` (the spaces around it left out),
+/// A `VODKA_AMD_REPEAT_FIX` value: on for `1`, `on` or `true` (the spaces around it left out),
 /// off for anything else or none.
 fn amd_repeat_fix_asked(value: Option<&str>) -> bool {
     value.is_some_and(|v| ["1", "on", "true"].iter().any(|on| v.trim().eq_ignore_ascii_case(on)))

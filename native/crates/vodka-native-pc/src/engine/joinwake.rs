@@ -1,14 +1,14 @@
-//! `CLANCY_JOIN_WAKE=0|report|1|all` (default `0`: it costs processor time, and is for measuring):
+//! `VODKA_JOIN_WAKE=0|report|1|all` (default `0`: it costs processor time, and is for measuring):
 //! when the title's main thread enters a task-graph join (`TaskGraph_WaitAndReset` 0x145098940)
 //! whose graph is not done, sleeping job workers are woken for the work queued in their pools,
 //! instead of leaving that work stranded until Windows schedules a previously-signaled worker.
 //!
-//! `CLANCY_JOIN_WAKE_DESC=0|1` (default `1`): the same pre-wake when the main thread blocks in
+//! `VODKA_JOIN_WAKE_DESC=0|1` (default `1`): the same pre-wake when the main thread blocks in
 //! the descriptor wait at 0x1405df640 (its call of the title's `WaitForSingleObject` thunk).
 //!
 //! A byte-verified
 //! entry hook on `TaskGraph_WaitAndReset`. Only report mode or an explicit
-//! `CLANCY_JOIN_WAKE_MS` needs the end hook and per-join counters.
+//! `VODKA_JOIN_WAKE_MS` needs the end hook and per-join counters.
 //!
 //! Only the title's main thread acts (learned at its world join, `World_JoinGraphUpdate`
 //! 0x14067b774); joins made by job workers are not touched. All 8 code sites are compared
@@ -48,15 +48,15 @@ impl Mode {
     }
 }
 
-/// `CLANCY_JOIN_WAKE` (default `0`; `1` = `Queued`; `report` measures only; `all` wakes all).
+/// `VODKA_JOIN_WAKE` (default `0`; `1` = `Queued`; `report` measures only; `all` wakes all).
 fn requested() -> Mode {
-    match std::env::var("CLANCY_JOIN_WAKE").ok().as_deref().map(str::trim) {
+    match std::env::var("VODKA_JOIN_WAKE").ok().as_deref().map(str::trim) {
         Some("1") | Some("on") | Some("true") => Mode::Queued,
         None | Some("") | Some("0") | Some("off") | Some("false") => Mode::Off,
         Some("report") => Mode::Report,
         Some("all") => Mode::All,
         Some(other) => {
-            tracing::warn!("join wake (CLANCY_JOIN_WAKE={other}): not 0, report, 1 or all; nothing placed");
+            tracing::warn!("join wake (VODKA_JOIN_WAKE={other}): not 0, report, 1 or all; nothing placed");
             Mode::Off
         }
     }
@@ -464,7 +464,7 @@ fn acts_on(main: u32, tid: u32) -> bool {
 pub(super) type WaitThunk = unsafe extern "system" fn(usize) -> u32;
 
 pub(super) fn descriptor_wait_requested() -> bool {
-    default_on(std::env::var("CLANCY_JOIN_WAKE_DESC").ok().as_deref())
+    default_on(std::env::var("VODKA_JOIN_WAKE_DESC").ok().as_deref())
 }
 
 /// Descriptor wait with the existing pre-wake policy.
@@ -514,7 +514,7 @@ unsafe fn install_desc_wait(base: usize, hook: WaitThunk) {
         return;
     }
     DESC_ACTIVE.store(true, Relaxed);
-    tracing::info!("join wake (CLANCY_JOIN_WAKE_DESC=1): active on descriptor wait 0x1405df640 (main thread only)");
+    tracing::info!("join wake (VODKA_JOIN_WAKE_DESC=1): active on descriptor wait 0x1405df640 (main thread only)");
 }
 
 unsafe extern "C" fn ended(regs: *mut Regs) {
@@ -594,7 +594,7 @@ fn timing_mark(mode: Mode, raw: Option<&str>) -> u64 {
 pub(super) unsafe fn install(blake3_hex: &str, base: usize) {
     let mode = requested();
     if mode == Mode::Off {
-        tracing::info!("join wake (CLANCY_JOIN_WAKE=0): disabled");
+        tracing::info!("join wake (VODKA_JOIN_WAKE=0): disabled");
         return;
     }
     if !blake3_hex.eq_ignore_ascii_case(KNOWN_BLAKE3) {
@@ -604,7 +604,7 @@ pub(super) unsafe fn install(blake3_hex: &str, base: usize) {
     if !unsafe { verify_pools(base) } {
         return;
     }
-    let mark = timing_mark(mode, std::env::var("CLANCY_JOIN_WAKE_MS").ok().as_deref());
+    let mark = timing_mark(mode, std::env::var("VODKA_JOIN_WAKE_MS").ok().as_deref());
     if mark != 0 {
         let (t0, i0) = (tsc(), Instant::now());
         std::thread::sleep(Duration::from_millis(20));
@@ -634,13 +634,13 @@ pub(super) unsafe fn install(blake3_hex: &str, base: usize) {
     ACTIVE.store(true, Relaxed);
     tracing::info!(
         timing_mark_ms = mark,
-        "join wake (CLANCY_JOIN_WAKE={}): active on TaskGraph_WaitAndReset 0x145098940 (main thread only)",
+        "join wake (VODKA_JOIN_WAKE={}): active on TaskGraph_WaitAndReset 0x145098940 (main thread only)",
         mode.text(),
     );
     if descriptor_wait_requested() {
         unsafe { install_desc_wait(base, desc_wait) };
     } else {
-        tracing::info!("join wake (CLANCY_JOIN_WAKE_DESC=0): descriptor wait hook disabled");
+        tracing::info!("join wake (VODKA_JOIN_WAKE_DESC=0): descriptor wait hook disabled");
     }
 }
 

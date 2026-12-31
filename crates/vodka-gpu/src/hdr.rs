@@ -1,4 +1,4 @@
-//! HDR10 presentation (`CLANCY_HDR=1`): queries the host display's HDR luminance
+//! HDR10 presentation (`VODKA_HDR=1`): queries the host display's HDR luminance
 //! via `IDXGIOutput6::GetDesc1` for `XDisplayTryEnableHdrMode` and configures
 //! the swap chain color space (`DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020`).
 //!
@@ -85,7 +85,7 @@ fn nits_wanted(asked: Option<f32>, env: Option<f32>) -> Option<f32> {
     asked.or(env)
 }
 
-/// The peak a `CLANCY_HDR_MAX_NITS` value gives: none for one that is not a
+/// The peak a `VODKA_HDR_MAX_NITS` value gives: none for one that is not a
 /// number, else the number within 200..=10000.
 fn env_max_nits(value: Option<&str>) -> Option<f32> {
     value
@@ -104,35 +104,35 @@ fn hdr_wanted(asked: u8, env: Option<bool>, auto: bool) -> bool {
     }
 }
 
-/// Whether HDR10 output was opted in, by `CLANCY_HDR=1` or the settings'
-/// `hdr` row, or, with neither saying, by `CLANCY_AUTO_HDR` ([`auto_hdr`]).
+/// Whether HDR10 output was opted in, by `VODKA_HDR=1` or the settings'
+/// `hdr` row, or, with neither saying, by `VODKA_AUTO_HDR` ([`auto_hdr`]).
 /// On still needs Windows HDR on the display ([`display_info`]).
 pub fn hdr_enabled() -> bool {
     static ENV: OnceLock<Option<bool>> = OnceLock::new();
     let env = *ENV.get_or_init(|| {
-        let values = [std::env::var("CLANCY_HDR").ok(), std::env::var("DARNER_HDR").ok()];
+        let values = [std::env::var("VODKA_HDR").ok(), std::env::var("DARNER_HDR").ok()];
         env_hdr(values.iter().map(Option::as_deref))
     });
     hdr_wanted(HDR_ASKED.load(Ordering::Relaxed), env, auto_hdr())
 }
 
-/// What the HDR variables (`CLANCY_HDR`, the old `DARNER_HDR`) say: none
+/// What the HDR variables (`VODKA_HDR`, the old `DARNER_HDR`) say: none
 /// when neither is set (or set blank, as the menu's start options take it),
 /// else whether one asks for HDR10 ([`asked_on`]).
 fn env_hdr<'a>(values: impl Iterator<Item = Option<&'a str>>) -> Option<bool> {
     values.flatten().filter(|v| !v.trim().is_empty()).fold(None, |on, v| Some(on.unwrap_or(false) || asked_on(v)))
 }
 
-/// `CLANCY_AUTO_HDR` (`1`, `on` or `true`, any case; read once): HDR10 when
+/// `VODKA_AUTO_HDR` (`1`, `on` or `true`, any case; read once): HDR10 when
 /// Windows has the display in HDR mode, wherever neither the settings' `hdr`
-/// row nor `CLANCY_HDR` says on or off. Off by default; a display Windows
+/// row nor `VODKA_HDR` says on or off. Off by default; a display Windows
 /// has in SDR stays SDR ([`display_info`]).
 fn auto_hdr() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| auto_hdr_asked(std::env::var("CLANCY_AUTO_HDR").ok().as_deref()))
+    *ON.get_or_init(|| auto_hdr_asked(std::env::var("VODKA_AUTO_HDR").ok().as_deref()))
 }
 
-/// Whether the `hdr` row left at default is on, for the settings menu: `CLANCY_AUTO_HDR` asks for
+/// Whether the `hdr` row left at default is on, for the settings menu: `VODKA_AUTO_HDR` asks for
 /// HDR10 and Windows has the display in HDR mode, as the last read says ([`reported`], read each
 /// time the menu opens), or, before one, as the swap chain was made ([`hdr_active`]). A display
 /// Windows has in SDR stays SDR, so there the default is off, whatever the variable says.
@@ -146,15 +146,15 @@ fn default_hdr(auto: bool, display_in_hdr: Option<bool>, active: bool) -> bool {
     auto && display_in_hdr.unwrap_or(active)
 }
 
-/// A `CLANCY_AUTO_HDR` value: on for `1`, `on` or `true` (the spaces around
+/// A `VODKA_AUTO_HDR` value: on for `1`, `on` or `true` (the spaces around
 /// it left out), off for anything else or none.
 fn auto_hdr_asked(value: Option<&str>) -> bool {
     value.is_some_and(|v| ["1", "on", "true"].iter().any(|on| v.trim().eq_ignore_ascii_case(on)))
 }
 
-/// Whether a `CLANCY_HDR` value asks for HDR10: `1`, the spaces around it
-/// left out (a cmd line's `set CLANCY_HDR=1 && ...` leaves `1 `, which kept
-/// HDR off with nothing said), as `CLANCY_HDR_PAPER_WHITE` is read.
+/// Whether a `VODKA_HDR` value asks for HDR10: `1`, the spaces around it
+/// left out (a cmd line's `set VODKA_HDR=1 && ...` leaves `1 `, which kept
+/// HDR off with nothing said), as `VODKA_HDR_PAPER_WHITE` is read.
 fn asked_on(value: &str) -> bool {
     value.trim() == "1"
 }
@@ -164,7 +164,7 @@ pub fn hdr_active() -> bool {
     HDR_ACTIVE.load(Ordering::Relaxed)
 }
 
-/// The paper white a `CLANCY_HDR_PAPER_WHITE` value gives: 150 for none or
+/// The paper white a `VODKA_HDR_PAPER_WHITE` value gives: 150 for none or
 /// one that is not a number, else the number within 80..=500.
 fn env_paper_white(value: Option<&str>) -> f32 {
     value
@@ -175,12 +175,12 @@ fn env_paper_white(value: Option<&str>) -> f32 {
 }
 
 /// SDR UI paper white brightness in nits on an HDR10 output: the settings'
-/// `hdr_paper_white` row, else `CLANCY_HDR_PAPER_WHITE` (80..=500), else 150.
+/// `hdr_paper_white` row, else `VODKA_HDR_PAPER_WHITE` (80..=500), else 150.
 pub fn paper_white() -> f32 {
     static NITS: OnceLock<f32> = OnceLock::new();
     let env = || {
         *NITS.get_or_init(|| {
-            let value = std::env::var("CLANCY_HDR_PAPER_WHITE").or_else(|_| std::env::var("DARNER_HDR_PAPER_WHITE")).ok();
+            let value = std::env::var("VODKA_HDR_PAPER_WHITE").or_else(|_| std::env::var("DARNER_HDR_PAPER_WHITE")).ok();
             env_paper_white(value.as_deref())
         })
     };
@@ -379,7 +379,7 @@ fn reader(from: std::sync::mpsc::Receiver<Option<bool>>) {
 }
 
 /// Host display HDR luminance `[min, max, max_full_frame]` in nits when
-/// `CLANCY_HDR=1` and the Windows display is in HDR mode.
+/// `VODKA_HDR=1` and the Windows display is in HDR mode.
 pub fn display_info() -> Option<[f32; 3]> {
     static INFO: OnceLock<Option<[f32; 3]>> = OnceLock::new();
     *INFO.get_or_init(|| {
@@ -393,9 +393,9 @@ pub fn display_info() -> Option<[f32; 3]> {
         tracing::info!(
             device = %output_name(&d),
             asked_by = match HDR_ASKED.load(Ordering::Relaxed) {
-                2 => "the settings (the hdr row, or CLANCY_HDR through it)",
-                _ if env_hdr([std::env::var("CLANCY_HDR").ok(), std::env::var("DARNER_HDR").ok()].iter().map(Option::as_deref)).is_none() => {
-                    "CLANCY_AUTO_HDR (Windows HDR decides)"
+                2 => "the settings (the hdr row, or VODKA_HDR through it)",
+                _ if env_hdr([std::env::var("VODKA_HDR").ok(), std::env::var("DARNER_HDR").ok()].iter().map(Option::as_deref)).is_none() => {
+                    "VODKA_AUTO_HDR (Windows HDR decides)"
                 }
                 _ => "the variable",
             },
@@ -412,7 +412,7 @@ pub fn display_info() -> Option<[f32; 3]> {
             );
             return None;
         }
-        let env_max = std::env::var("CLANCY_HDR_MAX_NITS").or_else(|_| std::env::var("DARNER_HDR_MAX_NITS")).ok();
+        let env_max = std::env::var("VODKA_HDR_MAX_NITS").or_else(|_| std::env::var("DARNER_HDR_MAX_NITS")).ok();
         let override_max = nits_wanted(asked_nits(MAX_NITS_ASKED.load(Ordering::Relaxed)), env_max_nits(env_max.as_deref()));
         let min = if d.MinLuminance > 0.0 && d.MinLuminance.is_finite() {
             d.MinLuminance
@@ -437,7 +437,7 @@ pub fn display_info() -> Option<[f32; 3]> {
     })
 }
 
-/// Configures the swap chain color space for HDR10 when `CLANCY_HDR=1` is active
+/// Configures the swap chain color space for HDR10 when `VODKA_HDR=1` is active
 /// and the back buffer is 10-bit (`DXGI_FORMAT_R10G10B10A2_UNORM`).
 pub(crate) fn apply_swap_chain(swap_chain: &IDXGISwapChain3, format: DXGI_FORMAT) {
     let want_hdr = display_info().is_some() && format == DXGI_FORMAT_R10G10B10A2_UNORM;
@@ -498,7 +498,7 @@ mod tests {
 
     #[test]
     fn auto_hdr_is_asked_only_where_nothing_else_says_on_or_off() {
-        // Nothing asked and no variable: CLANCY_AUTO_HDR decides (Windows HDR then decides on
+        // Nothing asked and no variable: VODKA_AUTO_HDR decides (Windows HDR then decides on
         // the display, `display_info`).
         assert!(hdr_wanted(0, None, true));
         // An explicit off, by the row or the variable, stays off.
@@ -610,7 +610,7 @@ mod tests {
 
     #[test]
     fn hdr_is_asked_for_by_1_with_spaces_around_it() {
-        // `set CLANCY_HDR=1 && vodka.exe ...` in cmd leaves `1 `.
+        // `set VODKA_HDR=1 && vodka.exe ...` in cmd leaves `1 `.
         for v in ["1", "1 ", " 1", "\t1\r\n"] {
             assert!(asked_on(v), "{v:?} asks for HDR");
         }

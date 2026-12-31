@@ -19,7 +19,7 @@
 //!   how many wait now. Not counted: a change answered from a texture on the
 //!   card already, and a drop to fewer levels.
 //! - **The streamed pool** (`crate::pager`): its use and budget, the ceiling
-//!   the card's room allows a Series S pool (`CLANCY_SERIES_S_TEXTURE_ROOM`),
+//!   the card's room allows a Series S pool (`VODKA_SERIES_S_TEXTURE_ROOM`),
 //!   and the hand-outs refused for its budget: a texture the pool refused is
 //!   not asked of storage at all.
 //! - **The title's own cap** ([`presented`]): the finer sets asked for in each
@@ -28,7 +28,7 @@
 //!   waits are a title that asks too slowly, not a layer that answers slowly.
 //!
 //! One line a minute with the session watch's ([`minute`]), and columns of the
-//! `CLANCY_METRICS` CSV (`crate::metrics`). The cost is a few atomic adds and
+//! `VODKA_METRICS` CSV (`crate::metrics`). The cost is a few atomic adds and
 //! clock readings a request, and one short lock a mip change.
 
 use std::collections::BTreeMap;

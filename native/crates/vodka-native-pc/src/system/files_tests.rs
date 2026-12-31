@@ -260,10 +260,10 @@ fn many_files_are_opened_at_once() {
 
 /// Every file of the game's can be opened, and a block of every kind in it be read.
 #[test]
-#[ignore = "needs the game's folder (CLANCY_NATIVE_TEST_GAME)"]
+#[ignore = "needs the game's folder (VODKA_NATIVE_TEST_GAME)"]
 fn the_games_own_files_can_be_read() {
     threads();
-    let mut folders = vec![PathBuf::from(std::env::var("CLANCY_NATIVE_TEST_GAME").unwrap())];
+    let mut folders = vec![PathBuf::from(std::env::var("VODKA_NATIVE_TEST_GAME").unwrap())];
     let (mut files, mut blocks, mut bytes) = (0, [0; 16], 0);
     while let Some(folder) = folders.pop() {
         for entry in std::fs::read_dir(folder).unwrap().map(|entry| entry.unwrap()) {
@@ -292,11 +292,11 @@ fn the_games_own_files_can_be_read() {
 
 /// Blocks of the game's files that lie one behind the other are the same whether many are asked for at once or each by itself.
 #[test]
-#[ignore = "needs the game's folder (CLANCY_NATIVE_TEST_GAME)"]
+#[ignore = "needs the game's folder (VODKA_NATIVE_TEST_GAME)"]
 fn the_games_own_files_are_the_same_read_together() {
     const LINE: usize = 64;
     threads();
-    let mut folders = vec![PathBuf::from(std::env::var("CLANCY_NATIVE_TEST_GAME").unwrap())];
+    let mut folders = vec![PathBuf::from(std::env::var("VODKA_NATIVE_TEST_GAME").unwrap())];
     let (mut lines, mut blocks, before) = (0, 0, reads::together());
     while let Some(folder) = folders.pop() {
         for entry in std::fs::read_dir(folder).unwrap().map(|entry| entry.unwrap()) {

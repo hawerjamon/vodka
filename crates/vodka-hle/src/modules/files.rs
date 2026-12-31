@@ -323,13 +323,13 @@ fn mode_units<'a, C: Copy + Default + PartialEq>(mode: *const C) -> &'a [C] {
     }
 }
 
-/// `CLANCY_FILE_CACHED=1` (read once, off by default): a read-only open of the title's that is not
+/// `VODKA_FILE_CACHED=1` (read once, off by default): a read-only open of the title's that is not
 /// overlapped goes to the host without `FILE_FLAG_NO_BUFFERING` and `FILE_FLAG_RANDOM_ACCESS`, so
 /// Windows' file cache and read-ahead serve its small reads in place of the drive at each. The
 /// bytes read are the same.
 fn open_flags(access: u32, flags: u32) -> u32 {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    flags_sent(access, flags, *ON.get_or_init(|| vodka_core::switch::on("CLANCY_FILE_CACHED")))
+    flags_sent(access, flags, *ON.get_or_init(|| vodka_core::switch::on("VODKA_FILE_CACHED")))
 }
 
 fn flags_sent(access: u32, flags: u32, on: bool) -> u32 {

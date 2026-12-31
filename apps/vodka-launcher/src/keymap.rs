@@ -325,11 +325,11 @@ mod tests {
         assert_eq!(defaults(&t), FILE);
     }
 
-    /// With `CLANCY_KEYMAP_FILE` (a changed `truekeys.ini`) and `CLANCY_KEYMAP_DEFAULT` (the file
+    /// With `VODKA_KEYMAP_FILE` (a changed `truekeys.ini`) and `VODKA_KEYMAP_DEFAULT` (the file
     /// as installed): Default keys gives the installed file back.
     #[test]
     fn default_keys_give_back_a_real_file() {
-        let (Ok(changed), Ok(default)) = (std::env::var("CLANCY_KEYMAP_FILE"), std::env::var("CLANCY_KEYMAP_DEFAULT")) else { return };
+        let (Ok(changed), Ok(default)) = (std::env::var("VODKA_KEYMAP_FILE"), std::env::var("VODKA_KEYMAP_DEFAULT")) else { return };
         let changed = std::fs::read_to_string(changed).unwrap().replace("\r\n", "\n");
         let default = std::fs::read_to_string(default).unwrap().replace("\r\n", "\n");
         assert_ne!(changed, default);

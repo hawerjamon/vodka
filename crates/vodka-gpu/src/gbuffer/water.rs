@@ -1,5 +1,5 @@
 //! The water's surface in DLSS Ray Reconstruction's guides
-//! (`CLANCY_DLSS_RR_WATER`, on). The title draws water after its G-buffer,
+//! (`VODKA_DLSS_RR_WATER`, on). The title draws water after its G-buffer,
 //! so the guides of a pixel of water hold the ground below it, or nothing,
 //! and Ray Reconstruction leaves the noise of its reflections.
 //!
@@ -57,19 +57,19 @@ pub(crate) fn is_prepass(hash: &str) -> bool {
     PREPASS.contains(&hash)
 }
 
-/// `CLANCY_DLSS_RR_WATER`: on unless an off word.
+/// `VODKA_DLSS_RR_WATER`: on unless an off word.
 fn switched_on(value: Option<&str>) -> bool {
     !value.is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "off" | "false" | "no"))
 }
 
 /// Whether the guides are to have the water: Ray Reconstruction is on and
-/// `CLANCY_DLSS_RR_WATER` is not off.
+/// `VODKA_DLSS_RR_WATER` is not off.
 pub(crate) fn wanted() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     crate::dlssd::active()
         && *ON.get_or_init(|| {
-            let on = switched_on(std::env::var("CLANCY_DLSS_RR_WATER").ok().as_deref());
-            tracing::info!(on, "Ray Reconstruction: the water's surface in the guides (CLANCY_DLSS_RR_WATER)");
+            let on = switched_on(std::env::var("VODKA_DLSS_RR_WATER").ok().as_deref());
+            tracing::info!(on, "Ray Reconstruction: the water's surface in the guides (VODKA_DLSS_RR_WATER)");
             on
         })
 }

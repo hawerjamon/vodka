@@ -414,9 +414,9 @@ pub(crate) mod tests {
     use super::super::bindings::tests::{COMPUTE, Data, MESH, PIXEL, VERTEX};
     use super::*;
 
-    /// The pack of this PC, for the tests that go through all of it (another one: `CLANCY_NATIVE_TEST_PACK=<file>`).
+    /// The pack of this PC, for the tests that go through all of it (another one: `VODKA_NATIVE_TEST_PACK=<file>`).
     pub(crate) fn real() -> PathBuf {
-        std::env::var_os("CLANCY_NATIVE_TEST_PACK").map_or_else(|| PathBuf::from(r"WORK\bin-htest\shader-replace\native.pack"), PathBuf::from)
+        std::env::var_os("VODKA_NATIVE_TEST_PACK").map_or_else(|| PathBuf::from(r"WORK\bin-htest\shader-replace\native.pack"), PathBuf::from)
     }
 
     /// A pack to write: hash, stage, form, binding data, code.
@@ -554,7 +554,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    #[ignore = "reads all of this PC's pack (`CLANCY_NATIVE_TEST_PACK=<file>`)"]
+    #[ignore = "reads all of this PC's pack (`VODKA_NATIVE_TEST_PACK=<file>`)"]
     fn every_program_of_this_pcs_pack_is_as_it_was_written() {
         let pack = Pack::open(&real()).unwrap();
         let whole = |e: &&Entry| blake3::hash(&pack.map.bytes()[e.at..e.at + e.bindings + e.code]).as_bytes()[..24] == e.mark;

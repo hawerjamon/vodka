@@ -7,7 +7,7 @@ them first and dropped a miss's values after (a select on the hit), so the pictu
 
 The build (`apps/vodka/build.rs`) compiles each one, with the includes of `shaders/replace`, into
 `target/shader-replace/unguarded/` (and `unguarded/heap-2097152/` for the wide view heap). A run with
-`CLANCY_RT_HIT_GUARD=0` uses them in place of the guarded builds (`crates/vodka-gpu/src/shader_replace.rs`);
+`VODKA_RT_HIT_GUARD=0` uses them in place of the guarded builds (`crates/vodka-gpu/src/shader_replace.rs`);
 the default uses the guarded ones on every card.
 
 They are kept as they were: a change to a replacement goes to its source in `shaders/replace`, and the

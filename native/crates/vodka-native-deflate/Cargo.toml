@@ -1,6 +1,6 @@
 [package]
 name = "vodka-native-deflate"
-description = "libdeflate (Eric Biggers, MIT), its whole-buffer zlib decompression, built from its source folder, for the storage emulation (CLANCY_INFLATE=libdeflate)."
+description = "libdeflate (Eric Biggers, MIT), its whole-buffer zlib decompression, built from its source folder, for the storage emulation (VODKA_INFLATE=libdeflate)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

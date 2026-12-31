@@ -834,11 +834,11 @@ pub(super) unsafe fn take_bus(group: usize, which: Bus) {
     }
 }
 
-/// `CLANCY_DS_SPEAKER_GAIN_DB`: the speaker's level on top of the title's.
+/// `VODKA_DS_SPEAKER_GAIN_DB`: the speaker's level on top of the title's.
 fn extra_gain() -> f32 {
     static GAIN: OnceLock<f32> = OnceLock::new();
     *GAIN.get_or_init(|| {
-        let db = std::env::var("CLANCY_DS_SPEAKER_GAIN_DB").ok().and_then(|v| v.trim().parse::<f32>().ok());
+        let db = std::env::var("VODKA_DS_SPEAKER_GAIN_DB").ok().and_then(|v| v.trim().parse::<f32>().ok());
         10f32.powf(db.filter(|db| db.is_finite()).unwrap_or(0.0).clamp(-24.0, 24.0) / 20.0)
     })
 }

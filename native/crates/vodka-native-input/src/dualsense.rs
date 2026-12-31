@@ -16,26 +16,26 @@ const fn row(key: &'static str, variable: Option<&'static str>, option: O, means
 }
 
 const ROWS: &[Row] = &[
-    row("ds_link", Some("CLANCY_DS_LINK"), O::Connection, link),
-    row("ds_trigger_strength", Some("CLANCY_DS_TRIGGER_STRENGTH"), O::TriggerStrength, strength),
+    row("ds_link", Some("VODKA_DS_LINK"), O::Connection, link),
+    row("ds_trigger_strength", Some("VODKA_DS_TRIGGER_STRENGTH"), O::TriggerStrength, strength),
     row("ds_aim_trigger", None, O::AimTrigger, strength),
     row("ds_shoot_trigger", None, O::ShootTrigger, strength),
     row("ds_brake_trigger", None, O::BrakeTrigger, strength),
     row("ds_gas_trigger", None, O::GasTrigger, strength),
     row("ds_speed_limiter", None, O::AdaptiveSpeedLimiter, switch),
     row("ds_stiffness", None, O::AlwaysOnStiffness, |word| number(word, 0..=10)),
-    row("ds_lightbar", Some("CLANCY_DS_LIGHTBAR"), O::LightBarColor, colour),
+    row("ds_lightbar", Some("VODKA_DS_LIGHTBAR"), O::LightBarColor, colour),
     row("ds_lightbar_first", None, O::FirstLightBar, colour),
     row("ds_lightbar_second", None, O::SecondLightBar, colour),
     row("ds_police_lights", None, O::LightBar, switch),
     row("ds_wanted_stars", None, O::WantedStars, switch),
     row("ds_haptics_boost", None, O::HapticsBoost, boost),
-    row("ds_speaker", Some("CLANCY_DS_SPEAKER"), O::Speaker, speaker),
-    row("ds_speaker_volume", Some("CLANCY_DS_SPEAKER_VOLUME"), O::SpeakerVolume, volume),
+    row("ds_speaker", Some("VODKA_DS_SPEAKER"), O::Speaker, speaker),
+    row("ds_speaker_volume", Some("VODKA_DS_SPEAKER_VOLUME"), O::SpeakerVolume, volume),
     row("ds_phone", None, O::PhoneSpeaker, switch),
     row("ds_police_radio", None, O::CopScanner, switch),
     row("ds_mute_button", None, O::MuteButton, switch),
-    row("ds_touchpad", Some("CLANCY_DS_TOUCHPAD"), O::Touchpad, touchpad),
+    row("ds_touchpad", Some("VODKA_DS_TOUCHPAD"), O::Touchpad, touchpad),
     row("ds_touch_speed", None, O::TouchSpeed, speed),
     row("ds_touch_invert", None, O::TouchInvert, switch),
     row("ds_swipe_up", None, O::SwipeUp, button),
@@ -174,7 +174,7 @@ pub fn rows() -> impl Iterator<Item = &'static str> {
     ROWS.iter().map(|row| row.key)
 }
 
-/// The haptics (`CLANCY_DS_HAPTICS`) from now on: "1", "0" or "auto". `false`: that counts from the next start on.
+/// The haptics (`VODKA_DS_HAPTICS`) from now on: "1", "0" or "auto". `false`: that counts from the next start on.
 pub fn set_haptics(word: &str) -> bool {
     crate::haptics::set_live_mode(word)
 }
@@ -210,13 +210,13 @@ pub(crate) fn begin() {
     for row in ROWS {
         let Some(variable) = row.variable else { continue };
         let Some(word) = std::env::var(variable).ok().filter(|word| !word.trim().is_empty()) else { continue };
-        if !say(row.key, &word) && !(variable == "CLANCY_DS_LIGHTBAR" && crate::playstation::configured_lightbar().is_some()) {
+        if !say(row.key, &word) && !(variable == "VODKA_DS_LIGHTBAR" && crate::playstation::configured_lightbar().is_some()) {
             tracing::warn!("input: {variable}={word:?} is none of its values");
         }
     }
     // (One for each trigger, wherever the player is, from before there were four.)
     for (variable, options) in
-        [("CLANCY_DS_TRIGGER_STRENGTH_LEFT", [O::AimTrigger, O::BrakeTrigger]), ("CLANCY_DS_TRIGGER_STRENGTH_RIGHT", [O::ShootTrigger, O::GasTrigger])]
+        [("VODKA_DS_TRIGGER_STRENGTH_LEFT", [O::AimTrigger, O::BrakeTrigger]), ("VODKA_DS_TRIGGER_STRENGTH_RIGHT", [O::ShootTrigger, O::GasTrigger])]
     {
         let Some(value) = std::env::var(variable).ok().and_then(|word| strength(word.trim())) else { continue };
         for option in options {

@@ -1,4 +1,4 @@
-//! [`super::GUARDS`] (`CLANCY_GUARDED_SELECTS`): a select whose every reader wants one side
+//! [`super::GUARDS`] (`VODKA_GUARDED_SELECTS`): a select whose every reader wants one side
 //! alone is that side. The lowering writes a register under a mask as
 //! `select(guard, new, old)`; where all that reads the result is itself under `guard`, the
 //! old value is never seen, and the select (often with what made the old value) can go.
@@ -68,7 +68,7 @@
 //! strict output (position, depth) stays strict, so two programs that must agree on it still
 //! do. Outside it, the driver may now contract a `fast` product and sum the select stood
 //! between, and an old value that only a gone select tied to a strict use may become `fast`:
-//! the last bit there can differ, as `CLANCY_FAST_FP` allows everywhere.
+//! the last bit there can differ, as `VODKA_FAST_FP` allows everywhere.
 //!
 //! The pass runs after all others that move instructions out of branches; what cleans up
 //! after it moves none ([`Module::optimise_with_guards`]).

@@ -34,7 +34,7 @@ game's program, so its thread-local storage, its exception tables and its handle
 storage, which mapping the exe like a library needed, are gone.
 
 The program needs beside it: `vodka_native.dll` (`apps/game`) and `render.pack` with its list `render.pipelines` (PC_RENDER.md). The game's folder is
-the program's own or `CLANCY_GAME_DIR`.
+the program's own or `VODKA_GAME_DIR`.
 
 ## The start
 
@@ -52,14 +52,14 @@ Before it, `vodka.exe` writes the monitor's size into the settings of a player w
    (The process that only compiles pipelines goes no further than this: PC_RENDER.md, "Pipelines before play".)
 4. Nobody else plays with the same saves (`system/alone.rs`): two would write over each other's. A file in the player's folder is held open that nobody can
    open meanwhile. If another game has it, that one's window comes to the front and this one ends; if it is just about to end, it is waited for.
-5. Mods (`src/mods.rs`): others change the program as it is, before us. The `mods` folders are those `vodka.exe` reads (above it, beside it, in `%LOCALAPPDATA%`), then the one beside this program; a mod's loader beside `vodka.exe` that goes by the name of one of Windows' libraries (`winmm.dll`, `xinput1_4.dll`) comes first, unless one of that name lies beside this program. (`vodka.exe` itself takes none of them: it asks Windows for the libraries in Windows' own folder, `/DEPENDENTLOADFLAG:0x800`. A mod's `dxgi.dll` there stopped the start before.) `CLANCY_NO_MODS=1`: no folder is read. Mods know the build by the size, the number of sections and the date in the headers in memory, or by the size in Windows' list of modules; the program made is larger than the original by its two sections, so the original's numbers are written to both first (`system/program.rs`, `shows_the_original`). The program's file stays as it is: a mod that reads that one finds ours. While they load they read `vodka.exe`'s folder as the program's, and it is the current folder from then on.
+5. Mods (`src/mods.rs`): others change the program as it is, before us. The `mods` folders are those `vodka.exe` reads (above it, beside it, in `%LOCALAPPDATA%`), then the one beside this program; a mod's loader beside `vodka.exe` that goes by the name of one of Windows' libraries (`winmm.dll`, `xinput1_4.dll`) comes first, unless one of that name lies beside this program. (`vodka.exe` itself takes none of them: it asks Windows for the libraries in Windows' own folder, `/DEPENDENTLOADFLAG:0x800`. A mod's `dxgi.dll` there stopped the start before.) `VODKA_NO_MODS=1`: no folder is read. Mods know the build by the size, the number of sections and the date in the headers in memory, or by the size in Windows' list of modules; the program made is larger than the original by its two sections, so the original's numbers are written to both first (`system/program.rs`, `shows_the_original`). The program's file stays as it is: a mod that reads that one finds ours. While they load they read `vodka.exe`'s folder as the program's, and it is the current folder from then on.
 6. The settings, for the next steps ask for them.
 7. The engine's recording threads: that step aims the engine's instructions at larger arrays, so it comes before everything that copies instructions.
 8. The card and its device; the size the game draws in; the sound; the changes in the engine; the settings' hook; the renderer.
 9. The system: its services, memory, files, and the last free places of what the program asks others for. One that nobody fills ends the start by name.
 10. Input; it leaves the game alone while our menu is open, and never else: whoever watches a test can take over at any time.
 
-Whatever goes wrong is said in the log, and in a window if there is nobody to read one. What tests ask for (`CLANCY_SCENE`, `CLANCY_NATIVE_CENSUS`) comes in
+Whatever goes wrong is said in the log, and in a window if there is nobody to read one. What tests ask for (`VODKA_SCENE`, `VODKA_NATIVE_CENSUS`) comes in
 between and does nothing otherwise.
 
 ## Settings
@@ -105,7 +105,7 @@ instruction each that reads a number of ours. It has not been measured in the ga
 |---|---|
 | `threads` | eight recording threads instead of five |
 | `jobs` | workers look a moment longer for the next job before they sleep (below) |
-| `job_share` | every job counts for a whole worker when the engine wakes them (`CLANCY_NATIVE_JOB_SHARE=0`: as the engine has it) |
+| `job_share` | every job counts for a whole worker when the engine wakes them (`VODKA_NATIVE_JOB_SHARE=0`: as the engine has it) |
 | `ranges`, `tables` | two races between recording threads that a PC's speed brings out |
 | `textures` | streaming of textures names files and levels instead of memory |
 | `small` | the upscaler there is only on the console; a limit on how far the camera turns in a frame; how far reflected light reaches at the finest quality; the limit on how far apart the light's probes are, which the engine overwrote (after "ultra" every other quality was dark, dotted and slow); probes twice as far apart at "ultra" in pictures so large that a ray's 16 bits cannot name them all (above 2560x1440 the lower part had no light but that of lamps); the dark edges when aiming |
@@ -122,7 +122,7 @@ instruction each that reads a number of ours. It has not been measured in the ga
 
 ## The census
 
-`CLANCY_NATIVE_CENSUS=<file>` (`system/census.rs`) counts every call through every import slot and every request for a service, with who asked, a line
+`VODKA_NATIVE_CENSUS=<file>` (`system/census.rs`) counts every call through every import slot and every request for a service, with who asked, a line
 each ten seconds. Of a tour through the city (seven minutes):
 
 | | |
@@ -197,7 +197,7 @@ would want one. **Their number must stay 0009000000000001: the saves are filed u
 ### The game and its machine
 
 `system/title.rs`. The game's number; the names of the machine (the game picks its settings by them); the screen's high range; the folder for other
-files, a real path; no network; the game as a package that is there whole; the add-ons the player says they own (`CLANCY_OWNED`), and no
+files, a real path; no network; the game as a package that is there whole; the add-ons the player says they own (`VODKA_OWNED`), and no
 others.
 
 ## Memory
@@ -256,11 +256,11 @@ player's stays as it is. The log's line about streamed memory says what the text
 ## Memory goes back
 
 `system/trim.rs`, from VODKA's RAM trim. When the PC has less than a tenth of its memory free (3 to 8 GB), what the graphics driver has mapped of its
-files with programs leaves the game's working set, 4 MiB at a time. `CLANCY_RAM_TRIM`: `driver-cache` (this), `soft` (other files that are only read as
+files with programs leaves the game's working set, 4 MiB at a time. `VODKA_RAM_TRIM`: `driver-cache` (this), `soft` (other files that are only read as
 well, and also when the game has two fifths of the PC's memory, 6 to 20 GB), `whole` (everything at once, at most every 30 s), `off`. Nothing goes while a
 pipeline is wanted or the driver's threads work, nor for 60 s after that (10 s for other files when memory is short). The log says "memory went back".
 
-`CLANCY_AUDIO_HEAP_LOCK=1` holds the block with the sounds' waves in memory (`vodka-native-sound/src/memory.rs`).
+`VODKA_AUDIO_HEAP_LOCK=1` holds the block with the sounds' waves in memory (`vodka-native-sound/src/memory.rs`).
 
 ## Files
 
@@ -304,7 +304,7 @@ never asked for.
 Unpacking a texture takes longer than reading it. `<cache>/dstorage/data.bin` and `index.bin` keep them as they are once unpacked, by file (name, size,
 time), place and format; both files begin with a sum over the unpacking code, and another sum empties them. The layout is that of the versions
 before, so their folders are still good. Data goes first and the entry behind it, each with a sum: a run that ends in the middle costs at most what it
-was writing. At most 20 GB, or a quarter of what the disk has free (`CLANCY_DSTORAGE_CACHE_GB`: so many; 0 = none).
+was writing. At most 20 GB, or a quarter of what the disk has free (`VODKA_DSTORAGE_CACHE_GB`: so many; 0 = none).
 
 ## The window
 
@@ -328,7 +328,7 @@ is in front.
 ## The player's things
 
 `src/player/`, for the menu's rows. **Profiles**: `profiles.txt` in the player's folder lists them; the first has its saves where they always were, each
-other one in `profiles/<id>`. `CLANCY_PROFILE` names the one that plays; with more than one, `vodka.exe` asks before it starts this program and sets it (`profile_pick.rs`). Settings are everybody's. **Saves to share**: a zip in `Saves` beside the game's
+other one in `profiles/<id>`. `VODKA_PROFILE` names the one that plays; with more than one, `vodka.exe` asks before it starts this program and sets it (`profile_pick.rs`). Settings are everybody's. **Saves to share**: a zip in `Saves` beside the game's
 program, or one put there; it waits in `import-pending` and is put in place at the next start, before the game asks for saves. What it replaces is zipped
 first, nothing that is there is written over, and if a step fails everything is as it was. (Windows gives no folder another name while anybody has a
 file in it open, as a virus scanner has new ones for a moment: each step waits up to three seconds for that.) A notice over the picture says how it
@@ -356,12 +356,12 @@ queue was given, and where every thread is, a line to each stack (`vodka_native_
 
 `system/threads.rs`. The engine lays its threads out for fourteen processors of the console. Here Windows says where they run; only their importance is
 passed on, a little lower where there are few processors, and never below "below normal": what asks for "idle", as the thread that loads the streamed
-world does, would wait for seconds behind other programs and the driver's compiler (`CLANCY_TITLE_PRIORITIES=0`: as it asks). What the engine's arithmetic counts on is kept on every thread: numbers next to nothing are
+world does, would wait for seconds behind other programs and the driver's compiler (`VODKA_TITLE_PRIORITIES=0`: as it asks). What the engine's arithmetic counts on is kept on every thread: numbers next to nothing are
 nothing. The process asks for waits as short as a millisecond, for its own pixels, and for full speed behind other windows. With `record_side` the
 engine's threads that record and send the drawing are as important as those of its jobs.
 
 `system/cores.rs`. A processor may be made of pieces with a cache each (a Ryzen 9's two chiplets), and Windows spreads the threads over all of them. The
-menu's row `cores` (`CLANCY_CORES=ccd`; `free`, the default: Windows decides) keeps the process to one piece, that with the largest cache, the first where they are
+menu's row `cores` (`VODKA_CORES=ccd`; `free`, the default: Windows decides) keeps the process to one piece, that with the largest cache, the first where they are
 alike: a wish with `SetProcessDefaultCpuSets`, not a mask, taken back at once when the row is off. The threads that make pipelines and read files are
 excepted. It is offered where two pieces have six cores or more. Nothing of the kind happens by itself: on processors of the same kind some players
 had fewer long frames with it, others more.
@@ -417,10 +417,10 @@ disk. "All as it was in the beginning" keeps what was there as `bindings.ini.old
 
 ### External controls
 
-A mod that brings its own keyboard and mouse is found by itself while the mods are loaded. `CLANCY_NATIVE_CONTROLS=external`, set before the start, is for
-one that is not: a mod that comes later, or a program beside the game. It wins over `CLANCY_MNK` and over the choice in F1, which still shows the kept
+A mod that brings its own keyboard and mouse is found by itself while the mods are loaded. `VODKA_NATIVE_CONTROLS=external`, set before the start, is for
+one that is not: a mod that comes later, or a program beside the game. It wins over `VODKA_MNK` and over the choice in F1, which still shows the kept
 one. TrueKeys lies in the game's folder instead, in the name of its FidelityFX loader: it is found and loaded there (`src/mods/truekeys.rs`), and gets the
-pad before the game; `CLANCY_TRUEKEYS=0` leaves it out. VODKA's own controls, the keys as a pad, raw mouse input, the mouse's camera and the key pictures stay off then, and Frame Warp has no
+pad before the game; `VODKA_TRUEKEYS=0` leaves it out. VODKA's own controls, the keys as a pad, raw mouse input, the mouse's camera and the key pictures stay off then, and Frame Warp has no
 turning of the camera to go by. The engine's keyboard, F1 and the other panels, and controllers stay as they are; if F1 keeps controllers off, choose
 Auto there first. As `truekeys.asi` in a `mods` folder it is loaded with the other mods, and gets them just so.
 
@@ -449,11 +449,11 @@ once which was called:
 
 ## Memory written after it was given back
 
-`CLANCY_NATIVE_HEAP_CHECK=1` (`system/heap_check.rs`) sets a trap for a mistake that shows only much later, elsewhere: blocks the game gives back to its main
+`VODKA_NATIVE_HEAP_CHECK=1` (`system/heap_check.rs`) sets a trap for a mistake that shows only much later, elsewhere: blocks the game gives back to its main
 heap are filled with a pattern and kept for a while. One that is not as it was filled when its time is over was written to by somebody who had no
 business there any more; the log says what was written, when, and who had given the block back. It costs some speed.
 
-`CLANCY_NATIVE_HEAP_CHECK=2` (`system/heap_watch.rs`) is the other trap, one that changes nothing of what the game does: it writes down who took each small
+`VODKA_NATIVE_HEAP_CHECK=2` (`system/heap_watch.rs`) is the other trap, one that changes nothing of what the game does: it writes down who took each small
 block of the heaps and who gave it back, and looks at a block whenever it changes hands. A free block's first word says where the next free one is; a
 single write into a block that was given back therefore breaks the list, and what crashes is whoever comes two blocks later. The watch tells a block
 that was written to after it had been given back, one that is given back twice and one that is handed out twice, each with everybody who had to do with
@@ -475,23 +475,23 @@ have to stay as they are. Everything else in the log says it in its own.
 | | |
 |---|---|
 | Unit tests | All: `cargo test --release --locked -p vodka-native-pc --lib -- --test-threads=1` (some measure time or the processor's work, and fail now and then beside others or on a busy PC). Parts: `cargo test -p vodka-native-pc --lib system::`, `settings::`, `engine::`, `start::`; `cargo test -p vodka-native-input -p vodka-native-sound` |
-| Input's places against the exe | `CLANCY_NATIVE_TEST_PROGRAM=<exe>`, `cargo test -p vodka-native-input program_tests -- --ignored` |
-| The table against the exe | `CLANCY_NATIVE_TEST_PROGRAM=<exe>`, `--ignored the_table_is_the_programs` |
+| Input's places against the exe | `VODKA_NATIVE_TEST_PROGRAM=<exe>`, `cargo test -p vodka-native-input program_tests -- --ignored` |
+| The table against the exe | `VODKA_NATIVE_TEST_PROGRAM=<exe>`, `--ignored the_table_is_the_programs` |
 | The trainer's places against the exe | the same, `--ignored every_place_is_the_programs` |
 | The program made from the exe | the same, `--ignored the_games_exe_becomes` |
-| The saves' files | `CLANCY_NATIVE_TEST_SAVES=<a copy of a configuration's folder>`, `--ignored the_saves_there_are` |
-| The imports against the exe | `CLANCY_NATIVE_TEST_PROGRAM=<exe>`, `--ignored the_program_asks_for` |
+| The saves' files | `VODKA_NATIVE_TEST_SAVES=<a copy of a configuration's folder>`, `--ignored the_saves_there_are` |
+| The imports against the exe | `VODKA_NATIVE_TEST_PROGRAM=<exe>`, `--ignored the_program_asks_for` |
 | Descriptors against the engine's own function | the same, `--ignored the_engine_reads_a_word` |
-| Every file of the game's | `CLANCY_NATIVE_TEST_GAME=<its folder>`, `--ignored the_games_own_files` |
-| Textures kept by earlier versions | also `CLANCY_NATIVE_TEST_UNPACKED=<cache>/dstorage`, `--ignored earlier_versions_kept` |
+| Every file of the game's | `VODKA_NATIVE_TEST_GAME=<its folder>`, `--ignored the_games_own_files` |
+| Textures kept by earlier versions | also `VODKA_NATIVE_TEST_UNPACKED=<cache>/dstorage`, `--ignored earlier_versions_kept` |
 | What is in the program | `cargo tree -p vodka-native`: no `vodka-gpu`, `vodka-hle`, `vodka-native-shader` |
-| In the game | `build_own.sh <branch> <tag>`, `render_run.ps1 -Own -More 'CLANCY_NATIVE_HEAP_CHECK=1'`, on a copy of the saves |
+| In the game | `build_own.sh <branch> <tag>`, `render_run.ps1 -Own -More 'VODKA_NATIVE_HEAP_CHECK=1'`, on a copy of the saves |
 
 ## A build that knows how it is played
 
 The compiler can lay out and inline a program by what really runs often (profile-guided optimization). That takes two builds of `vodka_native.dll`:
 
-1. One that counts: `CLANCY_PROFILE_TRAIN=1`, `-Cprofile-generate` in `RUSTFLAGS` and `--target x86_64-pc-windows-msvc` (so that build scripts do not
+1. One that counts: `VODKA_PROFILE_TRAIN=1`, `-Cprofile-generate` in `RUSTFLAGS` and `--target x86_64-pc-windows-msvc` (so that build scripts do not
    count). It is slower. Whoever plays it gets `profile/play-<process>.profraw` in VODKA's folder, written once a minute and at the end
    (`system/training.rs`).
 2. `llvm-profdata merge` makes one `.profdata` of those files (`rustup component add llvm-tools`), and `-Cprofile-use=<file>` builds with it.

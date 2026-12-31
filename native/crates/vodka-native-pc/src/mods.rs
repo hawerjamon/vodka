@@ -1,11 +1,11 @@
 //! Native mods: every `.dll` and `.asi` in VODKA's `mods` folders ([`dirs_of`]:
 //! those a start without this program reads, and `mods` beside this program) is
-//! loaded before the title starts. `CLANCY_NO_MODS=1` turns the folders off.
+//! loaded before the title starts. `VODKA_NO_MODS=1` turns the folders off.
 //!
 //! A mod's loader that goes by the name of one of Windows' libraries
 //! ([`PROXIES`]) and lies beside `vodka.exe`, one folder up from this
 //! program, is loaded by its full path before them ([`load_proxies`]).
-//! `CLANCY_HOST_NAME=<file name>` ([`host_name`]): the main module goes by that
+//! `VODKA_HOST_NAME=<file name>` ([`host_name`]): the main module goes by that
 //! name while all of this loads.
 //!
 //! The `.asi` files beside a plugin host ([`ASI_HOSTS`], ViceHook) are left
@@ -186,7 +186,7 @@ pub(crate) fn vodkas_folder() -> Option<PathBuf> {
     vodkas(exe.parent()?).map(Path::to_owned)
 }
 
-/// Where another maker's MFG Unlocker for the RTX 20 and 30 is looked for: `named` (`CLANCY_MFG_UNLOCKER_DLL`) alone if that is set; else the folders `mfg`
+/// Where another maker's MFG Unlocker for the RTX 20 and 30 is looked for: `named` (`VODKA_MFG_UNLOCKER_DLL`) alone if that is set; else the folders `mfg`
 /// and `mfg-unlocker` in VODKA's own folder `home`, beside `vodka.exe` (`program`) and above it, and `winmm.dll` beside it. (VODKA's `mods.rs`.)
 fn unlocker_places(named: Option<PathBuf>, home: Option<&Path>, program: Option<&Path>) -> Vec<PathBuf> {
     if let Some(named) = named {
@@ -199,8 +199,8 @@ fn unlocker_places(named: Option<PathBuf>, home: Option<&Path>, program: Option<
 /// The same for this player.
 fn places_of_unlocker() -> Vec<PathBuf> {
     let of = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
-    let home = of("CLANCY_HOME").or_else(|| Some(of("LOCALAPPDATA")?.join("vodka")));
-    unlocker_places(of("CLANCY_MFG_UNLOCKER_DLL"), home.as_deref(), vodkas_folder().as_deref())
+    let home = of("VODKA_HOME").or_else(|| Some(of("LOCALAPPDATA")?.join("vodka")));
+    unlocker_places(of("VODKA_MFG_UNLOCKER_DLL"), home.as_deref(), vodkas_folder().as_deref())
 }
 
 /// That library, if the player has it.
@@ -232,7 +232,7 @@ pub(crate) fn load_unlocker(dll: &Path) {
     }
 }
 
-/// The folders mods are read from, in order, each once: `named` (`CLANCY_MODS_DIR`); those VODKA reads (`mods` in the folder above `vodka.exe`'s,
+/// The folders mods are read from, in order, each once: `named` (`VODKA_MODS_DIR`); those VODKA reads (`mods` in the folder above `vodka.exe`'s,
 /// beside it, and in `%LOCALAPPDATA%\vodka`); and `mods` beside this program, whose folder is `program`.
 fn dirs_of(named: Option<PathBuf>, program: Option<&Path>, local: Option<&Path>) -> Vec<PathBuf> {
     let vodka = program.and_then(vodkas);
@@ -279,14 +279,14 @@ fn misplaced(program: &Path, is_file: impl Fn(&Path) -> bool) -> Vec<&'static st
 }
 
 fn none_wanted() -> bool {
-    std::env::var("CLANCY_NO_MODS").is_ok_and(|v| v.trim() == "1")
+    std::env::var("VODKA_NO_MODS").is_ok_and(|v| v.trim() == "1")
 }
 
 /// [`dirs_of`], for this player.
 fn folders() -> Vec<PathBuf> {
     let program = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.to_owned()));
     let folder = |variable: &str| std::env::var_os(variable).filter(|value| !value.is_empty()).map(PathBuf::from);
-    dirs_of(folder("CLANCY_MODS_DIR"), program.as_deref(), folder("LOCALAPPDATA").as_deref())
+    dirs_of(folder("VODKA_MODS_DIR"), program.as_deref(), folder("LOCALAPPDATA").as_deref())
 }
 
 /// The script host in one of those folders, for the game at `base` ([`vise`]).
@@ -296,7 +296,7 @@ pub(crate) fn script_host(base: usize, size: u32) {
     }
 }
 
-/// Loads the [`PROXIES`], then the `.dll` and `.asi` mods ([`dirs_of`], [`load_folders`]), the mods unless `CLANCY_NO_MODS=1`.
+/// Loads the [`PROXIES`], then the `.dll` and `.asi` mods ([`dirs_of`], [`load_folders`]), the mods unless `VODKA_NO_MODS=1`.
 pub fn load_mods() {
     let program = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.to_owned()));
     let vodkas = program.as_deref().and_then(vodkas).map(Path::to_owned);
@@ -313,7 +313,7 @@ pub fn load_mods() {
         }
     }
     if none_wanted() {
-        tracing::info!("mods: off (CLANCY_NO_MODS=1)");
+        tracing::info!("mods: off (VODKA_NO_MODS=1)");
         return;
     }
     let dirs = folders();

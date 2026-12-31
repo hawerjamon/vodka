@@ -136,11 +136,11 @@ struct List {
     /// (`cut` / `end_at_write`) preserve the event stack on the replacement host
     /// list and excess `EndEvent`s consume overflowed `BeginEvent`s first.
     open_events: std::sync::Mutex<OpenEvents>,
-    /// With `CLANCY_DEFER_LISTS`: the list's records and their translation
+    /// With `VODKA_DEFER_LISTS`: the list's records and their translation
     /// ([`defer`]); `None` translates every call where it is made.
     defer: Option<std::sync::Arc<defer::Core>>,
     /// Units recorded into `host` since it was opened or the list was last cut
-    /// for its length (`CLANCY_LIST_CUT`, [`maybe_cut`]).
+    /// for its length (`VODKA_LIST_CUT`, [`maybe_cut`]).
     cut_units: u32,
 }
 
@@ -159,7 +159,7 @@ impl OpenEvents {
 
 impl Drop for List {
     fn drop(&mut self) {
-        // `CLANCY_COMMAND_MEMORY` (`crate::arc`): the host lists of a title list that goes are
+        // `VODKA_COMMAND_MEMORY` (`crate::arc`): the host lists of a title list that goes are
         // kept for the run, not released.
         if crate::arc::keep_command_memory() {
             let mut parts = std::mem::take(&mut self.earlier);
@@ -462,7 +462,7 @@ fn idle_list() -> Option<crate::host::HostList> {
     Some(list)
 }
 
-/// Host lists kept for the run with `CLANCY_COMMAND_MEMORY` (`crate::arc`, an
+/// Host lists kept for the run with `VODKA_COMMAND_MEMORY` (`crate::arc`, an
 /// Intel card under Windows by default): those of title lists that were dropped or
 /// reset with parts never submitted, and those past the idle lists' caps. Their
 /// command memory is never given back while other lists run. Empty on every other
@@ -470,7 +470,7 @@ fn idle_list() -> Option<crate::host::HostList> {
 static KEPT: std::sync::Mutex<Vec<Idle>> = std::sync::Mutex::new(Vec::new());
 
 /// The host lists of `parts`, which go: kept ([`KEPT`]) with
-/// `CLANCY_COMMAND_MEMORY`, else dropped as before.
+/// `VODKA_COMMAND_MEMORY`, else dropped as before.
 fn keep_parts(parts: Vec<Part>) {
     if parts.is_empty() || !crate::arc::keep_command_memory() {
         return;
@@ -478,10 +478,10 @@ fn keep_parts(parts: Vec<Part>) {
     KEPT.lock().unwrap_or_else(|e| e.into_inner()).extend(parts.into_iter().map(|p| Idle(p.host, 0)));
 }
 
-/// Title lists cut for their length since the start (`CLANCY_LIST_CUT`).
+/// Title lists cut for their length since the start (`VODKA_LIST_CUT`).
 static LONG_CUTS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
-/// With `CLANCY_LIST_CUT` (`crate::arc`, an Intel card under Windows that is not of the
+/// With `VODKA_LIST_CUT` (`crate::arc`, an Intel card under Windows that is not of the
 /// A-series by default): before a call of `units` is recorded into title list `this`,
 /// its host list is closed and the list goes on in a fresh one once the units since it was
 /// opened would reach the limit, so that no host list (and, with an allocator a list, no
@@ -520,7 +520,7 @@ fn maybe_cut(this: This, units: u32) {
     current.close();
     let total = LONG_CUTS.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
     if total <= 4 || total.is_power_of_two() {
-        tracing::info!(parts = list.earlier.len() + 2, "a long list is cut into host lists (CLANCY_LIST_CUT), since the start: {total}");
+        tracing::info!(parts = list.earlier.len() + 2, "a long list is cut into host lists (VODKA_LIST_CUT), since the start: {total}");
     }
     if let Some(done) = list.host.replace(fresh) {
         let waits = std::mem::take(&mut list.gate);
@@ -571,7 +571,7 @@ fn spare_list() -> Option<crate::host::HostList> {
 /// (their allocators with them) and kept for [`fresh_list`] and
 /// [`spare_list`].
 pub(crate) fn recycle(lists: Vec<Detached>, ran: &[usize]) {
-    // `CLANCY_COMMAND_MEMORY` (`crate::arc`): every host list is given back to be used again,
+    // `VODKA_COMMAND_MEMORY` (`crate::arc`): every host list is given back to be used again,
     // one its submission did not run and one past the idle lists' caps too: none is released.
     let keep_all = crate::arc::keep_command_memory();
     if crate::perf_flags::opt_list_reuse() {
@@ -770,7 +770,7 @@ fn waited(address: u64, bytes: usize) -> bool {
     (address & !7..address + bytes as u64).step_by(8).any(|word| words.contains(&word))
 }
 
-/// With `CLANCY_SUBMIT_MERGE`: per 8-byte word a wait has named, the host
+/// With `VODKA_SUBMIT_MERGE`: per 8-byte word a wait has named, the host
 /// queues (`crate::queues`, a bit each) whose submissions stood at such a
 /// wait. Named when the title gives the waiting lists to a queue
 /// ([`waited_from`]); as with [`WAITED`], the first frame's waits name
@@ -798,7 +798,7 @@ fn waited_by_another(words: &std::collections::HashMap<u64, u8>, address: u64, b
 }
 
 /// The waits in `parts` are given to host queue `queue` ([`WAITED_FROM`];
-/// only with `CLANCY_SUBMIT_MERGE` on in some phase of the run).
+/// only with `VODKA_SUBMIT_MERGE` on in some phase of the run).
 pub(crate) fn waited_from(parts: &Parts, queue: usize) {
     if !crate::perf_flags::submit_merge_ever() || parts.iter().all(|p| p.0.is_empty()) {
         return;
@@ -814,7 +814,7 @@ pub(crate) fn waited_from(parts: &Parts, queue: usize) {
 /// Whether a submission to host queue `queue` may send `list` and the
 /// lists after it in one `ExecuteCommandLists` call, with no fence signal
 /// behind the bottom-of-pipe value write `list` ends at
-/// (`CLANCY_SUBMIT_MERGE`, `crate::host::Host::submit`): no wait of the
+/// (`VODKA_SUBMIT_MERGE`, `crate::host::Host::submit`): no wait of the
 /// other host queue has named any memory `list` writes at its end. A
 /// waiter on `queue` itself is sent after this submission, behind all of
 /// it, and the CPU sees the write when the whole flight has landed, so
@@ -1261,7 +1261,7 @@ fn close_now(this: This) {
         host.close();
     }
 }
-/// `CLANCY_RECORD_PRIORITY` (`crate::perf_flags::record_priority`): a thread
+/// `VODKA_RECORD_PRIORITY` (`crate::perf_flags::record_priority`): a thread
 /// that resets a list records the title's frame; below `HIGHEST` (the title's
 /// job threads') it is raised to it. Asked at every reset, so a priority the
 /// title sets again later is raised again; never lowered.
@@ -2107,7 +2107,7 @@ fn copy_layout(at_copy: Option<u32>, from_rt: bool) -> Option<u32> {
     at_copy.map(|layout| if from_rt { crate::barriers::LAYOUT_RENDER_TARGET } else { layout })
 }
 
-/// `CLANCY_PHOTO_COPY_FROM_RT`, on unless an off word, on every card: a
+/// `VODKA_PHOTO_COPY_FROM_RT`, on unless an off word, on every card: a
 /// readback item's copy of a render target the console keeps linear (the
 /// phone camera's picture) is bracketed from RENDER_TARGET
 /// ([`copies_from_rt`]). `0` leaves it to the layout the layer has it in.
@@ -2115,22 +2115,22 @@ fn copy_layout(at_copy: Option<u32>, from_rt: bool) -> Option<u32> {
 fn photo_copy_from_rt() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = photo_copy_from_rt_for(std::env::var_os("CLANCY_PHOTO_COPY_FROM_RT").as_deref());
+        let on = photo_copy_from_rt_for(std::env::var_os("VODKA_PHOTO_COPY_FROM_RT").as_deref());
         tracing::info!(
             on,
             "copies back: a readback item's copy of a render target the console keeps linear, just drawn, goes from \
-             RENDER_TARGET through COPY_SOURCE and back (CLANCY_PHOTO_COPY_FROM_RT)"
+             RENDER_TARGET through COPY_SOURCE and back (VODKA_PHOTO_COPY_FROM_RT)"
         );
         on
     })
 }
 
-/// [`photo_copy_from_rt`] by `CLANCY_PHOTO_COPY_FROM_RT`: on unless an off
+/// [`photo_copy_from_rt`] by `VODKA_PHOTO_COPY_FROM_RT`: on unless an off
 /// word.
 fn photo_copy_from_rt_for(value: Option<&std::ffi::OsStr>) -> bool {
     const WORDS: [&str; 8] = ["0", "off", "false", "no", "1", "on", "true", "yes"];
     !matches!(
-        vodka_core::switch::word_in("CLANCY_PHOTO_COPY_FROM_RT", value, &WORDS),
+        vodka_core::switch::word_in("VODKA_PHOTO_COPY_FROM_RT", value, &WORDS),
         Some(w) if WORDS[..4].contains(&w)
     )
 }
@@ -2166,7 +2166,7 @@ pub(crate) fn copy_into_block(
     //
     // A render target the console keeps linear (the phone camera's picture)
     // that the list just drew into is bracketed from RENDER_TARGET
-    // ([`copies_from_rt`], `CLANCY_PHOTO_COPY_FROM_RT`). The layer's layout
+    // ([`copies_from_rt`], `VODKA_PHOTO_COPY_FROM_RT`). The layer's layout
     // at the copy is the one the lists submitted so far left it in, with
     // this list's own barriers applied; the title's barrier that takes the
     // picture to RENDER_TARGET can be on another list, recorded after this
@@ -2196,7 +2196,7 @@ pub(crate) fn copy_into_block(
             tracing::info!(
                 layer_had = ?list.layout_of_now(&copy, subresource),
                 "copies back: a linear render target's readback copy taken from RENDER_TARGET through COPY_SOURCE \
-                 (CLANCY_PHOTO_COPY_FROM_RT; said once)"
+                 (VODKA_PHOTO_COPY_FROM_RT; said once)"
             );
         }
     }
@@ -2354,15 +2354,15 @@ fn resolve_dispatch(
     }))
 }
 
-/// `CLANCY_RESOLVE_CHECK` (on unless an off word): the title's MSAA
+/// `VODKA_RESOLVE_CHECK` (on unless an off word): the title's MSAA
 /// resolves are checked before they are recorded ([`resolve_dispatch`]),
 /// and one D3D12 refuses is skipped. Off: recorded as before, by the base
 /// width and height alone. Read once.
 fn resolve_check() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = resolve_check_for(std::env::var_os("CLANCY_RESOLVE_CHECK").as_deref());
-        tracing::info!(on, "resolves: an MSAA resolve is checked before it is recorded (CLANCY_RESOLVE_CHECK)");
+        let on = resolve_check_for(std::env::var_os("VODKA_RESOLVE_CHECK").as_deref());
+        tracing::info!(on, "resolves: an MSAA resolve is checked before it is recorded (VODKA_RESOLVE_CHECK)");
         on
     })
 }
@@ -2371,7 +2371,7 @@ fn resolve_check() -> bool {
 fn resolve_check_for(value: Option<&std::ffi::OsStr>) -> bool {
     const WORDS: [&str; 8] = ["0", "off", "false", "no", "1", "on", "true", "yes"];
     !matches!(
-        vodka_core::switch::word_in("CLANCY_RESOLVE_CHECK", value, &WORDS),
+        vodka_core::switch::word_in("VODKA_RESOLVE_CHECK", value, &WORDS),
         Some(w) if WORDS[..4].contains(&w)
     )
 }
@@ -2417,7 +2417,7 @@ extern "system" fn resolve(
                             dst_sub,
                             ?src,
                             src_sub,
-                            "resolves: a resolve skipped: {reason} (CLANCY_RESOLVE_CHECK; said once)"
+                            "resolves: a resolve skipped: {reason} (VODKA_RESOLVE_CHECK; said once)"
                         );
                     });
                     return;
@@ -3027,7 +3027,7 @@ mod state {
     /// this thread (`crate::rootsize::bound`; 0: none, and always 0 on a
     /// build without the hooks): it goes with the view to the draws that
     /// use it. Diagnostics: the bind is counted, and with
-    /// `CLANCY_WRITERS=1` its binder noted, apart if the hooks are in and
+    /// `VODKA_WRITERS=1` its binder noted, apart if the hooks are in and
     /// gave no size.
     fn root_size(compute: bool, uav: bool, slot: u32, address: u64) -> u64 {
         let size = crate::rootsize::bound(compute, uav, slot, address);
@@ -3989,7 +3989,7 @@ static NEWER_LIST_FUNCTIONS: Table<160> = Table(list_table(true));
 #[cfg(test)]
 mod wait_tests;
 
-/// `CLANCY_SUBMIT_MERGE`: which value writes still end their call.
+/// `VODKA_SUBMIT_MERGE`: which value writes still end their call.
 #[cfg(test)]
 mod state_queue_tests {
     use super::{SPARE_STATES, spare_state_for};
@@ -3998,7 +3998,7 @@ mod state_queue_tests {
     /// goes to a list of the other with the new list's queue.
     #[test]
     fn a_spare_state_takes_the_queue_of_the_list_it_goes_to() {
-        // Kinds as the title makes lists: 0 direct, 2 compute (CLANCY_ONE_QUEUE unset).
+        // Kinds as the title makes lists: 0 direct, 2 compute (VODKA_ONE_QUEUE unset).
         for (from, to) in [(true, 0), (false, 2), (true, 2), (false, 0)] {
             let mut state = crate::draw::State::default();
             state.set_compute_queue(from);

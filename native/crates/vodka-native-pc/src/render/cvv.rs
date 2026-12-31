@@ -7,7 +7,7 @@
 //!
 //! Before 24H2 Windows can have them too, where its developer mode is on, if it is asked before the first device ([`ask_windows`]).
 //!
-//! `CLANCY_NATIVE_RENDER_GPU_UPLOAD=0` does as if Windows had none, to try this on a card that has both.
+//! `VODKA_NATIVE_RENDER_GPU_UPLOAD=0` does as if Windows had none, to try this on a card that has both.
 use std::ffi::c_void;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering::*};
@@ -93,7 +93,7 @@ pub(super) fn ask_windows() {
 /// What Windows says of such heaps on this card.
 pub(super) fn by_windows(device: &ID3D12Device) -> bool {
     static TAKEN: OnceLock<bool> = OnceLock::new();
-    if *TAKEN.get_or_init(|| std::env::var("CLANCY_NATIVE_RENDER_GPU_UPLOAD").is_ok_and(|v| matches!(v.trim(), "0" | "off"))) {
+    if *TAKEN.get_or_init(|| std::env::var("VODKA_NATIVE_RENDER_GPU_UPLOAD").is_ok_and(|v| matches!(v.trim(), "0" | "off"))) {
         return false;
     }
     if super::crawl::by_copies() {
@@ -139,10 +139,10 @@ pub(super) fn has(device: &ID3D12Device) -> bool {
     MAKES.get().is_some() || by_windows(device)
 }
 
-/// For tests: with `CLANCY_NATIVE_RENDER_GPU_UPLOAD=0` all of them try the driver's, with `off` they do without any (copies).
+/// For tests: with `VODKA_NATIVE_RENDER_GPU_UPLOAD=0` all of them try the driver's, with `off` they do without any (copies).
 #[cfg(test)]
 pub(super) fn tried(device: &ID3D12Device) {
-    if !by_windows(device) && !std::env::var("CLANCY_NATIVE_RENDER_GPU_UPLOAD").is_ok_and(|v| v == "off") {
+    if !by_windows(device) && !std::env::var("VODKA_NATIVE_RENDER_GPU_UPLOAD").is_ok_and(|v| v == "off") {
         let _ = seen(device).inspect_err(|why| println!("nothing of the driver's: {why}"));
     }
 }
@@ -257,7 +257,7 @@ mod tests {
         };
         if by_windows(&gpu.device) {
             // (`heap` would go to Windows: the driver's own way is what is tried here.)
-            println!("Windows has it too; CLANCY_NATIVE_RENDER_GPU_UPLOAD=0 tries the driver's");
+            println!("Windows has it too; VODKA_NATIVE_RENDER_GPU_UPLOAD=0 tries the driver's");
             return;
         }
         let heap = heap(&gpu.device, &desc).expect("a heap");

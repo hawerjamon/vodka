@@ -1,5 +1,5 @@
 //! The title's record sets kept from passing their 16-bit capacity (on by
-//! default; `CLANCY_RECORD_GUARD=0` leaves the title's code as it is). A set grows with a capacity computed in 32 bits
+//! default; `VODKA_RECORD_GUARD=0` leaves the title's code as it is). A set grows with a capacity computed in 32 bits
 //! but stored in 16, so a set whose records pass 0xFFE0 bytes gets a capacity
 //! of a few bytes and the next pushes write about 64 KiB below its buffer:
 //! memory corrupted, a crash later. Type-0x1A records are never dropped by the
@@ -233,9 +233,9 @@ unsafe extern "C" fn pushing(regs: *mut vodka_native_loader::callhook::Regs) {
     }
 }
 
-/// Whether `CLANCY_RECORD_GUARD=0` asks to leave the title's code as it is.
+/// Whether `VODKA_RECORD_GUARD=0` asks to leave the title's code as it is.
 fn off() -> bool {
-    off_for(std::env::var("CLANCY_RECORD_GUARD").ok().as_deref())
+    off_for(std::env::var("VODKA_RECORD_GUARD").ok().as_deref())
 }
 
 /// [`off`] for the variable's value: only `0` turns the guard off.
@@ -280,7 +280,7 @@ fn differences(t: &RecordSetGuard, base: usize) -> Vec<String> {
 pub(super) fn install(blake3_hex: &str, base: usize) {
     const WITHOUT: &str = "a record set past 0xFFE0 bytes writes below its buffer";
     if off() {
-        tracing::info!("hook: record guard off, the title's code as it is (CLANCY_RECORD_GUARD=0)");
+        tracing::info!("hook: record guard off, the title's code as it is (VODKA_RECORD_GUARD=0)");
         return;
     }
     let Some(t) = vodka_native_game::hooks::hooks(blake3_hex).and_then(|h| h.record_set_guard) else {
@@ -303,7 +303,7 @@ pub(super) fn install(blake3_hex: &str, base: usize) {
         return;
     }
     tracing::info!(
-        "hook: record guard on (CLANCY_RECORD_GUARD=0 turns it off): placed at the type-0x1a pusher title+{:#x}; a push past {NEAR:#x} live bytes drops the set's oldest records to {KEEP:#x} and compacts it first",
+        "hook: record guard on (VODKA_RECORD_GUARD=0 turns it off): placed at the type-0x1a pusher title+{:#x}; a push past {NEAR:#x} live bytes drops the set's oldest records to {KEEP:#x} and compacts it first",
         f.rva
     );
 }

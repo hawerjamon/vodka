@@ -1,4 +1,4 @@
-//! `CLANCY_TITLE_PSO_CACHE`: the title asks its pipeline lookup
+//! `VODKA_TITLE_PSO_CACHE`: the title asks its pipeline lookup
 //! (`+0xB5A5D0`, a descriptor of 32 bytes and whether to compile at once)
 //! for a pipeline object at every draw. The lookup hashes the program's
 //! hash, the hashes of the blend, depth and raster states the descriptor
@@ -32,12 +32,12 @@
 //! differed every [`REPORT_EVERY`] and at each teardown. The default
 //! ([`DEFAULT`]) is on since a 10-minute run in the game checked 33,753,754
 //! kept objects and none differed (2.0); `verify` checks again, `0` leaves the lookup as
-//! it is. `CLANCY_AB` can turn it on and off by phases.
+//! it is. `VODKA_AB` can turn it on and off by phases.
 
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 
-pub(super) const SWITCH: &str = "CLANCY_TITLE_PSO_CACHE";
+pub(super) const SWITCH: &str = "VODKA_TITLE_PSO_CACHE";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Mode {
@@ -45,7 +45,7 @@ pub(super) enum Mode {
     Verify,
 }
 
-/// The mode when `CLANCY_TITLE_PSO_CACHE` is unset (or not one of its
+/// The mode when `VODKA_TITLE_PSO_CACHE` is unset (or not one of its
 /// words): on, since a 10-minute `verify` run in the game checked 33,753,754
 /// kept objects with none that differed (2.0).
 pub(super) const DEFAULT: Option<Mode> = Some(Mode::On);
@@ -53,7 +53,7 @@ pub(super) const DEFAULT: Option<Mode> = Some(Mode::On);
 /// How often the checking mode writes its counts in the log.
 pub(super) const REPORT_EVERY: std::time::Duration = std::time::Duration::from_secs(30);
 
-/// What `CLANCY_TITLE_PSO_CACHE` asks: [`DEFAULT`] unless an off word, an
+/// What `VODKA_TITLE_PSO_CACHE` asks: [`DEFAULT`] unless an off word, an
 /// on word or `verify`.
 pub(super) fn mode() -> Option<Mode> {
     let words = ["0", "off", "false", "no", "1", "on", "true", "yes", "verify"];
@@ -729,7 +729,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_lookup_and_the_tables_are_the_build_s() {
         let base = crate::title_exe::mapped();
         // SAFETY: bytes of the copy.

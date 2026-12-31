@@ -38,7 +38,7 @@ pub(super) struct Field {
     resource: ID3D12Resource,
     pub(super) va: u64,
     /// Radeon cards: a block without a piece keeps its memory while the card has room, and goes only [`KEPT`] frames later when it has not
-    /// (`CLANCY_RT_STAYS_MAPPED`).
+    /// (`VODKA_RT_STAYS_MAPPED`).
     stays: bool,
     books: Mutex<Books>,
 }

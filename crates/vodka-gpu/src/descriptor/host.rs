@@ -110,7 +110,7 @@ pub(crate) struct HostHeap {
     /// The first dynamic slot: the slot after the null slot that ends the
     /// title's ([`HostHeap::title_null`]).
     dynamic_base: u32,
-    /// View heaps with `CLANCY_PLANE_MAIN_HEAP`: the last
+    /// View heaps with `VODKA_PLANE_MAIN_HEAP`: the last
     /// [`crate::host::PLANE_VIEWS`] single slots, never handed out, where the
     /// pass that draws a depth plane's twin into the plane makes its views
     /// while this heap is bound ([`HostHeap::plane_ring`]).
@@ -387,12 +387,12 @@ pub(crate) fn probe_view_limit() {
         // [`UNCAPPED_VIEWS`] on AMD those slots held other views: the lighting and the ray-traced
         // shadows read garbage and the picture came out black (AMD RDNA3). The replacements are
         // now also built for the larger heap (`shader-replace/heap-2097152`, `shader_replace`): by
-        // default (`CLANCY_VIEW_HEAP=auto`) it is taken where the card does and every replacement
+        // default (`VODKA_VIEW_HEAP=auto`) it is taken where the card does and every replacement
         // in use has its wide build, so the title's slots past 606,782 (it writes some 1,245,000)
         // are its views and not the null slot; same frame times and picture in the apartment
         // scene (vh2 against b1). `uncapped` takes it where the card does whatever the
         // replacements; `portable` keeps the 1,000,000-view heap.
-        let asked = std::env::var("CLANCY_VIEW_HEAP").map(|v| v.trim().to_ascii_lowercase()).unwrap_or_default();
+        let asked = std::env::var("VODKA_VIEW_HEAP").map(|v| v.trim().to_ascii_lowercase()).unwrap_or_default();
         let missing_wide_variants = crate::shader_replace::missing_wide_variants();
         let wide = match asked.as_str() {
             "uncapped" => true,
@@ -436,14 +436,14 @@ const SINGLES: u32 = 1 << 17;
 /// How many per-thread runs of dynamic slots a heap keeps ([`HostHeap::dynamic`]).
 const CHUNKS: usize = 16;
 
-/// `CLANCY_DYNAMIC_CHUNK=<slots>` (off by default): each recording thread takes
+/// `VODKA_DYNAMIC_CHUNK=<slots>` (off by default): each recording thread takes
 /// dynamic slots from the heap that many at a time and hands its tables out
 /// of them without the heap's lock, giving back what is left when it takes the
 /// next run (slots go back one table at a time, as ever).
 fn dynamic_chunk() -> u32 {
     static CHUNK: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
     *CHUNK.get_or_init(|| {
-        std::env::var("CLANCY_DYNAMIC_CHUNK")
+        std::env::var("VODKA_DYNAMIC_CHUNK")
             .ok()
             .and_then(|v| v.trim().parse().ok())
             .unwrap_or(0)
@@ -469,7 +469,7 @@ fn bump_chunk(run: &mut (u32, u32), n: u32) -> Option<u32> {
 
 /// The single slots handed out to lists, and where among them the ring of
 /// the depth planes' pass begins when it is in the view heaps
-/// (`CLANCY_PLANE_MAIN_HEAP`): the last [`crate::host::PLANE_VIEWS`] of them.
+/// (`VODKA_PLANE_MAIN_HEAP`): the last [`crate::host::PLANE_VIEWS`] of them.
 /// The heap's layout is the same either way.
 fn split_singles(planes: bool) -> (u32, Option<u32>) {
     if planes {
@@ -756,7 +756,7 @@ impl HostHeap {
         let slots_end = if sampler { count } else { dynamic_base + SINGLES + STAGED };
         // The dynamic slots that are never handed out.
         let fixed = if cfg!(feature = "diagnostics") && vodka_shader::emit::loop_report() { 2 } else { 1 };
-        let mode = std::env::var("CLANCY_DESCRIPTOR_STRIPES")
+        let mode = std::env::var("VODKA_DESCRIPTOR_STRIPES")
             .ok()
             .and_then(|v| v.parse().ok())
             .unwrap_or(0);
@@ -2063,7 +2063,7 @@ impl HostHeap {
     }
 
     /// The ring of the depth planes' pass in this view heap, if it has one
-    /// (`CLANCY_PLANE_MAIN_HEAP`, [`split_singles`]).
+    /// (`VODKA_PLANE_MAIN_HEAP`, [`split_singles`]).
     pub(crate) fn plane_ring(&self) -> Option<std::sync::Arc<crate::host::PlaneRing>> {
         self.ring.clone()
     }
@@ -2497,7 +2497,7 @@ impl HostHeap {
     }
 
     /// What a shader that picks title slot `index` of this view heap reads
-    /// there, in a line (diagnostics, `CLANCY_DUMP_DRAW_BYTES` `slot@`):
+    /// there, in a line (diagnostics, `VODKA_DUMP_DRAW_BYTES` `slot@`):
     /// whether the host slot is null (it holds no resource: a null view,
     /// which reads zeros), else the resource it views (dimension, size,
     /// levels, format); the view it was made from, and whether that is the
@@ -3235,13 +3235,13 @@ fn parse_copy_memo(raw: Option<&str>) -> bool {
 }
 
 /// Whether opt-in per-list thread-local buffer copy memoization (`find_in_list`)
-/// is enabled (`CLANCY_COPY_MEMO`, default on; `0`/`off`/`false`/`no` turns it off).
+/// is enabled (`VODKA_COPY_MEMO`, default on; `0`/`off`/`false`/`no` turns it off).
 pub(crate) fn copy_memo() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = parse_copy_memo(std::env::var("CLANCY_COPY_MEMO").ok().as_deref());
+        let on = parse_copy_memo(std::env::var("VODKA_COPY_MEMO").ok().as_deref());
         if on {
-            tracing::info!("descriptor: per-list weak shadow copy memo on (CLANCY_COPY_MEMO=0 turns it off)");
+            tracing::info!("descriptor: per-list weak shadow copy memo on (VODKA_COPY_MEMO=0 turns it off)");
         }
         on
     })
@@ -3363,7 +3363,7 @@ thread_local! {
 }
 
 /// RAII guard restoring [`MEMO_LIST`] when a bind scope exits.
-/// Holds `None` when `CLANCY_COPY_MEMO` is disabled so neither entry nor drop
+/// Holds `None` when `VODKA_COPY_MEMO` is disabled so neither entry nor drop
 /// touches `MEMO_LIST` TLS.
 pub(crate) struct MemoScope(Option<usize>);
 
@@ -3386,7 +3386,7 @@ fn memo_scope_with(list: usize, enabled: bool) -> MemoScope {
 }
 
 /// Scopes [`find_in_list`] lookups on this thread to `list` until dropped.
-/// Returns a no-op guard without touching TLS when `CLANCY_COPY_MEMO` is off.
+/// Returns a no-op guard without touching TLS when `VODKA_COPY_MEMO` is off.
 #[inline]
 pub(crate) fn memo_scope(list: usize) -> MemoScope {
     memo_scope_with(list, copy_memo())
@@ -3404,8 +3404,8 @@ pub(crate) fn clear_list_memo(list: usize) {
 
 /// Looks up a title-memory shadow copy via the fed-heap fast path and this
 /// thread's per-list weak [`CopyMemo`] while inside [`memo_scope`] and
-/// `CLANCY_COPY_MEMO=1`; falls back directly to [`crate::shadow::find`] without
-/// touching TLS when `CLANCY_COPY_MEMO` is off (default) or outside a bind scope.
+/// `VODKA_COPY_MEMO=1`; falls back directly to [`crate::shadow::find`] without
+/// touching TLS when `VODKA_COPY_MEMO` is off (default) or outside a bind scope.
 #[track_caller]
 pub(crate) fn find_in_list(address: u64, len: u64) -> Option<std::sync::Arc<crate::shadow::Shadow>> {
     if !copy_memo() {
@@ -4269,7 +4269,7 @@ pub(super) fn make(view: &View, at: D3D12_CPU_DESCRIPTOR_HANDLE) -> Option<(Kept
 }
 
 /// What a dropped ray-tracing dispatch's output view `view` is to the host (`crate::draw`,
-/// `CLANCY_RT_DROP_CLEAR`).
+/// `VODKA_RT_DROP_CLEAR`).
 pub(crate) enum DropOutput {
     /// An unordered view of a host texture of its own: the texture, the view's description as
     /// [`make`] gives it and its format.
@@ -4330,7 +4330,7 @@ pub(crate) fn write_drop_output(texture: &ID3D12Resource, desc: Option<&D3D12_UN
 
 /// A slot of a view heap the shaders do not see, the thread's own, for the view a
 /// `ClearUnorderedAccessView*` call reads as it is recorded (`crate::draw`,
-/// `CLANCY_RT_DROP_CLEAR`). Each call takes the next of a few, round.
+/// `VODKA_RT_DROP_CLEAR`). Each call takes the next of a few, round.
 pub(crate) fn drop_clear_slot() -> Option<D3D12_CPU_DESCRIPTOR_HANDLE> {
     const SLOTS: u32 = 16;
     thread_local! {
@@ -4955,7 +4955,7 @@ fn placed_units(at: u64) -> Option<u32> {
 
 #[cfg(test)]
 mod tests {
-    /// `CLANCY_PLACED_UNMAP_RELEASE`, on a real slot: a texture made for a
+    /// `VODKA_PLACED_UNMAP_RELEASE`, on a real slot: a texture made for a
     /// placed view is retired, its copy made only after (an answer given
     /// before the retirement), and a slot written of it; the sweep's walk
     /// makes that slot null, and the slot made again from the same view
@@ -5547,7 +5547,7 @@ mod tests {
         // made already, the host's that the other hardware tests share among
         // them, and every later one then fails to make a device (0x887A0007).
         // So this runs in a process of its own.
-        const CHILD: &str = "CLANCY_TEST_DEBUG_LAYER_CHILD";
+        const CHILD: &str = "VODKA_TEST_DEBUG_LAYER_CHILD";
         if std::env::var_os(CHILD).is_none() {
             let out =
                 std::process::Command::new(std::env::current_exe().expect("this test binary"))

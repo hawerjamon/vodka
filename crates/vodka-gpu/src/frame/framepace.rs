@@ -1,4 +1,4 @@
-//! Adaptive pacing of the title's blocking flip waits (`CLANCY_PACING=adaptive`, [`super`]).
+//! Adaptive pacing of the title's blocking flip waits (`VODKA_PACING=adaptive`, [`super`]).
 //!
 //! Until the median gap between releases outgrows the title's interval, the
 //! clock is left alone. Then each flip is held to one interval after the last

@@ -1,7 +1,7 @@
 //! Without Resizable BAR: which bytes of the frames' data the card's own memory does not have yet (`docs/PC_RENDER.md`, "Without Resizable BAR").
 //!
 //! The copy that [`super::cached`] keeps lies in ordinary memory there, and programs that follow lists in it wait for the bus at every step. So the
-//! card reads memory of its own instead (`CLANCY_NATIVE_RENDER_FRAMES_ON_CARD=0`: not). The engine says thousands of times a frame that it is done with
+//! card reads memory of its own instead (`VODKA_NATIVE_RENDER_FRAMES_ON_CARD=0`: not). The engine says thousands of times a frame that it is done with
 //! something small, too often for a copy each: it is marked here, and goes with the next lists in as few pieces as there are ([`super::carry`]).
 use std::sync::atomic::{AtomicU64, Ordering::SeqCst};
 use std::sync::Arc;

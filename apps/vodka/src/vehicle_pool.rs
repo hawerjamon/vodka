@@ -1,6 +1,6 @@
 //! The walks of the vehicles' GPU buffer pool's lists, made once first and
 //! refused when they would not end, build 1.0.2.1 only
-//! (`CLANCY_VEHICLE_POOL_GUARD`, on by default since 2.0, `0` off).
+//! (`VODKA_VEHICLE_POOL_GUARD`, on by default since 2.0, `0` off).
 //!
 //! The pool is the title's 16-bit range allocator (`crate::hooks`
 //! `range_allocator`, issue #395): a table of 20-byte nodes (`+0x908F020`,
@@ -35,7 +35,7 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
 /// BLAKE3 of build 1.0.2.1's image, the only build the offsets below describe.
 const RETAIL_BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
-const SWITCH: &str = "CLANCY_VEHICLE_POOL_GUARD";
+const SWITCH: &str = "VODKA_VEHICLE_POOL_GUARD";
 
 /// Bytes of one node: `u16 addr_next, addr_prev, free_next, free_prev; u32
 /// offset, size; u32`.
@@ -394,7 +394,7 @@ unsafe fn differs(base: usize) -> Option<usize> {
 }
 
 /// Wraps the pool's two allocations and its free in the image at `base`,
-/// unless `CLANCY_VEHICLE_POOL_GUARD` is off, if it is build 1.0.2.1. Call before the
+/// unless `VODKA_VEHICLE_POOL_GUARD` is off, if it is build 1.0.2.1. Call before the
 /// title runs.
 pub fn install(blake3_hex: &str, base: usize) {
     if !wanted(std::env::var(SWITCH).ok().as_deref()) {
@@ -584,7 +584,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_bytes_are_the_builds_and_the_title_s_walks_end_where_these_do() {
         let base = crate::title_exe::mapped();
         // SAFETY: the copy.

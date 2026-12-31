@@ -13,7 +13,7 @@
 //! `hooks::entity` describes is checked first, and only a read of address 8
 //! with r14 0 at that one instruction qualifies, so any other fault ends the
 //! run as before. Said in the log at the 1st, 2nd, 4th, 8th... time.
-//! `CLANCY_ENTITY_FAULT=1` leaves the fault to end the run.
+//! `VODKA_ENTITY_FAULT=1` leaves the fault to end the run.
 
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
@@ -51,7 +51,7 @@ pub(crate) fn no_match(
 
 fn kept_fault() -> bool {
     static KEEP: OnceLock<bool> = OnceLock::new();
-    *KEEP.get_or_init(|| std::env::var("CLANCY_ENTITY_FAULT").is_ok_and(|v| v.trim() == "1"))
+    *KEEP.get_or_init(|| std::env::var("VODKA_ENTITY_FAULT").is_ok_and(|v| v.trim() == "1"))
 }
 
 /// For the vectored handler: the entity test's read of a model the title's
@@ -103,7 +103,7 @@ pub(crate) unsafe fn past_unknown_model(info: *mut EXCEPTION_POINTERS) -> bool {
             passed = n,
             "entity: the title's entity test read the model of an entity whose model it does not know (a vehicle \
              or object a script or mod made?): that entity counts as no match and the game goes on (said at the \
-             1st, 2nd, 4th... time; CLANCY_ENTITY_FAULT=1 ends the run there instead)"
+             1st, 2nd, 4th... time; VODKA_ENTITY_FAULT=1 ends the run there instead)"
         );
     }
     true

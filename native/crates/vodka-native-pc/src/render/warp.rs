@@ -72,7 +72,7 @@ pub(crate) fn ask_reach(degrees: Option<f64>) {
     }
 }
 
-/// What the environment says beyond the settings (`CLANCY_FRAME_WARP_...`), once.
+/// What the environment says beyond the settings (`VODKA_FRAME_WARP_...`), once.
 struct Tuning {
     /// Ours turn the pictures even where NVIDIA's library is (`BACKEND=own`).
     ours: bool,
@@ -104,7 +104,7 @@ fn edge(value: Option<&str>) -> u32 {
 fn tuning() -> &'static Tuning {
     static TUNING: OnceLock<Tuning> = OnceLock::new();
     TUNING.get_or_init(|| {
-        let said = |name: &str| std::env::var(format!("CLANCY_FRAME_WARP_{name}")).ok();
+        let said = |name: &str| std::env::var(format!("VODKA_FRAME_WARP_{name}")).ok();
         let late = said("INPUT_DELAY_MS").and_then(|v| v.trim().parse::<f64>().ok()).filter(|v| v.is_finite()).unwrap_or(0.0);
         Tuning {
             ours: said("BACKEND").is_some_and(|v| v.trim().eq_ignore_ascii_case("own")),

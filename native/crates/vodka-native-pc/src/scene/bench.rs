@@ -3,7 +3,7 @@
 //! From VODKA's `optimise.rs` and `bench_run.rs`: the goals, their limits, the values tried and how one is picked are its. It flies a camera along a
 //! route; here the player stands at [`STOPS`] on that route, put there as in any scene, and every value is measured at each of them.
 //!
-//! `CLANCY_BENCHMARK=<goal>` runs it instead of a scene, and only with a data folder that is a copy: [`ready`] makes that and says how the game has to be
+//! `VODKA_BENCHMARK=<goal>` runs it instead of a scene, and only with a data folder that is a copy: [`ready`] makes that and says how the game has to be
 //! started. The settings are tried out, none is written. What came of it is in `benchmark.txt` there, as lines for `settings.ini` ([`results`]).
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -317,12 +317,12 @@ impl Bench {
 /// The player's data folder of this game.
 static DATA: OnceLock<PathBuf> = OnceLock::new();
 
-/// The run that `CLANCY_BENCHMARK` asks for. `data`: the data folder of this game. An error: it is not run.
+/// The run that `VODKA_BENCHMARK` asks for. `data`: the data folder of this game. An error: it is not run.
 pub(super) fn asked(data: &Path) -> Option<Result<Bench, String>> {
     let _ = DATA.set(data.to_owned());
-    let goal = std::env::var("CLANCY_BENCHMARK").ok().filter(|text| !text.trim().is_empty())?;
+    let goal = std::env::var("VODKA_BENCHMARK").ok().filter(|text| !text.trim().is_empty())?;
     Some((|| {
-        let goal = goal.trim().parse::<usize>().ok().filter(|&goal| goal < GOALS.len()).ok_or_else(|| format!("CLANCY_BENCHMARK={goal}: want 0 to {}", GOALS.len() - 1))?;
+        let goal = goal.trim().parse::<usize>().ok().filter(|&goal| goal < GOALS.len()).ok_or_else(|| format!("VODKA_BENCHMARK={goal}: want 0 to {}", GOALS.len() - 1))?;
         // (The player is put elsewhere, and the title may save.)
         if !data.join(COPY).is_file() {
             return Err(format!("{} is no copy made for the benchmark", data.display()));
@@ -379,13 +379,13 @@ pub fn ready(goal: usize) -> Result<Vec<(&'static str, String)>, String> {
     let own = DATA.get().ok_or("the game has no data folder yet")?;
     let root = copy(own, &shared().ok_or("the game has no data folder yet")?)?;
     let text = |path: OsString| path.into_string().map_err(|path| format!("{} has letters that cannot be handed on", path.display()));
-    let back = text(std::env::var_os("CLANCY_DATA_DIR").unwrap_or_default())?;
-    Ok(vec![("CLANCY_DATA_DIR", text(root.into())?), (BACK, back), (RUN, goal.to_string()), ("CLANCY_SCENE_END", "quit".into())])
+    let back = text(std::env::var_os("VODKA_DATA_DIR").unwrap_or_default())?;
+    Ok(vec![("VODKA_DATA_DIR", text(root.into())?), (BACK, back), (RUN, goal.to_string()), ("VODKA_SCENE_END", "quit".into())])
 }
 
-const RUN: &str = "CLANCY_BENCHMARK";
-/// The player's `CLANCY_DATA_DIR`, for the way back; empty: there was none.
-const BACK: &str = "CLANCY_BENCHMARK_BACK";
+const RUN: &str = "VODKA_BENCHMARK";
+/// The player's `VODKA_DATA_DIR`, for the way back; empty: there was none.
+const BACK: &str = "VODKA_BENCHMARK_BACK";
 /// The results of a run that did not get to its end: the player ended it, the world never came, or whatever else it was.
 const CANCELLED: &str = "# cancelled\n";
 const NO_WORLD: &str = "# no world\n";
@@ -494,8 +494,8 @@ pub(crate) fn runs() -> bool {
 
 /// The run is over: the player's game begins again.
 pub(super) fn goes_back() {
-    let back = std::env::var(BACK).ok().filter(|root| !root.is_empty()).map(|root| ("CLANCY_DATA_DIR", root));
-    crate::system::again(back.into_iter().collect(), ["CLANCY_DATA_DIR", BACK, RUN, "CLANCY_SCENE_END"].map(String::from).to_vec());
+    let back = std::env::var(BACK).ok().filter(|root| !root.is_empty()).map(|root| ("VODKA_DATA_DIR", root));
+    crate::system::again(back.into_iter().collect(), ["VODKA_DATA_DIR", BACK, RUN, "VODKA_SCENE_END"].map(String::from).to_vec());
 }
 
 /// The player ends the run.

@@ -5,7 +5,7 @@
 //! are told here how wide a strand is to be at least, as a part of those two pixels. For the engine's own upscaler, and FSR, all stays as the title
 //! has it. (Origin: NOTICE.md.)
 //!
-//! `CLANCY_PC_RENDER_HAIR=game`: the title's own way with DLSS too.
+//! `VODKA_PC_RENDER_HAIR=game`: the title's own way with DLSS too.
 use std::sync::OnceLock;
 
 /// One pixel of two.
@@ -14,7 +14,7 @@ const NARROW: f32 = 0.5;
 /// The word both programs ask for: nought is the title's own way.
 pub(super) fn strands() -> u32 {
     static GAMES: OnceLock<bool> = OnceLock::new();
-    let games = *GAMES.get_or_init(|| as_the_game(std::env::var("CLANCY_PC_RENDER_HAIR").ok().as_deref()));
+    let games = *GAMES.get_or_init(|| as_the_game(std::env::var("VODKA_PC_RENDER_HAIR").ok().as_deref()));
     word(games, super::upscaler::is_dlss())
 }
 

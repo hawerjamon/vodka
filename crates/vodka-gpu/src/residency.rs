@@ -7,7 +7,7 @@
 //! none of those flags whatever is placed in it, so what the frame writes there
 //! ranks with cold textures unless it is said here.
 //!
-//! So ([`by_size`], `CLANCY_RESIDENCY_BY_SIZE`, on since 2.2): a committed resource
+//! So ([`by_size`], `VODKA_RESIDENCY_BY_SIZE`, on since 2.2): a committed resource
 //! with one of the flags keeps what Windows gave it. Heaps have the tiers below:
 //! a large one ranked by its size would stay before the frame's own targets,
 //! cold data in it included. Until 2.2 (`=0`) committed targets were put
@@ -31,7 +31,7 @@
 //! Note: D3D12 requires `SetResidencyPriority` to be called on committed
 //! resources or on the owning `ID3D12Heap` (never on placed resources).
 //!
-//! Enabled by default; set `CLANCY_RESIDENCY_PRIORITY=0` (or `off`/`false`/`no`)
+//! Enabled by default; set `VODKA_RESIDENCY_PRIORITY=0` (or `off`/`false`/`no`)
 //! to disable for A/B testing.
 
 use std::sync::OnceLock;
@@ -87,12 +87,12 @@ impl Priority {
 const RANKED_BY_WINDOWS: u32 = 0x1 | 0x2 | 0x4;
 
 /// Whether committed resources the frame writes keep the rank Windows gives them: high, plus
-/// the size (`CLANCY_RESIDENCY_BY_SIZE`, on; `0`: the fixed tiers of before 2.2).
+/// the size (`VODKA_RESIDENCY_BY_SIZE`, on; `0`: the fixed tiers of before 2.2).
 fn by_size() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = flag_on(std::env::var_os("CLANCY_RESIDENCY_BY_SIZE").as_deref());
-        tracing::info!(on, "residency: what the frame writes ranked high plus its size, as Windows does (CLANCY_RESIDENCY_BY_SIZE)");
+        let on = flag_on(std::env::var_os("VODKA_RESIDENCY_BY_SIZE").as_deref());
+        tracing::info!(on, "residency: what the frame writes ranked high plus its size, as Windows does (VODKA_RESIDENCY_BY_SIZE)");
         on
     })
 }
@@ -121,13 +121,13 @@ fn flag_on(value: Option<&std::ffi::OsStr>) -> bool {
         })
 }
 
-/// Whether WDDM residency priority tagging is active (`CLANCY_RESIDENCY_PRIORITY`, default on).
+/// Whether WDDM residency priority tagging is active (`VODKA_RESIDENCY_PRIORITY`, default on).
 #[inline]
 pub(crate) fn enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = flag_on(std::env::var_os("CLANCY_RESIDENCY_PRIORITY").as_deref());
-        tracing::info!(on, "residency: WDDM tiered residency priorities (CLANCY_RESIDENCY_PRIORITY)");
+        let on = flag_on(std::env::var_os("VODKA_RESIDENCY_PRIORITY").as_deref());
+        tracing::info!(on, "residency: WDDM tiered residency priorities (VODKA_RESIDENCY_PRIORITY)");
         on
     })
 }
@@ -135,8 +135,8 @@ pub(crate) fn enabled() -> bool {
 /// Whether the shared alias pool's heaps (`crate::poolheap`, cards with a
 /// budget under 10 GiB) are tagged [`Priority::Critical`], as the committed
 /// render targets and depth buffers they stand for are
-/// (`CLANCY_RESIDENCY_ALIAS_POOL`, default on, `0` turns it off; needs
-/// `CLANCY_RESIDENCY_PRIORITY` on).
+/// (`VODKA_RESIDENCY_ALIAS_POOL`, default on, `0` turns it off; needs
+/// `VODKA_RESIDENCY_PRIORITY` on).
 ///
 /// Left at the default priority, that heap (about 0.5 GiB of every pass's
 /// targets) ranks under the card buffer heaps and is what the system moves
@@ -151,13 +151,13 @@ pub(crate) fn enabled() -> bool {
 pub(crate) fn alias_pool() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = enabled() && flag_on(std::env::var_os("CLANCY_RESIDENCY_ALIAS_POOL").as_deref());
-        tracing::info!(on, "residency: the shared alias pool's heaps at the render targets' priority (CLANCY_RESIDENCY_ALIAS_POOL)");
+        let on = enabled() && flag_on(std::env::var_os("VODKA_RESIDENCY_ALIAS_POOL").as_deref());
+        tracing::info!(on, "residency: the shared alias pool's heaps at the render targets' priority (VODKA_RESIDENCY_ALIAS_POOL)");
         on
     })
 }
 
-/// `CLANCY_RESIDENCY_VIEW_HEAPS`: refused, with a warning, whatever its value. It asked for the
+/// `VODKA_RESIDENCY_VIEW_HEAPS`: refused, with a warning, whatever its value. It asked for the
 /// shader-visible view and sampler heaps the layer makes to take the render targets' priority, so
 /// that an 8 GB card Windows has to trim would page them out last. D3D12 takes a residency
 /// priority for heaps and committed resources only: given a descriptor heap,
@@ -167,17 +167,17 @@ pub(crate) fn alias_pool() -> bool {
 /// else gives a descriptor heap a priority, so the switch is read only to say so, once.
 pub(crate) fn refuse_view_heaps() {
     static SAID: OnceLock<()> = OnceLock::new();
-    if view_heaps_for(std::env::var_os("CLANCY_RESIDENCY_VIEW_HEAPS").as_deref()) {
+    if view_heaps_for(std::env::var_os("VODKA_RESIDENCY_VIEW_HEAPS").as_deref()) {
         SAID.get_or_init(|| {
             tracing::warn!(
-                "residency: CLANCY_RESIDENCY_VIEW_HEAPS refused: a descriptor heap takes no residency priority \
+                "residency: VODKA_RESIDENCY_VIEW_HEAPS refused: a descriptor heap takes no residency priority \
                  (the call removes the device); the view and sampler heaps keep the system's default"
             );
         });
     }
 }
 
-/// Whether `CLANCY_RESIDENCY_VIEW_HEAPS` is set to a word that turns a switch on (what
+/// Whether `VODKA_RESIDENCY_VIEW_HEAPS` is set to a word that turns a switch on (what
 /// [`refuse_view_heaps`] warns about).
 fn view_heaps_for(value: Option<&std::ffi::OsStr>) -> bool {
     value.is_some_and(|v| matches!(v.to_string_lossy().trim().to_ascii_lowercase().as_str(), "1" | "on" | "true" | "yes"))
@@ -263,7 +263,7 @@ fn set_pageable(device: &ID3D12Device, pageable: &ID3D12Pageable, priority: Prio
 }
 
 // Committed read-only textures made resident in the background
-// (`CLANCY_ASYNC_RESIDENT`): created not resident, handed to the system's
+// (`VODKA_ASYNC_RESIDENT`): created not resident, handed to the system's
 // paging queue (`ID3D12Device3::EnqueueMakeResident`) with a fence of ours, and
 // every queue that submits after that waits on the card for the fence before
 // its lists run ([`gate`]), so no list can read one before it is resident.
@@ -302,13 +302,13 @@ fn paging() -> std::sync::MutexGuard<'static, Paging> {
     PAGING.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// `CLANCY_ASYNC_RESIDENT` (off; `1` turns it on). Read once.
+/// `VODKA_ASYNC_RESIDENT` (off; `1` turns it on). Read once.
 pub(crate) fn async_resident() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_ASYNC_RESIDENT");
+        let on = vodka_core::switch::on("VODKA_ASYNC_RESIDENT");
         if on {
-            tracing::info!("residency: committed read-only textures made resident in the background (CLANCY_ASYNC_RESIDENT)");
+            tracing::info!("residency: committed read-only textures made resident in the background (VODKA_ASYNC_RESIDENT)");
         }
         on
     })
@@ -365,7 +365,7 @@ pub(crate) fn enqueue(device: &ID3D12Device, resource: &ID3D12Resource) -> bool 
     let n = PAGED[0].fetch_add(1, Ordering::Relaxed) + 1;
     if n == 1 || n.is_multiple_of(4096) {
         let [paged, refused, queue_waits, cpu_waits] = paged_counts();
-        tracing::info!(paged, refused, queue_waits, cpu_waits, "residency: textures made resident in the background (CLANCY_ASYNC_RESIDENT)");
+        tracing::info!(paged, refused, queue_waits, cpu_waits, "residency: textures made resident in the background (VODKA_ASYNC_RESIDENT)");
     }
     true
 }
@@ -475,7 +475,7 @@ mod tests {
 
     #[test]
     fn the_alias_pool_switch_is_on_unless_turned_off() {
-        // `alias_pool` reads CLANCY_RESIDENCY_ALIAS_POOL with `flag_on`: unset is on.
+        // `alias_pool` reads VODKA_RESIDENCY_ALIAS_POOL with `flag_on`: unset is on.
         assert!(flag_on(None));
         for on in ["", "1", "on", "ON", "true", "Yes", " 1 ", "on\r\n"] {
             assert!(flag_on(Some(OsStr::new(on))), "{on:?} should keep the alias pool's priority");

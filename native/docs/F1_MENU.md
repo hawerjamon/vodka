@@ -38,7 +38,7 @@ The rows players change most (each is in its own tab too), then the pinned rows 
 | Row | Setting key | Native program |
 | --- | --- | --- |
 | Resolution | `resolution` | works |
-| Console | `console` | works, from the next start (`CLANCY_CONSOLE`; `vodka run … --console` goes before it). With no choice made a card of 8 GB or less is a Series S, any other a Series X |
+| Console | `console` | works, from the next start (`VODKA_CONSOLE`; `vodka run … --console` goes before it). With no choice made a card of 8 GB or less is a Series S, any other a Series X |
 | Aspect ratio | menu `aspect_ratio` | works, from the next start: 2304x1440, 3440x1440, 5120x1440, 2160x1440 or 1920x1440 in place of 2560x1440 (`engine/shapes.rs`) |
 | Ultrawide compatibility | menu `ultrawide` | works, from the next start (`engine/budget.rs`, `engine/wide_interface.rs`): the interface's picture is as wide as the output. "Auto" is for outputs more than 1 % wider than 16:9; "Enabled" also gives narrower ones (16:10, 4:3) an interface of their shape |
 | Ultrawide UI scale | menu `ultrawide_scale` | works, from the next start: the height of that picture, 2160 at 100 %. There only while the interface is that wide; HUD placement and HUD scale are not there then |
@@ -69,7 +69,7 @@ The rows players change most (each is in its own tab too), then the pinned rows 
 | Row | Setting key | Native program |
 | --- | --- | --- |
 | Texture LOD bias | menu `mip_bias` | works; Off keeps what the engine adds for its upscaler, any other choice stands in its place (0.00: nothing is added) |
-| Anisotropic filtering | menu `aniso` | nat-menu (the native program reads `CLANCY_ANISO` at its start; the row has to hand it over) |
+| Anisotropic filtering | menu `aniso` | nat-menu (the native program reads `VODKA_ANISO` at its start; the row has to hand it over) |
 | Temporal anti-aliasing | `taa` | works |
 | Draw distance | `draw_distance` | works |
 | Car detail distance | `car_detail_distance` | works (`engine/car_detail.rs`) |
@@ -89,7 +89,7 @@ The rows players change most (each is in its own tab too), then the pinned rows 
 | Ray Reconstruction (DLSS) | menu `ray_reconstruction` | works; says what it does now, or why nothing |
 | Ray Reconstruction preset | menu `rr_preset` | works |
 | Raw reflections (Beer RR) | menu `rr_raw` | works, from the next start, with Ray Reconstruction on; says what becomes of it now. The start before it, or a start that finds it missing (`render/rr/made.rs`), makes `render.raw.pack` (the raw forms of the programs behind the reflections and the light), beside `render.pack`, which stays as it is |
-| Water reflections filter | menu `water_filter` | works (`rows::set`, at once): `CLANCY_WATER_FILTER`, `render/smooth/water.rs`; nothing while Ray Reconstruction makes the pictures |
+| Water reflections filter | menu `water_filter` | works (`rows::set`, at once): `VODKA_WATER_FILTER`, `render/smooth/water.rs`; nothing while Ray Reconstruction makes the pictures |
 | Reflection quality | `reflection_quality` | works |
 | RT build (hardware) | menu `hw_rt_host` | works (one choice: there is one way) |
 | RT hit triangles (HW) | menu `hw_rt_positions` | works (one choice: there is one way) |
@@ -162,7 +162,7 @@ The rows players change most (each is in its own tab too), then the pinned rows 
 | Film grain | menu `film_grain` | works |
 | Depth of field | menu `depth_of_field` | works |
 | Heat haze | menu `heat_haze` | works |
-| Fog and smoke filter | menu `fog_filter` | works (`rows::set`, at once): `CLANCY_FOG_FILTER`, `render/smooth/fog.rs` |
+| Fog and smoke filter | menu `fog_filter` | works (`rows::set`, at once): `VODKA_FOG_FILTER`, `render/smooth/fog.rs` |
 | Weather | menu `weather` | works |
 
 ### Motion blur
@@ -243,11 +243,11 @@ The rows players change most (each is in its own tab too), then the pinned rows 
 
 | Row | Setting key | Native program |
 | --- | --- | --- |
-| Video memory limit | menu `card_budget` | works (`rows::set`, at once): `CLANCY_CARD_BUDGET_MB`, `render/limit.rs`. Without a value: what Windows gives |
-| Streaming budget | menu `stream_budget` | nat-menu (the native program reads `CLANCY_STREAM_BUDGET_MB` at its start; the row has to hand it over) |
-| NVIDIA shader heap | NVIDIA driver profile | can be read (`rows::shader_heap`); under 1 GiB it logs a warning with what to do; the administrator prompt on start only runs with `CLANCY_NV_HEAP_OFFER=1` (`render/driver_room.rs`); the F1 Memory row sets it as administrator (`extra.rs`) |
+| Video memory limit | menu `card_budget` | works (`rows::set`, at once): `VODKA_CARD_BUDGET_MB`, `render/limit.rs`. Without a value: what Windows gives |
+| Streaming budget | menu `stream_budget` | nat-menu (the native program reads `VODKA_STREAM_BUDGET_MB` at its start; the row has to hand it over) |
+| NVIDIA shader heap | NVIDIA driver profile | can be read (`rows::shader_heap`); under 1 GiB it logs a warning with what to do; the administrator prompt on start only runs with `VODKA_NV_HEAP_OFFER=1` (`render/driver_room.rs`); the F1 Memory row sets it as administrator (`extra.rs`) |
 | REBAR MEMORY | menu `rebar` | nothing to change: the renderer writes into the card's memory directly where it can, and copies what it writes there where it cannot |
-| REVERSE REBAR | menu `rrb` | works (`rows::set`, at once): `CLANCY_RRB`. Textures of the files the card has no room for lie in the PC's memory |
+| REVERSE REBAR | menu `rrb` | works (`rows::set`, at once): `VODKA_RRB`. Textures of the files the card has no room for lie in the PC's memory |
 | RAM→VRAM texture cache | menu `host_cache` | works (`rows::set`, at once): `auto` (default, a quarter of the PC's memory at the most), `0`/off, or a fixed 256 MiB–16 GiB. Textures evicted from VRAM are kept in GPU-visible system memory and restored by the copy queue |
 | NVAPI CPU-Visible VRAM (CVV) | `nvapi_cvv` | works, from the next start (`render/cvv.rs`, `panels/f1/base/settings.rs`) |
 
@@ -272,9 +272,9 @@ The rows players change most (each is in its own tab too), then the pinned rows 
 
 | Row | Setting key | Native program |
 | --- | --- | --- |
-| RAM trim | menu `ram_trim` | works (`rows::set`, at once): `CLANCY_RAM_TRIM`, `system/trim.rs` |
-| Free idle pipelines | menu `pipeline_release` | works (`rows::set`, at once): `CLANCY_PIPELINE_RELEASE`; off: none are taken away |
-| Keep audio in RAM | menu `audio_heap_lock` | works (`rows::set`, at once): `CLANCY_AUDIO_HEAP_LOCK`, `vodka-native-sound` |
+| RAM trim | menu `ram_trim` | works (`rows::set`, at once): `VODKA_RAM_TRIM`, `system/trim.rs` |
+| Free idle pipelines | menu `pipeline_release` | works (`rows::set`, at once): `VODKA_PIPELINE_RELEASE`; off: none are taken away |
+| Keep audio in RAM | menu `audio_heap_lock` | works (`rows::set`, at once): `VODKA_AUDIO_HEAP_LOCK`, `vodka-native-sound` |
 
 ### The game's own options of unknown effect (tag UNTESTED)
 
@@ -316,7 +316,7 @@ The rows players change most (each is in its own tab too), then the pinned rows 
 | Frame generation | `frame_generation` | works: DLSS up to 6x where the card makes so many, FSR 2x |
 | FRAME GEN TYPE | `frame_generator` | works: `dlss`, `fsr` and `xess`. With FSR or XeSS picked and AMD's or Intel's files not there, a row below it fetches them behind the game (`vodka get-fsr`, `vodka get-xess`) and restarts it, and so does "Save and restart now", until that has failed once |
 | Stay under the screen's rate | `stay_under_screen` | works; not in Classic |
-| Frame generation pacing | menu `fg_backend` | works from the next start on (`begin::rows`): `CLANCY_FG_BACKEND`, `render/streamline.rs`; with `fsr` always our own. Where Windows' GPU scheduling is off, which Streamline needs, this row says so, and the one above if there is no frame generation then |
+| Frame generation pacing | menu `fg_backend` | works from the next start on (`begin::rows`): `VODKA_FG_BACKEND`, `render/streamline.rs`; with `fsr` always our own. Where Windows' GPU scheduling is off, which Streamline needs, this row says so, and the one above if there is no frame generation then |
 | FSR 4 INT8 MODEL | menu `fsr4_int8` | works |
 | Frame gen paused in cutscenes | menu `cutscene_gate` | works |
 | FRAME GEN PAUSED IN MOVIES | menu `movie_gate` | nothing to do: always so |
@@ -331,16 +331,16 @@ The rows players change most (each is in its own tab too), then the pinned rows 
 What the two do in VODKA (`crates/vodka-gpu/src/mfg.rs`, `slfg.rs`, `apps/vodka/src/mods.rs`, `display_rows.rs`). In the native program: `render/mfg.rs` for the RTX 40,
 and for the RTX 20 and 30 `mods.rs`, which loads the other maker's file only where `render/streamline.rs` goes on to load Streamline.
 
-* **MFG UNLOCKER** (`CLANCY_MFG_UNLOCKER=1`). On RTX 50 nothing is changed. On RTX 40 it changes two bytes, in memory only, of NVIDIA's frame generation
+* **MFG UNLOCKER** (`VODKA_MFG_UNLOCKER=1`). On RTX 50 nothing is changed. On RTX 40 it changes two bytes, in memory only, of NVIDIA's frame generation
   library once that is loaded (`nvngx_dlssg*.dll`, or the newer copy the driver fetched, a `.bin`): the check that allows more than one generated frame
   only on newer cards. The files on disk stay. A library with another check is left alone and 2x stays. On RTX 20 and 30 the built-in way
   does nothing: there it needs another maker's `winmm.dll` or `MFGUnlocker.dll` (folder `mfg` or `mfg-unlocker`, or beside the program,
-  `CLANCY_MFG_UNLOCKER_DLL`), loaded before the device is made, and NVIDIA's Streamline files (`sl.interposer.dll`, `sl.common.dll`, `sl.dlss_g.dll`,
+  `VODKA_MFG_UNLOCKER_DLL`), loaded before the device is made, and NVIDIA's Streamline files (`sl.interposer.dll`, `sl.common.dll`, `sl.dlss_g.dll`,
   `sl.reflex.dll`, `sl.pcl.dll`), since that file refuses frame generation without Streamline.
   With **Frame generation pacing** on VODKA's own it is left out in the native program, and such a card then has no DLSS frame generation; both rows say so.
   On an RTX 40 it is the other way round: Streamline asks the card alone and stays at 2x, so automatic pacing is VODKA's own while the unlocker is on, and with
   Streamline picked by name both rows say that it stays at 2x (not if a mod of the player's changes Streamline too).
-* **FORCE 3X ON RTX 40** (`CLANCY_FORCE_MFG_RTX40=1`). Touches no file of its own: it turns the unlocker on, and where frame generation is at 2x, asks for 3x.
+* **FORCE 3X ON RTX 40** (`VODKA_FORCE_MFG_RTX40=1`). Touches no file of its own: it turns the unlocker on, and where frame generation is at 2x, asks for 3x.
 
 ## Display and info
 
@@ -348,10 +348,10 @@ and for the RTX 20 and 30 `mods.rs`, which loads the other maker's file only whe
 
 | Row | Setting key | Native program |
 | --- | --- | --- |
-| WHAT LIMITS FPS (F2) | menu `what_limits_fps` | works (`rows::set`, at once): `CLANCY_WHAT_LIMITS_FPS`, F2, `panels/limits.rs` |
+| WHAT LIMITS FPS (F2) | menu `what_limits_fps` | works (`rows::set`, at once): `VODKA_WHAT_LIMITS_FPS`, F2, `panels/limits.rs` |
 | FPS AT THE TOP (F4) | menu `fps_line` | works |
 | FPS AND STATS POSITION | menu `panel_corner` | works for the F9 panel (`panel_side`, two corners); nat-f3 for F3 |
-| Start-up advice | menu `advisor` | works (`rows::set`, next start): `CLANCY_ADVISOR=0` for none. Memory below its rated speed, and the driver's small room for shaders |
+| Start-up advice | menu `advisor` | works (`rows::set`, next start): `VODKA_ADVISOR=0` for none. Memory below its rated speed, and the driver's small room for shaders |
 
 ### HUD
 
@@ -372,10 +372,10 @@ and for the RTX 20 and 30 `mods.rs`, which loads the other maker's file only whe
 | --- | --- | --- |
 | FULLSCREEN (NO BORDER) | menu `display_mode` | works |
 | HDR (TURN ON WINDOWS HDR) | menu `hdr` | works |
-| HDR PAPER WHITE | menu `hdr_paper_white` | nat-menu (`CLANCY_HDR_PAPER_WHITE` at the start, then at once: `render/hdr.rs` `set_white`); the interface only |
-| HDR PEAK BRIGHTNESS | menu `hdr_max_nits` | nat-menu (the native program reads `CLANCY_HDR_MAX_NITS` at its start; the row has to hand it over) |
+| HDR PAPER WHITE | menu `hdr_paper_white` | nat-menu (`VODKA_HDR_PAPER_WHITE` at the start, then at once: `render/hdr.rs` `set_white`); the interface only |
+| HDR PEAK BRIGHTNESS | menu `hdr_max_nits` | nat-menu (the native program reads `VODKA_HDR_MAX_NITS` at its start; the row has to hand it over) |
 | Sync interval | `sync_interval` | works. Not chosen, no present waits for the screen, and the row says 0 |
-| TEARING (NO VSYNC) | menu `tearing` | nat-menu (the native program reads `CLANCY_NO_TEARING` at its start; the row has to hand it over) |
+| TEARING (NO VSYNC) | menu `tearing` | nat-menu (the native program reads `VODKA_NO_TEARING` at its start; the row has to hand it over) |
 | FRAME PACING | menu `pace` | works |
 
 ### Start
@@ -393,7 +393,7 @@ and for the RTX 20 and 30 `mods.rs`, which loads the other maker's file only whe
 | KEEP SCREEN ON | menu `keep_awake` | works |
 | IDLE POWER SAVER | menu `pause_idle` | works: fewer frames, nothing of the card's is touched |
 | RENDER THREAD PRIORITY BOOST | menu `record_side` | works |
-| One chiplet for the game | menu `cores` | works (`rows::set`, at once): `CLANCY_CORES`, `system/cores.rs`; dim on a processor that is not made of two pieces of six cores or more |
+| One chiplet for the game | menu `cores` | works (`rows::set`, at once): `VODKA_CORES`, `system/cores.rs`; dim on a processor that is not made of two pieces of six cores or more |
 
 ### Achievements
 
@@ -421,7 +421,7 @@ and for the RTX 20 and 30 `mods.rs`, which loads the other maker's file only whe
 | Row | Setting key | Native program |
 | --- | --- | --- |
 | Panel shown | menu `panel_shown` | nat-f3 draws it; the row is nat-menu's |
-| Performance panel at start (F9) | menu `perf_overlay` | nat-menu (the native program reads `CLANCY_PERF_OVERLAY` at its start; the row has to hand it over) |
+| Performance panel at start (F9) | menu `perf_overlay` | nat-menu (the native program reads `VODKA_PERF_OVERLAY` at its start; the row has to hand it over) |
 | SEE-THROUGH | menu `stats_see` | nat-f3 draws it; the row is nat-menu's |
 | FPS AND FRAME TIME | menu `stats_fps` | nat-f3 draws it; the row is nat-menu's |
 | CONSOLE AND BUILD | menu `stats_game` | nat-f3 draws it; the row is nat-menu's |
@@ -449,7 +449,7 @@ and for the RTX 20 and 30 `mods.rs`, which loads the other maker's file only whe
 
 | Row | Setting key | Native program |
 | --- | --- | --- |
-| Input mode | menu `controls` | nat-menu (the native program reads `CLANCY_MNK` at its start; the row has to hand it over) |
+| Input mode | menu `controls` | nat-menu (the native program reads `VODKA_MNK` at its start; the row has to hand it over) |
 | Mouse and keyboard | controls.ini `enabled` | nat-keys |
 | Keyboard and mouse controls | menu `pc_controls` | works, from the next start: VODKA's own |
 | Keyboard in the game | menu `game_keyboard` | nat-keys (to be asked) |
@@ -505,7 +505,7 @@ and for the RTX 20 and 30 `mods.rs`, which loads the other maker's file only whe
 | Row | Setting key | Native program |
 | --- | --- | --- |
 | BUTTON PROMPTS | menu `prompts` | works (bindings.ini, next start) |
-| PlayStation pads | menu `dualsense` | nat-menu (the native program reads `CLANCY_DUALSENSE` at its start; the row has to hand it over) |
+| PlayStation pads | menu `dualsense` | nat-menu (the native program reads `VODKA_DUALSENSE` at its start; the row has to hand it over) |
 | Controller connection | menu `ds_link` | works at once (`vodka-native-input/src/dualsense.rs`) |
 | Other controllers | menu `generic_pads` | nobody |
 | Map controller buttons | controls.ini | nobody |
@@ -517,7 +517,7 @@ and for the RTX 20 and 30 `mods.rs`, which loads the other maker's file only whe
 
 | Row | Setting key | Native program |
 | --- | --- | --- |
-| Adaptive triggers | menu `ds_triggers` | works (`CLANCY_DS_TRIGGERS`, handed over at the start) |
+| Adaptive triggers | menu `ds_triggers` | works (`VODKA_DS_TRIGGERS`, handed over at the start) |
 | Adaptive speed limiter | menu `ds_speed_limiter` | works at once, with adaptive triggers on; off by default (`vodka-native-input/src/engine/ps5_speed_limiter.rs`) |
 | DualSense haptics | menu `ds_haptics` | works at once while the mixer hook is in place, else at the next start |
 | Haptics boost | menu `ds_haptics_boost` | works at once (`vodka-native-input/src/dualsense.rs`) |
@@ -582,8 +582,8 @@ and for the RTX 20 and 30 `mods.rs`, which loads the other maker's file only whe
 
 | Row | Setting key | Native program |
 | --- | --- | --- |
-| VODKA folder | `CLANCY_HOME` | nat-menu (the native program reads `CLANCY_DATA_DIR` at its start; the row has to hand it over) |
-| Shader cache folder | `CLANCY_CACHE_DIR` | nat-menu (the native program reads `CLANCY_CACHE_DIR` at its start; the row has to hand it over) |
+| VODKA folder | `VODKA_HOME` | nat-menu (the native program reads `VODKA_DATA_DIR` at its start; the row has to hand it over) |
+| Shader cache folder | `VODKA_CACHE_DIR` | nat-menu (the native program reads `VODKA_CACHE_DIR` at its start; the row has to hand it over) |
 
 ### Shaders
 
@@ -597,7 +597,7 @@ and for the RTX 20 and 30 `mods.rs`, which loads the other maker's file only whe
 
 | Row | Setting key | Native program |
 | --- | --- | --- |
-| Find DLC | menu `dlc_owned` | nat-menu (the native program reads `CLANCY_OWNED` at its start; the row has to hand it over) |
+| Find DLC | menu `dlc_owned` | nat-menu (the native program reads `VODKA_OWNED` at its start; the row has to hand it over) |
 
 ### Renderer
 
@@ -614,17 +614,17 @@ and for the RTX 20 and 30 `mods.rs`, which loads the other maker's file only whe
 | Thin lists | menu `thin` | always so, nothing to change: there is only the list the engine records |
 | Join parts | menu `join_parts` | nothing to change: lists are not cut into parts |
 | ASYNC SUBMIT (FRAME GEN WITHOUT THIN) | menu `async_submit` | always so, nothing to change: the engine's own thread hands the lists over |
-| Recording threads | menu `recording_threads` | works from the next start: handed over as `CLANCY_SUBRENDER_WORKERS` (`panels/f1/base/begin.rs`); Auto is half of the processor's threads, 6 to 8 |
-| Lighting in parts | menu `lighting_parts` | works from the next start, with 6 or more recording threads: `CLANCY_LIGHTING_PARTS`, 2 to 4 (`engine/split.rs`); off by default |
+| Recording threads | menu `recording_threads` | works from the next start: handed over as `VODKA_SUBRENDER_WORKERS` (`panels/f1/base/begin.rs`); Auto is half of the processor's threads, 6 to 8 |
+| Lighting in parts | menu `lighting_parts` | works from the next start, with 6 or more recording threads: `VODKA_LIGHTING_PARTS`, 2 to 4 (`engine/split.rs`); off by default |
 | Narrow bake waits | menu `bake_flush_narrow` | always so, nothing to change: such work waits for its own textures only |
 
 ### Fixes of the game's code
 
 | Row | Setting key | Native program |
 | --- | --- | --- |
-| Rain fog fix | menu `rain_range` | nat-menu (the native program reads `CLANCY_RAIN_FIX` at its start; the row has to hand it over) |
-| Record set guard | menu `record_guard` | nat-menu (the native program reads `CLANCY_RECORD_GUARD` at its start; the row has to hand it over) |
-| Step over game checks | menu `skip_title_asserts` | works (`rows::set`, at once): `CLANCY_SKIP_TITLE_ASSERTS`, `vodka-native-loader/src/crash.rs` |
+| Rain fog fix | menu `rain_range` | nat-menu (the native program reads `VODKA_RAIN_FIX` at its start; the row has to hand it over) |
+| Record set guard | menu `record_guard` | nat-menu (the native program reads `VODKA_RECORD_GUARD` at its start; the row has to hand it over) |
+| Step over game checks | menu `skip_title_asserts` | works (`rows::set`, at once): `VODKA_SKIP_TITLE_ASSERTS`, `vodka-native-loader/src/crash.rs` |
 
 ## Trainer
 

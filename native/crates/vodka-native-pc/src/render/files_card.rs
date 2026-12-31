@@ -874,7 +874,7 @@ pub(super) struct Card {
     graves: Mutex<Vec<(ID3D12Resource, Place)>>,
     /// Textures that are to lie elsewhere.
     moves: Mutex<VecDeque<Weak<Tex>>>,
-    /// What lies beside the card goes by how much the card reads of it ([`heat`]). (`CLANCY_CARD_RELIEF_COLD=0`: by how full the heaps are, as before.)
+    /// What lies beside the card goes by how much the card reads of it ([`heat`]). (`VODKA_CARD_RELIEF_COLD=0`: by how full the heaps are, as before.)
     by_heat: AtomicBool,
     /// Textures that are to change places with others, after all of those, and which way; bytes of either kind that found no place on the card the last time.
     swaps: Mutex<VecDeque<(Weak<Tex>, To)>>,
@@ -938,7 +938,7 @@ impl Card {
                 heaps: Mutex::default(),
                 graves: Mutex::default(),
                 moves: Mutex::default(),
-                by_heat: AtomicBool::new(crate::engine::stays_on("CLANCY_CARD_RELIEF_COLD")),
+                by_heat: AtomicBool::new(crate::engine::stays_on("VODKA_CARD_RELIEF_COLD")),
                 swaps: Mutex::default(),
                 missed: Default::default(),
                 beside: Mutex::default(),
@@ -953,7 +953,7 @@ impl Card {
                 snapshots: Arc::new(SnapshotPool::default()),
                 jobs: Mutex::default(),
                 captures: Mutex::default(),
-                goes_ahead: super::stays_on("CLANCY_NATIVE_FILES_AHEAD"),
+                goes_ahead: super::stays_on("VODKA_NATIVE_FILES_AHEAD"),
                 barriers: super::card::copy_barriers(),
                 widen: Mutex::default(),
                 waited: AtomicU32::new(0),
@@ -1728,7 +1728,7 @@ impl Card {
 
     /// Jobs for one list. (Those somebody stands still for have one of their own: it is short.)
     /// Jobs for a list that goes before the next one: textures nobody sees yet. In the lists with finer levels asked for earlier they would be shown only
-    /// when the card has copied all of those. None: nothing is gained by it. (`CLANCY_NATIVE_FILES_AHEAD=0`: there are no such lists.)
+    /// when the card has copied all of those. None: nothing is gained by it. (`VODKA_NATIVE_FILES_AHEAD=0`: there are no such lists.)
     ///
     /// Every handle's jobs stay in their order, and one behind the job that fills its texture. (A finer level's older texture was filled for the same
     /// handle.) Whoever calls this lets [`Card::next`] have its turn in between, so finer levels wait for one such list at the most.
@@ -3331,7 +3331,7 @@ mod tests {
             let (has, says) = (Card::new(&gpu.device).expect("a card").barriers, super::super::card::copy_barriers());
             super::super::card::TEST_RADEON.set(None);
             // (Where the tests run with the switch, that says, in any of its words.)
-            let by_itself = std::env::var_os("CLANCY_COPY_QUEUE_BARRIER").is_none();
+            let by_itself = std::env::var_os("VODKA_COPY_QUEUE_BARRIER").is_none();
             assert_eq!(has, if by_itself { amds.is_none() } else { says }, "{amds:?}");
         }
     }

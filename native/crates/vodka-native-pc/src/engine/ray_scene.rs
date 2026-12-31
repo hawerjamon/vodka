@@ -5,7 +5,7 @@
 //! there and prepares nothing, and that is the way it goes then. Whether it builds on a queue of its own (`+0x1f91a00`) is answered with no for the same
 //! reason. Ray tracing only comes back with the next start, so nothing is ever read of a scene that rested.
 //!
-//! Not measured here. `CLANCY_NATIVE_RAY_SCENE_REST=0`: the scene is prepared in every frame.
+//! Not measured here. `VODKA_NATIVE_RAY_SCENE_REST=0`: the scene is prepared in every frame.
 /// The task gets `cl`, whether it is to prepare everything (`mov ecx, ebx`): never (`xor ecx, ecx`).
 const IN_FULL: (usize, [u8; 2], [u8; 2]) = (0x93_CD9A, [0x89, 0xD9], [0x31, 0xC9]);
 /// The question for the queue, a call whose answer is in `al`: no (`xor eax, eax` and a nop of three bytes).
@@ -24,10 +24,10 @@ fn rests(rays: bool, wanted: bool) -> bool {
 /// # Safety
 /// The program of this build is mapped at `base` and nothing of it runs yet.
 pub(super) unsafe fn install(base: usize) {
-    if rests(crate::render::finds_with_rays(), super::stays_on("CLANCY_NATIVE_RAY_SCENE_REST")) {
+    if rests(crate::render::finds_with_rays(), super::stays_on("VODKA_NATIVE_RAY_SCENE_REST")) {
         // SAFETY: by contract.
         match unsafe { put(base) } {
-            Ok(()) => tracing::info!("the engine: its scene for the rays rests, for ray tracing is off (CLANCY_NATIVE_RAY_SCENE_REST)"),
+            Ok(()) => tracing::info!("the engine: its scene for the rays rests, for ray tracing is off (VODKA_NATIVE_RAY_SCENE_REST)"),
             Err(why) => tracing::warn!("the engine: its scene for the rays is prepared in every frame, read or not: {why}"),
         }
     }

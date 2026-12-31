@@ -1,8 +1,8 @@
 @echo off
 setlocal
 title VODKA - Step 2: Fix NVIDIA Shader Heap (Run as Administrator)
-set "CLANCY_ROOT=%~dp0"
-if "%CLANCY_ROOT:~-1%"=="\" set "CLANCY_ROOT=%CLANCY_ROOT:~0,-1%"
+set "VODKA_ROOT=%~dp0"
+if "%VODKA_ROOT:~-1%"=="\" set "VODKA_ROOT=%VODKA_ROOT:~0,-1%"
 
 net session >nul 2>&1
 if errorlevel 1 (
@@ -31,11 +31,11 @@ if errorlevel 2 (
 )
 
 echo.
-echo Applying NVIDIA profile (%HEAP_MB% MiB) to "%CLANCY_ROOT%\bin\vodka.exe"...
-"%CLANCY_ROOT%\bin\vodka.exe" nv-profile --mb %HEAP_MB%
+echo Applying NVIDIA profile (%HEAP_MB% MiB) to "%VODKA_ROOT%\bin\vodka.exe"...
+"%VODKA_ROOT%\bin\vodka.exe" nv-profile --mb %HEAP_MB%
 echo.
 echo Verifying current status:
-"%CLANCY_ROOT%\bin\vodka.exe" nv-profile
+"%VODKA_ROOT%\bin\vodka.exe" nv-profile
 echo.
 echo Done! Now launch one of the Play .bat files normally (NOT as administrator).
 echo.

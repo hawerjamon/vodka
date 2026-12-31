@@ -123,10 +123,10 @@ fn a_word_says_what_a_piece_is() {
 
 /// The engine's own function for these words says the same: run from the game's program, which it needs nothing else of.
 #[test]
-#[ignore = "needs the game's program (CLANCY_NATIVE_TEST_PROGRAM)"]
+#[ignore = "needs the game's program (VODKA_NATIVE_TEST_PROGRAM)"]
 fn the_engine_reads_a_word_the_same_way() {
     use windows::Win32::System::Memory::{MEM_COMMIT, MEM_RESERVE, PAGE_EXECUTE_READWRITE, VirtualAlloc};
-    let program = std::fs::read(std::env::var("CLANCY_NATIVE_TEST_PROGRAM").unwrap()).unwrap();
+    let program = std::fs::read(std::env::var("VODKA_NATIVE_TEST_PROGRAM").unwrap()).unwrap();
     let info = vodka_native_pe::ImageInfo::parse(&program).unwrap();
     let at = info.rva_to_file_offset(0x550_DB40).unwrap() as usize;
     // SAFETY: a page of the test's, with the function in it.

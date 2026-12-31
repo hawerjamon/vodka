@@ -170,7 +170,7 @@ fn at_most(wish: i32, processors: usize) -> i32 {
 /// How low a thread may stand: the engine's "idle" and "lowest" ones, the one that loads the streamed world among them, are "below normal". On the
 /// console they have what the rest of the game leaves of its processors. On a PC other programs and the driver's compiler stand there as well, and
 /// with all processors busy such a thread stood ready for seconds and did not run. Below normal is still under every thread that works on a frame.
-/// The rule is VODKA's (`vodka-hle` `placement.rs`, `title_priority`), as is `CLANCY_TITLE_PRIORITIES=0`, which passes the wish on.
+/// The rule is VODKA's (`vodka-hle` `placement.rs`, `title_priority`), as is `VODKA_TITLE_PRIORITIES=0`, which passes the wish on.
 fn at_least(wish: i32) -> i32 {
     if (THREAD_PRIORITY_IDLE..=THREAD_PRIORITY_LOWEST).contains(&wish) { THREAD_PRIORITY_BELOW_NORMAL } else { wish }
 }
@@ -178,8 +178,8 @@ fn at_least(wish: i32) -> i32 {
 fn lifts() -> bool {
     static LIFTS: OnceLock<bool> = OnceLock::new();
     *LIFTS.get_or_init(|| {
-        let lifts = std::env::var_os("CLANCY_TITLE_PRIORITIES").is_none_or(|value| value != "0");
-        tracing::info!(lifts, "threads: the game's idle and lowest ones stand below normal (CLANCY_TITLE_PRIORITIES=0: as it asks)");
+        let lifts = std::env::var_os("VODKA_TITLE_PRIORITIES").is_none_or(|value| value != "0");
+        tracing::info!(lifts, "threads: the game's idle and lowest ones stand below normal (VODKA_TITLE_PRIORITIES=0: as it asks)");
         lifts
     })
 }

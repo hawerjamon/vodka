@@ -1,4 +1,4 @@
-//! Pixel-driven mesh output pruning (`CLANCY_MESH_LINK`).
+//! Pixel-driven mesh output pruning (`VODKA_MESH_LINK`).
 //!
 //! Console mesh shaders frequently export full vertex/primitive attribute sets
 //! (sometimes exceeding D3D12's 32 KiB per-threadgroup output cap at host
@@ -40,7 +40,7 @@ enum Mode {
     All,
 }
 
-/// `CLANCY_MESH_LINK` as asked; unset, `None` (the host's default, [`mode`]).
+/// `VODKA_MESH_LINK` as asked; unset, `None` (the host's default, [`mode`]).
 fn parse_mode(val: Option<&str>) -> Option<Mode> {
     let raw = val?;
     Some(parse_set_mode(raw))
@@ -68,16 +68,16 @@ fn parse_set_mode(raw: &str) -> Mode {
 /// each call, the environment once.
 fn mode() -> Mode {
     static MODE: OnceLock<Option<Mode>> = OnceLock::new();
-    MODE.get_or_init(|| parse_mode(std::env::var("CLANCY_MESH_LINK").ok().as_deref()))
+    MODE.get_or_init(|| parse_mode(std::env::var("VODKA_MESH_LINK").ok().as_deref()))
         .unwrap_or_else(|| if super::lower::host_nvidia() { Mode::All } else { Mode::Off })
 }
 
-/// Whether `CLANCY_MESH_LINK` enables pixel-driven mesh output pruning.
+/// Whether `VODKA_MESH_LINK` enables pixel-driven mesh output pruning.
 pub fn mesh_link_enabled() -> bool {
     mode() != Mode::Off
 }
 
-/// Whether `CLANCY_MESH_LINK=limit` restricts linking to mesh shaders exceeding 32 KiB.
+/// Whether `VODKA_MESH_LINK=limit` restricts linking to mesh shaders exceeding 32 KiB.
 pub fn mesh_link_limit_only() -> bool {
     mode() == Mode::Limit
 }

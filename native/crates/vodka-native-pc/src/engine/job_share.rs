@@ -12,9 +12,9 @@
 //! Measured at 1920x1080 on an RTX 5090, where the processor sets the pace, two rounds each: 2 % more frames, 4 % more for the slowest hundredth, and
 //! the longest frame 27 ms, not 55. On an RTX 4070 of a laptop, where the card does, nothing either way.
 //!
-//! `CLANCY_NATIVE_JOB_SHARE=0`: the engine's own numbers count.
+//! `VODKA_NATIVE_JOB_SHARE=0`: the engine's own numbers count.
 
-const SWITCH: &str = "CLANCY_NATIVE_JOB_SHARE";
+const SWITCH: &str = "VODKA_NATIVE_JOB_SHARE";
 
 /// Sixteen sixteenths.
 const WHOLE: u8 = 16;
@@ -108,7 +108,7 @@ mod tests {
 
     /// The engine's own code queues jobs for eight workers that sleep. How many it wakes.
     #[test]
-    #[ignore = "needs the game's program (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's program (VODKA_TEST_GAME_EXE)"]
     fn as_many_workers_wake_as_there_are_jobs() {
         use windows_sys::Win32::System::Threading::{CreateEventW, SetEvent};
         const WORKERS: usize = 8;

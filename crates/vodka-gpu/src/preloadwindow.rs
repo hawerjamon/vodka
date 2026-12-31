@@ -1,4 +1,4 @@
-//! A preload run's window, kept minimized (`CLANCY_PRELOAD_WINDOW=minimized`).
+//! A preload run's window, kept minimized (`VODKA_PRELOAD_WINDOW=minimized`).
 //!
 //! The title makes and shows its window itself and its swap chain is made from
 //! it, so it is never created hidden: it is minimized once the swap chain is
@@ -92,7 +92,7 @@ pub(crate) fn minimize(step: Step) {
     let posted = unsafe { ShowWindowAsync(HWND(hwnd as *mut _), SW_MINIMIZE) };
     tracing::info!(
         posted = posted.as_bool(),
-        "preload: the title's window minimized, and kept so unless the player opens it (CLANCY_PRELOAD_WINDOW=minimized)"
+        "preload: the title's window minimized, and kept so unless the player opens it (VODKA_PRELOAD_WINDOW=minimized)"
     );
 }
 
@@ -100,11 +100,11 @@ pub(crate) fn minimize(step: Step) {
 pub(crate) fn wanted() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        crate::pipeline::preload_run() && asks_minimized(std::env::var("CLANCY_PRELOAD_WINDOW").ok().as_deref())
+        crate::pipeline::preload_run() && asks_minimized(std::env::var("VODKA_PRELOAD_WINDOW").ok().as_deref())
     })
 }
 
-/// `CLANCY_PRELOAD_WINDOW`'s value: `minimized` (any case, spaces around
+/// `VODKA_PRELOAD_WINDOW`'s value: `minimized` (any case, spaces around
 /// ignored) minimizes; anything else leaves the window as it is.
 fn asks_minimized(value: Option<&str>) -> bool {
     value.is_some_and(|v| v.trim().eq_ignore_ascii_case("minimized"))

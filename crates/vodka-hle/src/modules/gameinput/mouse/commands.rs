@@ -241,7 +241,7 @@ fn open(path: &Path) -> Result<Opened, String> {
     };
     let mut raw = text.clone();
     let mut entries = parse_ini_text(&raw);
-    let env = std::env::var("CLANCY_KEYBOARD_DRIVING").ok();
+    let env = std::env::var("VODKA_KEYBOARD_DRIVING").ok();
     let settled = settle_loaded(&mut raw, &mut entries, env.as_deref());
     Ok(Opened { path: path.to_owned(), existed, before: text, raw, entries, profile: settled.profile })
 }

@@ -1,4 +1,4 @@
-//! DualSense haptics (`CLANCY_DS_HAPTICS`, default on when a PlayStation
+//! DualSense haptics (`VODKA_DS_HAPTICS`, default on when a PlayStation
 //! controller is detected; `0` disables): the PS5 build's haptic sounds,
 //! played on the controller's actuators, Windows only.
 //!
@@ -24,7 +24,7 @@
 //! audio to the controller) and +20 dB on the PS5 (`Haptics_PS5_Gain`); the
 //! Xbox build applies neither. The default is +8 dB: in play the group peaks
 //! around -5 dBFS, so +14 clips the loudest events, and +8 felt right on a
-//! wired pad. `CLANCY_HAPTICS_GAIN_DB` overrides it. `CLANCY_HAPTICS_LOG=1`
+//! wired pad. `VODKA_HAPTICS_GAIN_DB` overrides it. `VODKA_HAPTICS_LOG=1`
 //! logs the group's state once and the levels and frame counts every few
 //! seconds.
 
@@ -196,7 +196,7 @@ fn interleave(frames: &[[f32; 2]], gain: f32, channels: usize, out: &mut [f32]) 
 }
 
 fn gain_from_env() -> f32 {
-    let db = std::env::var("CLANCY_HAPTICS_GAIN_DB")
+    let db = std::env::var("VODKA_HAPTICS_GAIN_DB")
         .ok()
         .and_then(|v| v.trim().parse::<f32>().ok())
         .filter(|db| db.is_finite())
@@ -278,7 +278,7 @@ unsafe fn take(group: usize) {
 }
 
 /// Starts the WASAPI player thread and enables ring capture once (at startup
-/// when a PlayStation pad is present or `CLANCY_DS_HAPTICS=1`, or later when a
+/// when a PlayStation pad is present or `VODKA_DS_HAPTICS=1`, or later when a
 /// PlayStation pad connects after launch).
 #[cfg(windows)]
 fn start_player() {
@@ -302,7 +302,7 @@ fn start_player() {
             20.0 * f32::from_bits(GAIN.load(Ordering::Relaxed)).log10()
         ),
         log = LOG.load(Ordering::Relaxed),
-        "haptics: the PadHaptics submix goes to the DualSense's actuators (CLANCY_DS_HAPTICS, CLANCY_HAPTICS_GAIN_DB, CLANCY_HAPTICS_LOG)"
+        "haptics: the PadHaptics submix goes to the DualSense's actuators (VODKA_DS_HAPTICS, VODKA_HAPTICS_GAIN_DB, VODKA_HAPTICS_LOG)"
     );
 }
 
@@ -430,7 +430,7 @@ pub(super) fn player_started_for_test() -> bool {
 /// Returns the start/stop statics to their fresh-process values, so a test
 /// that started the player or captured frames leaves no latch behind:
 /// `PLAYER_STARTED` is `start_player`'s once-gate, `LOG` is the cached
-/// `CLANCY_HAPTICS_LOG` switch and `DESCRIBED` its one-shot first-frame
+/// `VODKA_HAPTICS_LOG` switch and `DESCRIBED` its one-shot first-frame
 /// latch, and the ring is dropped (not merely cleared as in `stop`) so
 /// its frame/drop/peak counters reset too. Hook-install state
 /// (`HOOKED`/`IMAGE`/`TRAMPOLINE`) is left alone: there is no unhook path.
@@ -447,7 +447,7 @@ pub(super) fn reset_for_test() {
 
 /// Puts the hook in front of the mixer's output step and starts the player
 /// when enabled (on by default when a PlayStation controller is detected or
-/// connects later; `CLANCY_DS_HAPTICS=0` disables it).
+/// connects later; `VODKA_DS_HAPTICS=0` disables it).
 ///
 /// # Safety
 /// The image of `size` bytes at `base` stays mapped and nothing of it runs yet.
@@ -456,19 +456,19 @@ pub(super) unsafe fn apply_asked(base: usize, size: usize) {
     use windows_sys::Win32::System::Memory::{
         MEM_COMMIT, MEM_RESERVE, PAGE_EXECUTE_READWRITE, VirtualAlloc, VirtualProtect,
     };
-    let setting = parse_haptics_setting(std::env::var("CLANCY_DS_HAPTICS").ok().as_deref());
+    let setting = parse_haptics_setting(std::env::var("VODKA_DS_HAPTICS").ok().as_deref());
     match setting {
         HapticsSetting::Off => {
-            tracing::debug!("haptics: disabled by CLANCY_DS_HAPTICS=0");
+            tracing::debug!("haptics: disabled by VODKA_DS_HAPTICS=0");
             return;
         }
         HapticsSetting::Auto if super::playstation::mode() == super::playstation::Mode::Off => {
-            tracing::debug!("haptics: skipped because CLANCY_DUALSENSE=0");
+            tracing::debug!("haptics: skipped because VODKA_DUALSENSE=0");
             return;
         }
         HapticsSetting::Auto | HapticsSetting::ForceOn => {}
     }
-    LOG.store(super::playstation::env_flag("CLANCY_HAPTICS_LOG"), Ordering::Relaxed);
+    LOG.store(super::playstation::env_flag("VODKA_HAPTICS_LOG"), Ordering::Relaxed);
     if OUTPUT_STEP + OUTPUT_PROLOGUE.len() > size {
         return;
     }
@@ -537,7 +537,7 @@ pub(super) unsafe fn apply_asked(base: usize, size: usize) {
         start_player();
     } else {
         tracing::info!(
-            "haptics: mixer hook ready in standby (will start automatically when a PlayStation pad connects; CLANCY_DS_HAPTICS=0 disables)"
+            "haptics: mixer hook ready in standby (will start automatically when a PlayStation pad connects; VODKA_DS_HAPTICS=0 disables)"
         );
     }
 }
@@ -810,7 +810,7 @@ mod player {
     }
 }
 
-/// Hooks the mixer when `CLANCY_DS_HAPTICS` is on (default on when a PlayStation
+/// Hooks the mixer when `VODKA_DS_HAPTICS` is on (default on when a PlayStation
 /// controller is detected; `0` disables), once, in the main image.
 #[cfg(windows)]
 pub(super) fn install() {
@@ -927,7 +927,7 @@ mod tests {
         assert_eq!(parse_haptics_setting(Some("")), HapticsSetting::Auto);
         assert_eq!(parse_haptics_setting(Some("   ")), HapticsSetting::Auto);
         assert_eq!(parse_haptics_setting(Some("0")), HapticsSetting::Off);
-        // Windows cmd `set CLANCY_DS_HAPTICS=0 && ...` leaves a trailing space.
+        // Windows cmd `set VODKA_DS_HAPTICS=0 && ...` leaves a trailing space.
         assert_eq!(parse_haptics_setting(Some("0 ")), HapticsSetting::Off);
         assert_eq!(parse_haptics_setting(Some(" off ")), HapticsSetting::Off);
         assert_eq!(parse_haptics_setting(Some("FALSE")), HapticsSetting::Off);

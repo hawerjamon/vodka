@@ -1,10 +1,10 @@
 //! GTA VI G-buffer MRT discovery and one-shot GPU readback dumper
-//! (`CLANCY_GBUFFER_DUMP`).
+//! (`VODKA_GBUFFER_DUMP`).
 //!
-//! When `CLANCY_GBUFFER_DUMP` is unset (the default), [`enabled`] is a single
+//! When `VODKA_GBUFFER_DUMP` is unset (the default), [`enabled`] is a single
 //! `OnceLock` load with zero locks and zero allocations.
 //!
-//! When enabled (`CLANCY_GBUFFER_DUMP=1` or `CLANCY_GBUFFER_DUMP=<folder>`):
+//! When enabled (`VODKA_GBUFFER_DUMP=1` or `VODKA_GBUFFER_DUMP=<folder>`):
 //! 1. [`note_targets`] (called from `crate::draw` on `OMSetRenderTargets`)
 //!    records every multi-render-target pass (`targets.len() >= 2`) bound in
 //!    the current frame: RTV/DSV title pointers, DXGI formats, dimensions, and
@@ -51,19 +51,19 @@ pub(crate) const MIN_GBUFFER_RTVS: usize = 3;
 /// under unusual command-list patterns.
 const MAX_PASSES_PER_FRAME: usize = 128;
 
-/// Resolved output directory if `CLANCY_GBUFFER_DUMP` is enabled, else `None`.
+/// Resolved output directory if `VODKA_GBUFFER_DUMP` is enabled, else `None`.
 fn dump_dir() -> Option<&'static PathBuf> {
     static DIR: OnceLock<Option<PathBuf>> = OnceLock::new();
     DIR.get_or_init(|| {
-        let val = std::env::var("CLANCY_GBUFFER_DUMP").ok();
-        let capture = std::env::var("CLANCY_CAPTURE").ok();
+        let val = std::env::var("VODKA_GBUFFER_DUMP").ok();
+        let capture = std::env::var("VODKA_CAPTURE").ok();
         let dir = parse_dump_env(val.as_deref(), capture.as_deref());
         if let Some(ref path) = dir {
             tracing::info!(
                 path = %path.display(),
                 min_dispatches = MIN_DISPATCHES,
                 min_rtvs = MIN_GBUFFER_RTVS,
-                "gbuffer: CLANCY_GBUFFER_DUMP enabled (one-shot MRT discovery & readback)"
+                "gbuffer: VODKA_GBUFFER_DUMP enabled (one-shot MRT discovery & readback)"
             );
         }
         dir
@@ -71,7 +71,7 @@ fn dump_dir() -> Option<&'static PathBuf> {
     .as_ref()
 }
 
-/// Parses `CLANCY_GBUFFER_DUMP` (with optional `CLANCY_CAPTURE` fallback when
+/// Parses `VODKA_GBUFFER_DUMP` (with optional `VODKA_CAPTURE` fallback when
 /// set to a truthy boolean flag like `"1"` or `"true"`).
 fn parse_dump_env(val: Option<&str>, capture_dir: Option<&str>) -> Option<PathBuf> {
     let raw = val?.trim();
@@ -100,7 +100,7 @@ fn parse_dump_env(val: Option<&str>, capture_dir: Option<&str>) -> Option<PathBu
 
 /// Whether G-buffer MRT discovery and one-shot dumping is active.
 ///
-/// Fast path when `CLANCY_GBUFFER_DUMP` is unset: a single `OnceLock` check
+/// Fast path when `VODKA_GBUFFER_DUMP` is unset: a single `OnceLock` check
 /// with zero locks and zero allocations.
 #[inline]
 pub(crate) fn enabled() -> bool {
@@ -108,7 +108,7 @@ pub(crate) fn enabled() -> bool {
 }
 
 /// Whether `crate::draw::targets_viewed` should record MRT passes for either
-/// one-shot dumping (`CLANCY_GBUFFER_DUMP`) or live DLSS Ray Reconstruction.
+/// one-shot dumping (`VODKA_GBUFFER_DUMP`) or live DLSS Ray Reconstruction.
 #[inline]
 pub(crate) fn should_track() -> bool {
     enabled() || crate::dlssd::active() || crate::dlssd::requested() || crate::rayregen::tracking()
@@ -433,7 +433,7 @@ fn validate_cached_targets(ptrs: [usize; 3], render: [u32; 2]) -> Option<FrameTa
 }
 
 /// Drains this frame's recorded MRT passes at `dlss::dispatch`, triggers the
-/// one-shot `CLANCY_GBUFFER_DUMP` readback if armed, and returns the 3 primary
+/// one-shot `VODKA_GBUFFER_DUMP` readback if armed, and returns the 3 primary
 /// G-buffer target pointers for DLSS-RR unpacking (falling back to the last
 /// validated render-resolution targets for at most [`MAX_CACHE_MISS_STREAK`]
 /// consecutive misses to bridge worker-thread Pass-3 / dispatch jitter).
@@ -2685,8 +2685,8 @@ mod tests {
 
     #[test]
     fn disabled_fast_path_when_env_unset() {
-        // Default test environment has CLANCY_GBUFFER_DUMP unset.
-        if std::env::var_os("CLANCY_GBUFFER_DUMP").is_none() {
+        // Default test environment has VODKA_GBUFFER_DUMP unset.
+        if std::env::var_os("VODKA_GBUFFER_DUMP").is_none() {
             assert!(!enabled());
             assert!(dump_dir().is_none());
         }

@@ -882,7 +882,7 @@ mod tests {
         let here = Path::new(r"C:\Games\VODKA\bin\vodka.exe");
         let procs = [
             (10, PathBuf::from(r"D:\Other\VODKA\bin\vodka.exe")),
-            (11, PathBuf::from(r"c:\games\CLANCY\Bin\vodka.exe")),
+            (11, PathBuf::from(r"c:\games\VODKA\Bin\vodka.exe")),
             (12, PathBuf::from(r"\\?\C:\Games\VODKA\bin\vodka.exe")),
             (13, PathBuf::from(r"C:\Games\VODKA\vodka.exe")),
             (14, PathBuf::from(r"C:\Games\VODKA 2\bin\vodka.exe")),

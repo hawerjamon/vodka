@@ -288,13 +288,13 @@ fn a_tile_of_two_objects_is_not_taken_for_one_whatever_the_size_of_a_wave() {
     }
 }
 
-/// `CLANCY_NATIVE_TILES_CODE`: another program for the same work, to see what it does with the same tiles.
+/// `VODKA_NATIVE_TILES_CODE`: another program for the same work, to see what it does with the same tiles.
 #[test]
 #[ignore = "needs a program to look at"]
 fn what_another_program_makes_of_them() {
     let picture = picture();
     let want = reckoned(&picture);
-    let code = std::fs::read(std::env::var("CLANCY_NATIVE_TILES_CODE").unwrap()).unwrap();
+    let code = std::fs::read(std::env::var("VODKA_NATIVE_TILES_CODE").unwrap()).unwrap();
     let [one, more] = run(&Gpu::get().unwrap(), &code, &picture, [0; 6]);
     println!("of one key: {}, should be {}; of more: {}, should be {}", one.len(), want[0].len(), more.len(), want[1].len());
     println!("taken for one though they have more: {}; the other way: {}", one.intersection(&want[1]).count(), more.intersection(&want[0]).count());

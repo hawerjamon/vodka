@@ -27,11 +27,11 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Micromaps baked and linked at run time, since the start. The translator
 /// only replaces alpha-tested loops once this is above zero
-/// ([`super::rayquery::rt_omm`]) unless `CLANCY_RT_OMM=experimental` or
-/// `CLANCY_RT_OMM_REPLACE=1` overrides it.
+/// ([`super::rayquery::rt_omm`]) unless `VODKA_RT_OMM=experimental` or
+/// `VODKA_RT_OMM_REPLACE=1` overrides it.
 static LINKED: AtomicU64 = AtomicU64::new(0);
 
-/// Whether runtime OMM baking & BLAS linkage are requested (`CLANCY_RT_OMM=1|bake|experimental`).
+/// Whether runtime OMM baking & BLAS linkage are requested (`VODKA_RT_OMM=1|bake|experimental`).
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum OmmMode {
     Off,
@@ -51,7 +51,7 @@ pub fn set_device_supports(on: bool) {
 fn omm_mode() -> OmmMode {
     static MODE: std::sync::OnceLock<OmmMode> = std::sync::OnceLock::new();
     *MODE.get_or_init(|| {
-        let val = std::env::var("CLANCY_RT_OMM")
+        let val = std::env::var("VODKA_RT_OMM")
             .ok();
         match val.as_deref() {
             Some("experimental") => OmmMode::Experimental,
@@ -65,18 +65,18 @@ fn omm_mode() -> OmmMode {
 fn omm_replace_enabled() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        std::env::var("CLANCY_RT_OMM_REPLACE")
+        std::env::var("VODKA_RT_OMM_REPLACE")
             .is_ok_and(|v| v == "1")
     })
 }
 
-/// Whether runtime OMM baking & BLAS linkage are requested (`CLANCY_RT_OMM=1|bake|experimental`).
+/// Whether runtime OMM baking & BLAS linkage are requested (`VODKA_RT_OMM=1|bake|experimental`).
 pub fn rt_omm_bake_enabled() -> bool {
     omm_mode() != OmmMode::Off && DEVICE_OK.load(Ordering::Relaxed)
 }
 
 /// Whether shaders and compute PSOs may skip candidate alpha loops / enable OMM traversal
-/// (`CLANCY_RT_OMM=experimental`, or `CLANCY_RT_OMM=1|bake` with `CLANCY_RT_OMM_REPLACE=1`).
+/// (`VODKA_RT_OMM=experimental`, or `VODKA_RT_OMM=1|bake` with `VODKA_RT_OMM_REPLACE=1`).
 pub fn rt_omm() -> bool {
     match omm_mode() {
         OmmMode::Off => false,
@@ -85,7 +85,7 @@ pub fn rt_omm() -> bool {
     }
 }
 
-/// Whether `CLANCY_RT_OMM=1|bake` is active without `CLANCY_RT_OMM_REPLACE=1`
+/// Whether `VODKA_RT_OMM=1|bake` is active without `VODKA_RT_OMM_REPLACE=1`
 /// (OMMs are baked & linked, while software alpha loops remain enabled).
 pub fn rt_omm_refused() -> bool {
     rt_omm_bake_enabled() && omm_mode() == OmmMode::Bake && !omm_replace_enabled()

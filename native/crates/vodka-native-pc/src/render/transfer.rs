@@ -162,10 +162,10 @@ impl Spot {
     }
 }
 
-/// Whether copies are cut to what they go into (`CLANCY_COPY_FIT=0`: they are not).
+/// Whether copies are cut to what they go into (`VODKA_COPY_FIT=0`: they are not).
 fn cuts() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var("CLANCY_COPY_FIT").map_or(true, |v| v.trim() != "0"))
+    *ON.get_or_init(|| std::env::var("VODKA_COPY_FIT").map_or(true, |v| v.trim() != "0"))
 }
 
 /// The part (`cut`; none: all) of something of the size `from` that has room in something of the size `to` from `at` on. None: nothing of it has.

@@ -394,7 +394,7 @@ pub fn log_zip(layer: &Layer) -> Option<PathBuf> {
         std::process::Command::new(&layer.exe)
             .arg("zip-logs")
             .current_dir(&layer.home)
-            .env("CLANCY_DATA_DIR", &layer.data)
+            .env("VODKA_DATA_DIR", &layer.data)
             .creation_flags(CREATE_NO_WINDOW),
     );
     let zip = std::fs::read_dir(layer.home.join("logs"))

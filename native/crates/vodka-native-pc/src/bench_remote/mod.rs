@@ -1,6 +1,6 @@
 //! What the bench kit (`tools/bench-kit`) drives a run nobody plays with: Classic's remote block ([`remote`]), its flight along the city route
 //! ([`route`]) and a row for every frame ([`record`]). Only in a program built with the feature `bench-remote`, and there only while the kit asks
-//! for it (`CLANCY_REMOTE`, `CLANCY_BENCH_CSV`); nobody else has any of this.
+//! for it (`VODKA_REMOTE`, `VODKA_BENCH_CSV`); nobody else has any of this.
 mod record;
 mod remote;
 mod route;
@@ -21,15 +21,15 @@ static SLOTS: Mutex<[Slot; PADS]> = Mutex::new([Slot::Real; PADS]);
 /// The program is at `base` with so many bytes, and nothing of it runs yet.
 pub(crate) fn begins(base: usize, size: usize) {
     record::begins();
-    let Some(name) = std::env::var_os("CLANCY_REMOTE").filter(|name| !name.is_empty()) else { return };
+    let Some(name) = std::env::var_os("VODKA_REMOTE").filter(|name| !name.is_empty()) else { return };
     let mapping = match Mapping::open(&name) {
         Ok(mapping) => mapping,
-        Err(error) => return tracing::warn!("bench: CLANCY_REMOTE counts for nothing, the block could not be made (error {error})"),
+        Err(error) => return tracing::warn!("bench: VODKA_REMOTE counts for nothing, the block could not be made (error {error})"),
     };
     // SAFETY: a page-aligned view of `SIZE` bytes, which the block keeps for the rest of the program.
     let mut block = unsafe { Block::new(mapping.base(), remote::WINDOW) }.with_route(route::wanted());
     block.mapping = Some(mapping);
-    let patches = std::env::var_os("CLANCY_REMOTE_PATCH").is_some_and(|on| on == "1");
+    let patches = std::env::var_os("VODKA_REMOTE_PATCH").is_some_and(|on| on == "1");
     block.allow_patches(patches);
     block.set_image(Some((base as u64, (base + size) as u64)));
     block.announce();

@@ -1,6 +1,6 @@
 //! What runs how often, written down for the compiler ("profile-guided optimization"; docs/PC_SYSTEM.md, "A build that knows how it is played").
 //!
-//! Only in a build made for that (`CLANCY_PROFILE_TRAIN=1` with `-Cprofile-generate`): somebody plays it, and the next build is made with what it wrote.
+//! Only in a build made for that (`VODKA_PROFILE_TRAIN=1` with `-Cprofile-generate`): somebody plays it, and the next build is made with what it wrote.
 //! The process ends at once and never comes to where LLVM would write by itself, so it is written here: once a minute, and at the end.
 use std::ffi::{CString, c_char};
 use std::sync::{Mutex, PoisonError};
@@ -18,7 +18,7 @@ static WRITING: Mutex<bool> = Mutex::new(false);
 
 pub(super) fn begin() {
     let own = || std::env::var_os("LOCALAPPDATA").map(|folder| std::path::Path::new(&folder).join("vodka"));
-    let home = std::env::var_os("CLANCY_HOME").filter(|home| !home.is_empty()).map(std::path::PathBuf::from);
+    let home = std::env::var_os("VODKA_HOME").filter(|home| !home.is_empty()).map(std::path::PathBuf::from);
     let Some(folder) = home.or_else(own).map(|home| home.join("profile")) else { return };
     let file = folder.join(format!("play-{}.profraw", std::process::id()));
     let made = std::fs::create_dir_all(&folder);

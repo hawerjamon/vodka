@@ -1,5 +1,5 @@
 //! Who rewrites the title's shared tables of views (`crate::hooks` `global_table_bound`,
-//! `CLANCY_GLOBAL_TABLE_LOCKS`). The first bind of a global block in a frame rewrites the block's
+//! `VODKA_GLOBAL_TABLE_LOCKS`). The first bind of a global block in a frame rewrites the block's
 //! table, and a thread that comes for that table meanwhile waits until it is whole: an entry is
 //! first written as the null view, and a draw recorded then would show it for a frame. One lock
 //! for every block's table also holds up the threads that come for *other* tables, which the

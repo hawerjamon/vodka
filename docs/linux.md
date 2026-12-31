@@ -20,7 +20,7 @@ fetches Microsoft's `d3dcompiler_47.dll` into your Proton prefix (for host ray t
 on AMD, AMD's signed FidelityFX DLLs, each from its maker.
 
 Caches, saves, logs and the Proton prefix live outside the package folder
-(`~/.local/share/vodka` and `~/.cache/vodka`, or `CLANCY_HOME`).
+(`~/.local/share/vodka` and `~/.cache/vodka`, or `VODKA_HOME`).
 
 ## Quickstart (release package)
 
@@ -52,13 +52,13 @@ The engine the Windows version uses by default is in the package too. On Linux y
 ./linux/run.sh --engine native /path/to/game/game_scarlett_master.exe
 ```
 
-or put `CLANCY_ENGINE="native"` in `linux.env`. It was **not tried on Linux by us**: please say how
+or put `VODKA_ENGINE="native"` in `linux.env`. It was **not tried on Linux by us**: please say how
 it went. Without it, or with `--engine classic`, the usual engine starts as before; both use
 the same saves and settings.
 
 - The first start makes the engine's shaders and the game's program from your own copy, then compiles
   the pipelines for your driver. Both take minutes and are kept; an update, another card, another
-  Proton or another driver does what is needed again. `CLANCY_NATIVE_COMPILE=0` skips the second
+  Proton or another driver does what is needed again. `VODKA_NATIVE_COMPILE=0` skips the second
   part, and the game then stutters until it has met everything.
 - It needs 3 GB free in the package's folder, which must be writable (`bin/native`).
 - The card and driver must offer mesh shaders, shader model 6.6 and enhanced barriers through
@@ -83,7 +83,7 @@ shaders as a Windows `x86_64-pc-windows-msvc` binary with `cargo-xwin` (needs `c
 
 ## Persistent Configuration (`~/.config/vodka/linux.env`)
 
-Copy [linux/config.example.env](../linux/config.example.env) to `~/.config/vodka/linux.env` to store your local game path, custom data directory (`CLANCY_HOME`), Proton path, or preferred `CLANCY_*` defaults without modifying tracked files:
+Copy [linux/config.example.env](../linux/config.example.env) to `~/.config/vodka/linux.env` to store your local game path, custom data directory (`VODKA_HOME`), Proton path, or preferred `VODKA_*` defaults without modifying tracked files:
 
 ```bash
 mkdir -p ~/.config/vodka
@@ -105,15 +105,15 @@ Once configured, you can start the game simply with:
 ### NVIDIA
 
 - Enables `PROTON_FORCE_NVAPI=1`, `VKD3D_FILTER_DEVICE_NAME=NVIDIA`, `DXVK_FILTER_DEVICE_NAME=NVIDIA`, and persistent NVIDIA GL/Vulkan shader caches outside the repo.
-- Enables `CLANCY_UPSCALER=dlss`, `CLANCY_UPSCALER_SCALE=balanced`, and `CLANCY_REFLEX=boost` when `nvngx_dlss.dll` is present, plus `CLANCY_FRAME_GENERATION=2x` (`CLANCY_FRAME_GENERATOR=dlss`) when `nvngx_dlssg.dll` is linked.
+- Enables `VODKA_UPSCALER=dlss`, `VODKA_UPSCALER_SCALE=balanced`, and `VODKA_REFLEX=boost` when `nvngx_dlss.dll` is present, plus `VODKA_FRAME_GENERATION=2x` (`VODKA_FRAME_GENERATOR=dlss`) when `nvngx_dlssg.dll` is linked.
 - `VKD3D_CONFIG=pipeline_library_app_cache` keeps compiled pipelines in `vodka`'s own disk cache instead of duplicating them in `vkd3d-proton.cache`.
 
 ### AMD
 
 - Defaults `AMD_VULKAN_ICD=RADV`.
-- `linux/setup.sh` fetches AMD's signed FidelityFX DLLs (SDK v2.4.0: loader, FSR 4 upscaler, frame generation; SHA-256 checked) into `~/.local/share/vodka/fsr/` (`--skip-fsr` to skip; a failed download only warns and leaves FSR off). If `bin/fsr` of the package holds them, that folder is used instead. `linux/run.sh` then sets `CLANCY_FSR_PATH` to that folder and enables FSR upscaling (`balanced`). A `CLANCY_FSR_PATH` of your own (a `Z:\...` Windows path) takes precedence.
-- FSR 4 itself (not 3.1) and its ML frame generation need a Proton that reads `PROTON_FSR4_UPGRADE` and ships an `amdxc64.dll` exporting `UpdateFfxApiProviderEx` (GE-Proton 11, proton-cachyos). On AMD, when `PROTONPATH` is unset, the scripts pick the newest such Proton before Proton Experimental (which runs FSR 3.1 only) and `linux/run.sh` sets `PROTON_FSR4_UPGRADE=1`. The log's `runs=` on the `FSR: the title's upscaler context made` line says which version runs. Keep that Proton recent: GE-Proton 11-3 (July 2026) crashed RADV 26.2 in `vkCreateComputePipelines` right after host ray tracing started; GE-Proton 11-16 runs. `linux/tests/proton-selection.sh` tests this choice on fake Proton trees (no Steam or GPU needed). Frame generation: `CLANCY_FRAME_GENERATION=2x` with `CLANCY_FRAME_GENERATOR=fsr`.
-- `CLANCY_AMD_GLASS_PREPASS=1` by default: the breakable-glass prepass is left out only for AMD's Windows compiler (`amdxc64`), which RADV is not.
+- `linux/setup.sh` fetches AMD's signed FidelityFX DLLs (SDK v2.4.0: loader, FSR 4 upscaler, frame generation; SHA-256 checked) into `~/.local/share/vodka/fsr/` (`--skip-fsr` to skip; a failed download only warns and leaves FSR off). If `bin/fsr` of the package holds them, that folder is used instead. `linux/run.sh` then sets `VODKA_FSR_PATH` to that folder and enables FSR upscaling (`balanced`). A `VODKA_FSR_PATH` of your own (a `Z:\...` Windows path) takes precedence.
+- FSR 4 itself (not 3.1) and its ML frame generation need a Proton that reads `PROTON_FSR4_UPGRADE` and ships an `amdxc64.dll` exporting `UpdateFfxApiProviderEx` (GE-Proton 11, proton-cachyos). On AMD, when `PROTONPATH` is unset, the scripts pick the newest such Proton before Proton Experimental (which runs FSR 3.1 only) and `linux/run.sh` sets `PROTON_FSR4_UPGRADE=1`. The log's `runs=` on the `FSR: the title's upscaler context made` line says which version runs. Keep that Proton recent: GE-Proton 11-3 (July 2026) crashed RADV 26.2 in `vkCreateComputePipelines` right after host ray tracing started; GE-Proton 11-16 runs. `linux/tests/proton-selection.sh` tests this choice on fake Proton trees (no Steam or GPU needed). Frame generation: `VODKA_FRAME_GENERATION=2x` with `VODKA_FRAME_GENERATOR=fsr`.
+- `VODKA_AMD_GLASS_PREPASS=1` by default: the breakable-glass prepass is left out only for AMD's Windows compiler (`amdxc64`), which RADV is not.
 
 ---
 
@@ -122,10 +122,10 @@ Once configured, you can start the game simply with:
 Gamepad input is not X or Wayland input, so the screensaver, DPMS or the desktop's idle timer can blank the screen in the middle of a game. While the game runs, `linux/run.sh` keeps it awake and leaves your settings as they were afterwards:
 
 - **GNOME and KDE (Wayland or X11)**: holds a session inhibitor with `gnome-session-inhibit` or `kde-inhibit` (from `gnome-session` / `kde-cli-tools`) when it is installed; without it, or if it exits at once, the launcher says so. On KDE the launcher runs `kde-inhibit --power --screenSaver`, which asks Plasma to inhibit power management and the screensaver; whether this holds off the screensaver and suspend on Plasma 5.27 and 6 is not yet verified. To check, set short screen-lock and suspend timeouts, start the game, play with only a gamepad past both, and see whether the screen stays on and the machine stays awake.
-- **X11 without a session inhibitor**: switches off the X server's screensaver and DPMS with `xset`, then restores the timeout and cycle that `xset q` reported (and re-enables DPMS only if it was enabled). This covers window managers without a desktop environment, but not idle daemons such as `xscreensaver`, `xautolock` or `xidlehook`, which keep their own timers. If the launcher is killed with `SIGKILL`, the next launch on that display restores the old settings (saved in `$XDG_RUNTIME_DIR`), also with `CLANCY_LINUX_INHIBIT_IDLE=0`; to restore the defaults by hand, run `xset s default +dpms`.
+- **X11 without a session inhibitor**: switches off the X server's screensaver and DPMS with `xset`, then restores the timeout and cycle that `xset q` reported (and re-enables DPMS only if it was enabled). This covers window managers without a desktop environment, but not idle daemons such as `xscreensaver`, `xautolock` or `xidlehook`, which keep their own timers. If the launcher is killed with `SIGKILL`, the next launch on that display restores the old settings (saved in `$XDG_RUNTIME_DIR`), also with `VODKA_LINUX_INHIBIT_IDLE=0`; to restore the defaults by hand, run `xset s default +dpms`.
 - gamescope (Steam Deck Game Mode) is left alone. Other Wayland compositors are not handled yet.
 
-Set `CLANCY_LINUX_INHIBIT_IDLE=0` (environment or `linux.env`) to turn this off.
+Set `VODKA_LINUX_INHIBIT_IDLE=0` (environment or `linux.env`) to turn this off.
 
 ---
 
@@ -135,7 +135,7 @@ Set `CLANCY_LINUX_INHIBIT_IDLE=0` (environment or `linux.env`) to turn this off.
 - **Overlays & windowing**:
   - `F9`: Toggle performance overlay.
   - `F10`: Toggle live `vodka` settings menu (writes to `settings.ini`).
-  - `Alt+Enter`: Toggle borderless fullscreen (`CLANCY_DISPLAY_MODE=borderless` can also be used safely at startup).
+  - `Alt+Enter`: Toggle borderless fullscreen (`VODKA_DISPLAY_MODE=borderless` can also be used safely at startup).
 - **Controllers & KB+M**: DualSense/DualShock 4 controllers work natively over Bluetooth/USB HID; once a controller button is pressed, keyboard-to-pad fallback steps aside automatically.
 
 ---
@@ -143,11 +143,11 @@ Set `CLANCY_LINUX_INHIBIT_IDLE=0` (environment or `linux.env`) to turn this off.
 ## Troubleshooting
 
 - **Host ray tracing disabled / shader compile errors**: run `./linux/setup.sh` to install the native Microsoft `d3dcompiler_47.dll`. Wine's builtin may fail on `RWByteAddressBuffer::Load4`; the old 2013 Microsoft DLL can instead fail with `X3506: unrecognized compiler target 'cs_5_1'` or `vs_5_1`. Setup recognizes that exact old version and upgrades it to Windows SDK 10.0.28000.2705, saving the original as `d3dcompiler_47.dll.old-2013`. Other native DLL versions are left untouched. Check `play.log` for `host ray tracing: on` after starting the game; DLL presence alone does not confirm shader compilation.
-- **`int3` / `0x80000003` crash at startup with custom resolution**: leave `CLANCY_RESOLUTION` unset on Series X builds. The title allocates a fixed 64 MiB 4K backbuffer arena and asserts if lower resolutions leave too much of that arena unused; `vodka` scales the window automatically.
+- **`int3` / `0x80000003` crash at startup with custom resolution**: leave `VODKA_RESOLUTION` unset on Series X builds. The title allocates a fixed 64 MiB 4K backbuffer arena and asserts if lower resolutions leave too much of that arena unused; `vodka` scales the window automatically.
 - **Blank/frozen window under X11 compositors (`picom`, etc.) or tiling WMs**: toggle fullscreen with your window manager or `Alt+Enter` so the compositor unredirects the swap chain window.
-- **NVIDIA: the same long stalls every session although vodka's pipelines load from its cache** (#1841): `linux/run.sh` turns on the NVIDIA driver's own shader disk cache in `$CLANCY_LINUX_CACHE/gl-shader-cache` (with `__GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1`). If `play.log` shows the pipeline blobs loading with nothing refused or missing, but stalls of several seconds come back at the same places every session, check that cache: when its index files (`*.toc`) stop changing after a session while its data file keeps growing, the driver writes new shaders without indexing them and compiles them again next time. Quit vodka, move the `gl-shader-cache` folder aside (or delete it) and start again; the driver rebuilds it during the next session. One report went from stalls of up to 90 s to a longest stall of 3.5 s after doing this.
+- **NVIDIA: the same long stalls every session although vodka's pipelines load from its cache** (#1841): `linux/run.sh` turns on the NVIDIA driver's own shader disk cache in `$VODKA_LINUX_CACHE/gl-shader-cache` (with `__GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1`). If `play.log` shows the pipeline blobs loading with nothing refused or missing, but stalls of several seconds come back at the same places every session, check that cache: when its index files (`*.toc`) stop changing after a session while its data file keeps growing, the driver writes new shaders without indexing them and compiles them again next time. Quit vodka, move the `gl-shader-cache` folder aside (or delete it) and start again; the driver rebuilds it during the next session. One report went from stalls of up to 90 s to a longest stall of 3.5 s after doing this.
 - **No picture at all, then a crash at `+0x2215c35` after 20 to 30 s (frame 0)** (#4000): seen on one NVIDIA machine with Proton Experimental `experimental-11.0-20261123b`, with fresh prefixes and empty caches, where GE-Proton 11-17 presents. `play.log` has `stall: no frame begun for 20 s (frame 1)` and no `swap chain: presenting` line. The cause is not known yet; `linux/run.sh` prints a note after such a run and names an installed GE-Proton 11-16+ to try (`PROTONPATH=/path/to/GE-Proton11-17 ./linux/run.sh ...`).
-- **Debugging stalls or black frames**: launch with `CLANCY_STALL_S=5` (dumps all thread stacks on stalls) or `CLANCY_CAPTURE=/tmp/vodka-capture` (saves presented PNGs), e.g. `CLANCY_STALL_S=5 ./linux/run.sh`.
+- **Debugging stalls or black frames**: launch with `VODKA_STALL_S=5` (dumps all thread stacks on stalls) or `VODKA_CAPTURE=/tmp/vodka-capture` (saves presented PNGs), e.g. `VODKA_STALL_S=5 ./linux/run.sh`.
 
 ---
 

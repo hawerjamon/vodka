@@ -1,5 +1,5 @@
 //! Stops of the title's own (`int3`) that it can go on from, let by one at
-//! a time for a player who asks: `CLANCY_SKIP_TITLE_STOPS` names them by
+//! a time for a player who asks: `VODKA_SKIP_TITLE_STOPS` names them by
 //! their offset in the image, with commas between (`0x1dac734`). Unset,
 //! nothing is placed. Build 1.0.2.1 only.
 //!
@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
 
 /// BLAKE3 of build 1.0.2.1's image, the only build the offsets below describe.
 const RETAIL_BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
-const SWITCH: &str = "CLANCY_SKIP_TITLE_STOPS";
+const SWITCH: &str = "VODKA_SKIP_TITLE_STOPS";
 
 /// `0x1DAC680` loads two named items of the title's data if they are there
 /// and not loaded: the first may fail; when the second does (`test al, al;
@@ -66,7 +66,7 @@ extern "system" fn load_or_go_on(items: usize, name: usize) -> u64 {
     1
 }
 
-/// Lets the stops `CLANCY_SKIP_TITLE_STOPS` names by in the image at
+/// Lets the stops `VODKA_SKIP_TITLE_STOPS` names by in the image at
 /// `base`. Call before the title runs.
 pub fn install(blake3_hex: &str, base: usize) {
     let Ok(value) = std::env::var(SWITCH) else { return };
@@ -134,7 +134,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_bytes_are_the_builds() {
         let base = crate::title_exe::mapped();
         // SAFETY: bytes of the copy.

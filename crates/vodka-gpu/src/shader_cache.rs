@@ -70,18 +70,18 @@ pub(crate) fn on_unless_off(name: &str, value: Option<&std::ffi::OsStr>) -> bool
     !vodka_core::switch::word_in(name, value, &WORDS).is_some_and(|w| WORDS[..4].contains(&w))
 }
 
-/// How a new translation is written (`CLANCY_SHADER_CACHE_FAST_WRITE`, read once): by default
+/// How a new translation is written (`VODKA_SHADER_CACHE_FAST_WRITE`, read once): by default
 /// flushed to the disk before it is published, one flush per translation on the thread that
 /// made it ([`Durability::SyncEach`]); with the switch on, published without flushing the disk,
 /// ended with a checksum its reads check ([`Durability::Checked`]). Off by default: on an NVMe
 /// drive two cold starts each way (8,569 translations) took 108 and 73 s with it against 94 and
 /// 68 s without, so the flush is not what a cold start waits for there.
 fn durability() -> Durability {
-    const NAME: &str = "CLANCY_SHADER_CACHE_FAST_WRITE";
+    const NAME: &str = "VODKA_SHADER_CACHE_FAST_WRITE";
     let fast = vodka_core::switch::on(NAME);
     tracing::info!(
         fast,
-        "shader cache: new translations {} (CLANCY_SHADER_CACHE_FAST_WRITE)",
+        "shader cache: new translations {} (VODKA_SHADER_CACHE_FAST_WRITE)",
         if fast {
             "written without a flush of the disk each, ended with a checksum their reads check"
         } else {
@@ -100,7 +100,7 @@ const FORMAT: u32 = 1;
 /// (`vodka_shader::sources`: the rules by hash are not among them, each program's key takes
 /// its own, [`cached`]), of the entries' [`FORMAT`] and of every setting the translation runs
 /// with on this host (`vodka_shader::emit::key::host_settings`: the GPU as the device told the
-/// translator, the view heap's limits, the clean-up passes, the loop limit and every `CLANCY_`
+/// translator, the view heap's limits, the clean-up passes, the loop limit and every `VODKA_`
 /// switch a translation reads).
 fn build() -> &'static [u8; 32] {
     static BUILD: OnceLock<[u8; 32]> = OnceLock::new();
@@ -109,7 +109,7 @@ fn build() -> &'static [u8; 32] {
         if limit != vodka_shader::emit::DEFAULT_LOOP_LIMIT {
             tracing::info!(
                 limit,
-                "CLANCY_SHADER_LOOP_LIMIT: translated loops stop sooner"
+                "VODKA_SHADER_LOOP_LIMIT: translated loops stop sooner"
             );
         }
         let mut hash = blake3::Hasher::new();
@@ -954,7 +954,7 @@ mod tests {
     #[test]
     fn a_switch_on_unless_off_is_off_only_for_an_off_word() {
         use std::ffi::OsStr;
-        let on = |v: Option<&str>| super::on_unless_off("CLANCY_TEST_SWITCH", v.map(OsStr::new));
+        let on = |v: Option<&str>| super::on_unless_off("VODKA_TEST_SWITCH", v.map(OsStr::new));
         for off in ["0", "off", "FALSE", " no ", "Off"] {
             assert!(!on(Some(off)), "{off:?}");
         }

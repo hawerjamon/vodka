@@ -1,11 +1,11 @@
 //! For tests: build 1.0.2.1's executable in memory as the loader maps it.
 
-/// A copy of the executable `CLANCY_TEST_GAME_EXE` names (read only),
+/// A copy of the executable `VODKA_TEST_GAME_EXE` names (read only),
 /// laid out as it is mapped, relocated for where it lies, writable and
 /// executable. No import is bound: only code that calls none can run in it.
 pub fn mapped() -> usize {
     use windows_sys::Win32::System::Memory::{MEM_COMMIT, MEM_RESERVE, PAGE_EXECUTE_READWRITE, VirtualAlloc};
-    let file = std::fs::read(std::env::var_os("CLANCY_TEST_GAME_EXE").expect("CLANCY_TEST_GAME_EXE")).expect("the executable");
+    let file = std::fs::read(std::env::var_os("VODKA_TEST_GAME_EXE").expect("VODKA_TEST_GAME_EXE")).expect("the executable");
     let u16_at = |b: &[u8], at: usize| u16::from_le_bytes([b[at], b[at + 1]]) as usize;
     let u32_at = |b: &[u8], at: usize| u32::from_le_bytes(b[at..at + 4].try_into().unwrap()) as usize;
     let u64_at = |b: &[u8], at: usize| u64::from_le_bytes(b[at..at + 8].try_into().unwrap());

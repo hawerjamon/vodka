@@ -9,7 +9,7 @@
 //! Whether it started is seen in the program: it turns the call that looks up the interface's files to itself, and begins with its controls at the
 //! first one. Only then the keyboard and the mouse are left to it. Its log, `truekeys.log`, is in the game's folder.
 //!
-//! `CLANCY_TRUEKEYS=0`: it is not loaded, and VODKA's own controls stay on. `CLANCY_NO_MODS=1` is about the `mods` folders and leaves it alone: its
+//! `VODKA_TRUEKEYS=0`: it is not loaded, and VODKA's own controls stay on. `VODKA_NO_MODS=1` is about the `mods` folders and leaves it alone: its
 //! installer is the switch it has. (origin: NOTICE.md)
 
 use std::path::{Path, PathBuf};
@@ -96,10 +96,10 @@ pub(crate) fn begin(game: &Path) {
     // SAFETY: the handle of this process's program; no reference is taken.
     let base = unsafe { windows_sys::Win32::System::LibraryLoader::GetModuleHandleW(std::ptr::null()) } as usize;
     let before = lookup(base);
-    let unwanted = std::env::var("CLANCY_TRUEKEYS").is_ok_and(|v| matches!(v.trim(), "0" | "off"));
+    let unwanted = std::env::var("VODKA_TRUEKEYS").is_ok_and(|v| matches!(v.trim(), "0" | "off"));
     if turned(before) && is_loaded() {
         if unwanted {
-            tracing::warn!("TrueKeys: started from the mods folder, and VODKA's own mouse and keyboard stay on as well (CLANCY_TRUEKEYS=0): take it out of there to be rid of it");
+            tracing::warn!("TrueKeys: started from the mods folder, and VODKA's own mouse and keyboard stay on as well (VODKA_TRUEKEYS=0): take it out of there to be rid of it");
             return;
         }
         tracing::info!("TrueKeys: started from the mods folder");
@@ -107,7 +107,7 @@ pub(crate) fn begin(game: &Path) {
     }
     let Some(path) = stand_in(game) else { return };
     if unwanted {
-        tracing::info!("TrueKeys: in the game's folder, and not loaded (CLANCY_TRUEKEYS=0)");
+        tracing::info!("TrueKeys: in the game's folder, and not loaded (VODKA_TRUEKEYS=0)");
         return;
     }
     if turned(before) {

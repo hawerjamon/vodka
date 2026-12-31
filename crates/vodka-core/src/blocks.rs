@@ -7,7 +7,7 @@
 //! and for every other thread that asked the heap for anything. [`Blocks`] keeps what such a
 //! holder lets go of, up to a bound, for its next.
 //!
-//! `CLANCY_BLOCK_REUSE=0` turns it off: every block comes from the heap and goes back to it.
+//! `VODKA_BLOCK_REUSE=0` turns it off: every block comes from the heap and goes back to it.
 
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 use std::sync::{Mutex, OnceLock};
@@ -38,8 +38,8 @@ fn class(len: usize) -> Option<(usize, usize)> {
 fn on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = crate::switch::on_by_default("CLANCY_BLOCK_REUSE");
-        tracing::info!(on, "memory of decoded storage and of texture reads: blocks used again (CLANCY_BLOCK_REUSE)");
+        let on = crate::switch::on_by_default("VODKA_BLOCK_REUSE");
+        tracing::info!(on, "memory of decoded storage and of texture reads: blocks used again (VODKA_BLOCK_REUSE)");
         on
     })
 }

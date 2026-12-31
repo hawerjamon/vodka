@@ -1,5 +1,5 @@
 //! A push onto the title's full ring of render-phase jobs waits for room
-//! (`CLANCY_PHASE_QUEUE_WAIT`, build 1.0.2.1). The ring is described in
+//! (`VODKA_PHASE_QUEUE_WAIT`, build 1.0.2.1). The ring is described in
 //! `vodka_native_game::hooks::PhaseRing`.
 //!
 //! The render thread pushes a frame's parallel render-phase jobs, and at a
@@ -36,7 +36,7 @@ use std::time::{Duration, Instant};
 
 /// BLAKE3 of build 1.0.2.1's image, the only build the offsets below describe.
 const RETAIL_BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
-const SWITCH: &str = "CLANCY_PHASE_QUEUE_WAIT";
+const SWITCH: &str = "VODKA_PHASE_QUEUE_WAIT";
 
 /// The ring's length (the title's `cmp eax, 80h`).
 const SLOTS: u32 = 128;
@@ -398,7 +398,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_bytes_are_the_builds() {
         let base = crate::engine::title_exe::mapped();
         // SAFETY: bytes of the copy.
@@ -437,7 +437,7 @@ mod tests {
 
     /// All three go in, and code that is not the build's is left alone.
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_reads_go_in() {
         let base = crate::engine::title_exe::mapped();
         // SAFETY: the copy, no code of it running.

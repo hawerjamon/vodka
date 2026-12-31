@@ -15,7 +15,7 @@
 //! In 2.0 the same rows are shown as a card at the right of the output, in the
 //! performance panels' look (`vodka_gpu::overlay::card`), and the mouse
 //! picks a row, changes its value, turns the tabs and scrolls the list
-//! ([`on_mouse`]); `CLANCY_MENU_CARD=0` brings back the picture above.
+//! ([`on_mouse`]); `VODKA_MENU_CARD=0` brings back the picture above.
 
 use std::collections::HashMap;
 use std::ffi::c_void;
@@ -1293,7 +1293,7 @@ fn default_on(opt: &super::Opt) -> Option<bool> {
 }
 
 /// [`default_on`] given whether the `hdr` row left at default is on (`vodka_gpu::hdr::default_on`:
-/// `CLANCY_AUTO_HDR` with the display in HDR mode, the one variable that moves a default of the
+/// `VODKA_AUTO_HDR` with the display in HDR mode, the one variable that moves a default of the
 /// layer's).
 fn default_side(opt: &super::Opt, hdr_default: bool) -> Option<bool> {
     match opt.def.target.layer_default() {
@@ -2302,7 +2302,7 @@ pub(super) mod tests {
     // The input store initializes once per process. Run the named test again
     // with its own controls file and known environment defaults.
     pub(in crate::settings) fn with_controls(ini: &[u8], check: impl FnOnce(&mut State, &std::path::Path)) {
-        const CHILD: &str = "CLANCY_TEST_F10_CONTROLS_CHILD";
+        const CHILD: &str = "VODKA_TEST_F10_CONTROLS_CHILD";
         let thread = std::thread::current();
         let test = thread.name().expect("named test");
         let name = test.rsplit("::").next().unwrap();
@@ -2315,11 +2315,11 @@ pub(super) mod tests {
             let result = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", test, "--nocapture"])
                 .env(CHILD, std::process::id().to_string())
-                .env("CLANCY_CONTROLS_INI", &path)
-                .env("CLANCY_MOUSE_SENS", "0.75")
-                .env("CLANCY_MOUSE_INVERT_Y", "1")
-                .env("CLANCY_WHEEL_SCROLL_INVERT", "1")
-                .env("CLANCY_VEHICLE_AUTO_CENTER", "0")
+                .env("VODKA_CONTROLS_INI", &path)
+                .env("VODKA_MOUSE_SENS", "0.75")
+                .env("VODKA_MOUSE_INVERT_Y", "1")
+                .env("VODKA_WHEEL_SCROLL_INVERT", "1")
+                .env("VODKA_VEHICLE_AUTO_CENTER", "0")
                 .output().unwrap();
             let _ = std::fs::remove_dir_all(dir);
             assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
@@ -2377,7 +2377,7 @@ pub(super) mod tests {
                 assert!(after.lines().any(|l| l == line), "{line} missing from {after}");
             }
             // Reset to defaults takes the line away, and the row and the mouse follow at once.
-            if std::env::var_os("CLANCY_FLIGHT_MOUSE").is_none() {
+            if std::env::var_os("VODKA_FLIGHT_MOUSE").is_none() {
                 mouse::reset_defaults().unwrap();
                 assert!(!mouse::flight_mouse());
                 assert!(selection(s, start("flight_mouse").unwrap()).selected(0));
@@ -2507,7 +2507,7 @@ pub(super) mod tests {
         View {
             layout: ListLayout::new(&lines, 1, 0.0),
             chinese: false,
-            title: "CLANCY SETTINGS".into(),
+            title: "VODKA SETTINGS".into(),
             tabs: (0..7).map(|i| format!("TAB NUMBER {i}")).collect(),
             tab: 5,
             lines,
@@ -2793,7 +2793,7 @@ pub(super) mod tests {
         assert_eq!((s.menu.look.choosing, s.opts[o].wanted), (None, None));
     }
 
-    /// Where `CLANCY_AUTO_HDR` makes the `hdr` row left at default on (`vodka_gpu::hdr::default_on`:
+    /// Where `VODKA_AUTO_HDR` makes the `hdr` row left at default on (`vodka_gpu::hdr::default_on`:
     /// the variable, and a display Windows has in HDR) the switch says so; every other layer default
     /// is what `layer_default` tells.
     #[test]
@@ -3013,11 +3013,11 @@ pub(super) mod tests {
     }
 
     /// The card in the languages whose letters are not Latin's or are longer, painted by the
-    /// game's code from the menu's own rows, into `CLANCY_OVERLAY_PREVIEW` (nothing without it).
+    /// game's code from the menu's own rows, into `VODKA_OVERLAY_PREVIEW` (nothing without it).
     #[test]
-    #[ignore = "writes pictures to look at: CLANCY_OVERLAY_PREVIEW=<folder> cargo test -p vodka-hle f10_card_languages_preview -- --ignored"]
+    #[ignore = "writes pictures to look at: VODKA_OVERLAY_PREVIEW=<folder> cargo test -p vodka-hle f10_card_languages_preview -- --ignored"]
     fn f10_card_languages_preview() {
-        let Some(dir) = std::env::var_os("CLANCY_OVERLAY_PREVIEW") else { return };
+        let Some(dir) = std::env::var_os("VODKA_OVERLAY_PREVIEW") else { return };
         let dir = std::path::PathBuf::from(dir);
         std::fs::create_dir_all(&dir).expect("the folder");
         for lang in ["en", "de", "ru", "pl", "zh-CN"] {
@@ -3145,11 +3145,11 @@ pub(super) mod tests {
         assert_eq!(px[(80 * w + 84) as usize], [255; 4]);
     }
 
-    /// A picture of the look in `CLANCY_MENU_SHOT` (a .ppm file), to compare by eye.
+    /// A picture of the look in `VODKA_MENU_SHOT` (a .ppm file), to compare by eye.
     #[test]
-    #[ignore = "writes a picture; run with CLANCY_MENU_SHOT"]
+    #[ignore = "writes a picture; run with VODKA_MENU_SHOT"]
     fn look_picture() {
-        let Some(path) = std::env::var_os("CLANCY_MENU_SHOT") else { return };
+        let Some(path) = std::env::var_os("VODKA_MENU_SHOT") else { return };
         let (w, h, px) = paint(&sample(false), 1920, 1080).unwrap();
         let mut ppm = format!("P6\n{w} {h}\n255\n").into_bytes();
         for p in px {

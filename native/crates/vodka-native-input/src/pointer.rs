@@ -111,7 +111,7 @@ mod tests {
     /// Where the variable of the row "Controls" turns the mouse off.
     #[test]
     fn who_has_the_mouse_says_whether_pads_are_all_there_is() {
-        if crate::alone(concat!(module_path!(), "::who_has_the_mouse_says_whether_pads_are_all_there_is"), &[("CLANCY_MNK", &"0")]) {
+        if crate::alone(concat!(module_path!(), "::who_has_the_mouse_says_whether_pads_are_all_there_is"), &[("VODKA_MNK", &"0")]) {
             assert!(pads_only());
         }
     }

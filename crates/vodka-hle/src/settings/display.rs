@@ -4,8 +4,8 @@
 //! whole monitor; the layer has no exclusive full screen). At the start the
 //! first of these that says a mode gives it:
 //!
-//! 1. `CLANCY_DISPLAY_MODE`: the launcher's Fullscreen, or a `.bat`;
-//! 2. `CLANCY_BORDERLESS`, its older synonym (1 borderless, 0 windowed);
+//! 1. `VODKA_DISPLAY_MODE`: the launcher's Fullscreen, or a `.bat`;
+//! 2. `VODKA_BORDERLESS`, its older synonym (1 borderless, 0 windowed);
 //! 3. the menu's file: the row, Alt+Enter, or the launcher's Windowed and
 //!    Borderless (written there at each Play);
 //! 4. the settings file's old `borderless` option (on borderless, off
@@ -28,9 +28,9 @@ const OLD_ABOUT: &str = "; Borderless fullscreen.";
 /// Where the start's display mode came from.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum DisplayFrom {
-    /// `CLANCY_DISPLAY_MODE`.
+    /// `VODKA_DISPLAY_MODE`.
     Variable,
-    /// `CLANCY_BORDERLESS`.
+    /// `VODKA_BORDERLESS`.
     OldVariable,
     /// The menu's file (`display_mode`).
     Menu,
@@ -49,7 +49,7 @@ pub struct DisplayAtStart {
 }
 
 impl DisplayAtStart {
-    /// What `vodka run` sets `CLANCY_DISPLAY_MODE` to, which the swap chain
+    /// What `vodka run` sets `VODKA_DISPLAY_MODE` to, which the swap chain
     /// reads, and whether the value is the menu's (not fixing the row):
     /// none where the variable says it already, or where the window starts
     /// with its frame by default.
@@ -64,8 +64,8 @@ impl DisplayAtStart {
     /// What said the mode, for the log.
     pub fn said_by(&self) -> &'static str {
         match self.from {
-            DisplayFrom::Variable => "CLANCY_DISPLAY_MODE (the launcher's Fullscreen or a .bat)",
-            DisplayFrom::OldVariable => "CLANCY_BORDERLESS",
+            DisplayFrom::Variable => "VODKA_DISPLAY_MODE (the launcher's Fullscreen or a .bat)",
+            DisplayFrom::OldVariable => "VODKA_BORDERLESS",
             DisplayFrom::Menu => "the menu's display_mode (F10, Alt+Enter or the launcher)",
             DisplayFrom::OldOption => "the old borderless option of settings.ini",
             DisplayFrom::Default => "the default",
@@ -73,7 +73,7 @@ impl DisplayAtStart {
     }
 }
 
-/// A display mode as `CLANCY_DISPLAY_MODE` or the menu's file write it,
+/// A display mode as `VODKA_DISPLAY_MODE` or the menu's file write it,
 /// with the names the swap chain also takes; none for another text.
 pub(super) fn mode_named(text: &str) -> Option<&'static str> {
     match text.trim().to_ascii_lowercase().as_str() {
@@ -84,7 +84,7 @@ pub(super) fn mode_named(text: &str) -> Option<&'static str> {
     }
 }
 
-/// The old option's value (or `CLANCY_BORDERLESS`'s) as a mode: on
+/// The old option's value (or `VODKA_BORDERLESS`'s) as a mode: on
 /// borderless, off windowed; none for `default` or another text.
 fn old_switch(text: &str) -> Option<&'static str> {
     match text.trim().to_ascii_lowercase().as_str() {
@@ -95,9 +95,9 @@ fn old_switch(text: &str) -> Option<&'static str> {
 }
 
 /// The start's mode from what each place says (a blank text says nothing):
-/// `CLANCY_DISPLAY_MODE` (`variable`), `CLANCY_BORDERLESS` (`old_variable`),
+/// `VODKA_DISPLAY_MODE` (`variable`), `VODKA_BORDERLESS` (`old_variable`),
 /// the menu's file (`saved`) and the settings file's old option
-/// (`old_option`), first to last. A `CLANCY_DISPLAY_MODE` it does not know
+/// (`old_option`), first to last. A `VODKA_DISPLAY_MODE` it does not know
 /// starts a window with its frame, as the swap chain takes it.
 pub(super) fn decide(
     variable: Option<&str>,
@@ -129,18 +129,18 @@ pub(super) fn decide(
 /// the mode is written to the menu's file as the row's, so from this start
 /// on only the row keeps the mode; nothing is written unless `write` (a run
 /// of the title, `vodka run --execute`). Called by `vodka run` before the
-/// title starts, which sets `CLANCY_DISPLAY_MODE` from it
+/// title starts, which sets `VODKA_DISPLAY_MODE` from it
 /// ([`DisplayAtStart::variable`]).
 pub fn at_start(settings: Option<&Path>, write: bool) -> DisplayAtStart {
-    let variable = std::env::var("CLANCY_DISPLAY_MODE").ok();
-    let old_variable = std::env::var("CLANCY_BORDERLESS").ok();
+    let variable = std::env::var("VODKA_DISPLAY_MODE").ok();
+    let old_variable = std::env::var("VODKA_BORDERLESS").ok();
     let saved = settings.and_then(|p| super::menu_value(p, ROW));
     let text = settings.and_then(|p| super::read_text(p).ok());
     let mut file = text.as_deref().map(super::file::File::parse);
     let old_option = file.as_ref().and_then(|f| f.entries().filter(|e| e.key == OLD_OPTION).last().map(|e| e.value.to_owned()));
     let start = decide(variable.as_deref(), old_variable.as_deref(), saved.as_deref(), old_option.as_deref());
     if let Some(v) = old_variable.as_deref().filter(|v| !v.trim().is_empty() && old_switch(v).is_none()) {
-        tracing::warn!("display mode: CLANCY_BORDERLESS={v} is neither 1 nor 0, so it is not used");
+        tracing::warn!("display mode: VODKA_BORDERLESS={v} is neither 1 nor 0, so it is not used");
     }
     if write && let (Some(settings), Some(file), Some(old)) = (settings, file.as_mut(), old_option.as_deref()) {
         move_old_option(settings, file, old, start);
@@ -154,12 +154,12 @@ pub fn at_start(settings: Option<&Path>, write: bool) -> DisplayAtStart {
 static START: std::sync::Mutex<Option<DisplayAtStart>> = std::sync::Mutex::new(None);
 
 /// The variable that fixes the start's mode, for the row's note and log:
-/// `CLANCY_BORDERLESS` where it gave the mode (`vodka run` then set
-/// `CLANCY_DISPLAY_MODE` from it), else `CLANCY_DISPLAY_MODE`.
+/// `VODKA_BORDERLESS` where it gave the mode (`vodka run` then set
+/// `VODKA_DISPLAY_MODE` from it), else `VODKA_DISPLAY_MODE`.
 pub(super) fn fixed_by() -> &'static str {
     match *START.lock().unwrap_or_else(|e| e.into_inner()) {
-        Some(DisplayAtStart { from: DisplayFrom::OldVariable, .. }) => "CLANCY_BORDERLESS",
-        _ => "CLANCY_DISPLAY_MODE",
+        Some(DisplayAtStart { from: DisplayFrom::OldVariable, .. }) => "VODKA_BORDERLESS",
+        _ => "VODKA_DISPLAY_MODE",
     }
 }
 
@@ -232,9 +232,9 @@ mod tests {
         assert_eq!(decide(Some("borderless"), None, Some("windowed"), Some("off")), at("borderless", Variable));
         // The launcher's Fullscreen.
         assert_eq!(decide(Some("fullscreen"), Some("0"), None, Some("off")), at("fullscreen", Variable));
-        // An unknown CLANCY_DISPLAY_MODE is still the variable's: a window, as the swap chain takes it.
+        // An unknown VODKA_DISPLAY_MODE is still the variable's: a window, as the swap chain takes it.
         assert_eq!(decide(Some("foo"), None, Some("borderless"), None), at("windowed", Variable));
-        // CLANCY_BORDERLESS: 1 borderless, 0 windowed, over the row.
+        // VODKA_BORDERLESS: 1 borderless, 0 windowed, over the row.
         assert_eq!(decide(None, Some("1"), Some("windowed"), None), at("borderless", OldVariable));
         assert_eq!(decide(None, Some("0"), Some("fullscreen"), Some("on")), at("windowed", OldVariable));
         // Neither 1 nor 0: not used.
@@ -261,7 +261,7 @@ mod tests {
 
     /// What `vodka run` sets: the variable is left as given; the row's and
     /// the old option's over-the-monitor modes are set as the menu's, so the
-    /// row is not fixed; CLANCY_BORDERLESS is set as the environment's.
+    /// row is not fixed; VODKA_BORDERLESS is set as the environment's.
     #[test]
     fn the_variable_set_for_the_swap_chain() {
         use DisplayFrom::*;

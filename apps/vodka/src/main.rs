@@ -112,13 +112,13 @@ use clap::{Parser, Subcommand, ValueEnum};
 /// does not promise the memory back.
 ///
 /// The system heap is the default since 1.3.3 ([`Heap`]); mimalloc only with
-/// `CLANCY_ALLOCATOR=mimalloc`. Three runs of each on the standard script, the
+/// `VODKA_ALLOCATOR=mimalloc`. Three runs of each on the standard script, the
 /// first 120 s in the world: frame times the same (median 37.1 against 37.6
 /// ms, p99 48.0 against 47.2), and the system heap 0.7 to 1.0 GB less
 /// committed memory and 0.1 to 0.2 GB less working set. Commit is what ran
 /// short on a 16 GB PC (issue #6).
 ///
-/// `CLANCY_ALLOCATOR=segment` is a segment heap of the layer's own where
+/// `VODKA_ALLOCATOR=segment` is a segment heap of the layer's own where
 /// Windows has one ([`segment_heap`], which says why). Not the default: two
 /// runs of each on the standard script, the first 120 s in the world, gave the
 /// same frame times (median 21.8 and 24.0 against 22.2 and 23.1 ms) and memory;
@@ -128,7 +128,7 @@ use clap::{Parser, Subcommand, ValueEnum};
 static HEAP: Heap = Heap;
 
 /// The global allocator: the process's own heap, a segment heap with
-/// `CLANCY_ALLOCATOR=segment` where the system gives one, or mimalloc with
+/// `VODKA_ALLOCATOR=segment` where the system gives one, or mimalloc with
 /// `=mimalloc`. The choice is read once, at the first
 /// allocation, before any other thread runs, without allocating
 /// ([`allocator`]), and never changes after: every block is freed by the
@@ -171,12 +171,12 @@ pub(crate) fn allocator() -> Allocator {
     }
 }
 
-/// `CLANCY_ALLOCATOR` read into a buffer on the stack (no allocation: this
+/// `VODKA_ALLOCATOR` read into a buffer on the stack (no allocation: this
 /// runs inside the allocator).
 #[cold]
 pub(crate) fn allocator_asked() -> Allocator {
     const NAME: [u16; 17] = {
-        let bytes = b"CLANCY_ALLOCATOR\0";
+        let bytes = b"VODKA_ALLOCATOR\0";
         let mut name = [0u16; 17];
         let mut i = 0;
         while i < bytes.len() {
@@ -332,7 +332,7 @@ static HEAP: vodka_gpu::Counting<Heap> = vodka_gpu::Counting(Heap);
 #[derive(Parser)]
 #[command(
     name = "vodka",
-    version = option_env!("CLANCY_VERSION").unwrap_or(env!("CARGO_PKG_VERSION")),
+    version = option_env!("VODKA_VERSION").unwrap_or(env!("CARGO_PKG_VERSION")),
     about = "Run an Xbox Series title natively on Windows"
 )]
 struct Cli {
@@ -357,7 +357,7 @@ enum Command {
     },
     /// Aggregate the imports of every PE image under the given paths and
     /// show which ones our runtime covers. Defaults to the game directory
-    /// (`CLANCY_GAME_DIR`).
+    /// (`VODKA_GAME_DIR`).
     Census {
         paths: Vec<PathBuf>,
         /// Do not count host pass-through as covered.
@@ -389,7 +389,7 @@ enum Command {
     /// translator and report what it cannot handle yet.
     Translate {
         paths: Vec<PathBuf>,
-        /// Check emitted DXIL with dxil.dll's validator (`CLANCY_DXIL`,
+        /// Check emitted DXIL with dxil.dll's validator (`VODKA_DXIL`,
         /// else the newest Windows SDK's).
         #[arg(long)]
         validate: bool,
@@ -404,7 +404,7 @@ enum Command {
         jobs: Option<std::num::NonZeroUsize>,
     },
     /// The release check of the shader cache's key (docs/shader-cache.md): translate every
-    /// shader container found (default: the game directory, `CLANCY_GAME_DIR`) for each host
+    /// shader container found (default: the game directory, `VODKA_GAME_DIR`) for each host
     /// profile, compare each program's output with the last run's and write the manifest the
     /// cache keys on and the profiles' digests.
     ShaderManifest {
@@ -505,16 +505,16 @@ enum Command {
         #[arg(long, value_delimiter = ',', value_name = "LIST")]
         upscalers: Option<Vec<String>>,
     },
-    /// Print how many pipelines a preload run (`CLANCY_PRELOAD=1`) makes and how many of them
+    /// Print how many pipelines a preload run (`VODKA_PRELOAD=1`) makes and how many of them
     /// have no compiled blob for this card, its driver and this executable yet (`total`,
     /// `pending`, a line each with a tab), from the cache's files alone: no game, no device.
     /// For the launcher.
     PreloadStatus {
         /// The data folder the game runs with (its settings name the pipelines' folder), in
-        /// place of `CLANCY_DATA_DIR`.
+        /// place of `VODKA_DATA_DIR`.
         #[arg(long, value_name = "DIR")]
         data: Option<PathBuf>,
-        /// The cache folder the game runs with, in place of `CLANCY_CACHE_DIR`.
+        /// The cache folder the game runs with, in place of `VODKA_CACHE_DIR`.
         #[arg(long, value_name = "DIR")]
         cache: Option<PathBuf>,
     },
@@ -552,7 +552,7 @@ enum Command {
     SaveImport {
         /// The zip, folder or file to import from (only read).
         source: PathBuf,
-        /// The data folder the game runs with, in place of `CLANCY_DATA_DIR`.
+        /// The data folder the game runs with, in place of `VODKA_DATA_DIR`.
         #[arg(long, value_name = "DIR")]
         data: Option<PathBuf>,
         /// Where the backup of the saves goes (`saves-<stamp>` in it), in place of `backups`
@@ -595,8 +595,8 @@ enum Command {
         #[arg(last = true)]
         title_args: Vec<String>,
     },
-    /// Show the paths the environment gives (`CLANCY_GAME_DIR`,
-    /// `CLANCY_CACHE_DIR`, `CLANCY_DATA_DIR`) and check them.
+    /// Show the paths the environment gives (`VODKA_GAME_DIR`,
+    /// `VODKA_CACHE_DIR`, `VODKA_DATA_DIR`) and check them.
     Config,
     /// Bundle the latest logs and settings into a ZIP. Review it for personal information before sharing.
     ZipLogs,
@@ -685,7 +685,7 @@ struct ControlsPlace {
     /// This file, in place of the one the game reads.
     #[arg(long, value_name = "INI")]
     file: Option<PathBuf>,
-    /// The data folder the game runs with, in place of `CLANCY_DATA_DIR`.
+    /// The data folder the game runs with, in place of `VODKA_DATA_DIR`.
     #[arg(long, value_name = "DIR", conflicts_with = "file")]
     data: Option<PathBuf>,
 }
@@ -708,9 +708,9 @@ impl ControlsPlace {
 }
 
 /// The title's id, which names its folder in the data folder: the game folder's manifest
-/// (`CLANCY_GAME_DIR`) says it, else the title's.
+/// (`VODKA_GAME_DIR`) says it, else the title's.
 fn title_id() -> u32 {
-    std::env::var_os("CLANCY_GAME_DIR")
+    std::env::var_os("VODKA_GAME_DIR")
         .and_then(|game| std::fs::read_to_string(PathBuf::from(game).join("MicrosoftGame.config")).ok())
         .map(|manifest| vodka_hle::runtime::Title::from_manifest(&manifest).id)
         .filter(|&id| id != 0)
@@ -776,7 +776,7 @@ fn parse_budget_mb(value: &str) -> Result<u64, String> {
 }
 
 /// How long mimalloc waits before it gives freed pages back to Windows
-/// (`purge_delay`, in ms): 0, at once, unless `CLANCY_MIMALLOC_PURGE_DELAY`
+/// (`purge_delay`, in ms): 0, at once, unless `VODKA_MIMALLOC_PURGE_DELAY`
 /// says otherwise (`default` leaves mimalloc's own, 1000 ms in v3). Two A/B
 /// pairs on the standard script, mimalloc's own against 0: commit peak 25.6 to
 /// 24.4 GB and 23.4 to 23.1 GB, working set 13.2 to 12.3 GB and 12.2 to 11.8
@@ -787,7 +787,7 @@ fn tune_mimalloc() -> Option<i64> {
     if allocator() != Allocator::Mimalloc || std::env::var_os("MIMALLOC_PURGE_DELAY").is_some() {
         return None;
     }
-    let ms = purge_delay_asked(std::env::var("CLANCY_MIMALLOC_PURGE_DELAY").ok().as_deref())?;
+    let ms = purge_delay_asked(std::env::var("VODKA_MIMALLOC_PURGE_DELAY").ok().as_deref())?;
     // mimalloc v3's `mi_option_purge_delay` (its `mi_option_t`, include/mimalloc.h).
     const MI_OPTION_PURGE_DELAY: i32 = 15;
     unsafe extern "C" {
@@ -799,7 +799,7 @@ fn tune_mimalloc() -> Option<i64> {
     Some(ms)
 }
 
-/// `CLANCY_MIMALLOC_PURGE_DELAY`: unset or empty 0; `default` mimalloc's own
+/// `VODKA_MIMALLOC_PURGE_DELAY`: unset or empty 0; `default` mimalloc's own
 /// (`None`); a number of ms from -1 (never purge) to 10000; else 0.
 fn purge_delay_asked(value: Option<&str>) -> Option<i64> {
     match value.map(str::trim) {
@@ -830,7 +830,7 @@ fn main() -> Result<()> {
     let _ = PURGE_DELAY_SET.set(tune_mimalloc());
     agility::choose();
     vodka_core::logging::init();
-    // The lines left in the log's queue (`CLANCY_ASYNC_LOG`) when `main` returns.
+    // The lines left in the log's queue (`VODKA_ASYNC_LOG`) when `main` returns.
     struct FlushLog;
     impl Drop for FlushLog {
         fn drop(&mut self) {
@@ -869,9 +869,9 @@ fn main() -> Result<()> {
             list,
             jobs,
         } => {
-            // `CLANCY_VIEW_LIMIT=<null slot>`: translate as on a host whose view heap is capped
+            // `VODKA_VIEW_LIMIT=<null slot>`: translate as on a host whose view heap is capped
             // there, with the end of the title's slots that follows from it.
-            if let Some(n) = view_limit_from_env(std::env::var("CLANCY_VIEW_LIMIT").ok().as_deref()) {
+            if let Some(n) = view_limit_from_env(std::env::var("VODKA_VIEW_LIMIT").ok().as_deref()) {
                 vodka_hle::translate_as_host(n);
             }
             translate::run(paths, validate, pipelines, list, jobs.map(std::num::NonZeroUsize::get))
@@ -963,7 +963,7 @@ fn main() -> Result<()> {
             // querying the driver. Loading `nvapi64.dll` can pull in a
             // `winmm.dll` proxy beside vodka.exe as its own dependency.
             // A proxy or mod reads the process' name once, in its
-            // `DllMain`, so `CLANCY_HOST_NAME` (see `host_name::apply`) has to
+            // `DllMain`, so `VODKA_HOST_NAME` (see `host_name::apply`) has to
             // be in place by then, or a patch gated on that name stays off.
             // The cushion below 4 GiB for the game's 32-bit memory, before anything else is
             // mapped into the process: the driver library the profile is read with, mods and
@@ -1136,7 +1136,7 @@ mod tests {
     #[test]
     fn preload_status_looks_in_the_cache_s_pipelines_by_default() {
         let dir = preload_pipelines_dir(Some(PathBuf::from(r"Z:\none\data")), Some(PathBuf::from(r"Z:\none\cache"))).unwrap();
-        if std::env::var_os("CLANCY_PIPELINE_CACHE_DIR").is_none() {
+        if std::env::var_os("VODKA_PIPELINE_CACHE_DIR").is_none() {
             assert_eq!(dir, PathBuf::from(r"Z:\none\cache").join("pipelines"));
         }
     }
@@ -1301,14 +1301,14 @@ fn preload_pipelines_dir(data: Option<PathBuf>, cache: Option<PathBuf>) -> Resul
         }
     };
     // The title's id names its settings' folder: the game folder's manifest says it, else the title's.
-    let id = std::env::var_os("CLANCY_GAME_DIR")
+    let id = std::env::var_os("VODKA_GAME_DIR")
         .and_then(|game| std::fs::read_to_string(PathBuf::from(game).join("MicrosoftGame.config")).ok())
         .map(|manifest| vodka_hle::runtime::Title::from_manifest(&manifest).id)
         .filter(|&id| id != 0)
         .unwrap_or(0x7952_987A);
     let settings = data.join(format!("{id:08X}")).join("settings.ini");
     let setting = vodka_hle::settings::layer_value(&settings, "pipeline_cache_dir");
-    let env = std::env::var_os("CLANCY_PIPELINE_CACHE_DIR");
+    let env = std::env::var_os("VODKA_PIPELINE_CACHE_DIR");
     Ok(pipelines_shown(&cache, env.as_deref(), setting.as_deref(), Some(&settings)).0)
 }
 
@@ -1333,7 +1333,7 @@ fn show_config() -> Result<()> {
         Some(cfg.data_dir.join(format!("{:08X}", title.id)).join("settings.ini"))
     });
     let setting = settings.as_deref().and_then(|s| vodka_hle::settings::layer_value(s, "pipeline_cache_dir"));
-    let env = std::env::var_os("CLANCY_PIPELINE_CACHE_DIR");
+    let env = std::env::var_os("VODKA_PIPELINE_CACHE_DIR");
     let (pipelines, from) = pipelines_shown(&cfg.cache_dir, env.as_deref(), setting.as_deref(), settings.as_deref());
     println!("pipelines   : {}  ({from})", pipelines.display());
     for p in cfg.game_dir.iter().chain([&cfg.cache_dir, &cfg.data_dir, &pipelines]) {
@@ -1357,7 +1357,7 @@ fn pipelines_shown(
 ) -> (std::path::PathBuf, String) {
     use vodka_core::config::{PipelinesFrom, pipelines_override};
     match pipelines_override(env, setting) {
-        Some((dir, PipelinesFrom::Env)) => (dir, "from CLANCY_PIPELINE_CACHE_DIR".to_owned()),
+        Some((dir, PipelinesFrom::Env)) => (dir, "from VODKA_PIPELINE_CACHE_DIR".to_owned()),
         Some((dir, PipelinesFrom::Settings)) => (
             dir,
             format!("from pipeline_cache_dir in {}", settings.map_or("settings.ini".into(), |s| s.display().to_string())),
@@ -1374,7 +1374,7 @@ fn config_shows_the_pipeline_folder_run_uses() {
     let cache = Path::new(r"D:\cache");
     let ini = Path::new(r"D:\data\7952987A\settings.ini");
     let (dir, from) = pipelines_shown(cache, Some(OsStr::new(r"E:\pc")), Some(r"F:\pc"), Some(ini));
-    assert_eq!((dir.as_path(), from.as_str()), (Path::new(r"E:\pc"), "from CLANCY_PIPELINE_CACHE_DIR"));
+    assert_eq!((dir.as_path(), from.as_str()), (Path::new(r"E:\pc"), "from VODKA_PIPELINE_CACHE_DIR"));
     let (dir, from) = pipelines_shown(cache, Some(OsStr::new("")), Some(r"F:\pc"), Some(ini));
     assert_eq!(dir, Path::new(r"F:\pc"));
     assert_eq!(from, r"from pipeline_cache_dir in D:\data\7952987A\settings.ini");
@@ -1391,12 +1391,12 @@ fn translate_requires_a_positive_worker_count() {
     assert!(Cli::try_parse_from(["vodka", "translate"]).is_ok());
 }
 
-/// Paths given on the command line, or the game directory (`CLANCY_GAME_DIR`).
+/// Paths given on the command line, or the game directory (`VODKA_GAME_DIR`).
 pub(crate) fn default_paths(paths: Vec<PathBuf>) -> Result<Vec<PathBuf>> {
     use anyhow::Context;
 
     let paths = if paths.is_empty() {
-        vec![vodka_core::Config::load()?.game_dir.context("no paths given and CLANCY_GAME_DIR is not set")?]
+        vec![vodka_core::Config::load()?.game_dir.context("no paths given and VODKA_GAME_DIR is not set")?]
     } else {
         paths
     };
@@ -1416,7 +1416,7 @@ fn scans_report_a_missing_root_even_when_another_exists() {
     assert!(err.to_string().contains(&*missing.to_string_lossy()));
 }
 
-/// Parses the diagnostic null-slot override. Trim shell-added whitespace, as other CLANCY switches do.
+/// Parses the diagnostic null-slot override. Trim shell-added whitespace, as other VODKA switches do.
 fn view_limit_from_env(value: Option<&str>) -> Option<u32> {
     value.and_then(|value| value.trim().parse().ok())
 }

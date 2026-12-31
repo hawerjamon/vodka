@@ -1,6 +1,6 @@
 //! Which symbols the game's button prompts show: the caps of the keys, a PlayStation pad's, a Nintendo pad's, or the game's own.
 //!
-//! `CLANCY_PROMPTS` says it (`auto`, `nomouse`, `keys`, `playstation`, `nintendo`, `xbox`), else `Prompts` in `bindings.ini`. With `auto` they follow
+//! `VODKA_PROMPTS` says it (`auto`, `nomouse`, `keys`, `playstation`, `nintendo`, `xbox`), else `Prompts` in `bindings.ini`. With `auto` they follow
 //! the device the player used last, from one load of the pictures to the next; with `nomouse` too, but the mouse does not count.
 
 use vodka_native_game::prompts::Style;
@@ -74,7 +74,7 @@ pub(crate) unsafe fn install(image: &LoadedImage) {
         // SAFETY: a plain question about the keyboard's layout.
         vodka_native_game::prompts::use_printed_signs(|key| unsafe { MapVirtualKeyW(key.into(), MAPVK_VK_TO_CHAR) });
     }
-    let asked = std::env::var("CLANCY_PROMPTS").ok();
+    let asked = std::env::var("VODKA_PROMPTS").ok();
     let chosen = choice(asked.as_deref(), mnk::prompt_mode);
     let last = if chosen == Choice::NoMouse { last_input_but_mouse } else { last_input };
     let (styles, pick): (_, Pick) = match chosen {

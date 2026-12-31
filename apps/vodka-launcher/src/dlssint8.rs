@@ -1,8 +1,8 @@
 //! DLSS INT8, experimental and off by default: a third-party runtime package (MIT, by its author;
 //! NVIDIA's signed DLLs and kernels derived from NVIDIA's inside it, under their own terms) that
 //! runs DLSS Super Resolution and Ray Reconstruction with INT8 networks on RTX 20 and 30 cards and
-//! can give them DLSS frame generation. `vodka.exe` loads it when asked (`CLANCY_DLSS_INT8`,
-//! `CLANCY_DLSS_INT8_DIR`, `CLANCY_DLSS_INT8_FG`); the launcher fetches it from the author's pinned
+//! can give them DLSS frame generation. `vodka.exe` loads it when asked (`VODKA_DLSS_INT8`,
+//! `VODKA_DLSS_INT8_DIR`, `VODKA_DLSS_INT8_FG`); the launcher fetches it from the author's pinned
 //! release, offered only on an NVIDIA RTX 20 or 30 card whose `vodka.exe` can load it
 //! ([`crate::caps::DLSS_INT8`]). VODKA's zip carries none of it.
 //!
@@ -208,15 +208,15 @@ pub fn variables(s: &Settings, dir: &Path, gate: &Gate) -> Vec<(String, String)>
         return Vec::new();
     }
     vec![
-        ("CLANCY_DLSS_INT8".to_owned(), mode_of(s.get(MODE_KEY)).to_owned()),
-        ("CLANCY_DLSS_INT8_DIR".to_owned(), dir.display().to_string()),
-        ("CLANCY_DLSS_INT8_FG".to_owned(), if s.on(FG_KEY) { "1" } else { "0" }.to_owned()),
+        ("VODKA_DLSS_INT8".to_owned(), mode_of(s.get(MODE_KEY)).to_owned()),
+        ("VODKA_DLSS_INT8_DIR".to_owned(), dir.display().to_string()),
+        ("VODKA_DLSS_INT8_FG".to_owned(), if s.on(FG_KEY) { "1" } else { "0" }.to_owned()),
     ]
 }
 
 /// Whether the variables `env` have the package make the generated frames.
 pub fn makes_frames(env: &[(String, String)]) -> bool {
-    env.iter().any(|(k, v)| k.eq_ignore_ascii_case("CLANCY_DLSS_INT8_FG") && v == "1")
+    env.iter().any(|(k, v)| k.eq_ignore_ascii_case("VODKA_DLSS_INT8_FG") && v == "1")
 }
 
 /// Whether NVIDIA Streamline is to be fetched with the package: its frame generation is asked for
@@ -1272,7 +1272,7 @@ mod tests {
         s.set(KEY, "on");
         let v = variables(&s, dir, &gate);
         let pair = |k: &str, v: &str| (k.to_owned(), v.to_owned());
-        assert_eq!(v, [pair("CLANCY_DLSS_INT8", "auto-performance"), pair("CLANCY_DLSS_INT8_DIR", r"C:\VODKA\bin\dlss-int8"), pair("CLANCY_DLSS_INT8_FG", "0")]);
+        assert_eq!(v, [pair("VODKA_DLSS_INT8", "auto-performance"), pair("VODKA_DLSS_INT8_DIR", r"C:\VODKA\bin\dlss-int8"), pair("VODKA_DLSS_INT8_FG", "0")]);
         assert!(!makes_frames(&v));
         for other in [
             Gate { checked: false, ..gate.clone() },
@@ -1327,10 +1327,10 @@ mod tests {
     }
 
     /// The pinned zip, installed as the window installs it, from where it was downloaded by hand
-    /// (`CLANCY_DLSS_INT8_ZIP`); skipped otherwise. Nothing is downloaded.
+    /// (`VODKA_DLSS_INT8_ZIP`); skipped otherwise. Nothing is downloaded.
     #[test]
     fn the_pinned_zip_installs_its_ten_files() {
-        let Some(zip) = std::env::var_os("CLANCY_DLSS_INT8_ZIP").map(PathBuf::from) else { return };
+        let Some(zip) = std::env::var_os("VODKA_DLSS_INT8_ZIP").map(PathBuf::from) else { return };
         let root = scratch("pinned");
         let (bin, work) = (root.join("bin"), root.join("work"));
         std::fs::create_dir_all(&bin).unwrap();

@@ -1,4 +1,4 @@
-//! `CLANCY_TITLE_FAST_SCAN`: a function of the title's (`+0x4DA9EC0`, with
+//! `VODKA_TITLE_FAST_SCAN`: a function of the title's (`+0x4DA9EC0`, with
 //! the graphics context) first calls a function of its own over the context
 //! and then sweeps 2,248 slots of eight bytes in it (`+0xDB40` to
 //! `+0x12180`, two loops one after the other): for each slot that is not
@@ -11,12 +11,12 @@
 //! loop reads it) and zeroed after its call.
 //!
 //! Only on a processor with AVX2 (the title's loop stays on one without).
-//! On by default; `CLANCY_TITLE_FAST_SCAN=0` leaves the title's loops;
-//! `CLANCY_AB` can turn it on and off by phases.
+//! On by default; `VODKA_TITLE_FAST_SCAN=0` leaves the title's loops;
+//! `VODKA_AB` can turn it on and off by phases.
 
 use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
 
-pub(super) const SWITCH: &str = "CLANCY_TITLE_FAST_SCAN";
+pub(super) const SWITCH: &str = "VODKA_TITLE_FAST_SCAN";
 
 /// The function, all of it as read in build 1.0.2.1's executable.
 pub(super) const AT: usize = 0x4DA_9EC0;

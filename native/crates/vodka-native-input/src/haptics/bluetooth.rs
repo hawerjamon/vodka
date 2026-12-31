@@ -31,7 +31,7 @@ const OPUS_BYTES: usize = 200;
 
 const HAPTICS_SIZE: usize = 142;
 const PAIR_SIZE: usize = 547;
-/// The pad's haptics buffer, about in ms (`CLANCY_DS_BT_BUFFER`).
+/// The pad's haptics buffer, about in ms (`VODKA_DS_BT_BUFFER`).
 const DEPTH: u8 = 0x20;
 /// The PS5's settings for `0x39`, before the speaker's buffer.
 const PAIR_SETTINGS: [u8; 3] = [0x51, 0x1F, 0x62];
@@ -296,7 +296,7 @@ mod stream {
             return Err(format!("its output reports hold {} bytes", out.length()));
         }
         let asked_depth =
-            std::env::var("CLANCY_DS_BT_BUFFER").ok().and_then(|v| v.trim().parse::<u8>().ok()).map(|v| v.clamp(8, 127));
+            std::env::var("VODKA_DS_BT_BUFFER").ok().and_then(|v| v.trim().parse::<u8>().ok()).map(|v| v.clamp(8, 127));
         let level = match playstation::bluetooth_radio() {
             // The rest of the answer is the PC's own name and address, and the
             // path has them too: neither is told.
@@ -715,7 +715,7 @@ mod tests {
     fn the_loop_sends_what_plays_on_its_clock_and_gives_way() {
         use super::super::super::options::ControllerOption;
         use std::time::Instant;
-        const CHILD: &str = "CLANCY_TEST_BLUETOOTH_LOOP";
+        const CHILD: &str = "VODKA_TEST_BLUETOOTH_LOOP";
         let Some(boost) = std::env::var_os(CHILD) else {
             // Step 1, a tenth of a PS5's, and the default 10 at boost max,
             // where the limit holds it.

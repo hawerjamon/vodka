@@ -131,11 +131,11 @@ fn the_player_s_upscaler_takes_the_place_of_amd_s_in_a_copy() {
     std::fs::remove_dir_all(&root).unwrap();
 }
 
-/// AMD's own library, where `CLANCY_FSR_PATH` names a folder with it: a light square is as sharp and where it was in the larger picture. With
-/// `CLANCY_NATIVE_D3D_DEBUG=1` Direct3D's debug layer looks on.
+/// AMD's own library, where `VODKA_FSR_PATH` names a folder with it: a light square is as sharp and where it was in the larger picture. With
+/// `VODKA_NATIVE_D3D_DEBUG=1` Direct3D's debug layer looks on.
 #[test]
 fn the_library_makes_a_picture_larger() {
-    let Some(folder) = std::env::var_os("CLANCY_FSR_PATH").map(PathBuf::from).filter(|f| [LIBRARY, UPSCALER].iter().all(|n| f.join(n).is_file())) else { return };
+    let Some(folder) = std::env::var_os("VODKA_FSR_PATH").map(PathBuf::from).filter(|f| [LIBRARY, UPSCALER].iter().all(|n| f.join(n).is_file())) else { return };
     let Some(gpu) = Gpu::get() else { return };
     let library: &'static Library = Box::leak(Box::new(load(&folder).unwrap().0));
     const SMALL: [u32; 2] = [640, 360];
@@ -201,7 +201,7 @@ fn the_library_makes_a_picture_larger() {
     println!("the square lies from {from} to {to}");
     assert!(from.abs_diff(400) <= 3 && to.abs_diff(559) <= 3 && light.len() == to - from + 1, "{from} to {to}, not 400 to 559");
     drop(context);
-    if std::env::var("CLANCY_NATIVE_D3D_DEBUG").is_ok_and(|v| v == "1") {
+    if std::env::var("VODKA_NATIVE_D3D_DEBUG").is_ok_and(|v| v == "1") {
         assert!(gpu.device.cast::<ID3D12InfoQueue>().is_ok(), "the debug layer is not there to complain");
     }
     let complaints = gpu.complaints();
@@ -213,7 +213,7 @@ fn the_library_makes_a_picture_larger() {
 #[ignore = "changes the library that the other tests use"]
 fn the_model_asked_for_runs() {
     use super::model::{Model, arm, asked_so_far, disarm, patch, runs};
-    let folder = std::env::var_os("CLANCY_FSR_PATH").map(PathBuf::from).expect("CLANCY_FSR_PATH names the folder");
+    let folder = std::env::var_os("VODKA_FSR_PATH").map(PathBuf::from).expect("VODKA_FSR_PATH names the folder");
     let gpu = Gpu::get().expect("a card");
     let library: &'static Library = Box::leak(Box::new(load(&folder).unwrap().0));
     println!("{:?}", versions(library, &gpu.device, CREATE));

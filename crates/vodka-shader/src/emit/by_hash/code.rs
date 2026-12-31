@@ -783,7 +783,7 @@ const POPS_NOTHING_TO_WAIT_FOR: &[u32] = &[
     // are traced at the screen's resolution (`global_illumination_quality` ultra). The console
     // runs both with the reflections at half resolution only, and its builds of them have the
     // cache that fits that. These rules and their entries of `by_hash::LDS_BYTES` hold unless
-    // `CLANCY_GI_REFLECT_FIX=0` (`by_hash::gi_reflect_fix`).
+    // `VODKA_GI_REFLECT_FIX=0` (`by_hash::gi_reflect_fix`).
     //
     // 71883e40620a567a. A group is 8 x 8 pixels, a quarter of a tile. `s46` is
     // `round(screen width / reflection width)` (0x168-0x198): 2 on the console, 1 at ultra. The
@@ -1126,7 +1126,7 @@ const POPS_NOTHING_TO_WAIT_FOR: &[u32] = &[
     // the replacements of the atlas' seven other passes (`shaders/replace`: 96ccb14ef981fd85,
     // 0e64f14fae060d04, 002e93a6cc2aa355, 07c93bfb77fecebb, dbdbf36298727135, b1eb5db361c10621,
     // c07823591d4c66c0) store and read it, and the two translated writers below store it. They
-    // hold only while `by_hash::shadow_atlas_layout` is on (`CLANCY_SHADOW_ATLAS`); off, the
+    // hold only while `by_hash::shadow_atlas_layout` is on (`VODKA_SHADOW_ATLAS`); off, the
     // replacements' builds of the console's layout are loaded instead.
     //
     // CS_TraceShadowRays_ScreenSpaceOnlyFullRes (eb9a057a81d18c42): it stores `v[5:8]` into the

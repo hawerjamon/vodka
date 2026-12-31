@@ -1,5 +1,5 @@
 //! A script's method call on an object that is gone (build b99f876b), answered "no" instead of
-//! ending the game. On by default, `CLANCY_SCRIPT_NULL=0` leaves the crash.
+//! ending the game. On by default, `VODKA_SCRIPT_NULL=0` leaves the crash.
 //!
 //! The title's script interpreter reads a called object's class at `+0x3de5cea` without looking
 //! whether there is an object. Mission scripts whose object is gone by then end the game there
@@ -63,13 +63,13 @@ fn tests_the_answer(next: [u8; 4]) -> bool {
     }
 }
 
-/// Whether `CLANCY_SCRIPT_NULL` (its value) leaves the crash.
+/// Whether `VODKA_SCRIPT_NULL` (its value) leaves the crash.
 fn off(value: Option<&std::ffi::OsStr>) -> bool {
     value.is_some_and(|v| v == "0")
 }
 
 pub(crate) fn turned_off() -> bool {
-    off(std::env::var_os("CLANCY_SCRIPT_NULL").as_deref())
+    off(std::env::var_os("VODKA_SCRIPT_NULL").as_deref())
 }
 
 /// Where the title is mapped; nought: such a call is left to crash.
@@ -133,7 +133,7 @@ fn recover_at(base: usize, record: &EXCEPTION_RECORD, ctx: &mut CONTEXT) -> bool
     let mut seen = SEEN.lock().unwrap_or_else(|e| e.into_inner());
     if !seen.contains(&(script, at)) {
         seen.push((script, at));
-        tracing::warn!("script {script:#010x}: method {method} of type {kind:#x} called at {at:#x} on an object that is gone, answered 0 (CLANCY_SCRIPT_NULL)");
+        tracing::warn!("script {script:#010x}: method {method} of type {kind:#x} called at {at:#x} on an object that is gone, answered 0 (VODKA_SCRIPT_NULL)");
     }
     true
 }
@@ -163,7 +163,7 @@ fn recover_list(base: usize, record: &EXCEPTION_RECORD, ctx: &mut CONTEXT) -> bo
     let mut seen = SEEN.lock().unwrap_or_else(|e| e.into_inner());
     if !seen.contains(&(script, at)) {
         seen.push((script, at));
-        tracing::warn!("script {script:#010x}: entry {} read at {at:#x} of a list that is not there, answered 0 (CLANCY_SCRIPT_NULL)", ctx.Rdx as u32);
+        tracing::warn!("script {script:#010x}: entry {} read at {at:#x} of a list that is not there, answered 0 (VODKA_SCRIPT_NULL)", ctx.Rdx as u32);
     }
     true
 }
@@ -240,7 +240,7 @@ fn said(ctx: &CONTEXT, what: &str, field: usize, so: &str) {
     let mut seen = SEEN.lock().unwrap_or_else(|e| e.into_inner());
     if seen.len() < 200 && !seen.contains(&(script, at)) {
         seen.push((script, at));
-        tracing::warn!("script {script:#010x}: field {field:#x} {what} at {at:#x} of an object that is not there, {so} (CLANCY_SCRIPT_NULL)");
+        tracing::warn!("script {script:#010x}: field {field:#x} {what} at {at:#x} of an object that is not there, {so} (VODKA_SCRIPT_NULL)");
     }
 }
 

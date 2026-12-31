@@ -137,7 +137,7 @@ cbuffer UserData : register(b0, space0) { uint4 ud[3]; };   // ud[1].z the side 
 cbuffer UserData : register(b0, space0) { uint4 ud[2]; };
 #endif
 
-#ifndef CLANCY_PACK_TABLES
+#ifndef VODKA_PACK_TABLES
 ByteAddressBuffer table_lists : register(t252, space1);
 ByteAddressBuffer view_shifts : register(t253, space1);
 #endif
@@ -153,7 +153,7 @@ static const uint MAX_BYTE = 2147483584u;
 static const uint MAX_ELEMENT = 134217727u;
 
 // ---- views ----
-#ifdef CLANCY_PACK_TABLES
+#ifdef VODKA_PACK_TABLES
 // The native renderer's pack: the views, constants and raw buffers at the registers the programs' `.tabled` files name, bound by the root
 // signature. AT(<the full grid's>, <the tiled program's>) where the two have different ones.
 #ifdef WATER_LAMP_TILES
@@ -414,7 +414,7 @@ uint udiv_c(uint n, uint d)
     return q;
 }
 
-#ifndef CLANCY_PACK_TABLES
+#ifndef VODKA_PACK_TABLES
 // The views, each read from its table once at the start: the tables' lists do not change within a
 // dispatch. A slot keeps its bound min(word, 999999).
 static Raw rA_0;

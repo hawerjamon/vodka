@@ -273,7 +273,7 @@ engine = Motor
 engine_note = Yerel: oyun kendi Windows programı olarak çalışır. Normal: önceki sürümlerin çevirisi. İkisinde de aynı kayıtlar ve ayarlar. İlk seferde Yerel birkaç dakika hazırlanır.
 exposure = Pozlama (EV)
 exposure_note = Daha parlak ya da daha koyu görüntü; çift tıklama: 0'a döner
-extra = CLANCY_AD=değer; aralarına ; koyun  (docs\\environment-variables.md)
+extra = VODKA_AD=değer; aralarına ; koyun  (docs\\environment-variables.md)
 extra_title = Ortam değişkenleri
 fg_backend = DLSS kare üretimi altyapısı
 fg_backend_note = DLSS kare üretimi gerekir; bir sonraki başlatmada geçerli olur.
@@ -661,7 +661,7 @@ mods_folders = Mod klasörleri
 mods_folders_note = vodka.exe oyun başlarken bu klasörlerdeki her .dll ve .asi dosyasını yükler.\n{0}
 mods_folders_note_more = Aynı adlı iki dosyadan ilki yüklenir. Burada kapatılan bir modun adının sonuna .off eklenir.
 mods_load = Modları yükle
-mods_load_note = Kapalı: vodka.exe aşağıdaki modların hiçbirini yüklemez (CLANCY_NO_MODS=1)
+mods_load_note = Kapalı: vodka.exe aşağıdaki modların hiçbirini yüklemez (VODKA_NO_MODS=1)
 mods_none = Bu klasörlerde mod yok. Bir modun .dll veya .asi dosyasını ilk klasöre koyun (Aç).
 mods_trust = Yalnızca güvendiğiniz kaynaklardan mod yükleyin: VODKA onlara kefil olamaz.
 mods_trust_more = Bir mod, oyunun içinde sizin yetkilerinizle kendi kodunu çalıştırır.
@@ -793,7 +793,7 @@ rr_rx9000_only = Yalnızca AMD Radeon RX 9000 kartlarında: FSR Ray Regeneration
 rt_omm = Opacity micromaps
 rt_omm_no = DirectX ray tracing 1.2 gerekir (GeForce RTX 40 veya 50). Oyun onlarsız da aynı şekilde çalışır.
 rt_omm_note = Çok bitki örtüsü olan sahnelerde ışın izlemeyi hızlandırır, destekleyen kartlarda.\nİlk başlatmada ışın izleme pipeline'ları yeniden oluşturulur.
-rt_omm_note_more = Destekleyen kartlarda varsayılan olarak açık (DirectX ray tracing 1.2: güncel sürücülü GeForce RTX 40 veya 50); diğer kartlarda hiçbir şey yapmaz. Bunun için donanımı olmayan RTX 30'da varsayılan olarak kapalı (Destek > Diğer değişkenler'de CLANCY_RT_OMM=1 orada açar). Yaprakların, çitlerin ve ızgaraların saydam kısımları vardır; micromaps olmadan kart, dokuyu denemek için bunlardan geçen her ışında durur. Onlarla, her nesne için bir kez yapılan bir harita hangi kısımların dolu, hangilerinin saydam olduğunu zaten söyler ve kart bunu ışın izleme donanımında çözer: bitki örtüsü yoğun sahnelerde ışın izlemeli gölge ve yansımalarda daha az iş. Başlangıçta okunur.
+rt_omm_note_more = Destekleyen kartlarda varsayılan olarak açık (DirectX ray tracing 1.2: güncel sürücülü GeForce RTX 40 veya 50); diğer kartlarda hiçbir şey yapmaz. Bunun için donanımı olmayan RTX 30'da varsayılan olarak kapalı (Destek > Diğer değişkenler'de VODKA_RT_OMM=1 orada açar). Yaprakların, çitlerin ve ızgaraların saydam kısımları vardır; micromaps olmadan kart, dokuyu denemek için bunlardan geçen her ışında durur. Onlarla, her nesne için bir kez yapılan bir harita hangi kısımların dolu, hangilerinin saydam olduğunu zaten söyler ve kart bunu ışın izleme donanımında çözer: bitki örtüsü yoğun sahnelerde ışın izlemeli gölge ve yansımalarda daha az iş. Başlangıçta okunur.
 rtss_note = RivaTuner katmanı (MSI Afterburner) açık ve OptiScaler oyunun klasöründe: ikisi birlikte, OptiScaler kare ürettiğinde görüntüyü dondurdu. RivaTuner'ı kapatın ya da içinde vodka.exe için 'Application detection level' ayarını 'None' yapın.
 save_backup = Oynamadan önce kayıtları yedekle
 save_backup_note = Her başlatmadan önce kayıtlarınızı kopyalar ve son beşini saklar (birkaç MB).

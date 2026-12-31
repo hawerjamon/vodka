@@ -80,12 +80,12 @@ pub(super) fn before(card: &str, driver: &str, nvidia: bool) {
     let never = never(nvidia, crate::panels::on_wine());
     NEVER.store(never, Relaxed);
     let pc = format!("{card}, driver {driver}, Windows {}", crate::panels::windows_build().unwrap_or(0));
-    let copies = std::env::var_os("CLANCY_NATIVE_RENDER_GPU_UPLOAD").is_none() && !never && read(&pc) == Some(Note::Copies);
+    let copies = std::env::var_os("VODKA_NATIVE_RENDER_GPU_UPLOAD").is_none() && !never && read(&pc) == Some(Note::Copies);
     COPIES.store(copies, Relaxed);
     *PC.lock().unwrap_or_else(PoisonError::into_inner) = pc;
     if copies {
         tracing::info!(
-            "PC renderer: this card took far too long to read what the processor wrote into its memory, so that goes there by copies ({}; CLANCY_NATIVE_RENDER_GPU_UPLOAD=1: not)",
+            "PC renderer: this card took far too long to read what the processor wrote into its memory, so that goes there by copies ({}; VODKA_NATIVE_RENDER_GPU_UPLOAD=1: not)",
             FILE.get().map_or(String::new(), |f| f.display().to_string())
         );
     }
@@ -128,7 +128,7 @@ pub(super) fn took(ms: f64) {
     }
     let pc = PC.lock().unwrap_or_else(PoisonError::into_inner).clone();
     let Some(note) = Note::then(ms, by_copies(), IN_PLACE.load(Relaxed), read(&pc), went_well) else { return };
-    if std::env::var_os("CLANCY_NATIVE_RENDER_GPU_UPLOAD").is_some() {
+    if std::env::var_os("VODKA_NATIVE_RENDER_GPU_UPLOAD").is_some() {
         return;
     }
     if let Err(e) = std::fs::write(file, format!("{}: {pc}\n", note.word())) {

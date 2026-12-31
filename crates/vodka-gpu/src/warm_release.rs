@@ -14,7 +14,7 @@
 //! a library in our process's place (frame generation's own pacer) are not
 //! seen here.
 //!
-//! `CLANCY_PRESENT_RELEASE_TURN`: `0` never, `1` on any driver, unset as
+//! `VODKA_PRESENT_RELEASE_TURN`: `0` never, `1` on any driver, unset as
 //! above.
 
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -62,7 +62,7 @@ fn turn() -> Option<&'static Turn> {
     if let Some(turn) = TURN.get() {
         return Some(turn);
     }
-    const SWITCH: &str = "CLANCY_PRESENT_RELEASE_TURN";
+    const SWITCH: &str = "VODKA_PRESENT_RELEASE_TURN";
     let asked = std::env::var_os(SWITCH).filter(|v| !v.is_empty()).map(|_| vodka_core::switch::on(SWITCH));
     let host = crate::host::host_if_initialized().map(|h| h.nvidia_driver_version());
     let taken = wanted(asked, host)?;

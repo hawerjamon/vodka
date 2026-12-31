@@ -258,7 +258,7 @@ fn ours() -> Option<Vec<u8>> {
     let nearby = include_str!("../../../../../pack/shaders/replace/light_nearby.hlsli");
     let program = include_str!("../../../../../pack/shaders/replace/34fb51b8a0312e82.compute.hlsl");
     let program = program.replace("#include \"view_heap_layout.hlsli\"", shared).replace("#include \"light_nearby.hlsli\"", nearby);
-    compiled("cs_6_6", &format!("#define CLANCY_PACK_TABLES\n{program}"))
+    compiled("cs_6_6", &format!("#define VODKA_PACK_TABLES\n{program}"))
 }
 
 const SIZE: [u32; 2] = [64, 32];

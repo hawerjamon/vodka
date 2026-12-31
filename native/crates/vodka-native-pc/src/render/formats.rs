@@ -48,11 +48,11 @@ impl Formats {
 }
 
 /// A depth bias the engine gives in steps of its depth format, in steps of ours. One of 16 bits is 256 of a 32-bit depth between a half and one, where
-/// one step of those is 2^-24; nearer to zero ours are finer, and the bias is less than the engine's, never more. `CLANCY_D16_BIAS=0`: the engine's
+/// one step of those is 2^-24; nearer to zero ours are finer, and the bias is less than the engine's, never more. `VODKA_D16_BIAS=0`: the engine's
 /// number as it is.
 pub fn depth_bias(format: DXGI_FORMAT, bias: i32) -> i32 {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    let on = || *ON.get_or_init(|| !std::env::var("CLANCY_D16_BIAS").is_ok_and(|v| matches!(v.trim(), "0" | "off")));
+    let on = || *ON.get_or_init(|| !std::env::var("VODKA_D16_BIAS").is_ok_and(|v| matches!(v.trim(), "0" | "off")));
     if format.0 == 118 && bias != 0 && on() { bias.saturating_mul(256) } else { bias }
 }
 

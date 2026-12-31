@@ -1,5 +1,5 @@
 //! Detiling of streamed block-compressed mip levels on the card
-//! (`CLANCY_GPU_DETILE`), for the mip handles' reads (`crate::mips`).
+//! (`VODKA_GPU_DETILE`), for the mip handles' reads (`crate::mips`).
 //!
 //! A read whose levels are of a block-compressed format (elements of 8 or 16
 //! bytes, 4 by 4 texels), single-sampled, in a mode the layout library
@@ -34,7 +34,7 @@
 //! spread as the mode's pattern says (`Layout::block_bits`), the mip tail's
 //! position added first. The tests run a port of its index computation
 //! (`tests::addresses`) against the CPU's detiling for every supported mode,
-//! element size and size class; `CLANCY_GPU_DETILE=check` has the card's
+//! element size and size class; `VODKA_GPU_DETILE=check` has the card's
 //! result of one read in [`CHECK_EVERY`] read back and compared, byte for
 //! byte, with the CPU's detiling of the same read ([`compared`]).
 
@@ -100,7 +100,7 @@ fn parse(value: Option<&str>) -> Mode {
         Some("auto" | "1" | "on") => Mode::Auto,
         Some("check") => Mode::Check,
         Some(other) => {
-            tracing::warn!("CLANCY_GPU_DETILE={other}: not auto, 0 or check; off");
+            tracing::warn!("VODKA_GPU_DETILE={other}: not auto, 0 or check; off");
             Mode::Off
         }
     }
@@ -108,7 +108,7 @@ fn parse(value: Option<&str>) -> Mode {
 
 fn mode() -> Mode {
     static MODE: OnceLock<Mode> = OnceLock::new();
-    *MODE.get_or_init(|| parse(std::env::var("CLANCY_GPU_DETILE").ok().as_deref()))
+    *MODE.get_or_init(|| parse(std::env::var("VODKA_GPU_DETILE").ok().as_deref()))
 }
 
 /// Whether reads may be detiled on the card: asked for (off unless set: the
@@ -161,11 +161,11 @@ fn pipeline() -> Option<&'static Pipe> {
         let made = crate::host::host().map(|h| make_pipe(&h.device));
         match made {
             Some(Ok(pipe)) => {
-                tracing::info!("CLANCY_GPU_DETILE={mode:?}: block-compressed mip reads are detiled on the card");
+                tracing::info!("VODKA_GPU_DETILE={mode:?}: block-compressed mip reads are detiled on the card");
                 Some(pipe)
             }
             Some(Err(e)) => {
-                tracing::warn!("CLANCY_GPU_DETILE: the pass could not be made ({e}); mip reads are detiled on the CPU");
+                tracing::warn!("VODKA_GPU_DETILE: the pass could not be made ({e}); mip reads are detiled on the CPU");
                 None
             }
             None => None,
@@ -539,7 +539,7 @@ fn compared() {
         COUNTS[COMPARED].fetch_add(1, Relaxed);
         if bad > 0 && COUNTS[DIFFERENT].fetch_add(1, Relaxed) < 16 {
             let first = check.jobs.iter().find(|j| !same_rows(j, &check.expected, got)).map(|j| j.k);
-            tracing::warn!("CLANCY_GPU_DETILE=check: {bad} of {} levels differ from the CPU's (first: {first:?})", check.jobs.len());
+            tracing::warn!("VODKA_GPU_DETILE=check: {bad} of {} levels differ from the CPU's (first: {first:?})", check.jobs.len());
         }
     }
 }

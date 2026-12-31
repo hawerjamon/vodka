@@ -351,7 +351,7 @@ pub(crate) fn asked_generator_name() -> String {
         .map_or_else(|| vodka_core::i18n::text("menu.default.dlss_or_fsr").to_owned(), |g| g.name().to_owned())
 }
 
-/// Intel's XeSS frame generation was started by `CLANCY_XESS_FG` (the settings menu then names it as the default).
+/// Intel's XeSS frame generation was started by `VODKA_XESS_FG` (the settings menu then names it as the default).
 pub fn xess_by_variable() -> bool {
     crate::xefg::by_variable()
 }
@@ -521,7 +521,7 @@ fn held<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 const FSR_HOLD_GAP: u32 = 30;
 
 /// The frames AMD's frame generation is held for on AMD cards when
-/// `CLANCY_FSR_FG_HOLD_FRAMES` does not say ([`fsr_hold_frames_for`]).
+/// `VODKA_FSR_FG_HOLD_FRAMES` does not say ([`fsr_hold_frames_for`]).
 const FSR_HOLD_FRAMES_AMD: u32 = 120;
 
 /// Where the hold of AMD's frame generation stands ([`fsr_held`]).
@@ -559,7 +559,7 @@ impl StartHold {
 }
 
 /// The frames AMD's frame generation is held for at the start and after each loading screen:
-/// `CLANCY_FSR_FG_HOLD_FRAMES` (`0` none) on any card; unset, 120 on an AMD card, none on the
+/// `VODKA_FSR_FG_HOLD_FRAMES` (`0` none) on any card; unset, 120 on an AMD card, none on the
 /// others.
 fn fsr_hold_frames_for(amd: bool, asked: Option<&str>) -> u32 {
     match asked.map(str::trim).and_then(|v| v.parse::<u32>().ok()) {
@@ -573,7 +573,7 @@ fn fsr_hold_frames_for(amd: bool, asked: Option<&str>) -> u32 {
 /// generation makes no context and generates nothing on AMD cards in the first 120 frames with
 /// inputs after the start or a loading screen (more than [`FSR_HOLD_GAP`] presents with none) —
 /// the device was seen hung about 40 ms after the world's first frame with it on RX 6000 and
-/// RX 9000 cards. Other generators, and other cards, are not held. `CLANCY_FSR_FG_HOLD_FRAMES`
+/// RX 9000 cards. Other generators, and other cards, are not held. `VODKA_FSR_FG_HOLD_FRAMES`
 /// says the frames on any card (`0` none).
 fn fsr_held(generator: Generator, inputs: bool) -> bool {
     if generator != Generator::Fsr {
@@ -582,13 +582,13 @@ fn fsr_held(generator: Generator, inputs: bool) -> bool {
     static FRAMES: OnceLock<u32> = OnceLock::new();
     let frames = *FRAMES.get_or_init(|| {
         let amd = vodka_shader::emit::host_is_amd_now();
-        let frames = fsr_hold_frames_for(amd, std::env::var("CLANCY_FSR_FG_HOLD_FRAMES").ok().as_deref());
+        let frames = fsr_hold_frames_for(amd, std::env::var("VODKA_FSR_FG_HOLD_FRAMES").ok().as_deref());
         if frames != 0 {
             tracing::info!(
                 frames,
                 amd,
                 "FSR frame generation: held for the first {frames} frames of the world and after each loading \
-                 screen (CLANCY_FSR_FG_HOLD_FRAMES=0 does not hold it)"
+                 screen (VODKA_FSR_FG_HOLD_FRAMES=0 does not hold it)"
             );
         }
         frames
@@ -723,14 +723,14 @@ fn available_dlss() -> Result<u32, String> {
 }
 
 /// Where NGX looks for the model `nvngx_dlssg.dll`, as a message says it:
-/// `folder_named` is whether `CLANCY_DLSS_PATH` names a model folder
+/// `folder_named` is whether `VODKA_DLSS_PATH` names a model folder
 /// (`crate::dlss::model_folder`); without one NGX has the program's own.
 fn models_place(folder_named: bool) -> &'static str {
     let named = folder_named;
     if named {
-        "the model folder CLANCY_DLSS_PATH"
+        "the model folder VODKA_DLSS_PATH"
     } else {
-        "vodka.exe's folder, as CLANCY_DLSS_PATH names no model folder"
+        "vodka.exe's folder, as VODKA_DLSS_PATH names no model folder"
     }
 }
 
@@ -931,7 +931,7 @@ mod dlssg_version_tests {
         );
         assert!(
             note.ends_with(
-                "in the model folder CLANCY_DLSS_PATH; the nvngx_dlssg.dll loaded is version 310.2.1.0"
+                "in the model folder VODKA_DLSS_PATH; the nvngx_dlssg.dll loaded is version 310.2.1.0"
             ),
             "{note}"
         );
@@ -943,19 +943,19 @@ mod dlssg_version_tests {
             count_note(None, false, || "its version is not known".to_owned()).expect("a note");
         assert!(
             note.ends_with(
-                "nvngx_dlssg.dll in vodka.exe's folder, as CLANCY_DLSS_PATH names no model folder; its version is not known"
+                "nvngx_dlssg.dll in vodka.exe's folder, as VODKA_DLSS_PATH names no model folder; its version is not known"
             ),
             "{note}"
         );
-        assert!(!note.contains("the model folder CLANCY_DLSS_PATH"), "{note}");
+        assert!(!note.contains("the model folder VODKA_DLSS_PATH"), "{note}");
     }
 
     #[test]
     fn the_models_place_is_the_folder_named_or_the_programs_own() {
-        assert_eq!(models_place(true), "the model folder CLANCY_DLSS_PATH");
+        assert_eq!(models_place(true), "the model folder VODKA_DLSS_PATH");
         assert_eq!(
             models_place(false),
-            "vodka.exe's folder, as CLANCY_DLSS_PATH names no model folder"
+            "vodka.exe's folder, as VODKA_DLSS_PATH names no model folder"
         );
     }
 
@@ -2755,18 +2755,18 @@ fn refused_at_any_size(result: u32) -> bool {
     matches!(result, 0xBAD0_0001 | 0xBAD0_0004)
 }
 
-/// `CLANCY_FG_JITTER_CLIP=1` (read once): NGX is told the jitter in clip space, as before 2.2.
+/// `VODKA_FG_JITTER_CLIP=1` (read once): NGX is told the jitter in clip space, as before 2.2.
 fn jitter_in_clip_space() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| vodka_core::switch::on("CLANCY_FG_JITTER_CLIP"))
+    *ON.get_or_init(|| vodka_core::switch::on("VODKA_FG_JITTER_CLIP"))
 }
 
-/// `CLANCY_FG_HISTORY_BREAKS` (read once), on unless turned off: [`breaks`].
+/// `VODKA_FG_HISTORY_BREAKS` (read once), on unless turned off: [`breaks`].
 fn history_breaks() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on_by_default("CLANCY_FG_HISTORY_BREAKS");
-        tracing::info!(on, "frame generation starts anew after a long gap or a cut of the camera the title does not tell (CLANCY_FG_HISTORY_BREAKS)");
+        let on = vodka_core::switch::on_by_default("VODKA_FG_HISTORY_BREAKS");
+        tracing::info!(on, "frame generation starts anew after a long gap or a cut of the camera the title does not tell (VODKA_FG_HISTORY_BREAKS)");
         on
     })
 }
@@ -3054,7 +3054,7 @@ fn to_try(
     (generator == Generator::Dlss).then(|| {
         format!(
             "another version of nvngx_dlssg.dll in {} ({}), or another generator: \
-             CLANCY_FRAME_GENERATOR=fsr, mvfg or ditto, or the layer's menu (with none named, FSR takes over where it \
+             VODKA_FRAME_GENERATOR=fsr, mvfg or ditto, or the layer's menu (with none named, FSR takes over where it \
              can)",
             models_place(folder_named),
             dlssg_version()
@@ -3112,7 +3112,7 @@ mod give_up_tests {
         .expect("advice");
         assert!(
             said.starts_with(
-                "another version of nvngx_dlssg.dll in the model folder CLANCY_DLSS_PATH (the nvngx_dlssg.dll loaded \
+                "another version of nvngx_dlssg.dll in the model folder VODKA_DLSS_PATH (the nvngx_dlssg.dll loaded \
                  is version 310.2.1.0), or another generator"
             ),
             "{said}"
@@ -3122,7 +3122,7 @@ mod give_up_tests {
             "{said}"
         );
         assert!(
-            said.contains("CLANCY_FRAME_GENERATOR=fsr, mvfg or ditto"),
+            said.contains("VODKA_FRAME_GENERATOR=fsr, mvfg or ditto"),
             "{said}"
         );
     }
@@ -3135,7 +3135,7 @@ mod give_up_tests {
         .expect("advice");
         assert!(
             said.starts_with(
-                "another version of nvngx_dlssg.dll in vodka.exe's folder, as CLANCY_DLSS_PATH names no model folder (its \
+                "another version of nvngx_dlssg.dll in vodka.exe's folder, as VODKA_DLSS_PATH names no model folder (its \
                  version is not known), or another generator"
             ),
             "{said}"
@@ -3767,7 +3767,7 @@ fn kept_at_reset(reset: bool, proxied: bool, on: bool) -> bool {
     reset && on && !proxied
 }
 
-/// `CLANCY_MVFG_MOTION_GRID` (on unless an off word): MVFG's context is made
+/// `VODKA_MVFG_MOTION_GRID` (on unless an off word): MVFG's context is made
 /// for the motion vectors' grid, and the depth is taken to that grid where
 /// the vectors are at the display's size ([`Generator::input_size`]); not
 /// where MVFG's depth pass could not be made ([`crate::mvfg::depth_pass_ready`]).
@@ -3776,8 +3776,8 @@ fn kept_at_reset(reset: bool, proxied: bool, on: bool) -> bool {
 fn mvfg_motion_grid() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = mvfg_motion_grid_for(std::env::var_os("CLANCY_MVFG_MOTION_GRID").as_deref());
-        tracing::info!(on, "MVFG frame generation: sized by the motion vectors' grid (CLANCY_MVFG_MOTION_GRID)");
+        let on = mvfg_motion_grid_for(std::env::var_os("VODKA_MVFG_MOTION_GRID").as_deref());
+        tracing::info!(on, "MVFG frame generation: sized by the motion vectors' grid (VODKA_MVFG_MOTION_GRID)");
         on
     })
 }
@@ -3786,7 +3786,7 @@ fn mvfg_motion_grid() -> bool {
 fn mvfg_motion_grid_for(value: Option<&std::ffi::OsStr>) -> bool {
     const WORDS: [&str; 8] = ["0", "off", "false", "no", "1", "on", "true", "yes"];
     !matches!(
-        vodka_core::switch::word_in("CLANCY_MVFG_MOTION_GRID", value, &WORDS),
+        vodka_core::switch::word_in("VODKA_MVFG_MOTION_GRID", value, &WORDS),
         Some(w) if WORDS[..4].contains(&w)
     )
 }
@@ -3814,13 +3814,13 @@ fn mvfg_context_matches_the_motion_grid_for_both_vector_resolutions() {
     assert!(!mvfg_motion_grid_for(Some(OsStr::new("OFF"))));
 }
 
-/// `CLANCY_FG_RESET_KEPT` (on unless `0`): the layer's own frame generation
+/// `VODKA_FG_RESET_KEPT` (on unless `0`): the layer's own frame generation
 /// shows the title's picture at a reset ([`kept_at_reset`]). Read once.
 fn reset_shows_kept() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var_os("CLANCY_FG_RESET_KEPT").is_none() || vodka_core::switch::on("CLANCY_FG_RESET_KEPT");
-        tracing::info!(on, "frame generation: a reset frame shows the title's own picture (CLANCY_FG_RESET_KEPT)");
+        let on = std::env::var_os("VODKA_FG_RESET_KEPT").is_none() || vodka_core::switch::on("VODKA_FG_RESET_KEPT");
+        tracing::info!(on, "frame generation: a reset frame shows the title's own picture (VODKA_FG_RESET_KEPT)");
         on
     })
 }
@@ -3841,11 +3841,11 @@ fn a_reset_shows_the_titles_picture_unless_switched_off_or_under_amds_swap_chain
 }
 
 /// Whether the steps between shown pictures start when the card has made
-/// the first generated one (`CLANCY_FG_PACE_MADE`, on unless `0`) or at the
+/// the first generated one (`VODKA_FG_PACE_MADE`, on unless `0`) or at the
 /// title's present, as before.
 fn pace_from_made() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("CLANCY_FG_PACE_MADE").map_or(true, |v| v.trim() != "0"))
+    *ON.get_or_init(|| std::env::var("VODKA_FG_PACE_MADE").map_or(true, |v| v.trim() != "0"))
 }
 
 /// Clamps a measured title frame step before smoothing into `Presenting::interval`.
@@ -3865,14 +3865,14 @@ fn anchor_wait_cap(interval: Duration, each: u32) -> Duration {
     slot.saturating_sub(margin)
 }
 
-/// `CLANCY_FG_SHOWN_CARD=1`: a second line every 5 s, of when the card had each picture ready
+/// `VODKA_FG_SHOWN_CARD=1`: a second line every 5 s, of when the card had each picture ready
 /// in the window (`fence` at `value`), which the times of the calls do not say: a present
 /// waits on its queue for all sent there before it.
 fn on_the_card(shown: Shown, fence: &ID3D12Fence, value: u64) {
     use std::sync::mpsc::{Sender, channel};
     static TO: OnceLock<Option<Mutex<Sender<(Shown, ID3D12Fence, u64)>>>> = OnceLock::new();
     let to = TO.get_or_init(|| {
-        if !vodka_core::switch::on("CLANCY_FG_SHOWN_CARD") {
+        if !vodka_core::switch::on("VODKA_FG_SHOWN_CARD") {
             return None;
         }
         let (to, from) = channel::<(Shown, ID3D12Fence, u64)>();
@@ -4206,7 +4206,7 @@ pub(crate) fn report(frames: f64) {
     if held_at_start > 0.0 {
         tracing::debug!(
             "  frame generation: {held_at_start} frames with inputs presented as they are, FSR frame generation held \
-             after the start or a loading screen (CLANCY_FSR_FG_HOLD_FRAMES)"
+             after the start or a loading screen (VODKA_FSR_FG_HOLD_FRAMES)"
         );
     }
 }
@@ -4227,7 +4227,7 @@ pub(crate) struct ForStreamline {
     pub render: [u32; 2],
     pub vectors_size: [u32; 2],
     projection: StreamlineProjection,
-    /// `CLANCY_SLFG_CAMERA`: the title's camera in this frame and in the frame before it.
+    /// `VODKA_SLFG_CAMERA`: the title's camera in this frame and in the frame before it.
     camera: Option<[View; 2]>,
     jitter: [f32; 2],
     vectors_scale: [f32; 2],
@@ -4238,7 +4238,7 @@ pub(crate) struct ForStreamline {
     pub keep: Box<dyn std::any::Any + Send>,
 }
 
-/// `CLANCY_SLFG_CAMERA=1`: Streamline's frame generation is told where the title's camera is and
+/// `VODKA_SLFG_CAMERA=1`: Streamline's frame generation is told where the title's camera is and
 /// how it moved since the frame before, as NGX's is by `evaluate`; without it, a camera that
 /// stands still, all motion left to the title's vectors. What moves with the camera (a driven
 /// car's number plate) leaves a trail without it on one player's card; another saw more trails
@@ -4247,9 +4247,9 @@ pub(crate) struct ForStreamline {
 fn streamline_camera_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_SLFG_CAMERA");
+        let on = vodka_core::switch::on("VODKA_SLFG_CAMERA");
         if on {
-            tracing::info!("Streamline: frame generation is given the title's camera (CLANCY_SLFG_CAMERA)");
+            tracing::info!("Streamline: frame generation is given the title's camera (VODKA_SLFG_CAMERA)");
         }
         on
     })
@@ -4436,7 +4436,7 @@ fn streamline_frame(enabled: bool) -> Option<ForStreamline> {
 }
 
 impl ForStreamline {
-    /// Camera motion is left to the title's vectors, unless `CLANCY_SLFG_CAMERA` gives the
+    /// Camera motion is left to the title's vectors, unless `VODKA_SLFG_CAMERA` gives the
     /// title's camera ([`streamline_camera_on`]).
     pub(crate) fn constants(&self, reset_history: bool) -> crate::slfg::abi::Constants {
         use crate::slfg::abi;

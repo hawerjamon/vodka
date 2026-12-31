@@ -173,8 +173,8 @@ run_case() {
   LOG="$WORK/log-$name"
   mkdir -p "$LOG"
   [[ -e "$LOG/state" ]] || printf '%s\n' "${INITIAL_STATE:-$INITIAL}" > "$LOG/state"
-  env -i PATH="$BIN" HOME="$WORK/home" CLANCY_HOME="$WORK/home/vodka" \
-    CLANCY_LINUX_CONFIG=/dev/null CLANCY_NO_NIX_AUTO=1 CLANCY_LINUX_GPU=amd \
+  env -i PATH="$BIN" HOME="$WORK/home" VODKA_HOME="$WORK/home/vodka" \
+    VODKA_LINUX_CONFIG=/dev/null VODKA_NO_NIX_AUTO=1 VODKA_LINUX_GPU=amd \
     PROTONPATH="$WORK/proton" LOG="$LOG" XSET_STATE="$LOG/state" \
     "${envs[@]}" \
     bash "$REL/linux/run.sh" --no-tail "$@" "$WORK/game" > "$LOG/out" 2> "$LOG/err"
@@ -193,8 +193,8 @@ start_bg() {
   LOG="$WORK/log-$name"
   mkdir -p "$LOG"
   [[ -e "$LOG/state" ]] || printf '%s\n' "${INITIAL_STATE:-$INITIAL}" > "$LOG/state"
-  env -i PATH="$BIN" HOME="$WORK/home" CLANCY_HOME="$WORK/home/vodka" \
-    CLANCY_LINUX_CONFIG=/dev/null CLANCY_NO_NIX_AUTO=1 CLANCY_LINUX_GPU=amd \
+  env -i PATH="$BIN" HOME="$WORK/home" VODKA_HOME="$WORK/home/vodka" \
+    VODKA_LINUX_CONFIG=/dev/null VODKA_NO_NIX_AUTO=1 VODKA_LINUX_GPU=amd \
     PROTONPATH="$WORK/proton" LOG="$LOG" XSET_STATE="$LOG/state" "$@" \
     bash "$REL/linux/run.sh" --no-tail "$WORK/game" > "$LOG/out" 2> "$LOG/err" &
   pid=$!
@@ -271,13 +271,13 @@ assert_eq "X11 without XDG_SESSION_TYPE: handled as X11" "0 Disabled " "$(xset_d
 
 for value in 0 off OFF false no; do
   run_case "optout-$value" DISPLAY=:fake XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=GNOME \
-    CLANCY_LINUX_INHIBIT_IDLE="$value" EXPECT_TOOL=never --
-  assert_eq "CLANCY_LINUX_INHIBIT_IDLE=$value: xset is never called" "" "$(calls)"
-  assert_eq "CLANCY_LINUX_INHIBIT_IDLE=$value: no inhibitor is started" "" "$(tools_during)"
+    VODKA_LINUX_INHIBIT_IDLE="$value" EXPECT_TOOL=never --
+  assert_eq "VODKA_LINUX_INHIBIT_IDLE=$value: xset is never called" "" "$(calls)"
+  assert_eq "VODKA_LINUX_INHIBIT_IDLE=$value: no inhibitor is started" "" "$(tools_during)"
 done
-printf 'CLANCY_LINUX_INHIBIT_IDLE=0\n' > "$WORK/optout.env"
-run_case optout-conf DISPLAY=:fake XDG_SESSION_TYPE=x11 CLANCY_LINUX_CONFIG="$WORK/optout.env" --
-assert_eq "CLANCY_LINUX_INHIBIT_IDLE=0 in linux.env: xset is never called" "" "$(calls)"
+printf 'VODKA_LINUX_INHIBIT_IDLE=0\n' > "$WORK/optout.env"
+run_case optout-conf DISPLAY=:fake XDG_SESSION_TYPE=x11 VODKA_LINUX_CONFIG="$WORK/optout.env" --
+assert_eq "VODKA_LINUX_INHIBIT_IDLE=0 in linux.env: xset is never called" "" "$(calls)"
 
 # --- Wayland ---------------------------------------------------------------------
 
@@ -358,7 +358,7 @@ victim=$!
 # shellcheck disable=SC2016
 env -i PATH="$BIN" LOG="$WORK" XDG_CURRENT_DESKTOP=GNOME INHIBIT_EXIT=1 \
   bash -c 'source "$1"; vodka_inhibit_idle_start 2>/dev/null; sleep 0.5
-    CLANCY_IDLE_HOLDER_PID="$2"; vodka_inhibit_idle_stop' _ "$REL/linux/common.sh" "$victim"
+    VODKA_IDLE_HOLDER_PID="$2"; vodka_inhibit_idle_stop' _ "$REL/linux/common.sh" "$victim"
 sleep 0.2
 assert_eq "an inhibitor that is no longer our child is not killed (stale PID)" "alive" \
   "$(kill -0 "$victim" 2>/dev/null && echo alive || echo killed)"
@@ -391,8 +391,8 @@ assert_eq "bare env -i (no display, desktop or session variables): the game runs
 LOG="$WORK/log-closed-stderr"
 mkdir -p "$LOG"
 printf '%s\n' "$INITIAL" > "$LOG/state"
-env -i PATH="$BIN" HOME="$WORK/home" CLANCY_HOME="$WORK/home/vodka" \
-  CLANCY_LINUX_CONFIG=/dev/null CLANCY_NO_NIX_AUTO=1 CLANCY_LINUX_GPU=amd \
+env -i PATH="$BIN" HOME="$WORK/home" VODKA_HOME="$WORK/home/vodka" \
+  VODKA_LINUX_CONFIG=/dev/null VODKA_NO_NIX_AUTO=1 VODKA_LINUX_GPU=amd \
   PROTONPATH="$WORK/proton" LOG="$LOG" XSET_STATE="$LOG/state" \
   DISPLAY=:fake XDG_SESSION_TYPE=x11 UMU_RC=4 \
   bash "$REL/linux/run.sh" --no-tail "$WORK/game" > "$LOG/out" 2>&-
@@ -528,8 +528,8 @@ kill_x11() {
 # The saved settings are put back even when this launch does not change them.
 kill_x11 kill-optout
 run_case kill-optout DISPLAY=:fake XDG_SESSION_TYPE=x11 XDG_RUNTIME_DIR="$WORK/runtime" \
-  CLANCY_LINUX_INHIBIT_IDLE=0 --
-assert_eq "SIGKILL on X11, next launch with CLANCY_LINUX_INHIBIT_IDLE=0: the old settings are restored" \
+  VODKA_LINUX_INHIBIT_IDLE=0 --
+assert_eq "SIGKILL on X11, next launch with VODKA_LINUX_INHIBIT_IDLE=0: the old settings are restored" \
   "$INITIAL|" "$(state_after)|$(ls "$WORK/runtime")"
 
 kill_x11 kill-inhibitor

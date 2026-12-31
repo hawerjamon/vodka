@@ -469,7 +469,7 @@ pub fn ui_plane(width: u32, height: u32) -> (u32, u32) {
     ((w * k).round() as u32, (h * k).round() as u32)
 }
 
-/// The size a `CLANCY_RESOLUTION`-style text names, if it is one of the
+/// The size a `VODKA_RESOLUTION`-style text names, if it is one of the
 /// Resolution option's choices (case ignored, e.g. `2560x1600`).
 pub fn output_choice(text: &str) -> Option<(u32, u32)> {
     let def = SETTINGS
@@ -804,7 +804,7 @@ pub const SETTINGS: &[Setting] = &[
             c("1280x720", size(1280, 720)),
         ],
         when: When::Start("the title makes its window and back buffers at this size once, at start"),
-        env: Some("CLANCY_RESOLUTION"),
+        env: Some("VODKA_RESOLUTION"),
     },
     Setting {
         key: "display_mode",
@@ -814,7 +814,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::DisplayMode,
         choices: &[c("borderless", 1.0), c("windowed", 0.0)],
         when: When::Now,
-        env: Some("CLANCY_DISPLAY_MODE"),
+        env: Some("VODKA_DISPLAY_MODE"),
     },
     Setting {
         key: "hdr",
@@ -824,7 +824,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Hdr,
         choices: &[c("off", 0.0), c("on", 1.0)],
         when: When::Start("the title queries HDR capability once at startup"),
-        env: Some("CLANCY_HDR"),
+        env: Some("VODKA_HDR"),
     },
     Setting {
         key: "frame_rate",
@@ -835,12 +835,12 @@ pub const SETTINGS: &[Setting] = &[
         // target interval and the game timer's least step from it at
         // every apply.
         target: field(0x660, Kind::U32),
-        // (Up to 240 in the menu too, for frame generation's headroom; the launch's CLANCY_FRAME_RATE already took any value. Added after the
+        // (Up to 240 in the menu too, for frame generation's headroom; the launch's VODKA_FRAME_RATE already took any value. Added after the
         // console's four, which keep their places. 116, 138, 158 and 224 are a little under what a monitor of 120, 144, 165 and 240 Hz shows: one
         // that follows the frames (G-Sync, FreeSync) tears above its own rate.)
         choices: &[c("20", 20.0), c("25", 25.0), c("30", 30.0), c("40", 40.0), c("50", 50.0), c("60", 60.0), c("116", 116.0), c("120", 120.0), c("138", 138.0), c("144", 144.0), c("158", 158.0), c("165", 165.0), c("224", 224.0), c("240", 240.0), c("unlimited", 1000.0)],
         when: When::Now,
-        env: Some("CLANCY_FRAME_RATE"),
+        env: Some("VODKA_FRAME_RATE"),
     },
     Setting {
         key: "menus_60",
@@ -850,7 +850,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::FastMenus,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_MENUS_60"),
+        env: Some("VODKA_MENUS_60"),
     },
     Setting {
         key: "upscaler",
@@ -860,7 +860,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Upscaler,
         choices: &[c("off", 0.0), c("dlss", 1.0), c("fsr", 2.0), c("xess", 4.0)],
         when: When::Reset,
-        env: Some("CLANCY_UPSCALER"),
+        env: Some("VODKA_UPSCALER"),
     },
     Setting {
         key: "upscaler_mode",
@@ -877,7 +877,7 @@ pub const SETTINGS: &[Setting] = &[
             c("ultra performance", 1.0 / 3.0),
         ],
         when: When::Reset,
-        env: Some("CLANCY_UPSCALER_SCALE"),
+        env: Some("VODKA_UPSCALER_SCALE"),
     },
     Setting {
         key: "upscaler_sharpening",
@@ -899,7 +899,7 @@ pub const SETTINGS: &[Setting] = &[
             c("1", 1.0),
         ],
         when: When::Now,
-        env: Some("CLANCY_SHARPENING"),
+        env: Some("VODKA_SHARPENING"),
     },
     Setting {
         key: "upscaler_sharpener",
@@ -909,7 +909,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Sharpener,
         choices: &[c("rcas", 0.0), c("cas", 1.0), c("nis", 2.0)],
         when: When::Now,
-        env: Some("CLANCY_SHARPENER"),
+        env: Some("VODKA_SHARPENER"),
     },
     Setting {
         key: "ray_reconstruction",
@@ -919,7 +919,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::RayReconstruction,
         choices: &[c("off", 0.0), c("on", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_RR"),
+        env: Some("VODKA_RR"),
     },
     Setting {
         key: "rr_preset",
@@ -929,7 +929,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::RrPreset,
         choices: &[c("d", 4.0), c("e", 5.0)],
         when: When::Now,
-        env: Some("CLANCY_RR_PRESET"),
+        env: Some("VODKA_RR_PRESET"),
     },
     Setting {
         key: "rr_raw",
@@ -939,7 +939,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::RrRaw,
         choices: SWITCH,
         when: When::Start("its programs are made before the game begins"),
-        env: Some("CLANCY_RR_RAW"),
+        env: Some("VODKA_RR_RAW"),
     },
     Setting {
         key: "dlss_preset",
@@ -949,7 +949,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::DlssPreset,
         choices: &[c("k", 11.0), c("j", 10.0), c("m", 13.0), c("l", 12.0)],
         when: When::Now,
-        env: Some("CLANCY_DLSS_PRESET"),
+        env: Some("VODKA_DLSS_PRESET"),
     },
     Setting {
         key: "fsr4_int8",
@@ -959,7 +959,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Fsr4Int8,
         choices: SWITCH,
         when: When::Start("AMD's library is loaded once, before the game begins"),
-        env: Some("CLANCY_FSR4_INT8"),
+        env: Some("VODKA_FSR4_INT8"),
     },
     Setting {
         key: "full_reflections",
@@ -969,7 +969,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::FullReflections,
         choices: SWITCH,
         when: When::Reset,
-        env: Some("CLANCY_FULL_REFLECTIONS"),
+        env: Some("VODKA_FULL_REFLECTIONS"),
     },
     Setting {
         key: "reflection_sparkles",
@@ -979,7 +979,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::ReflectionSparkles,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_CALM_REFLECTIONS"),
+        env: Some("VODKA_CALM_REFLECTIONS"),
     },
     Setting {
         key: "fsr4_model",
@@ -989,7 +989,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Fsr4Model,
         choices: &[c("int8", 1.0), c("int8-rdna2", 2.0), c("lite", 3.0)],
         when: When::Start("AMD's library is given the model once, when FSR is made ready at start"),
-        env: Some("CLANCY_FSR4_MODEL"),
+        env: Some("VODKA_FSR4_MODEL"),
     },
     Setting {
         key: "fsr_ray_regen",
@@ -999,7 +999,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::FsrRayRegen,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_FSR_RAY_REGEN"),
+        env: Some("VODKA_FSR_RAY_REGEN"),
     },
     Setting {
         key: "neural_rendering",
@@ -1029,7 +1029,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::HudPlacement,
         choices: &[c("centered", 0.0), c("screen edges", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_HUD_PLACEMENT"),
+        env: Some("VODKA_HUD_PLACEMENT"),
     },
     Setting {
         key: "hud_scale",
@@ -1039,7 +1039,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::HudScale,
         choices: &[c("50%", 0.5), c("75%", 0.75), c("100%", 1.0), c("125%", 1.25), c("150%", 1.5)],
         when: When::Now,
-        env: Some("CLANCY_HUD_SCALE"),
+        env: Some("VODKA_HUD_SCALE"),
     },
     Setting {
         key: "color_temperature",
@@ -1077,7 +1077,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Filter(Filter::Cine),
         choices: &[c("off", 0.0), c("0.25", 0.25), c("0.5", 0.5), c("0.75", 0.75), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_CINE"),
+        env: Some("VODKA_COLOR_CINE"),
     },
     Setting {
         key: "color_saturation",
@@ -1087,7 +1087,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Filter(Filter::Saturation),
         choices: &[c("0.0", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1.0", 1.0), c("1.1", 1.1), c("1.2", 1.2), c("1.3", 1.3), c("1.4", 1.4), c("1.5", 1.5)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_SATURATION"),
+        env: Some("VODKA_COLOR_SATURATION"),
     },
     Setting {
         key: "color_contrast",
@@ -1097,7 +1097,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Filter(Filter::Contrast),
         choices: &[c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1.0", 1.0), c("1.1", 1.1), c("1.2", 1.2), c("1.3", 1.3), c("1.4", 1.4), c("1.5", 1.5)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_CONTRAST"),
+        env: Some("VODKA_COLOR_CONTRAST"),
     },
     Setting {
         key: "color_tint",
@@ -1107,7 +1107,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Filter(Filter::TintHue),
         choices: &[c("red", 0.0), c("orange", 30.0), c("gold", 50.0), c("green", 120.0), c("teal", 180.0), c("blue", 215.0), c("violet", 275.0), c("rose", 330.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_TINT"),
+        env: Some("VODKA_COLOR_TINT"),
     },
     Setting {
         key: "color_tint_strength",
@@ -1117,7 +1117,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Filter(Filter::TintStrength),
         choices: &[c("off", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_TINT_STRENGTH"),
+        env: Some("VODKA_COLOR_TINT_STRENGTH"),
     },
     Setting {
         key: "color_two_strip",
@@ -1127,7 +1127,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Filter(Filter::TwoStrip),
         choices: &[c("off", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_TWO_STRIP"),
+        env: Some("VODKA_COLOR_TWO_STRIP"),
     },
     Setting {
         key: "color_split",
@@ -1137,7 +1137,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Filter(Filter::Split),
         choices: &[c("off", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_SPLIT"),
+        env: Some("VODKA_COLOR_SPLIT"),
     },
     Setting {
         key: "color_shadow_tint",
@@ -1147,7 +1147,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Filter(Filter::ShadowHue),
         choices: &[c("red", 0.0), c("orange", 30.0), c("gold", 50.0), c("green", 120.0), c("teal", 180.0), c("blue", 215.0), c("violet", 275.0), c("rose", 330.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_SHADOW_TINT"),
+        env: Some("VODKA_COLOR_SHADOW_TINT"),
     },
     Setting {
         key: "color_light_tint",
@@ -1157,7 +1157,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Filter(Filter::LightHue),
         choices: &[c("red", 0.0), c("orange", 30.0), c("gold", 50.0), c("green", 120.0), c("teal", 180.0), c("blue", 215.0), c("violet", 275.0), c("rose", 330.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_LIGHT_TINT"),
+        env: Some("VODKA_COLOR_LIGHT_TINT"),
     },
     Setting {
         key: "color_neutral_greys",
@@ -1167,7 +1167,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Filter(Filter::NeutralGreys),
         choices: &[c("off", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_NEUTRAL_GREYS"),
+        env: Some("VODKA_COLOR_NEUTRAL_GREYS"),
     },
     Setting {
         key: "color_clarity",
@@ -1177,7 +1177,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Filter(Filter::Clarity),
         choices: &[c("off", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_CLARITY"),
+        env: Some("VODKA_COLOR_CLARITY"),
     },
     Setting {
         key: "color_sharpness",
@@ -1187,7 +1187,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Filter(Filter::Sharpness),
         choices: &[c("off", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_SHARPNESS"),
+        env: Some("VODKA_COLOR_SHARPNESS"),
     },
     Setting {
         key: "color_grain",
@@ -1197,7 +1197,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Filter(Filter::Grain),
         choices: &[c("off", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_GRAIN"),
+        env: Some("VODKA_COLOR_GRAIN"),
     },
     Setting {
         key: "color_vignette",
@@ -1207,7 +1207,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Filter(Filter::Vignette),
         choices: &[c("off", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_VIGNETTE"),
+        env: Some("VODKA_COLOR_VIGNETTE"),
     },
     Setting {
         key: "exposure",
@@ -1231,7 +1231,7 @@ pub const SETTINGS: &[Setting] = &[
             c("+2.0", 2.0),
         ],
         when: When::Now,
-        env: Some("CLANCY_EXPOSURE"),
+        env: Some("VODKA_EXPOSURE"),
     },
     Setting {
         key: "frame_generation",
@@ -1241,7 +1241,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::FrameGeneration,
         choices: &[c("off", 0.0), c("2x", 1.0), c("3x", 2.0), c("4x", 3.0), c("5x", 4.0), c("6x", 5.0)],
         when: When::Now,
-        env: Some("CLANCY_FRAME_GENERATION"),
+        env: Some("VODKA_FRAME_GENERATION"),
     },
     Setting {
         key: "frame_generator",
@@ -1251,7 +1251,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::FrameGenerator,
         choices: &[c("dlss", 1.0), c("fsr", 2.0), c("xess", 5.0)],
         when: When::Now,
-        env: Some("CLANCY_FRAME_GENERATOR"),
+        env: Some("VODKA_FRAME_GENERATOR"),
     },
     Setting {
         key: "stay_under_screen",
@@ -1271,7 +1271,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Reflex,
         choices: &[c("off", 0.0), c("on", 1.0), c("boost", 2.0)],
         when: When::Now,
-        env: Some("CLANCY_REFLEX"),
+        env: Some("VODKA_REFLEX"),
     },
     Setting {
         key: "antilag2",
@@ -1281,7 +1281,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::AntiLag,
         choices: &[c("off", 0.0), c("on", 1.0), c("frame_gen", 2.0)],
         when: When::Now,
-        env: Some("CLANCY_ANTILAG2"),
+        env: Some("VODKA_ANTILAG2"),
     },
     Setting {
         key: "frame_warp",
@@ -1291,7 +1291,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::FrameWarp,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_FRAME_WARP"),
+        env: Some("VODKA_FRAME_WARP"),
     },
     Setting {
         key: "frame_warp_reach",
@@ -1301,7 +1301,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::FrameWarpReach,
         choices: &[c("1.0°", 1.0), c("1.5°", 1.5), c("1.9°", 1.9), c("2.5°", 2.5), c("3.0°", 3.0), c("4.0°", 4.0)],
         when: When::Now,
-        env: Some("CLANCY_FRAME_WARP_MAX_DEG"),
+        env: Some("VODKA_FRAME_WARP_MAX_DEG"),
     },
     Setting {
         key: "nvapi_cvv",
@@ -1311,7 +1311,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::NvapiCvv,
         choices: &[c("off", 0.0), c("on", 1.0)],
         when: When::Start("the card's memory is taken once, at the start"),
-        env: Some("CLANCY_CVV"),
+        env: Some("VODKA_CVV"),
     },
     Setting {
         key: "sharper_textures",
@@ -1331,7 +1331,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::TextureDetail,
         choices: &[c("full", 0.0), c("1 level down", 1.0), c("2 levels down", 2.0)],
         when: When::Now,
-        env: Some("CLANCY_TEXTURE_DETAIL"),
+        env: Some("VODKA_TEXTURE_DETAIL"),
     },
     Setting {
         key: "depth_of_field",
@@ -1341,7 +1341,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::ScreenEffect(ScreenEffect::DepthOfField),
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_DEPTH_OF_FIELD"),
+        env: Some("VODKA_DEPTH_OF_FIELD"),
     },
     Setting {
         key: "first_person",
@@ -1351,7 +1351,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::FirstPerson,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_FIRST_PERSON"),
+        env: Some("VODKA_FIRST_PERSON"),
     },
     // (The first keeps its key from when it was the only one, so files that set it still do.)
     Setting {
@@ -1402,7 +1402,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::ScreenEffect(ScreenEffect::Vignette),
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_VIGNETTE"),
+        env: Some("VODKA_VIGNETTE"),
     },
     Setting {
         key: "aim_vignette",
@@ -1412,7 +1412,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::ScreenEffect(ScreenEffect::AimVignette),
         choices: SWITCH,
         when: When::Start("the title's code is patched for it once, before it runs"),
-        env: Some("CLANCY_AIM_VIGNETTE"),
+        env: Some("VODKA_AIM_VIGNETTE"),
     },
     Setting {
         key: "dark_edges",
@@ -1422,7 +1422,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::ScreenEffect(ScreenEffect::DarkEdges),
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_DARK_EDGES"),
+        env: Some("VODKA_DARK_EDGES"),
     },
     Setting {
         key: "heat_haze",
@@ -1432,7 +1432,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::ScreenEffect(ScreenEffect::HeatHaze),
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_HEAT_HAZE"),
+        env: Some("VODKA_HEAT_HAZE"),
     },
     Setting {
         key: "ray_tracing",
@@ -1442,7 +1442,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Light(Light::Rays),
         choices: &[c("hardware", 1.0), c("software", 2.0), c("off", 0.0)],
         when: When::Start("the title takes memory for what rays find when it loads it"),
-        env: Some("CLANCY_RAY_TRACING"),
+        env: Some("VODKA_RAY_TRACING"),
     },
     Setting {
         key: "hw_rt_host",
@@ -1482,7 +1482,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Light(Light::DistantShadows),
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_DISTANT_RT_SHADOWS"),
+        env: Some("VODKA_DISTANT_RT_SHADOWS"),
     },
     Setting {
         key: "shadow_lift",
@@ -1504,7 +1504,7 @@ pub const SETTINGS: &[Setting] = &[
             c("100%", 0.3),
         ],
         when: When::Now,
-        env: Some("CLANCY_SHADOW_LIFT"),
+        env: Some("VODKA_SHADOW_LIFT"),
     },
     Setting {
         key: "water_light",
@@ -1514,7 +1514,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Light(Light::Water),
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_WATER_LIGHT"),
+        env: Some("VODKA_WATER_LIGHT"),
     },
     Setting {
         key: "leave_out",
@@ -1524,7 +1524,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Light(Light::Passes),
         choices: &[c("run", 1.0), c("left out", 0.0)],
         when: When::Now,
-        env: Some("CLANCY_LEAVE_OUT"),
+        env: Some("VODKA_LEAVE_OUT"),
     },
     Setting {
         key: "light_estimate",
@@ -1534,7 +1534,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Light(Light::Estimate),
         choices: &[c("0.8", 0.8), c("1", 1.0), c("0.5", 0.5), c("off", 0.0)],
         when: When::Now,
-        env: Some("CLANCY_AMBIENT"),
+        env: Some("VODKA_AMBIENT"),
     },
     Setting {
         key: "neutral_probe",
@@ -1544,7 +1544,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Light(Light::Neutral),
         choices: &[c("off", 0.0), c("on", 0.3)],
         when: When::Now,
-        env: Some("CLANCY_PROBE_NEUTRAL"),
+        env: Some("VODKA_PROBE_NEUTRAL"),
     },
     Setting {
         key: "reflection_estimate",
@@ -1554,7 +1554,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Light(Light::Reflections),
         choices: &[c("off", 0.0), c("on", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_AMBIENT_SPECULAR"),
+        env: Some("VODKA_AMBIENT_SPECULAR"),
     },
     Setting {
         key: "fog_cap",
@@ -1564,7 +1564,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Light(Light::Air),
         choices: &[c("1", 1.0), c("0.5", 0.5), c("0.6", 0.6), c("0.75", 0.75), c("1.5", 1.5), c("2", 2.0), c("no cap", 0.0)],
         when: When::Now,
-        env: Some("CLANCY_AMBIENT_AIR"),
+        env: Some("VODKA_AMBIENT_AIR"),
     },
     Setting {
         key: "mirror_light",
@@ -1574,7 +1574,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Light(Light::Mirror),
         choices: &[c("1", 1.0), c("off", 0.0), c("2", 2.0), c("4", 4.0)],
         when: When::Now,
-        env: Some("CLANCY_MIRROR_AMBIENT"),
+        env: Some("VODKA_MIRROR_AMBIENT"),
     },
     Setting {
         key: "mip_bias",
@@ -1584,7 +1584,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::MipBias,
         choices: MIP_BIASES,
         when: When::Start("the title makes its samplers when it starts"),
-        env: Some("CLANCY_MIP_BIAS"),
+        env: Some("VODKA_MIP_BIAS"),
     },
     Setting {
         key: "darkening_strength",
@@ -1594,7 +1594,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Darkening,
         choices: &[c("custom", -1.0), c("0%", 0.0), c("25%", 0.25), c("50%", 0.5), c("75%", 0.75), c("100%", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_DARKENING_STRENGTH"),
+        env: Some("VODKA_DARKENING_STRENGTH"),
     },
     Setting {
         key: "screen_overlay",
@@ -1604,7 +1604,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::ScreenEffect(ScreenEffect::Overlay),
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_SCREEN_OVERLAY"),
+        env: Some("VODKA_SCREEN_OVERLAY"),
     },
     Setting {
         key: "lens_flares",
@@ -1614,7 +1614,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::ScreenEffect(ScreenEffect::LensFlare),
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_LENS_FLARE"),
+        env: Some("VODKA_LENS_FLARE"),
     },
     Setting {
         key: "film_grain",
@@ -1624,7 +1624,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::ScreenEffect(ScreenEffect::Grain),
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_FILM_GRAIN"),
+        env: Some("VODKA_FILM_GRAIN"),
     },
     Setting {
         key: "weather",
@@ -1634,7 +1634,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::WeatherLook,
         choices: &[c("game", 0.0), c("rain", 1.0), c("varied", 2.0)],
         when: When::Start("the title's code is patched for it once, before it runs"),
-        env: Some("CLANCY_WEATHER"),
+        env: Some("VODKA_WEATHER"),
     },
     Setting {
         key: "draw_distance",
@@ -1644,7 +1644,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::DrawScale,
         choices: DRAW_SCALE,
         when: When::Now,
-        env: Some("CLANCY_DRAW_DISTANCE"),
+        env: Some("VODKA_DRAW_DISTANCE"),
     },
     Setting {
         key: "crowd_density",
@@ -1654,7 +1654,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::CrowdDensity,
         choices: DENSITY_SCALE,
         when: When::Now,
-        env: Some("CLANCY_CROWD_DENSITY"),
+        env: Some("VODKA_CROWD_DENSITY"),
     },
     Setting {
         key: "traffic_density",
@@ -1664,7 +1664,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::TrafficDensity,
         choices: DENSITY_SCALE,
         when: When::Now,
-        env: Some("CLANCY_TRAFFIC_DENSITY"),
+        env: Some("VODKA_TRAFFIC_DENSITY"),
     },
     Setting {
         key: "car_detail_distance",
@@ -1781,7 +1781,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::PanelScale,
         choices: PANEL_SCALES,
         when: When::Now,
-        env: Some("CLANCY_PANEL_SCALE"),
+        env: Some("VODKA_PANEL_SCALE"),
     },
     Setting {
         key: "panel_side",
@@ -1791,7 +1791,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::PanelSide,
         choices: PANEL_SIDES,
         when: When::Now,
-        env: Some("CLANCY_HUD_SIDE"),
+        env: Some("VODKA_HUD_SIDE"),
     },
     untested("desired_fps", "Desired frame rate", "A frame rate the title keeps beside the cap; no reader of it was found.", 0x49c, Kind::U32, &[c("30", 30.0), c("40", 40.0), c("60", 60.0)], When::Now),
     untested("directional_shadow_quality", "Sun shadow quality", "Quality of the sun's shadows.", 0x4a0, Kind::I32, QUALITY, When::Reset),
@@ -1882,7 +1882,7 @@ pub const SETTINGS: &[Setting] = &[
         Ours::Adapter,
         &[c("#1", 1.0), c("#2", 2.0), c("#3", 3.0), c("#4", 4.0)],
         When::Start("everything is made with the card"),
-        Some("CLANCY_ADAPTER"),
+        Some("VODKA_ADAPTER"),
     ),
     ours(
         "monitor",
@@ -1900,7 +1900,7 @@ pub const SETTINGS: &[Setting] = &[
         Ours::Pace,
         &[c("off", 0.0), c("auto", -1.0), c("even", -2.0), c("1", 1.0), c("2", 2.0), c("4", 4.0)],
         When::Now,
-        Some("CLANCY_PACE"),
+        Some("VODKA_PACE"),
     ),
     ours(
         "skip_intro",
@@ -1909,7 +1909,7 @@ pub const SETTINGS: &[Setting] = &[
         Ours::SkipIntro,
         &[c("off", 0.0), c("on", 1.0), c("all", 2.0)],
         When::Now,
-        Some("CLANCY_SKIP_INTRO"),
+        Some("VODKA_SKIP_INTRO"),
     ),
     ours(
         "skip_start",
@@ -1918,7 +1918,7 @@ pub const SETTINGS: &[Setting] = &[
         Ours::SkipStart,
         SWITCH,
         When::Now,
-        Some("CLANCY_SKIP_START"),
+        Some("VODKA_SKIP_START"),
     ),
     ours(
         "dark_title",
@@ -1927,9 +1927,9 @@ pub const SETTINGS: &[Setting] = &[
         Ours::DarkTitle,
         &[c("off", 0.0), c("on", 1.0), c("auto", 2.0)],
         When::Now,
-        Some("CLANCY_DARK_TITLE"),
+        Some("VODKA_DARK_TITLE"),
     ),
-    ours("keep_awake", "Keep screen on", "The screen stays on while the game runs.", Ours::KeepAwake, SWITCH, When::Now, Some("CLANCY_KEEP_AWAKE")),
+    ours("keep_awake", "Keep screen on", "The screen stays on while the game runs.", Ours::KeepAwake, SWITCH, When::Now, Some("VODKA_KEEP_AWAKE")),
     ours(
         "pause_idle",
         "Idle power saver",
@@ -1937,7 +1937,7 @@ pub const SETTINGS: &[Setting] = &[
         Ours::PauseIdle,
         &[c("off", 0.0), c("1 min", 60.0), c("5 min", 300.0)],
         When::Now,
-        Some("CLANCY_PAUSE_IDLE_SECS"),
+        Some("VODKA_PAUSE_IDLE_SECS"),
     ),
     ours(
         "record_side",
@@ -1946,7 +1946,7 @@ pub const SETTINGS: &[Setting] = &[
         Ours::RecordSide,
         SWITCH,
         When::Start("the title makes its threads at start"),
-        Some("CLANCY_RECORD_SIDE"),
+        Some("VODKA_RECORD_SIDE"),
     ),
     ours(
         "screenshot_folder",
@@ -1964,7 +1964,7 @@ pub const SETTINGS: &[Setting] = &[
         Ours::SpeakerVolume,
         &[c("100%", 1.0), c("150%", 1.5), c("200%", 2.0), c("300%", 3.0), c("400%", 4.0)],
         When::Now,
-        Some("CLANCY_DSP_GAIN"),
+        Some("VODKA_DSP_GAIN"),
     ),
     ours(
         "aspect_ratio",
@@ -1973,7 +1973,7 @@ pub const SETTINGS: &[Setting] = &[
         Ours::AspectRatio,
         &[c("16:9", 0.0), c("16:10", 1.0), c("21:9", 2.0), c("32:9", 3.0), c("4:3", 4.0), c("3:2", 5.0)],
         When::Start("the title makes its window and back buffers at this size once, at start"),
-        Some("CLANCY_ASPECT"),
+        Some("VODKA_ASPECT"),
     ),
     ours(
         "supersampling",
@@ -1982,7 +1982,7 @@ pub const SETTINGS: &[Setting] = &[
         Ours::Supersampling,
         &[c("off", 0.0), c("1.25", 1.25), c("1.5", 1.5), c("2", 2.0)],
         When::Start("the title makes its window and back buffers at this size once, at start"),
-        Some("CLANCY_SUPERSAMPLING"),
+        Some("VODKA_SUPERSAMPLING"),
     ),
     ours(
         "stretch",
@@ -1991,7 +1991,7 @@ pub const SETTINGS: &[Setting] = &[
         Ours::Stretch,
         SWITCH,
         When::Now,
-        Some("CLANCY_STRETCH"),
+        Some("VODKA_STRETCH"),
     ),
     ours(
         "pause_bars",
@@ -2000,7 +2000,7 @@ pub const SETTINGS: &[Setting] = &[
         Ours::PauseBars,
         SWITCH,
         When::Now,
-        Some("CLANCY_PAUSE_BARS"),
+        Some("VODKA_PAUSE_BARS"),
     ),
     ours(
         "cutscene_bars",
@@ -2009,7 +2009,7 @@ pub const SETTINGS: &[Setting] = &[
         Ours::CutsceneBars,
         SWITCH,
         When::Now,
-        Some("CLANCY_CUTSCENE_BARS"),
+        Some("VODKA_CUTSCENE_BARS"),
     ),
     ours(
         "preload_workers",
@@ -2018,7 +2018,7 @@ pub const SETTINGS: &[Setting] = &[
         Ours::PreloadWorkers,
         &[c("auto", 0.0), c("1", 1.0), c("2", 2.0), c("4", 4.0), c("6", 6.0), c("8", 8.0), c("12", 12.0), c("16", 16.0), c("24", 24.0), c("32", 32.0)],
         When::Start("shaders are compiled before the title starts"),
-        Some("CLANCY_PRELOAD_JOBS"),
+        Some("VODKA_PRELOAD_JOBS"),
     ),
 ];
 
@@ -2078,7 +2078,7 @@ mod tests {
     fn ultrawide_preset_requests_the_any_resolution_patches_at_launch() {
         let def = SETTINGS.iter().find(|s| s.key == "resolution").unwrap();
         assert!(def.at_launch());
-        assert_eq!(def.env, Some("CLANCY_RESOLUTION"));
+        assert_eq!(def.env, Some("VODKA_RESOLUTION"));
         let (w, h) = output_choice(" 3440X1440 ").unwrap();
         assert_eq!((w, h), (3440, 1440));
         assert!(!title_lists(w, h));
@@ -2105,7 +2105,7 @@ mod tests {
         assert_eq!(def.target.layer_default(), Some("100%"));
         assert!(!def.target.in_block() && !def.at_launch() && !def.ini_only());
         assert_eq!(def.when, When::Now);
-        assert_eq!(def.env, Some("CLANCY_PANEL_SCALE"));
+        assert_eq!(def.env, Some("VODKA_PANEL_SCALE"));
         assert!(def.label.len() < 32 && lines(def.about, 74) <= 2);
         // Each is what it says, from small to large, with the steps of old among them.
         assert!(def.choices.is_sorted_by(|a, b| a.value < b.value));
@@ -2127,7 +2127,7 @@ mod tests {
         assert_eq!(def.target.layer_default(), Some("left"));
         assert!(!def.target.in_block() && !def.at_launch() && !def.ini_only());
         assert_eq!(def.when, When::Now);
-        assert_eq!(def.env, Some("CLANCY_HUD_SIDE"));
+        assert_eq!(def.env, Some("VODKA_HUD_SIDE"));
         assert!(def.label.len() < 32 && lines(def.about, 74) <= 2);
         let choices: Vec<_> = def.choices.iter().map(|c| (c.text, c.value)).collect();
         assert_eq!(choices, [("left", 0.0), ("right", 1.0)]);
@@ -2165,7 +2165,7 @@ mod tests {
             assert!(!s.at_launch(), "{key}");
             // (The one of them that is a jump in the engine's code is changed before that runs.)
             assert_eq!(matches!(s.when, When::Start(_)), key == "aim_vignette", "{key}");
-            assert_eq!(s.env, Some(format!("CLANCY_{}", key.to_ascii_uppercase()).as_str()), "{key}");
+            assert_eq!(s.env, Some(format!("VODKA_{}", key.to_ascii_uppercase()).as_str()), "{key}");
             assert!(lines(s.about, 74) <= 2, "{key}: {}", s.about);
         }
     }

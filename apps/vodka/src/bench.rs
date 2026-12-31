@@ -38,7 +38,7 @@ pub(crate) const ROUTES: &[&str] = &["orbit", "walk", "still"];
 const START: &str = "h3 press A\nh6 press A\nh9 press A\nh12 press A\nh15 press A\n\
                      h18 press A\nh21 press A\nh24 press A\nh27 press A\nh30 press A\n";
 
-/// The input script of route `name` (`CLANCY_INPUT_SCRIPT`'s format), for a
+/// The input script of route `name` (`VODKA_INPUT_SCRIPT`'s format), for a
 /// run of up to `seconds` after the hold; none for a name that is no route.
 pub(crate) fn route_script(name: &str, seconds: u32) -> Option<String> {
     let mut script = format!("# vodka benchmark, route {name}\n{START}");

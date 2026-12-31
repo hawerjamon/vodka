@@ -195,7 +195,7 @@ void rt_count(uint i, bool lanes)
     if (WaveIsFirstLane() && n != 0u)
     {
         uint was;
-#ifndef CLANCY_NO_RAYS_HLSLI
+#ifndef VODKA_NO_RAYS_HLSLI
         rt_counts.InterlockedAdd(RT_COUNTS_AT + 4u * i, n, was);
 #endif
     }

@@ -1,6 +1,6 @@
 //! Measuring aid, in every build (nothing without the variable): switches
 //! that change while the title runs, so that one run
-//! measures both sides in the same scene. `CLANCY_AB=<seconds>,<switch>[,<switch>..]`:
+//! measures both sides in the same scene. `VODKA_AB=<seconds>,<switch>[,<switch>..]`:
 //! every so many seconds, at a present, the next phase begins; switch number
 //! n is on in the phases whose number has bit n, so that all combinations
 //! come one after another, again and again. Each phase's frame times are
@@ -9,10 +9,10 @@
 //! is taken too: the phases then differ by nothing, and tell how far apart
 //! two sides are by chance alone.
 //!
-//! Those that take it: `CLANCY_SLOT_VIEWS_SKIP`, `CLANCY_GLOBAL_TABLE_LOCKS`,
-//! `CLANCY_RT_LIVE_PAGES`, `CLANCY_BUFOBJ_PAGES` and `CLANCY_SUBMIT_MERGE` (`crate::perf_flags`), and
-//! `CLANCY_TITLE_SPIN` (`apps/vodka` `title_spin`, through [`switch_bit`] and
-//! [`bits_at`]), `CLANCY_TITLE_FAST_SCAN` and `CLANCY_TITLE_PSO_CACHE`
+//! Those that take it: `VODKA_SLOT_VIEWS_SKIP`, `VODKA_GLOBAL_TABLE_LOCKS`,
+//! `VODKA_RT_LIVE_PAGES`, `VODKA_BUFOBJ_PAGES` and `VODKA_SUBMIT_MERGE` (`crate::perf_flags`), and
+//! `VODKA_TITLE_SPIN` (`apps/vodka` `title_spin`, through [`switch_bit`] and
+//! [`bits_at`]), `VODKA_TITLE_FAST_SCAN` and `VODKA_TITLE_PSO_CACHE`
 //! (`apps/vodka` `title_cpu`, through [`switch_bit`] and [`switch_on`]).
 
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
@@ -32,7 +32,7 @@ fn parse(text: &str) -> Option<Asked> {
 
 fn asked() -> Option<&'static Asked> {
     static ASKED: OnceLock<Option<Asked>> = OnceLock::new();
-    ASKED.get_or_init(|| parse(&std::env::var("CLANCY_AB").ok()?)).as_ref()
+    ASKED.get_or_init(|| parse(&std::env::var("VODKA_AB").ok()?)).as_ref()
 }
 
 /// The switches that are on now, a bit each.
@@ -155,13 +155,13 @@ mod tests {
 
     #[test]
     fn switches_and_seconds_are_read_and_frames_summed_up() {
-        let a = parse("10, CLANCY_A,CLANCY_B").unwrap();
-        assert_eq!((a.seconds, a.switches), (10.0, vec!["CLANCY_A".to_string(), "CLANCY_B".to_string()]));
+        let a = parse("10, VODKA_A,VODKA_B").unwrap();
+        assert_eq!((a.seconds, a.switches), (10.0, vec!["VODKA_A".to_string(), "VODKA_B".to_string()]));
         assert!(parse("10").is_none());
-        assert!(parse("x,CLANCY_A").is_none());
-        assert!(parse("0,CLANCY_A").is_none());
+        assert!(parse("x,VODKA_A").is_none());
+        assert!(parse("0,VODKA_A").is_none());
         assert_eq!(summary(&mut [30.0, 10.0, 20.0]), (20.0, 20.0, 30.0));
         assert_eq!(summary(&mut []), (0.0, 0.0, 0.0));
-        assert_eq!(pick("CLANCY_NONE_SUCH"), None);
+        assert_eq!(pick("VODKA_NONE_SUCH"), None);
     }
 }

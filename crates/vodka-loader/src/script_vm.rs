@@ -16,7 +16,7 @@
 //! or in a frame that is not the interpreter's in a call the game made,
 //! ends the run as before. Said in the log at the 1st, 2nd, 4th, 8th...
 //! time, with what the crash report would have said of the fault.
-//! `CLANCY_SCRIPT_FAULT=1` leaves the fault to end the run.
+//! `VODKA_SCRIPT_FAULT=1` leaves the fault to end the run.
 //!
 //! A mod may detour the interpreter's entry (`hooks::script::ENTRY`) with an absolute jump into
 //! a function of its own that calls the interpreter on through a trampoline: the interpreter's
@@ -412,7 +412,7 @@ fn pop_tls_calls(memory: &mut impl Memory, tls: usize, levels: usize) {
 
 fn kept_fault() -> bool {
     static KEEP: OnceLock<bool> = OnceLock::new();
-    *KEEP.get_or_init(|| std::env::var("CLANCY_SCRIPT_FAULT").is_ok_and(|v| v.trim() == "1"))
+    *KEEP.get_or_init(|| std::env::var("VODKA_SCRIPT_FAULT").is_ok_and(|v| v.trim() == "1"))
 }
 
 /// The title's TLS block of this thread (its slot 0, as the interpreter
@@ -486,7 +486,7 @@ pub(crate) unsafe fn past_null_object(info: *mut EXCEPTION_POINTERS) -> bool {
             how,
             "script: a script {access} through a null object in a call the game made: that call ended there as a \
              return of 0 and the game goes on; a step of a scene or mission may be skipped (said at the 1st, 2nd, \
-             4th... time; CLANCY_SCRIPT_FAULT=1 ends the run there instead)"
+             4th... time; VODKA_SCRIPT_FAULT=1 ends the run there instead)"
         );
         for line in lines {
             tracing::warn!("{}", line.trim_start());

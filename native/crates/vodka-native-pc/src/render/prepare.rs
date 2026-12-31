@@ -47,12 +47,12 @@ use crate::panels::waiting::{self, Wish};
 use crate::system::{gone, log_beside, roomy};
 
 /// So many threads do it (1: all of the processor's but two), and then the process ends.
-const COMPILES: &str = "CLANCY_NATIVE_RENDER_COMPILE";
+const COMPILES: &str = "VODKA_NATIVE_RENDER_COMPILE";
 /// `0`: the start does not look whether something is missing. `later: <why>`: nor does it, for vodka.exe did just before; the starts after it that
 /// the menu makes have that too, but for one that is to look ([`begins_again`]).
-const LOOKS: &str = "CLANCY_NATIVE_RENDER_PREPARE";
+const LOOKS: &str = "VODKA_NATIVE_RENDER_PREPARE";
 /// For the process that compiles: handles of the sheet and of the game's process.
-const SHARED: &str = "CLANCY_NATIVE_SHARED";
+const SHARED: &str = "VODKA_NATIVE_SHARED";
 
 /// With less to do than this there is no window: it would be gone before anybody had read it. (See [`Far::work`]; here that is four seconds.)
 const SEEN: u32 = 60_000;
@@ -133,7 +133,7 @@ impl Ready {
 
 /// For a start the player asked for in the menu: `look`: whether everything is there is looked at again; `clear`: and nothing of what was compiled
 /// for this card stays.
-pub(crate) const ANEW: &str = "CLANCY_NATIVE_RENDER_AGAIN";
+pub(crate) const ANEW: &str = "VODKA_NATIVE_RENDER_AGAIN";
 
 /// Does what [`ANEW`] says, once: the starts after this one have it no more. Nobody else is at the files yet.
 pub(crate) fn begins_again(places: &Places) {
@@ -346,7 +346,7 @@ pub(super) fn to_do(device: &ID3D12Device, places: &Places) -> Option<Ready> {
 }
 
 /// Whether the player wants all of it done before the game begins, behind a window ([`before_play`]), and not at its menu ([`super::beside`]):
-/// `CLANCY_NATIVE_RENDER_PREPARE=before`.
+/// `VODKA_NATIVE_RENDER_PREPARE=before`.
 pub(super) fn first() -> bool {
     std::env::var(LOOKS).is_ok_and(|v| v.trim() == "before")
 }
@@ -414,7 +414,7 @@ pub(super) fn before_play(device: &ID3D12Device, places: &Places) {
     waiting::begins();
 }
 
-/// On how many threads (`CLANCY_PRELOAD_JOBS`), as the other process is told: `1` is what that calls all but two.
+/// On how many threads (`VODKA_PRELOAD_JOBS`), as the other process is told: `1` is what that calls all but two.
 fn told_threads(jobs: Option<&str>) -> String {
     match jobs.and_then(|jobs| jobs.trim().parse::<u32>().ok()).filter(|&n| n <= 64) {
         None | Some(0) => "1".to_owned(),
@@ -428,7 +428,7 @@ fn told_threads(jobs: Option<&str>) -> String {
 /// cost, so that it goes on evenly (nothing yet while it finds out), and says whether to go on. Whether nothing is missing now.
 pub fn compile_for(program: &Path, behind: bool, look: &mut dyn FnMut(Option<(u64, u64)>) -> bool) -> Result<bool, String> {
     let mut other = Command::new(program);
-    other.env(COMPILES, told_threads(std::env::var("CLANCY_PRELOAD_JOBS").ok().as_deref())).current_dir(program.parent().unwrap_or(Path::new(".")));
+    other.env(COMPILES, told_threads(std::env::var("VODKA_PRELOAD_JOBS").ok().as_deref())).current_dir(program.parent().unwrap_or(Path::new(".")));
     let priority = if behind { IDLE_PRIORITY_CLASS } else { BELOW_NORMAL_PRIORITY_CLASS };
     by_another(other, priority, &mut |far| look(even(far))).map(|(whole, _)| whole)
 }
@@ -505,8 +505,8 @@ fn by_another(mut other: Command, priority: PROCESS_CREATION_FLAGS, look: &mut d
     other.env(SHARED, format!("{},{}", sheet.memory.number(), own.number())).creation_flags(priority.0);
     let mut start = move || {
         match log_beside("pipelines") {
-            Some(log) => other.env("CLANCY_LOG_FILE", log),
-            None => other.env_remove("CLANCY_LOG_FILE"),
+            Some(log) => other.env("VODKA_LOG_FILE", log),
+            None => other.env_remove("VODKA_LOG_FILE"),
         };
         other.spawn().map_err(|e| format!("another process: {e}"))
     };
@@ -629,7 +629,7 @@ pub fn compile_everything(places: &Places, threads: usize) -> Result<(), String>
     let (compiled, _, drawn) = kept(device, graphics, folder(places).as_deref());
     let compiled = compiled.ok_or("PC renderer: pipelines cannot be kept")?;
     let finished = finished(device, folder(places).as_deref());
-    let pack = Pack::open(&places.programs)?.with_others(std::env::var_os("CLANCY_NATIVE_RENDER_SWAP").map(Into::into)).with_more(&places.more());
+    let pack = Pack::open(&places.programs)?.with_others(std::env::var_os("VODKA_NATIVE_RENDER_SWAP").map(Into::into)).with_more(&places.more());
     pack.read_ahead();
     let pack = Arc::new(pack);
     let broken = known_broken(device, folder(places).as_deref());

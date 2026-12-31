@@ -2,7 +2,7 @@
 //! and monitor are ([`detect_in_game`]), the tier that follows from the card's video memory budget
 //! and the caps on it, and the F1 preset and rows that tier starts from ([`recommend`]), each
 //! choice with its reason. The decisions are VODKA's, made in VODKA's own rows
-//! (`CLANCY_MENU_CONSOLE`, `CLANCY_MENU_DLSS`, ...); [`base_picks`] puts them onto the rows this
+//! (`VODKA_MENU_CONSOLE`, `VODKA_MENU_DLSS`, ...); [`base_picks`] puts them onto the rows this
 //! build has (the console, the output size, the upscaler's mode, frame generation, texture
 //! detail), and the menu (`crate::panels::f1`) writes those.
 //!
@@ -46,25 +46,25 @@
 
 /// VODKA's F1 presets ("PRESETS" row, its `host/menu.rs`), which the tiers start from.
 mod settings {
-    pub const PRESET: &str = "CLANCY_MENU_PRESET";
-    const X_RES: &str = "CLANCY_MENU_RES";
-    const S_RES: &str = "CLANCY_MENU_S_RES";
-    const DLSS: &str = "CLANCY_MENU_DLSS";
-    const RT: &str = "CLANCY_MENU_RT";
+    pub const PRESET: &str = "VODKA_MENU_PRESET";
+    const X_RES: &str = "VODKA_MENU_RES";
+    const S_RES: &str = "VODKA_MENU_S_RES";
+    const DLSS: &str = "VODKA_MENU_DLSS";
+    const RT: &str = "VODKA_MENU_RT";
     #[rustfmt::skip]
     const PRESETS: &[(&str, &[(&str, &str)])] = &[
-        ("ultra", &[("CLANCY_MENU_CONSOLE", "series-s"), (S_RES, "540"), (X_RES, "1080to1440"), (DLSS, "performance"), (RT, "off"),
-            ("CLANCY_AMBIENT", ""), ("CLANCY_AMBIENT_SPECULAR", ""), ("CLANCY_AMBIENT_AIR", ""), ("CLANCY_PAINTED_EVERY", ""), ("CLANCY_TEXTURE_QUALITY", "low")]),
-        ("low", &[("CLANCY_MENU_CONSOLE", "series-s"), (S_RES, "540"), (X_RES, "1080to1440"), (DLSS, "performance"), (RT, "off"),
-            ("CLANCY_AMBIENT", "0.8"), ("CLANCY_AMBIENT_SPECULAR", "1"), ("CLANCY_AMBIENT_AIR", "1"), ("CLANCY_PAINTED_EVERY", ""), ("CLANCY_TEXTURE_QUALITY", "half")]),
-        ("medium", &[("CLANCY_MENU_CONSOLE", "series-s"), (S_RES, "720"), (X_RES, "1080to1440"), (DLSS, "quality"), (RT, "off"),
-            ("CLANCY_AMBIENT", "0.8"), ("CLANCY_AMBIENT_SPECULAR", "1"), ("CLANCY_AMBIENT_AIR", "1"), ("CLANCY_PAINTED_EVERY", ""), ("CLANCY_TEXTURE_QUALITY", "half")]),
-        ("high", &[("CLANCY_MENU_CONSOLE", "series-x"), (X_RES, "1080to1440"), (S_RES, "720"), (DLSS, "quality"), (RT, "off"),
-            ("CLANCY_AMBIENT", "0.8"), ("CLANCY_AMBIENT_SPECULAR", "1"), ("CLANCY_AMBIENT_AIR", "1"), ("CLANCY_PAINTED_EVERY", ""), ("CLANCY_TEXTURE_QUALITY", "medium")]),
-        ("veryhigh", &[("CLANCY_MENU_CONSOLE", "series-x"), (X_RES, "1440"), (S_RES, "720"), (DLSS, "dlaa"), (RT, "software"),
-            ("CLANCY_AMBIENT", "0.8"), ("CLANCY_AMBIENT_SPECULAR", "1"), ("CLANCY_AMBIENT_AIR", "1"), ("CLANCY_PAINTED_EVERY", ""), ("CLANCY_TEXTURE_QUALITY", "")]),
-        ("max", &[("CLANCY_MENU_CONSOLE", "series-x"), (X_RES, "4k"), (S_RES, "720"), (DLSS, "dlaa"), (RT, "hardware"),
-            ("CLANCY_AMBIENT", "0.8"), ("CLANCY_AMBIENT_SPECULAR", "1"), ("CLANCY_AMBIENT_AIR", "1"), ("CLANCY_PAINTED_EVERY", "4"), ("CLANCY_TEXTURE_QUALITY", "")]),
+        ("ultra", &[("VODKA_MENU_CONSOLE", "series-s"), (S_RES, "540"), (X_RES, "1080to1440"), (DLSS, "performance"), (RT, "off"),
+            ("VODKA_AMBIENT", ""), ("VODKA_AMBIENT_SPECULAR", ""), ("VODKA_AMBIENT_AIR", ""), ("VODKA_PAINTED_EVERY", ""), ("VODKA_TEXTURE_QUALITY", "low")]),
+        ("low", &[("VODKA_MENU_CONSOLE", "series-s"), (S_RES, "540"), (X_RES, "1080to1440"), (DLSS, "performance"), (RT, "off"),
+            ("VODKA_AMBIENT", "0.8"), ("VODKA_AMBIENT_SPECULAR", "1"), ("VODKA_AMBIENT_AIR", "1"), ("VODKA_PAINTED_EVERY", ""), ("VODKA_TEXTURE_QUALITY", "half")]),
+        ("medium", &[("VODKA_MENU_CONSOLE", "series-s"), (S_RES, "720"), (X_RES, "1080to1440"), (DLSS, "quality"), (RT, "off"),
+            ("VODKA_AMBIENT", "0.8"), ("VODKA_AMBIENT_SPECULAR", "1"), ("VODKA_AMBIENT_AIR", "1"), ("VODKA_PAINTED_EVERY", ""), ("VODKA_TEXTURE_QUALITY", "half")]),
+        ("high", &[("VODKA_MENU_CONSOLE", "series-x"), (X_RES, "1080to1440"), (S_RES, "720"), (DLSS, "quality"), (RT, "off"),
+            ("VODKA_AMBIENT", "0.8"), ("VODKA_AMBIENT_SPECULAR", "1"), ("VODKA_AMBIENT_AIR", "1"), ("VODKA_PAINTED_EVERY", ""), ("VODKA_TEXTURE_QUALITY", "medium")]),
+        ("veryhigh", &[("VODKA_MENU_CONSOLE", "series-x"), (X_RES, "1440"), (S_RES, "720"), (DLSS, "dlaa"), (RT, "software"),
+            ("VODKA_AMBIENT", "0.8"), ("VODKA_AMBIENT_SPECULAR", "1"), ("VODKA_AMBIENT_AIR", "1"), ("VODKA_PAINTED_EVERY", ""), ("VODKA_TEXTURE_QUALITY", "")]),
+        ("max", &[("VODKA_MENU_CONSOLE", "series-x"), (X_RES, "4k"), (S_RES, "720"), (DLSS, "dlaa"), (RT, "hardware"),
+            ("VODKA_AMBIENT", "0.8"), ("VODKA_AMBIENT_SPECULAR", "1"), ("VODKA_AMBIENT_AIR", "1"), ("VODKA_PAINTED_EVERY", "4"), ("VODKA_TEXTURE_QUALITY", "")]),
     ];
 
     /// The rows preset `name` sets; `None` for `custom` or an unknown name.
@@ -281,7 +281,7 @@ pub struct Monitor {
 /// What [`recommend`] decides from.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Hardware {
-    /// The card the game runs on (`CLANCY_ADAPTER`, else the one the monitor is on, else the
+    /// The card the game runs on (`VODKA_ADAPTER`, else the one the monitor is on, else the
     /// the first by high-performance preference, as this build's host device takes it).
     pub gpu: Option<Gpu>,
     pub rebar: ResizableBar,
@@ -402,14 +402,14 @@ impl Recommendation {
     }
 }
 
-const CONSOLE: &str = "CLANCY_MENU_CONSOLE";
-const X_RES: &str = "CLANCY_MENU_RES";
-const S_RES: &str = "CLANCY_MENU_S_RES";
-const DLSS: &str = "CLANCY_MENU_DLSS";
-const RT: &str = "CLANCY_MENU_RT";
-const FRAMEGEN: &str = "CLANCY_MENU_FRAMEGEN";
-const FG_TYPE: &str = "CLANCY_MENU_FG_TYPE";
-const FPS: &str = "CLANCY_MENU_FPS";
+const CONSOLE: &str = "VODKA_MENU_CONSOLE";
+const X_RES: &str = "VODKA_MENU_RES";
+const S_RES: &str = "VODKA_MENU_S_RES";
+const DLSS: &str = "VODKA_MENU_DLSS";
+const RT: &str = "VODKA_MENU_RT";
+const FRAMEGEN: &str = "VODKA_MENU_FRAMEGEN";
+const FG_TYPE: &str = "VODKA_MENU_FG_TYPE";
+const FPS: &str = "VODKA_MENU_FPS";
 /// The commit play-rig wants free, and under which it makes the fewest pipelines at once.
 const COMMIT_COMFORT_MB: u64 = 32 * 1024;
 const COMMIT_TIGHT_MB: u64 = 26 * 1024;
@@ -522,7 +522,7 @@ pub fn recommend(hw: &Hardware) -> Recommendation {
         Tier::T2 if rtx.is_some() => {
             reasons.push("tier 2: Series X with DLSS Quality".to_owned());
             if rtx.is_some_and(|(series, _)| series >= 40) {
-                set(&mut rows, "CLANCY_TEXTURE_QUALITY", "");
+                set(&mut rows, "VODKA_TEXTURE_QUALITY", "");
             }
         }
         Tier::T3 => {
@@ -641,12 +641,12 @@ pub fn recommend(hw: &Hardware) -> Recommendation {
     ));
     if hw.commit_free_mb > 0 && hw.commit_free_mb < COMMIT_TIGHT_MB {
         notes.push(format!(
-            "only {} of commit free: play-rig would set CLANCY_PIPELINE_WORKERS=2 (no F1 row; not written)",
+            "only {} of commit free: play-rig would set VODKA_PIPELINE_WORKERS=2 (no F1 row; not written)",
             gb(hw.commit_free_mb)
         ));
     } else if hw.commit_free_mb > 0 && hw.commit_free_mb < COMMIT_COMFORT_MB {
         notes.push(format!(
-            "{} of commit free, under the 32 GB the game wants: play-rig would set CLANCY_PIPELINE_WORKERS=4 (no F1 row; not written)",
+            "{} of commit free, under the 32 GB the game wants: play-rig would set VODKA_PIPELINE_WORKERS=4 (no F1 row; not written)",
             gb(hw.commit_free_mb)
         ));
     }
@@ -696,11 +696,11 @@ const FRAMEGEN_VRAM_MB: u64 = 2300;
 /// they sit below everything the player set (the settings file, `--set`). Only
 /// `scripts\play-rig.ps1`'s two rules, copied with the same thresholds, and nothing else:
 ///
-/// * `CLANCY_TEXTURE_ROOM_PERCENT` (play-rig.ps1 lines 450-463): with frame generation at 2x or
+/// * `VODKA_TEXTURE_ROOM_PERCENT` (play-rig.ps1 lines 450-463): with frame generation at 2x or
 ///   more, the card's budget (93.3 % of its own memory) less 2300 MB for frame generation, as a
 ///   percent of the budget, rounded down and held to 80..=90; set only when above 80 (a 12 GB card
 ///   gets the layer's own 80).
-/// * `CLANCY_PIPELINE_WORKERS` (lines 473-478): `2` under 26 GB of commit free, `4` under 32 GB
+/// * `VODKA_PIPELINE_WORKERS` (lines 473-478): `2` under 26 GB of commit free, `4` under 32 GB
 ///   (the figure rounded to 0.1 GB, as the script does); the layer's own choice above that. A
 ///   commit figure of 0 is "not known" here and sets nothing.
 ///
@@ -717,7 +717,7 @@ pub fn per_start(hw: &Hardware, framegen_x: u32) -> Vec<(&'static str, String, S
             .clamp(80.0, 90.0) as u32;
         if percent > 80 {
             out.push((
-                "CLANCY_TEXTURE_ROOM_PERCENT",
+                "VODKA_TEXTURE_ROOM_PERCENT",
                 percent.to_string(),
                 format!(
                     "{:.0} GB card, about {:.1} GB kept for frame generation instead of the 12 GB card's fifth (play-rig)",
@@ -735,13 +735,13 @@ pub fn per_start(hw: &Hardware, framegen_x: u32) -> Vec<(&'static str, String, S
         );
         if free < tight {
             out.push((
-                "CLANCY_PIPELINE_WORKERS",
+                "VODKA_PIPELINE_WORKERS",
                 "2".to_owned(),
                 format!("only {free:.1} GB of commit free (play-rig)"),
             ));
         } else if free < comfort {
             out.push((
-                "CLANCY_PIPELINE_WORKERS",
+                "VODKA_PIPELINE_WORKERS",
                 "4".to_owned(),
                 format!(
                     "{free:.1} GB of commit free, under the {} GB the game wants (play-rig)",
@@ -801,7 +801,7 @@ pub fn base_picks(rec: &Recommendation) -> Vec<(&'static str, &'static str)> {
         Some("2") => "2x",
         _ => "off",
     };
-    let texture = match rec.get("CLANCY_TEXTURE_QUALITY") {
+    let texture = match rec.get("VODKA_TEXTURE_QUALITY") {
         Some("low") => "2 levels down",
         Some("half" | "medium" | "high") => "1 level down",
         _ => "full",

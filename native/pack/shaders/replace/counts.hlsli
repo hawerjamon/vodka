@@ -5,10 +5,10 @@
 // space1) marks such views: bit 31 for integers, bit 30 for signed ones, the stride below them. Through one of those
 // the count is a typed one at the element, through any other view it is raw, as the translation has it
 // (`with_typed_counts`). A typed view begins at an element, so its shift is 0.
-#ifndef CLANCY_COUNTS_INCLUDED
-#define CLANCY_COUNTS_INCLUDED
+#ifndef VODKA_COUNTS_INCLUDED
+#define VODKA_COUNTS_INCLUDED
 
-#define CLANCY_COUNT(NAME, OP)                                                            \
+#define VODKA_COUNT(NAME, OP)                                                            \
     uint NAME(ByteAddressBuffer strides, uint slot, uint at, uint value)                  \
     {                                                                                     \
         uint before = 0u;                                                                 \
@@ -33,7 +33,7 @@
         return before;                                                                    \
     }
 
-CLANCY_COUNT(counted_add, InterlockedAdd)
-CLANCY_COUNT(counted_max, InterlockedMax)
+VODKA_COUNT(counted_add, InterlockedAdd)
+VODKA_COUNT(counted_max, InterlockedMax)
 
 #endif

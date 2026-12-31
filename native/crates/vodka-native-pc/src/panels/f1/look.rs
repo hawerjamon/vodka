@@ -89,7 +89,7 @@ pub(super) struct Mapping {
 /// MAP_STEPS' D-pad steps.
 const MAP_DPAD: std::ops::Range<usize> = 12..16;
 
-/// What MAP CONTROLLER BUTTONS asks for, in `CLANCY_PAD_BUTTONS`' order.
+/// What MAP CONTROLLER BUTTONS asks for, in `VODKA_PAD_BUTTONS`' order.
 const MAP_STEPS: [&str; 20] = [
     "A", "B", "X", "Y", "LB", "RB", "LT", "RT", "View / Back / Select", "Menu / Start", "LS (left stick click)",
     "RS (right stick click)", "D-pad up", "D-pad down", "D-pad left", "D-pad right", "R4 / right back paddle",
@@ -171,7 +171,7 @@ pub(super) enum Item {
     Restart(&'static str),
     /// Keyboard driving (takes effect after a restart).
     KeyboardDriving,
-    /// VODKA's CLANCY FOLDER (`false`) and SHADER CACHE FOLDER (`true`) rows
+    /// VODKA's VODKA FOLDER (`false`) and SHADER CACHE FOLDER (`true`) rows
     /// (`super::tools`, `crate::panels::f1::base::core::folders`).
     Folder(bool),
     /// VODKA's Tools actions (`super::tools`): reset all to play defaults,
@@ -599,7 +599,7 @@ fn hotkey_name(h: Hotkey) -> String {
 }
 
 /// VODKA's own keys: the menus and panels they open, never a trainer key.
-const CLANCYS_KEYS: [u8; 10] = [0x1B, 0x70, 0x71, 0x72, 0x73, 0x76, 0x78, 0x79, 0x7A, 0x7B];
+const VODKAS_KEYS: [u8; 10] = [0x1B, 0x70, 0x71, 0x72, 0x73, 0x76, 0x78, 0x79, 0x7A, 0x7B];
 
 /// Who has `h` now, but option `i` (a locale-ready name), or why it cannot be had (`Err`).
 fn hotkey_owner(h: Hotkey, i: usize) -> Result<Option<String>, String> {
@@ -615,7 +615,7 @@ fn hotkey_owner(h: Hotkey, i: usize) -> Result<Option<String>, String> {
                 other => Some(pad_action_name(other)),
             })
         }
-        Hotkey::Key(k) if k & 0xFF00 == 0 && CLANCYS_KEYS.contains(&(k as u8)) => Err(t("trainer.combo.vodka_key").to_owned()),
+        Hotkey::Key(k) if k & 0xFF00 == 0 && VODKAS_KEYS.contains(&(k as u8)) => Err(t("trainer.combo.vodka_key").to_owned()),
         Hotkey::Key(k) => Ok(crate::panels::f1::base::trainer::key_owner(k, i).map(super::trainer::label)),
     }
 }
@@ -826,7 +826,7 @@ fn finish_mapping(s: &mut State, taken: [u16; 20], save: bool) {
     let text = crate::panels::f1::base::modules::gameinput::generic_text_of(&taken);
     tracing::info!("controls       generic pad buttons mapped: {text}");
     s.menu.note = Some(match mouse::set_pad_buttons(Some(&text)) {
-        Ok(_) if std::env::var_os("CLANCY_PAD_BUTTONS").is_some() => crate::panels::f1::base::core::i18n::format("look.padmap.env_wins", &[&text]),
+        Ok(_) if std::env::var_os("VODKA_PAD_BUTTONS").is_some() => crate::panels::f1::base::core::i18n::format("look.padmap.env_wins", &[&text]),
         Ok(_) => crate::panels::f1::base::core::i18n::format("look.padmap.done", &[&text]),
         Err(e) => crate::panels::f1::base::core::i18n::format("look.padmap.not_saved", &[&e]),
     });
@@ -996,13 +996,13 @@ fn set_profile(s: &mut State, to: usize) {
     }
 }
 
-/// Whether MOUSE AND KEYBOARD is fixed by what goes first: `CLANCY_CONTROLS`
-/// (pad or mnk) or `CLANCY_MNK`.
+/// Whether MOUSE AND KEYBOARD is fixed by what goes first: `VODKA_CONTROLS`
+/// (pad or mnk) or `VODKA_MNK`.
 fn mnk_fixed() -> Option<&'static str> {
     if mouse::controls_mode() != mouse::ControlsMode::Auto {
-        Some("CLANCY_CONTROLS")
-    } else if std::env::var_os("CLANCY_MNK").is_some_and(|v| !v.is_empty()) && !super::by_menu("CLANCY_MNK") {
-        Some("CLANCY_MNK")
+        Some("VODKA_CONTROLS")
+    } else if std::env::var_os("VODKA_MNK").is_some_and(|v| !v.is_empty()) && !super::by_menu("VODKA_MNK") {
+        Some("VODKA_MNK")
     } else {
         None
     }
@@ -1143,7 +1143,7 @@ fn tabs(s: &State) -> Vec<Tab> {
             }
             tab.sections.retain(|sec| !sec.items.is_empty() || sec.title == SHARE_CONTROLS);
         }
-        let mode = menu::value(s, "controls").or_else(|| std::env::var("CLANCY_CONTROLS").ok()).unwrap_or_default();
+        let mode = menu::value(s, "controls").or_else(|| std::env::var("VODKA_CONTROLS").ok()).unwrap_or_default();
         let (no_keys, no_pad) = match mode.trim() {
             "pad" | "dualsense" => (true, false),
             "mnk" => (false, true),
@@ -2732,7 +2732,7 @@ pub(super) fn act_on(s: &mut State, act: u32) {
                 if super::tools::folder_fixed(cache) {
                     s.menu.note = Some(crate::panels::f1::base::core::i18n::format(
                         "look.folder.fixed",
-                        &[&if cache { "CLANCY_CACHE_DIR" } else { "CLANCY_HOME" }],
+                        &[&if cache { "VODKA_CACHE_DIR" } else { "VODKA_HOME" }],
                     ));
                 } else {
                     let choices = super::tools::folder_choices(cache);
@@ -3032,9 +3032,9 @@ struct Words {
 }
 
 /// The menu's layout: `middle`, `left` or `right` (the menu's file, else
-/// `CLANCY_MENU_LAYOUT`).
+/// `VODKA_MENU_LAYOUT`).
 fn menu_layout(s: &State) -> String {
-    menu::value(s, "menu_layout").or_else(|| std::env::var("CLANCY_MENU_LAYOUT").ok()).unwrap_or_default()
+    menu::value(s, "menu_layout").or_else(|| std::env::var("VODKA_MENU_LAYOUT").ok()).unwrap_or_default()
 }
 
 fn upper(text: &str, chinese: bool) -> String {
@@ -3419,7 +3419,7 @@ fn view(s: &State) -> View {
             let at = super::tools::folder_at(cache, &choices);
             let mut notes = vec![t("look.console.next").to_owned()];
             if super::tools::folder_fixed(cache) {
-                notes.push(crate::panels::f1::base::core::i18n::format("look.folder.fixed", &[&if cache { "CLANCY_CACHE_DIR" } else { "CLANCY_HOME" }]));
+                notes.push(crate::panels::f1::base::core::i18n::format("look.folder.fixed", &[&if cache { "VODKA_CACHE_DIR" } else { "VODKA_HOME" }]));
             }
             notes.push(format!("	{}", crate::panels::f1::base::core::i18n::format("look.folder.in_use", &[&super::tools::folder_in_use(cache)])));
             (

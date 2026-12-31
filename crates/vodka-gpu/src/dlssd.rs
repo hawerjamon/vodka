@@ -1,9 +1,9 @@
 //! NVIDIA DLSS Ray Reconstruction (`NVSDK_NGX_Feature_RayReconstruction = 13`)
 //! via direct NGX.
 //!
-//! Opt-in (`CLANCY_DLSS_RR=1`, off by default with zero overhead when off).
+//! Opt-in (`VODKA_DLSS_RR=1`, off by default with zero overhead when off).
 //! Uses VODKA's existing NGX session ([`crate::dlss::ngx`]) and a user-supplied
-//! local `nvngx_dlssd.dll` placed in `CLANCY_DLSS_PATH` or `<exe>\dlss` — no
+//! local `nvngx_dlssd.dll` placed in `VODKA_DLSS_PATH` or `<exe>\dlss` — no
 //! third-party DLL is ever bundled or tracked in this repository.
 
 use std::ffi::c_void;
@@ -30,8 +30,8 @@ pub const PRESET_DEFAULT: u32 = 0;
 pub const PRESET_D: u32 = 4;
 pub const PRESET_E: u32 = 5;
 pub const PRESET_F: u32 = 6;
-/// Default Ray Reconstruction preset requested when `CLANCY_DLSS_RR_PRESET` is unset.
-/// `PRESET_F` (6) explicitly selects NVIDIA's Transformer RR model (`CLANCY_DLSS_RR_PRESET=0`
+/// Default Ray Reconstruction preset requested when `VODKA_DLSS_RR_PRESET` is unset.
+/// `PRESET_F` (6) explicitly selects NVIDIA's Transformer RR model (`VODKA_DLSS_RR_PRESET=0`
 /// still delegates to NGX's built-in default).
 pub const DEFAULT_PRESET: u32 = PRESET_F;
 
@@ -75,7 +75,7 @@ const CAP_UNCHECKED: u8 = 0;
 const CAP_READY: u8 = 1;
 const CAP_UNAVAILABLE: u8 = 2;
 
-/// User preference (`WANT_UNSET` falls back to `CLANCY_DLSS_RR` env var).
+/// User preference (`WANT_UNSET` falls back to `VODKA_DLSS_RR` env var).
 static WANTED: AtomicU8 = AtomicU8::new(WANT_UNSET);
 /// Cached NGX Ray Reconstruction probe status.
 static CAPABLE: AtomicU8 = AtomicU8::new(CAP_UNCHECKED);
@@ -132,10 +132,10 @@ pub fn fallback_count() -> u64 {
     FALLBACKS.load(Ordering::Relaxed)
 }
 
-/// Whether `CLANCY_DLSS_RR=1` was set in the process environment.
+/// Whether `VODKA_DLSS_RR=1` was set in the process environment.
 fn env_requested() -> bool {
     static REQ: OnceLock<bool> = OnceLock::new();
-    *REQ.get_or_init(|| parse_bool_env(std::env::var("CLANCY_DLSS_RR").ok().as_deref()))
+    *REQ.get_or_init(|| parse_bool_env(std::env::var("VODKA_DLSS_RR").ok().as_deref()))
 }
 
 fn parse_bool_env(value: Option<&str>) -> bool {
@@ -218,15 +218,15 @@ pub fn status() -> String {
     }
 }
 
-/// The Ray Reconstruction preset requested (`CLANCY_DLSS_RR_PRESET`: a letter
+/// The Ray Reconstruction preset requested (`VODKA_DLSS_RR_PRESET`: a letter
 /// `A`..`O` or a number `0`..`15`), else [`DEFAULT_PRESET`].
 pub fn preset() -> u32 {
     static PRESET: OnceLock<u32> = OnceLock::new();
     *PRESET.get_or_init(|| {
-        let value = std::env::var("CLANCY_DLSS_RR_PRESET").ok();
+        let value = std::env::var("VODKA_DLSS_RR_PRESET").ok();
         parse_preset(value.as_deref()).unwrap_or_else(|v| {
             tracing::warn!(
-                "CLANCY_DLSS_RR_PRESET=\"{v}\" is not a valid NGX RR preset (A to O, or 0 to 15): preset {} is used",
+                "VODKA_DLSS_RR_PRESET=\"{v}\" is not a valid NGX RR preset (A to O, or 0 to 15): preset {} is used",
                 preset_name(DEFAULT_PRESET)
             );
             DEFAULT_PRESET
@@ -234,7 +234,7 @@ pub fn preset() -> u32 {
     })
 }
 
-/// Parses `CLANCY_DLSS_RR_PRESET`: `A`..`O` map to 1..=15, numeric `0`..=`15`
+/// Parses `VODKA_DLSS_RR_PRESET`: `A`..`O` map to 1..=15, numeric `0`..=`15`
 /// are taken as-is (`0` = NGX default), empty/unset yields [`DEFAULT_PRESET`].
 fn parse_preset(value: Option<&str>) -> Result<u32, &str> {
     let v = value.unwrap_or("").trim();
@@ -360,7 +360,7 @@ fn ensure_probed() -> Result<String, String> {
     }
 }
 
-/// Probes NGX Ray Reconstruction when `CLANCY_DLSS_RR=1` is opted in.
+/// Probes NGX Ray Reconstruction when `VODKA_DLSS_RR=1` is opted in.
 /// Returns `None` immediately when disabled (zero overhead / no log noise).
 pub fn prepare() -> Option<String> {
     if !requested() {
@@ -853,7 +853,7 @@ mod tests {
 
     #[test]
     fn disabled_fast_path_is_off_by_default() {
-        if std::env::var_os("CLANCY_DLSS_RR").is_none() {
+        if std::env::var_os("VODKA_DLSS_RR").is_none() {
             assert!(!requested());
             assert!(!active());
             assert_eq!(prepare(), None);
@@ -939,9 +939,9 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "hardware smoke test: requires CLANCY_DLSSD_SMOKE_DIR with local nvngx_dlssd.dll"]
+    #[ignore = "hardware smoke test: requires VODKA_DLSSD_SMOKE_DIR with local nvngx_dlssd.dll"]
     fn ngx_dlssd_hardware_smoke_test() {
-        let dir = std::env::var("CLANCY_DLSSD_SMOKE_DIR").expect("set CLANCY_DLSSD_SMOKE_DIR");
+        let dir = std::env::var("VODKA_DLSSD_SMOKE_DIR").expect("set VODKA_DLSSD_SMOKE_DIR");
         let factory: IDXGIFactory6 = unsafe { CreateDXGIFactory2(DXGI_CREATE_FACTORY_FLAGS(0)) }.unwrap();
         let adapter: IDXGIAdapter1 =
             unsafe { factory.EnumAdapterByGpuPreference(0, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE) }.unwrap();

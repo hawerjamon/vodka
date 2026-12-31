@@ -12,25 +12,25 @@
 //! shader work kept the driver's compiler busy for minutes and grew the
 //! process until the compiler crashed. Hence:
 //!
-//! - `CLANCY_MESH_REST` ([`mesh_rest`]): a list that has a mesh pipeline
+//! - `VODKA_MESH_REST` ([`mesh_rest`]): a list that has a mesh pipeline
 //!   bound gets a plain vertex pipeline (the rest pipeline, with an empty
 //!   root signature) bound before anything but that pipeline's own mesh
 //!   draws is recorded into it (`HostList::leave_mesh`). `draw` also draws
 //!   one point outside the clip volume with it.
-//! - `CLANCY_ALLOCATOR_PER_LIST` (`crate::allocators`): each host list on a
+//! - `VODKA_ALLOCATOR_PER_LIST` (`crate::allocators`): each host list on a
 //!   command allocator of its own instead of the lists a thread records in a
 //!   frame sharing one. Not on the A-series (Alchemist) by default: there it
 //!   made the driver make and free memory at each list's reset, half the
 //!   recording threads' time.
-//! - `CLANCY_LIST_CUT` (`crate::list`): a title list goes on in a fresh host
+//! - `VODKA_LIST_CUT` (`crate::list`): a title list goes on in a fresh host
 //!   list once this many units were recorded into the current one, so that
 //!   with an allocator a list none passes the first piece of its command
 //!   memory. Not on the A-series by default (hundreds of host lists a frame
 //!   left the card idle).
-//! - `CLANCY_COMMAND_MEMORY` (`crate::list`): host lists and their
+//! - `VODKA_COMMAND_MEMORY` (`crate::list`): host lists and their
 //!   allocators are never released during the run (the lists of a title list
 //!   that is dropped included, and past the idle lists' caps).
-//! - `CLANCY_D3D12_BACKGROUND` ([`set_host`]): the runtime's background
+//! - `VODKA_D3D12_BACKGROUND` ([`set_host`]): the runtime's background
 //!   shader work switched off (`ID3D12Device6::SetBackgroundProcessingMode`).
 //!
 //! None changes a translation, the shader cache's key or a pipeline's name.
@@ -38,7 +38,7 @@
 //! One changes the code of a shader replacement, so the pipelines of that
 //! program are made again, on an Intel card only:
 //!
-//! - `CLANCY_ARC_WAVE_ANY` ([`wave_any`]): the replacements built for host
+//! - `VODKA_ARC_WAVE_ANY` ([`wave_any`]): the replacements built for host
 //!   waves of any width (`crate::shader_replace`, `wave-any/`): the light
 //!   atlas of particles (`2561af9577c47289`) without `[WaveSize(32)]`, which
 //!   on an Arc A580 (8 GB) spilled the program's registers, cost 4 to 8 ms a
@@ -117,7 +117,7 @@ fn said(name: &str, value: Option<&str>, more: &[&str]) -> Option<bool> {
 }
 
 /// Keeps the host card ([`card`]), when the device is made, and applies
-/// `CLANCY_D3D12_BACKGROUND` to `device`; says once which of this module's
+/// `VODKA_D3D12_BACKGROUND` to `device`; says once which of this module's
 /// workarounds are on and why.
 pub(crate) fn set_host(ids: Option<(u32, u32)>, native: bool, device: &ID3D12Device) {
     if let Some((vendor, id)) = ids {
@@ -126,7 +126,7 @@ pub(crate) fn set_host(ids: Option<(u32, u32)>, native: bool, device: &ID3D12Dev
         VENDOR.store(vendor, Ordering::Relaxed);
     }
     let card = card();
-    if background_off_for(std::env::var("CLANCY_D3D12_BACKGROUND").ok().as_deref(), card) {
+    if background_off_for(std::env::var("VODKA_D3D12_BACKGROUND").ok().as_deref(), card) {
         // SAFETY: a plain call on a live device; no event or token is asked for.
         let done = device.cast::<ID3D12Device6>().and_then(|d| unsafe {
             d.SetBackgroundProcessingMode(
@@ -137,7 +137,7 @@ pub(crate) fn set_host(ids: Option<(u32, u32)>, native: bool, device: &ID3D12Dev
             )
         });
         match done {
-            Ok(()) => tracing::info!("the D3D12 runtime's background shader work is off (CLANCY_D3D12_BACKGROUND)"),
+            Ok(()) => tracing::info!("the D3D12 runtime's background shader work is off (VODKA_D3D12_BACKGROUND)"),
             Err(e) => tracing::warn!(error = %e, "the D3D12 runtime's background shader work could not be switched off"),
         }
     }
@@ -149,23 +149,23 @@ pub(crate) fn set_host(ids: Option<(u32, u32)>, native: bool, device: &ID3D12Dev
             list_cut = list_cut(),
             keep_command_memory = keep_command_memory(),
             wave_any = wave_any(),
-            "Intel card under Windows: its workarounds (CLANCY_MESH_REST, CLANCY_ALLOCATOR_PER_LIST, \
-             CLANCY_LIST_CUT, CLANCY_COMMAND_MEMORY, CLANCY_D3D12_BACKGROUND, CLANCY_ARC_WAVE_ANY; 0 turns one off)"
+            "Intel card under Windows: its workarounds (VODKA_MESH_REST, VODKA_ALLOCATOR_PER_LIST, \
+             VODKA_LIST_CUT, VODKA_COMMAND_MEMORY, VODKA_D3D12_BACKGROUND, VODKA_ARC_WAVE_ANY; 0 turns one off)"
         );
     }
 }
 
 /// Whether the runtime's background shader work is switched off:
-/// `CLANCY_D3D12_BACKGROUND` `0` switches it off and `1` leaves it on, on any
+/// `VODKA_D3D12_BACKGROUND` `0` switches it off and `1` leaves it on, on any
 /// card; unset, off on an Intel card under Windows, on elsewhere.
 fn background_off_for(env: Option<&str>, card: Card) -> bool {
-    match said("CLANCY_D3D12_BACKGROUND", env, &[]) {
+    match said("VODKA_D3D12_BACKGROUND", env, &[]) {
         Some(on) => !on,
         None => card.intel,
     }
 }
 
-/// What [`record_rest`] does (`CLANCY_MESH_REST`).
+/// What [`record_rest`] does (`VODKA_MESH_REST`).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum MeshRest {
     Off,
@@ -173,7 +173,7 @@ pub(crate) enum MeshRest {
     Draw,
 }
 
-/// [`MeshRest`] from `CLANCY_MESH_REST` (`0`/`off`, `1`/`on`/`bind`,
+/// [`MeshRest`] from `VODKA_MESH_REST` (`0`/`off`, `1`/`on`/`bind`,
 /// `2`/`draw`) and the card: `bind` on an Intel card under Windows, off
 /// elsewhere.
 fn mesh_rest_for(env: Option<&str>, card: Card) -> MeshRest {
@@ -187,7 +187,7 @@ fn mesh_rest_for(env: Option<&str>, card: Card) -> MeshRest {
                 MeshRest::Off
             }
         }
-        Some(v) => match said("CLANCY_MESH_REST", Some(v), &[]) {
+        Some(v) => match said("VODKA_MESH_REST", Some(v), &[]) {
             Some(true) => MeshRest::Bind,
             Some(false) => MeshRest::Off,
             None if card.intel => MeshRest::Bind,
@@ -200,14 +200,14 @@ fn mesh_rest_for(env: Option<&str>, card: Card) -> MeshRest {
 /// after the device is made.
 pub(crate) fn mesh_rest() -> MeshRest {
     static MODE: OnceLock<MeshRest> = OnceLock::new();
-    *MODE.get_or_init(|| mesh_rest_for(std::env::var("CLANCY_MESH_REST").ok().as_deref(), card()))
+    *MODE.get_or_init(|| mesh_rest_for(std::env::var("VODKA_MESH_REST").ok().as_deref(), card()))
 }
 
 /// Whether each host list takes a command allocator of its own
-/// (`CLANCY_ALLOCATOR_PER_LIST`): a set value wins; unset, on an Intel card
+/// (`VODKA_ALLOCATOR_PER_LIST`): a set value wins; unset, on an Intel card
 /// under Windows that is not Alchemist.
 fn allocator_per_list_for(env: Option<&str>, card: Card) -> bool {
-    said("CLANCY_ALLOCATOR_PER_LIST", env, &[]).unwrap_or(card.intel && !card.alchemist)
+    said("VODKA_ALLOCATOR_PER_LIST", env, &[]).unwrap_or(card.intel && !card.alchemist)
 }
 
 /// [`allocator_per_list_for`] of this host, read once after the device is
@@ -217,11 +217,11 @@ pub(crate) fn allocator_per_list() -> bool {
     if VENDOR.load(Ordering::Relaxed) == 0 {
         return false;
     }
-    *ON.get_or_init(|| allocator_per_list_for(std::env::var("CLANCY_ALLOCATOR_PER_LIST").ok().as_deref(), card()))
+    *ON.get_or_init(|| allocator_per_list_for(std::env::var("VODKA_ALLOCATOR_PER_LIST").ok().as_deref(), card()))
 }
 
 /// The units after which a title list goes on in a fresh host list
-/// (`CLANCY_LIST_CUT`, 0 never): a number set wins (`0` or a word that is no
+/// (`VODKA_LIST_CUT`, 0 never): a number set wins (`0` or a word that is no
 /// number: never); unset, 256 on an Intel card under Windows that is not
 /// Alchemist, else never.
 fn list_cut_for(env: Option<&str>, card: Card) -> u32 {
@@ -239,19 +239,19 @@ pub(crate) fn list_cut() -> u32 {
     if VENDOR.load(Ordering::Relaxed) == 0 {
         return 0;
     }
-    *UNITS.get_or_init(|| list_cut_for(std::env::var("CLANCY_LIST_CUT").ok().as_deref(), card()))
+    *UNITS.get_or_init(|| list_cut_for(std::env::var("VODKA_LIST_CUT").ok().as_deref(), card()))
 }
 
 /// A recorded command's units against [`list_cut`]: 4 a draw or dispatch,
-/// `CLANCY_LIST_CUT_MESH` (8 by default) a mesh dispatch, 1 any other call.
+/// `VODKA_LIST_CUT_MESH` (8 by default) a mesh dispatch, 1 any other call.
 pub(crate) const UNITS_CALL: u32 = 1;
 pub(crate) const UNITS_DRAW: u32 = 4;
 
-/// The units of a mesh dispatch (`CLANCY_LIST_CUT_MESH`, a number above 0;
+/// The units of a mesh dispatch (`VODKA_LIST_CUT_MESH`, a number above 0;
 /// 8 by default).
 pub(crate) fn units_mesh() -> u32 {
     static UNITS: OnceLock<u32> = OnceLock::new();
-    *UNITS.get_or_init(|| units_mesh_from(std::env::var("CLANCY_LIST_CUT_MESH").ok().as_deref()))
+    *UNITS.get_or_init(|| units_mesh_from(std::env::var("VODKA_LIST_CUT_MESH").ok().as_deref()))
 }
 
 fn units_mesh_from(env: Option<&str>) -> u32 {
@@ -259,12 +259,12 @@ fn units_mesh_from(env: Option<&str>) -> u32 {
 }
 
 /// Whether host lists and their allocators are kept for the run
-/// (`CLANCY_COMMAND_MEMORY`: `keep` or on, `release` or off): unset, kept on
+/// (`VODKA_COMMAND_MEMORY`: `keep` or on, `release` or off): unset, kept on
 /// an Intel card under Windows, released as before elsewhere.
 fn keep_command_memory_for(env: Option<&str>, card: Card) -> bool {
     match env.map(|v| v.trim().to_ascii_lowercase()).as_deref() {
         Some("release") => false,
-        v => said("CLANCY_COMMAND_MEMORY", v, &["keep"]).unwrap_or(card.intel),
+        v => said("VODKA_COMMAND_MEMORY", v, &["keep"]).unwrap_or(card.intel),
     }
 }
 
@@ -275,7 +275,7 @@ pub(crate) fn keep_command_memory() -> bool {
     if VENDOR.load(Ordering::Relaxed) == 0 {
         return false;
     }
-    *KEEP.get_or_init(|| keep_command_memory_for(std::env::var("CLANCY_COMMAND_MEMORY").ok().as_deref(), card()))
+    *KEEP.get_or_init(|| keep_command_memory_for(std::env::var("VODKA_COMMAND_MEMORY").ok().as_deref(), card()))
 }
 
 /// The host's wave widths (`WaveLaneCountMin`, `WaveLaneCountMax`), once the
@@ -294,12 +294,12 @@ pub(crate) fn set_wave_lanes(min: u32, max: u32) {
 const WAVE_ANY_LANES: std::ops::RangeInclusive<u32> = 8..=64;
 
 /// Whether the shader replacements built for host waves of any width are
-/// taken (`CLANCY_ARC_WAVE_ANY`): a set value wins on any card; unset, on an
+/// taken (`VODKA_ARC_WAVE_ANY`): a set value wins on any card; unset, on an
 /// Intel card under Windows. Never on a host whose wave widths (`lanes`, min
 /// and max) are not all within 8 to 64 lanes, or not known: those forms are
 /// written for that range, so such a host keeps the 32-lane build (said).
 fn wave_any_for(env: Option<&str>, card: Card, lanes: Option<(u32, u32)>) -> bool {
-    if !said("CLANCY_ARC_WAVE_ANY", env, &[]).unwrap_or(card.intel) {
+    if !said("VODKA_ARC_WAVE_ANY", env, &[]).unwrap_or(card.intel) {
         return false;
     }
     match lanes {
@@ -307,7 +307,7 @@ fn wave_any_for(env: Option<&str>, card: Card, lanes: Option<(u32, u32)>) -> boo
         _ => {
             tracing::warn!(
                 ?lanes,
-                "CLANCY_ARC_WAVE_ANY: the host's wave widths are not all within 8 to 64 lanes (or not known); \
+                "VODKA_ARC_WAVE_ANY: the host's wave widths are not all within 8 to 64 lanes (or not known); \
                  the replacements' 32-lane builds are used"
             );
             false
@@ -325,7 +325,7 @@ pub(crate) fn wave_any() -> bool {
     *ON.get_or_init(|| {
         let lanes = WAVE_LANES.load(Ordering::Relaxed);
         let lanes = (lanes != 0).then_some(((lanes >> 32) as u32, lanes as u32));
-        wave_any_for(std::env::var("CLANCY_ARC_WAVE_ANY").ok().as_deref(), card(), lanes)
+        wave_any_for(std::env::var("VODKA_ARC_WAVE_ANY").ok().as_deref(), card(), lanes)
     })
 }
 
@@ -344,7 +344,7 @@ pub(crate) fn line(frames: f64) -> Option<String> {
     let [mesh, rests, draws] = [0, 1, 2].map(|i| COUNTS[i].swap(0, Ordering::Relaxed) as f64 / frames.max(1.0));
     (mesh_rest() != MeshRest::Off && mesh + rests > 0.0).then(|| {
         format!(
-            "mesh pipelines a frame (CLANCY_MESH_REST={:?}): {mesh:.1} bound, {rests:.1} rest pipelines bound \
+            "mesh pipelines a frame (VODKA_MESH_REST={:?}): {mesh:.1} bound, {rests:.1} rest pipelines bound \
              ({draws:.1} with a draw)",
             mesh_rest()
         )
@@ -376,7 +376,7 @@ fn rest() -> Option<&'static Rest> {
         let made = crate::host::host_if_initialized()
             .ok_or_else(windows::core::Error::empty)
             .and_then(|h| make_rest(&h.device));
-        made.inspect_err(|e| tracing::warn!(error = %e, "no rest pipeline: mesh pipelines stay bound (CLANCY_MESH_REST)"))
+        made.inspect_err(|e| tracing::warn!(error = %e, "no rest pipeline: mesh pipelines stay bound (VODKA_MESH_REST)"))
             .ok()
     })
     .as_ref()

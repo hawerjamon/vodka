@@ -1,8 +1,8 @@
-//! The engine's workers sleep at a word in memory and not at an event of the system's (`CLANCY_JOB_FUTEX`, on; `0`: the engine's events).
+//! The engine's workers sleep at a word in memory and not at an event of the system's (`VODKA_JOB_FUTEX`, on; `0`: the engine's events).
 //!
 //! Waking a thread at an event is a call into the system each time, even for one that is not asleep yet, and it is often the thread a frame waits
 //! for that has to make it. Here a worker claims its own word, and whoever wakes it changes the word and calls the system for that word alone. As many
-//! are woken as there is work for (`CLANCY_JOB_EXACT_WAKE`), and before one sleeps it looks into the pool beside its own (`CLANCY_JOB_LINKED_RECHECK`):
+//! are woken as there is work for (`VODKA_JOB_EXACT_WAKE`), and before one sleeps it looks into the pool beside its own (`VODKA_JOB_LINKED_RECHECK`):
 //! a job there that nobody was woken for would wait for the next one.
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering, fence};
@@ -41,12 +41,12 @@ fn parse_default_on(raw: Option<&str>) -> bool {
 
 fn exact_wake_enabled() -> bool {
     static ENABLED: OnceLock<bool> = OnceLock::new();
-    *ENABLED.get_or_init(|| parse_default_on(std::env::var("CLANCY_JOB_EXACT_WAKE").ok().as_deref()))
+    *ENABLED.get_or_init(|| parse_default_on(std::env::var("VODKA_JOB_EXACT_WAKE").ok().as_deref()))
 }
 
 fn linked_recheck_enabled() -> bool {
     static ENABLED: OnceLock<bool> = OnceLock::new();
-    *ENABLED.get_or_init(|| parse_default_on(std::env::var("CLANCY_JOB_LINKED_RECHECK").ok().as_deref()))
+    *ENABLED.get_or_init(|| parse_default_on(std::env::var("VODKA_JOB_LINKED_RECHECK").ok().as_deref()))
 }
 
 unsafe fn queue_head_published(queue: usize) -> bool {
@@ -138,7 +138,7 @@ unsafe extern "system" {
     fn WakeByAddressSingle(address: *const std::ffi::c_void);
 }
 
-/// `CLANCY_JOB_FUTEX` (default on; `0`/`off`/`false`/`no` keeps the title's
+/// `VODKA_JOB_FUTEX` (default on; `0`/`off`/`false`/`no` keeps the title's
 /// kernel events).
 fn job_futex_requested(raw: Option<&str>) -> bool {
     !raw.map(str::trim).is_some_and(|v| ["0", "off", "false", "no"].iter().any(|o| v.eq_ignore_ascii_case(o)))
@@ -146,7 +146,7 @@ fn job_futex_requested(raw: Option<&str>) -> bool {
 
 fn job_futex_enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| job_futex_requested(std::env::var("CLANCY_JOB_FUTEX").ok().as_deref()))
+    *ON.get_or_init(|| job_futex_requested(std::env::var("VODKA_JOB_FUTEX").ok().as_deref()))
 }
 
 /// The awake word of worker `i` of the slots at `slots`.
@@ -167,7 +167,7 @@ fn wake_one(awake: &AtomicU32) {
 
 /// In place of `Job_PoolWakeWorkers(pool, count)`: `WakeByAddressSingle` on
 /// the awake word of each sleeper claimed (0 -> 1) instead of `SetEvent` on
-/// its kernel event. With `CLANCY_JOB_EXACT_WAKE` exactly `count` minus
+/// its kernel event. With `VODKA_JOB_EXACT_WAKE` exactly `count` minus
 /// those awake are claimed (`wake_exact`).
 extern "system" fn sysdep_wake_workers(pool: usize, mut count: i32) {
     if !SYSDEP_FUTEX_READY.load(Ordering::Acquire) || pool == 0 {
@@ -286,7 +286,7 @@ fn sysdep_wait_stub(wait: usize) -> Vec<u8> {
 }
 
 /// Replaces the title's SysDependency worker events with a user-space futex
-/// (`CLANCY_JOB_FUTEX`, default on) in the retail image at `base`: the wake
+/// (`VODKA_JOB_FUTEX`, default on) in the retail image at `base`: the wake
 /// at `0x4DA4240` and the wait at `0x221C3B9`, both or neither (the wake
 /// falls back to the title's `SetEvent` while the wait is not placed).
 /// Whether both are in. Call after `joinwake::install` (it checks the wake's
@@ -297,7 +297,7 @@ pub(super) fn install(blake3_hex: &str, base: usize) -> bool {
         return false;
     }
     if !job_futex_enabled() {
-        tracing::info!("SysDependency futex: off (CLANCY_JOB_FUTEX=0)");
+        tracing::info!("SysDependency futex: off (VODKA_JOB_FUTEX=0)");
         return false;
     }
     let stub = sysdep_wait_stub(sysdep_worker_wait as *const () as usize);
@@ -323,7 +323,7 @@ pub(super) fn install(blake3_hex: &str, base: usize) -> bool {
     tracing::info!(
         exact_wake = exact_wake_enabled(),
         linked_recheck = linked_recheck_enabled(),
-        "SysDependency futex: installed (CLANCY_JOB_FUTEX=1)"
+        "SysDependency futex: installed (VODKA_JOB_FUTEX=1)"
     );
     true
 }

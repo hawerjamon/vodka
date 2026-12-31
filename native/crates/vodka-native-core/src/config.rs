@@ -10,13 +10,13 @@ use crate::policy::{PolicyError, ensure_outside_repo};
 
 #[derive(Debug, Default, Clone)]
 pub struct Config {
-    /// The user's dump of the title (`CLANCY_GAME_DIR`).
+    /// The user's dump of the title (`VODKA_GAME_DIR`).
     pub game_dir: Option<PathBuf>,
-    /// Root for all derived data (`CLANCY_CACHE_DIR`). Always outside the
+    /// Root for all derived data (`VODKA_CACHE_DIR`). Always outside the
     /// repository.
     pub cache_dir: PathBuf,
     /// What titles write and must keep, persistent local storage
-    /// (`CLANCY_DATA_DIR`). Never inside the cache, which may be deleted at
+    /// (`VODKA_DATA_DIR`). Never inside the cache, which may be deleted at
     /// any time.
     pub data_dir: PathBuf,
 }
@@ -25,9 +25,9 @@ impl Config {
     /// Loads configuration from the environment.
     pub fn load() -> Result<Self> {
         let env_path = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
-        let cache_dir = env_path("CLANCY_CACHE_DIR").map_or_else(|| default_dir("cache"), Ok)?;
-        let data_dir = env_path("CLANCY_DATA_DIR").map_or_else(|| default_dir("data"), Ok)?;
-        Ok(Config { game_dir: env_path("CLANCY_GAME_DIR"), cache_dir, data_dir })
+        let cache_dir = env_path("VODKA_CACHE_DIR").map_or_else(|| default_dir("cache"), Ok)?;
+        let data_dir = env_path("VODKA_DATA_DIR").map_or_else(|| default_dir("data"), Ok)?;
+        Ok(Config { game_dir: env_path("VODKA_GAME_DIR"), cache_dir, data_dir })
     }
 
     /// Returns `<cache>/<sub>`, creating it, after checking that it is outside the source tree.
@@ -70,7 +70,7 @@ fn default_dir_from(name: &str, var: impl Fn(&str) -> Option<OsString>) -> Resul
         .or_else(|| var("XDG_CACHE_HOME"))
         .map(PathBuf::from)
         .or_else(|| var("HOME").map(|home| PathBuf::from(home).join(".cache")))
-        .context("cannot determine a user directory; set CLANCY_CACHE_DIR and CLANCY_DATA_DIR")?;
+        .context("cannot determine a user directory; set VODKA_CACHE_DIR and VODKA_DATA_DIR")?;
     // (A folder of this engine's own: the other mode's saves and settings are not to be written by two programs.)
     Ok(base.join("vodka").join("native").join(name))
 }

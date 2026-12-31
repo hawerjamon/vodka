@@ -125,7 +125,7 @@ pub(crate) fn asked_in_menu() -> bool {
     ASKED_IN_MENU.load(Relaxed)
 }
 
-/// `CLANCY_CARD_BUDGET_FOLLOW` (off), for a run with `--card-budget` that is to behave as a small
+/// `VODKA_CARD_BUDGET_FOLLOW` (off), for a run with `--card-budget` that is to behave as a small
 /// card: the named budget falls as the system's own does. Windows takes 400 to 1,000 MB off an
 /// 8 GB card's budget within a minute of the world's first frames (7365 to 6642, 7378 to 6389 and
 /// 7365 to 6343 MB in players' logs of 1.10, in 7 of 9 sessions), and the layer's target falls
@@ -140,7 +140,7 @@ pub(crate) fn asked_in_menu() -> bool {
 fn follow_asked() -> Option<u64> {
     static ON: std::sync::OnceLock<Option<u64>> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let name = "CLANCY_CARD_BUDGET_FOLLOW";
+        let name = "VODKA_CARD_BUDGET_FOLLOW";
         let v = std::env::var(name).ok()?;
         let fixed = match v.trim().parse::<u64>() {
             Ok(0) => return None,
@@ -158,7 +158,7 @@ fn follow_asked() -> Option<u64> {
     })
 }
 
-/// The most `CLANCY_CARD_BUDGET_FOLLOW` takes off as a fixed fall.
+/// The most `VODKA_CARD_BUDGET_FOLLOW` takes off as a fixed fall.
 const FOLLOW_MOST: u64 = 4096 << 20;
 /// The highest budget the system gave in the run ([`follow_look`]).
 static SYSTEM_PEAK: AtomicU64 = AtomicU64::new(0);
@@ -173,7 +173,7 @@ fn follow_look(asked: u64, system: u64) -> u64 {
             static SAID: std::sync::Once = std::sync::Once::new();
             SAID.call_once(|| {
                 tracing::warn!(
-                    "card memory: CLANCY_CARD_BUDGET_FOLLOW ignored: no card budget was chosen (--card-budget, or \
+                    "card memory: VODKA_CARD_BUDGET_FOLLOW ignored: no card budget was chosen (--card-budget, or \
                      the settings menu's card budget), so there is none to follow the system's"
                 );
             });
@@ -190,7 +190,7 @@ fn follow_look(asked: u64, system: u64) -> u64 {
     let said = FOLLOW_SAID.load(Relaxed);
     if said.abs_diff(budget) >= FOLLOW_SAID_STEP && FOLLOW_SAID.compare_exchange(said, budget, Relaxed, Relaxed).is_ok() {
         tracing::info!(
-            "card memory: the named budget follows the system's (CLANCY_CARD_BUDGET_FOLLOW): {} MB of {} named; the \
+            "card memory: the named budget follows the system's (VODKA_CARD_BUDGET_FOLLOW): {} MB of {} named; the \
              system's {} MB, its highest {} MB, {} MB off as fixed",
             budget >> 20,
             asked >> 20,
@@ -260,12 +260,12 @@ static SMALL_MARGIN: AtomicU64 = AtomicU64::new(0);
 /// Cards under this much of their own memory (or a `--card-budget` under it) take the margin:
 /// 8 GB cards and smaller, not 10 and 12 GB ones.
 const SMALL_MARGIN_UNDER: u64 = 9000 << 20;
-/// The most `CLANCY_VRAM_MARGIN_MB` asks.
+/// The most `VODKA_VRAM_MARGIN_MB` asks.
 const SMALL_MARGIN_MOST: u64 = 2048 << 20;
 /// No budget is taken under this by the margin.
 const SMALL_MARGIN_FLOOR: u64 = 2 << 30;
 
-/// The margin `CLANCY_VRAM_MARGIN_MB` (`asked`) gives a card of `memory` bytes of its own (or
+/// The margin `VODKA_VRAM_MARGIN_MB` (`asked`) gives a card of `memory` bytes of its own (or
 /// the launch's lower budget): none at or over [`SMALL_MARGIN_UNDER`] or where the memory is not
 /// known (0); else the MiB asked, at most [`SMALL_MARGIN_MOST`]. Unset, empty, `0` or not a
 /// number: none, the target as it was.
@@ -280,12 +280,12 @@ fn small_margin_for(memory: u64, asked: Option<&str>) -> u64 {
 }
 
 /// Settles the small card's margin ([`SMALL_MARGIN`]) once the card is known, and says it once
-/// where `CLANCY_VRAM_MARGIN_MB` is set.
+/// where `VODKA_VRAM_MARGIN_MB` is set.
 ///
 /// The target is a thirty-second of the budget under it (about 97% on an 8 GB card): at
 /// 7148 MB of a budget of 7378 the system's own budget moves by hundreds of MB, and an 8 GB
 /// card ran into the budget itself, where the frames wait seconds for the PC's memory or the
-/// device is removed. With `CLANCY_VRAM_MARGIN_MB=512` those MB come off first and the
+/// device is removed. With `VODKA_VRAM_MARGIN_MB=512` those MB come off first and the
 /// thirty-second after: 6576 MB of a budget of 7300 (90%). It costs streaming: the pressure
 /// thins far textures, the elastic stream budget stops and kept mips go sooner, all at the
 /// lower target. Off by default until an in-game A/B shows what it costs on screen.
@@ -296,7 +296,7 @@ fn small_margin() {
     }
     let Some(host) = crate::host::host_if_initialized() else { return };
     let memory = card_memory_of(host.adapter_memory(), asked());
-    let set = std::env::var("CLANCY_VRAM_MARGIN_MB").ok();
+    let set = std::env::var("VODKA_VRAM_MARGIN_MB").ok();
     let margin = small_margin_for(memory, set.as_deref());
     SETTLED.get_or_init(|| {
         SMALL_MARGIN.store(margin, Relaxed);
@@ -307,24 +307,24 @@ fn small_margin() {
     });
 }
 
-/// The line that says, once, what `CLANCY_VRAM_MARGIN_MB=set` gave a card of `memory` bytes
+/// The line that says, once, what `VODKA_VRAM_MARGIN_MB=set` gave a card of `memory` bytes
 /// (or the launch's lower budget): `margin` bytes ([`small_margin_for`]).
 fn margin_line(set: &str, margin: u64, memory: u64) -> String {
     if margin != 0 {
         format!(
-            "card memory: CLANCY_VRAM_MARGIN_MB={set}: a small card's margin of {} MB comes off the budget \
+            "card memory: VODKA_VRAM_MARGIN_MB={set}: a small card's margin of {} MB comes off the budget \
              before the target ({} MB of the card's own)",
             margin >> 20,
             memory >> 20
         )
     } else if memory == 0 || memory >= SMALL_MARGIN_UNDER {
         format!(
-            "card memory: CLANCY_VRAM_MARGIN_MB={set}: no margin, the card has {} MB of its own, not under {} MB",
+            "card memory: VODKA_VRAM_MARGIN_MB={set}: no margin, the card has {} MB of its own, not under {} MB",
             memory >> 20,
             SMALL_MARGIN_UNDER >> 20
         )
     } else {
-        format!("card memory: CLANCY_VRAM_MARGIN_MB={set}: no margin (a number of MB turns it on)")
+        format!("card memory: VODKA_VRAM_MARGIN_MB={set}: no margin (a number of MB turns it on)")
     }
 }
 /// The bounds of [`Figures::reserve`].
@@ -414,10 +414,10 @@ fn look() -> (Option<Figures>, u64) {
     if asked != named {
         static SAID: std::sync::Once = std::sync::Once::new();
         SAID.call_once(|| {
-            tracing::info!("card memory: the named budget of {} MB is lifted (CLANCY_CARD_BUDGET_FOR)", named >> 20);
+            tracing::info!("card memory: the named budget of {} MB is lifted (VODKA_CARD_BUDGET_FOR)", named >> 20);
         });
     }
-    // What the card really holds of ours, where the system counts more (`CLANCY_CARD_RESIDENT`,
+    // What the card really holds of ours, where the system counts more (`VODKA_CARD_RESIDENT`,
     // read on a thread of its own): the budget goes by the lower of the two.
     crate::cardheld::start();
     let held = crate::cardheld::room();
@@ -451,7 +451,7 @@ fn look() -> (Option<Figures>, u64) {
 }
 
 /// The most bytes of empty heaps the placed textures' pools keep together
-/// (`CLANCY_TEXHEAP_KEEP_EMPTY`), however much room the card has.
+/// (`VODKA_TEXHEAP_KEEP_EMPTY`), however much room the card has.
 const SPARE_MOST: u64 = 1 << 30;
 
 /// The fewest bytes of empty heaps the placed textures' pools keep together
@@ -475,7 +475,7 @@ fn spare_bytes(figures: Option<Figures>, kept: u64, block: u64) -> u64 {
     (room / 2).clamp(least, SPARE_MOST.max(least))
 }
 
-/// `CLANCY_SPILL_GUARD` (off; `1` turns it on): on a card of 7 to 17 GiB, a
+/// `VODKA_SPILL_GUARD` (off; `1` turns it on): on a card of 7 to 17 GiB, a
 /// use past the system's budget for [`SPILL_LOOKS`] looks in a row is said
 /// once, and the layer's empty spare card heaps are let go at the host's
 /// next sweep (`crate::heaps::let_go_empty_card_spares`) instead of after
@@ -484,7 +484,7 @@ fn spare_bytes(figures: Option<Figures>, kept: u64, block: u64) -> u64 {
 /// PC's, a slow frame each time. Read once.
 fn spill_guard_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| vodka_core::switch::on("CLANCY_SPILL_GUARD"))
+    *ON.get_or_init(|| vodka_core::switch::on("VODKA_SPILL_GUARD"))
 }
 
 /// The cards the spill guard watches, by dedicated memory.
@@ -554,7 +554,7 @@ fn spill_look(dedicated: u64, figures: Option<Figures>) {
             budget_mb = f.system >> 20,
             dedicated_mb = dedicated >> 20,
             "card memory: the use has stood past the system's budget for {SPILL_LOOKS} looks; Windows moves card \
-             memory to the PC's (slow frames): the empty spare heaps are let go (CLANCY_SPILL_GUARD; said once)"
+             memory to the PC's (slow frames): the empty spare heaps are let go (VODKA_SPILL_GUARD; said once)"
         );
     }
     if action.trim {
@@ -566,11 +566,11 @@ fn spill_look(dedicated: u64, figures: Option<Figures>) {
 pub(crate) fn trim_spill() {
     if SPILL_TRIM.load(Relaxed) && SPILL_TRIM.swap(false, std::sync::atomic::Ordering::AcqRel) {
         let gone = crate::heaps::let_go_empty_card_spares();
-        tracing::info!(gone, "card memory: past the budget, empty spare card heaps let go (CLANCY_SPILL_GUARD)");
+        tracing::info!(gone, "card memory: past the budget, empty spare card heaps let go (VODKA_SPILL_GUARD)");
     }
 }
 
-/// `CLANCY_VRAM_RESERVE` (on on a small card, [`reserve_for`]; `0` turns it off, `1` on for any
+/// `VODKA_VRAM_RESERVE` (on on a small card, [`reserve_for`]; `0` turns it off, `1` on for any
 /// card with memory of its own): the process asks the system to keep the card's memory it uses,
 /// up to the layer's budget, as its own (`IDXGIAdapter3::SetVideoMemoryReservation`,
 /// `Host::reserve_video_memory`). The reservation is the least the system holds the process's
@@ -588,7 +588,7 @@ fn reserve_on(host: &crate::host::Host) -> bool {
         return on;
     }
     let memory = card_memory_of(host.adapter_memory(), asked());
-    let set = std::env::var("CLANCY_VRAM_RESERVE").ok();
+    let set = std::env::var("VODKA_VRAM_RESERVE").ok();
     let uma = host.uma();
     let on = reserve_for(set.as_deref(), uma, memory);
     *ON.get_or_init(|| {
@@ -597,7 +597,7 @@ fn reserve_on(host: &crate::host::Host) -> bool {
             card_mb = memory >> 20,
             integrated = ?uma,
             "card memory: the card's memory reserved for this process on cards under {} MB of their own or of \
-             --card-budget (CLANCY_VRAM_RESERVE={})",
+             --card-budget (VODKA_VRAM_RESERVE={})",
             SMALL_CARD >> 20,
             set.as_deref().map_or("unset", str::trim)
         );
@@ -605,7 +605,7 @@ fn reserve_on(host: &crate::host::Host) -> bool {
     })
 }
 
-/// Whether the reservation is made ([`reserve_on`]) with `CLANCY_VRAM_RESERVE` `asked`, on a
+/// Whether the reservation is made ([`reserve_on`]) with `VODKA_VRAM_RESERVE` `asked`, on a
 /// card whose memory is the PC's (`uma`: `Some(true)`, an integrated GPU, never; `None`, not
 /// known, only when asked) and with `memory` bytes of its own (or the launch's lower budget,
 /// [`card_memory_of`]; 0: not known). `0` (or `off`, `false`, `no`) off, `1` (or `on`, `true`,
@@ -652,7 +652,7 @@ fn reserve_due(target: u64, set: Option<u64>, current: u64) -> bool {
 /// could reserve, the layer's and the system's budgets, and what was held before.
 fn reserve_line(target: u64, now: u64, available: u64, budget: u64, system: u64, before: u64) -> String {
     format!(
-        "card memory: {} MB of the card's own reserved for this process (CLANCY_VRAM_RESERVE): asked {} MB, the \
+        "card memory: {} MB of the card's own reserved for this process (VODKA_VRAM_RESERVE): asked {} MB, the \
          system could reserve {} MB, budget {} MB (the system's {} MB), held before {} MB",
         now >> 20,
         target >> 20,
@@ -893,7 +893,7 @@ pub(crate) struct Sample {
     /// what the elastic one may rise to.
     pub(crate) pool_milli: u64,
     /// Whether a pool at [`POOL_FULL_MILLI`] holds the level, as before
-    /// [`full_pool_calm`] (`CLANCY_STREAM_FULL_POOL_CALM=0`).
+    /// [`full_pool_calm`] (`VODKA_STREAM_FULL_POOL_CALM=0`).
     pub(crate) full_holds: bool,
     /// The level the card's own use raises the pressure to ([`card_most`]):
     /// 0 while it is under the layer's target.
@@ -1041,19 +1041,19 @@ pub(crate) fn small_card() -> Option<bool> {
     (memory != 0).then_some(memory < SMALL_CARD)
 }
 
-/// `CLANCY_SMALL_CARD_PACK` (on by default since 2.0, `0` turns it off): on a small card
-/// ([`small_card`]) the host copies' freed ranges are placed again (`CLANCY_SLAB_REUSE`) and
-/// streamed geometry gets its card memory in chunks of 2 MB (`CLANCY_GEOMETRY_CHUNK_MB`), each
+/// `VODKA_SMALL_CARD_PACK` (on by default since 2.0, `0` turns it off): on a small card
+/// ([`small_card`]) the host copies' freed ranges are placed again (`VODKA_SLAB_REUSE`) and
+/// streamed geometry gets its card memory in chunks of 2 MB (`VODKA_GEOMETRY_CHUNK_MB`), each
 /// only where its own variable is not set. Nothing on a larger card; `Some(false)` with it off,
 /// on any card; `None` while the card is not known (a reader then keeps its own default and
 /// asks again).
 pub(crate) fn small_card_pack() -> Option<bool> {
     static ASKED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     let asked = *ASKED.get_or_init(|| {
-        let on = vodka_core::switch::on_by_default("CLANCY_SMALL_CARD_PACK");
+        let on = vodka_core::switch::on_by_default("VODKA_SMALL_CARD_PACK");
         tracing::info!(
             on,
-            "card memory: on a small card, freed copy ranges placed again and geometry in 2 MB chunks (CLANCY_SMALL_CARD_PACK)"
+            "card memory: on a small card, freed copy ranges placed again and geometry in 2 MB chunks (VODKA_SMALL_CARD_PACK)"
         );
         on
     });
@@ -1124,23 +1124,23 @@ pub(crate) fn pressure_thins() -> bool {
 /// Whether the streaming pressure may thin far textures past the card's target: on by default on
 /// a small card, where it holds the card's use down at the price of less detail in far textures
 /// (the user's choice for 8 GB cards), off on a larger one ([`small_card_switch`],
-/// `CLANCY_STREAM_PRESSURE`). Off, the level stays 0 (the title's own detail); the elastic
+/// `VODKA_STREAM_PRESSURE`). Off, the level stays 0 (the title's own detail); the elastic
 /// budget and the summary line go on.
 fn pressure_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    small_card_switch("CLANCY_STREAM_PRESSURE", &ON)
+    small_card_switch("VODKA_STREAM_PRESSURE", &ON)
 }
 
 /// Whether a full streamed pool with no refusals and the card under its
 /// target counts as calm, so the streaming pressure comes back down after
-/// [`LOWER_FRAMES`] (`CLANCY_STREAM_FULL_POOL_CALM`, on unless `0`). Off, a
+/// [`LOWER_FRAMES`] (`VODKA_STREAM_FULL_POOL_CALM`, on unless `0`). Off, a
 /// pool at [`POOL_FULL_MILLI`] of what it could hold holds the level, as
 /// before: one peak then left the far textures thinned for the rest of the
 /// run, the title keeping its pool full. Read once.
 fn full_pool_calm() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let name = "CLANCY_STREAM_FULL_POOL_CALM";
+        let name = "VODKA_STREAM_FULL_POOL_CALM";
         let on = std::env::var_os(name).is_none() || vodka_core::switch::on(name);
         tracing::info!(on, "streaming pressure: a full pool that takes what it asks counts as calm ({name})");
         on
@@ -1261,12 +1261,12 @@ fn summary(level: u32, pool: u64, pool_budget: u64, refused: u64) {
         held_for_lists_peak_by_kind_mb = %held_by_kind_text(&peak_by_kind),
         lists_since_oldest_live = lists_behind(serial, oldest),
         system_budget_mb = mb(f.system),
-        // `CLANCY_CARD_RESIDENT`: ours on the card and counted off it at the last reading, and
+        // `VODKA_CARD_RESIDENT`: ours on the card and counted off it at the last reading, and
         // the room gone by (none: the system's budget).
         on_card_mb = crate::cardheld::seen().map(|[on, _]| mb(on)),
         off_card_mb = crate::cardheld::seen().map(|[_, off]| mb(off)),
         card_room_mb = crate::cardheld::room().map(mb),
-        // `CLANCY_PLACED_UNMAP_RELEASE`: textures made for placed views, in the table and since
+        // `VODKA_PLACED_UNMAP_RELEASE`: textures made for placed views, in the table and since
         // the start left it, waiting for their users, and let go.
         placed_textures = crate::resource::placed_textures(),
         placed_unmapped = { let [gone, ..] = crate::resource::placed_released(); gone },
@@ -1472,9 +1472,9 @@ fn pressure_figures(f: Option<Figures>, amd: bool) -> Option<Figures> {
 /// the PC's memory for the rest of the run (31-33 fps before the change, 19
 /// after, in a player's report). What is placed over the grace is counted against
 /// that line from the reset on, so it holds the use the reset left under the
-/// target. `CLANCY_PLACE_AT_RESET=0` keeps the four fifths throughout.
+/// target. `VODKA_PLACE_AT_RESET=0` keeps the four fifths throughout.
 ///
-/// With `CLANCY_MEM_RECOVER` on (the default), an AMD driver's budget of 0
+/// With `VODKA_MEM_RECOVER` on (the default), an AMD driver's budget of 0
 /// is no figures here too ([`place_figures`]): read as a card past its budget
 /// it sent every copy made then to the PC's memory; and the copies placed
 /// there for want of room go back once the card is calm (`crate::memrecover`).
@@ -1493,7 +1493,7 @@ pub(crate) fn may_place(bytes: u64) -> bool {
 }
 
 /// The figures [`may_place`] goes by: as the streaming pressure's
-/// ([`pressure_figures`]) with `recover` (`CLANCY_MEM_RECOVER`), else as the
+/// ([`pressure_figures`]) with `recover` (`VODKA_MEM_RECOVER`), else as the
 /// system gave them.
 fn place_figures(f: Option<Figures>, amd: bool, recover: bool) -> Option<Figures> {
     if recover { pressure_figures(f, amd) } else { f }
@@ -1524,15 +1524,15 @@ fn room_under(f: Figures, placed: u64, bytes: u64) -> bool {
     stays_under(f.budget / 10 * 8, [f.used, placed, bytes, 0])
 }
 
-/// `CLANCY_CARD_BUDGET_FOR` (a test of the recovery): a number of seconds
+/// `VODKA_CARD_BUDGET_FOR` (a test of the recovery): a number of seconds
 /// after which the budget the launch named (`--card-budget`, [`ask`]) is
 /// lifted, counted from the first look; the system's holds from then on.
 /// Unset or `0`: the named budget holds the whole run. Read once.
 fn named_for() -> Option<Duration> {
     static FOR: std::sync::OnceLock<Option<Duration>> = std::sync::OnceLock::new();
     *FOR.get_or_init(|| {
-        let secs = std::env::var("CLANCY_CARD_BUDGET_FOR").ok()?.trim().parse::<u64>().ok().filter(|&s| s > 0)?;
-        tracing::info!("card memory: a named card budget is lifted {secs} s after the first look (CLANCY_CARD_BUDGET_FOR)");
+        let secs = std::env::var("VODKA_CARD_BUDGET_FOR").ok()?.trim().parse::<u64>().ok().filter(|&s| s > 0)?;
+        tracing::info!("card memory: a named card budget is lifted {secs} s after the first look (VODKA_CARD_BUDGET_FOR)");
         Some(Duration::from_secs(secs))
     })
 }
@@ -1564,10 +1564,10 @@ fn grace_line(f: Figures, at_reset: u64) -> (u64, u64) {
 
 /// The title's frame reset begins (`crate::dlss::resetting`): the first is
 /// the start, and after each later one [`may_place`] goes by the use at it
-/// for [`RESET_GRACE`]. `CLANCY_PLACE_AT_RESET=0` turns that off.
+/// for [`RESET_GRACE`]. `VODKA_PLACE_AT_RESET=0` turns that off.
 pub(crate) fn frame_reset() {
     static OFF: std::sync::LazyLock<bool> =
-        std::sync::LazyLock::new(|| std::env::var("CLANCY_PLACE_AT_RESET").is_ok_and(|v| v.trim() == "0"));
+        std::sync::LazyLock::new(|| std::env::var("VODKA_PLACE_AT_RESET").is_ok_and(|v| v.trim() == "0"));
     let n = RESETS.fetch_add(1, Relaxed) + 1;
     if n < 2 || *OFF {
         return;
@@ -1579,7 +1579,7 @@ pub(crate) fn frame_reset() {
     *GRACE.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some((Instant::now(), f.used));
     tracing::info!(
         "card memory: frame reset {n} at a use of {} MB of a target of {} MB: for {} s copies of title memory are \
-         placed on the card up to the target (CLANCY_PLACE_AT_RESET)",
+         placed on the card up to the target (VODKA_PLACE_AT_RESET)",
         f.used >> 20,
         f.target() >> 20,
         RESET_GRACE.as_secs()
@@ -1608,23 +1608,23 @@ fn reserve_placement(placed: &AtomicU64, used: u64, limit: u64, bytes: u64) -> b
 /// resources, the same barriers between those the title has share): with a
 /// host copy each a 16 GB card held 11.9 GB in the world at native and
 /// went past its budget when the title made its targets again; shared,
-/// 9.9 GB at the same place (b2t1, share1). `CLANCY_ALIAS_SHARE=0` gives
+/// 9.9 GB at the same place (b2t1, share1). `VODKA_ALIAS_SHARE=0` gives
 /// each its own memory.
 ///
 /// Off by default on every card (the user, 08/12): shared members left the water's edge dotted
 /// on some cards even where the title shares all of their pages (an RX 9070 XT: gone only with
 /// no sharing, and smoother, the player said; an RTX 3060 12 GB and an RTX 5060 8 GB had the
-/// dots too). Against the sharing cards of 10 GB or more had (`CLANCY_ALIAS_SHARE_MIN=1`) it
+/// dots too). Against the sharing cards of 10 GB or more had (`VODKA_ALIAS_SHARE_MIN=1`) it
 /// costs nothing: the members' own memory came to the pool's 2.2 GB (4453 MB of textures and
 /// copies against 4473 with the pool, same total card memory, frame times the same within
 /// noise; sh-off/sh-on, RX 7800 XT, 1440p). Against 8 GB cards' (`0`: any page shared) about
 /// 1.1 GB more at 1440p native, less with an upscaler; they went past their budget even shared
-/// (1.5.1): `CLANCY_ALIAS_SHARE=1` turns sharing back on.
+/// (1.5.1): `VODKA_ALIAS_SHARE=1` turns sharing back on.
 pub(crate) fn share_pool() -> bool {
     sharing() != Sharing::Apart
 }
 
-/// How the alias pool's members get card memory (`CLANCY_ALIAS_SHARE`).
+/// How the alias pool's members get card memory (`VODKA_ALIAS_SHARE`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Sharing {
     /// `0`: each its own memory.
@@ -1638,7 +1638,7 @@ pub(crate) enum Sharing {
 
 pub(crate) fn sharing() -> Sharing {
     static WAY: std::sync::LazyLock<Sharing> =
-        std::sync::LazyLock::new(|| sharing_asked(std::env::var("CLANCY_ALIAS_SHARE").ok().as_deref()));
+        std::sync::LazyLock::new(|| sharing_asked(std::env::var("VODKA_ALIAS_SHARE").ok().as_deref()));
     *WAY
 }
 
@@ -1733,10 +1733,10 @@ fn members_go_apart_only_where_the_stream_and_the_slack_still_fit() {
 /// AMD's driver (about 430 MB more on an RX 6600 XT, upstream's measure), whatever
 /// the card's size: on AMD by the user's choice (08/12), against this tree's rule of
 /// no vendor-only paths; on another driver four copies in a heap of 256 KiB take what
-/// four committed would. `CLANCY_PACK_COPIES=1` or `0` says it for the run, whatever the card.
+/// four committed would. `VODKA_PACK_COPIES=1` or `0` says it for the run, whatever the card.
 pub(crate) fn pack_copies() -> bool {
     static ASKED: std::sync::LazyLock<Option<bool>> =
-        std::sync::LazyLock::new(|| match std::env::var("CLANCY_PACK_COPIES").as_deref() {
+        std::sync::LazyLock::new(|| match std::env::var("VODKA_PACK_COPIES").as_deref() {
             Ok("1") => Some(true),
             Ok("0") => Some(false),
             _ => None,
@@ -2204,16 +2204,16 @@ mod placement_budget_tests {
         const MB: u64 = 1 << 20;
         assert_eq!(
             margin_line("512", 512 * MB, 8192 * MB),
-            "card memory: CLANCY_VRAM_MARGIN_MB=512: a small card's margin of 512 MB comes off the budget before the \
+            "card memory: VODKA_VRAM_MARGIN_MB=512: a small card's margin of 512 MB comes off the budget before the \
              target (8192 MB of the card's own)"
         );
         assert_eq!(
             margin_line("512", 0, 12288 * MB),
-            "card memory: CLANCY_VRAM_MARGIN_MB=512: no margin, the card has 12288 MB of its own, not under 9000 MB"
+            "card memory: VODKA_VRAM_MARGIN_MB=512: no margin, the card has 12288 MB of its own, not under 9000 MB"
         );
         assert_eq!(
             margin_line("on", 0, 8192 * MB),
-            "card memory: CLANCY_VRAM_MARGIN_MB=on: no margin (a number of MB turns it on)"
+            "card memory: VODKA_VRAM_MARGIN_MB=on: no margin (a number of MB turns it on)"
         );
     }
 
@@ -2543,7 +2543,7 @@ mod reserve_tests {
     fn the_reservations_line_says_what_was_asked_and_what_the_system_holds() {
         assert_eq!(
             reserve_line(7178 * MB, 7178 * MB, 8100 * MB, 7178 * MB, 15_800 * MB, 0),
-            "card memory: 7178 MB of the card's own reserved for this process (CLANCY_VRAM_RESERVE): asked 7178 MB, \
+            "card memory: 7178 MB of the card's own reserved for this process (VODKA_VRAM_RESERVE): asked 7178 MB, \
              the system could reserve 8100 MB, budget 7178 MB (the system's 15800 MB), held before 0 MB"
         );
     }

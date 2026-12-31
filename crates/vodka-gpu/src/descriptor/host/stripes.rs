@@ -1,4 +1,4 @@
-//! CLANCY_DESCRIPTOR_STRIPES selects the mapping once per heap. The default keeps the
+//! VODKA_DESCRIPTOR_STRIPES selects the mapping once per heap. The default keeps the
 //! original 64 low-bit locks. Modes 1 and 2 hash the slot into at most 1024 and
 //! 16384 cache-line-sized locks respectively (64 KiB and 1 MiB per large heap).
 

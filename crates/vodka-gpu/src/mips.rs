@@ -54,7 +54,7 @@
 //! a single 2D texture (an array or cube with a full chain needs tier 4, a
 //! volume tier 3; vkd3d-proton refuses the same). One path serves every
 //! kind. The bytes are detiled on the CPU, or, for block-compressed levels
-//! (`CLANCY_GPU_DETILE`, `crate::gpudetile`), copied as they are into upload
+//! (`VODKA_GPU_DETILE`, `crate::gpudetile`), copied as they are into upload
 //! memory and detiled by a pass of ours ahead of the same copies: that saves
 //! the CPU's detiling walk, not the buffer or a copy of its bytes.
 //!
@@ -112,7 +112,7 @@
 //! host texture of a description and first level is one shape,
 //! `crate::texevents::handle_shape`; the kind and `shifted` change only
 //! where the read's bytes lie, which the detiling undoes). That is a
-//! premise, checked by `CLANCY_KEPT_CHECK` ([`kept_check`]).
+//! premise, checked by `VODKA_KEPT_CHECK` ([`kept_check`]).
 //!
 //! The store ([`Store`], under the handles' lock) indexes every complete
 //! such texture on the card by its name, with its users: the handles that
@@ -226,7 +226,7 @@
 //! name; a name found with another description than the change's (the name
 //! does not name one texture); a read made for a change answered from the
 //! store; levels detiled again that differ from what filled the found
-//! texture (`CLANCY_KEPT_CHECK`); no budget reported for the card.
+//! texture (`VODKA_KEPT_CHECK`); no budget reported for the card.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
@@ -684,7 +684,7 @@ fn make_ahead_of<T>(item: &Weak<T>, decided: impl FnOnce(&T) -> bool, make: impl
 }
 
 // ---------------------------------------------------------------------------
-// The burst helpers (`CLANCY_TEXTURE_HELPERS`).
+// The burst helpers (`VODKA_TEXTURE_HELPERS`).
 //
 // A drain (`Host::mips_send`) makes, in its ops' order, every texture its
 // copies go into or out of that no one made before it. The threads that make
@@ -708,7 +708,7 @@ const BURST_PLACES: usize = 1024;
 const MOST_HELPERS: usize = 3;
 
 /// The helpers on `usable` logical processors (`vodka_core::processors`)
-/// with `CLANCY_TEXTURE_HELPERS` as `asked`: a number, 0 to [`MOST_HELPERS`]
+/// with `VODKA_TEXTURE_HELPERS` as `asked`: a number, 0 to [`MOST_HELPERS`]
 /// (`0`: none, the drain makes them as before); unset, by the processors.
 /// On 8 or fewer, none: the threads ahead are one or two and the title's
 /// own take the rest. On 12 or fewer (six cores), one: the title's recording
@@ -738,12 +738,12 @@ fn burst_helpers() -> Option<&'static (Arc<crate::workers::Workers<Vec<Weak<Host
     HELPERS
         .get_or_init(|| {
             let usable = vodka_core::processors::usable();
-            let asked = std::env::var("CLANCY_TEXTURE_HELPERS").ok();
+            let asked = std::env::var("VODKA_TEXTURE_HELPERS").ok();
             let (wanted, how) = helpers_for(usable, asked.as_deref());
             if how == Some(false) {
                 tracing::warn!(
                     value = asked.as_deref().unwrap_or(""),
-                    "mip handles: CLANCY_TEXTURE_HELPERS is not a number of helpers (0 to {MOST_HELPERS}); the \
+                    "mip handles: VODKA_TEXTURE_HELPERS is not a number of helpers (0 to {MOST_HELPERS}); the \
                      default for this processor is used"
                 );
             }
@@ -767,7 +767,7 @@ fn burst_helpers() -> Option<&'static (Arc<crate::workers::Workers<Vec<Weak<Host
                 usable,
                 asked = how == Some(true),
                 "mip handles: helpers that make a large burst's textures from the back while its drain makes them \
-                 from the front (CLANCY_TEXTURE_HELPERS; by default none on 8 logical processors or fewer, one on \
+                 from the front (VODKA_TEXTURE_HELPERS; by default none on 8 logical processors or fewer, one on \
                  12 or fewer, two on 16 or fewer, three above)"
             );
             workers
@@ -837,7 +837,7 @@ pub(crate) fn burst(ops: &[Op]) {
     if ops.len() < BURST_FROM / 2 {
         return;
     }
-    // No helper (8 logical processors or fewer, or `CLANCY_TEXTURE_HELPERS=0`):
+    // No helper (8 logical processors or fewer, or `VODKA_TEXTURE_HELPERS=0`):
     // no look at the ops on the thread that submits.
     let Some((helpers, count)) = burst_helpers() else { return };
     let textures = ops.iter().rev().flat_map(|op| match op {
@@ -874,7 +874,7 @@ fn burst_minute() {
     let [bursts, pending, given, no_place] = BURSTS.each_ref().map(take);
     let [made, late, ns] = HELPED.each_ref().map(take);
     tracing::info!(
-        "mip handles: burst helpers (CLANCY_TEXTURE_HELPERS) in the last {since} s: {bursts} bursts with {pending} \
+        "mip handles: burst helpers (VODKA_TEXTURE_HELPERS) in the last {since} s: {bursts} bursts with {pending} \
          textures not made at their drain, {given} handed to the helpers ({no_place} found no place), {made} made by \
          the helpers in {:.0} ms, {late} made by another first; {by_drains} made by the drains themselves",
         ns as f64 / 1e6
@@ -2120,7 +2120,7 @@ impl Store {
         self.going.retain(|&(started, at, _)| finished < started || frame < at + GOING_FRAMES);
         let Some(f) = crate::cardmem::figures() else {
             premise(KEPT_NO_BUDGET, || {
-                "the system reports no budget for the card's memory: nothing is kept, or up to CLANCY_KEPT_MIPS_MB if set"
+                "the system reports no budget for the card's memory: nothing is kept, or up to VODKA_KEPT_MIPS_MB if set"
                     .into()
             });
             self.limit = crate::lowram::kept_mips_under(kept_limit(None, kept_cap()), crate::lowram::commit());
@@ -2204,13 +2204,13 @@ fn kept_limit(target: Option<u64>, cap: Option<u64>) -> u64 {
     }
 }
 
-/// `CLANCY_KEPT_MIPS_MB=<n>`: an optional override of [`kept_limit`], in MiB.
+/// `VODKA_KEPT_MIPS_MB=<n>`: an optional override of [`kept_limit`], in MiB.
 fn kept_cap() -> Option<u64> {
     static CAP: std::sync::OnceLock<Option<u64>> = std::sync::OnceLock::new();
     *CAP.get_or_init(|| {
-        let cap = parse_kept_cap(std::env::var("CLANCY_KEPT_MIPS_MB").ok().as_deref());
+        let cap = parse_kept_cap(std::env::var("VODKA_KEPT_MIPS_MB").ok().as_deref());
         if let Some(bytes) = cap {
-            tracing::info!(mb = bytes >> 20, "kept mip levels: no more than this kept (CLANCY_KEPT_MIPS_MB)");
+            tracing::info!(mb = bytes >> 20, "kept mip levels: no more than this kept (VODKA_KEPT_MIPS_MB)");
         }
         cap
     })
@@ -2241,7 +2241,7 @@ mod kept_cap_tests {
     #[test]
     fn with_no_card_budget_only_an_explicit_limit_keeps_anything() {
         assert_eq!(kept_limit(None, None), 0);
-        // CLANCY_KEPT_MIPS_MB still takes precedence (#2470 item 7).
+        // VODKA_KEPT_MIPS_MB still takes precedence (#2470 item 7).
         assert_eq!(kept_limit(None, Some(256 << 20)), 256 << 20);
         assert_eq!(kept_limit(None, Some(0)), 0);
     }
@@ -2353,20 +2353,20 @@ const COMPACT_EVERY: u64 = 4;
 /// Relocations refused in a look before it ends (no room in fuller heaps).
 const COMPACT_MOST_REFUSED: u32 = 4;
 /// The processor time a look takes at most by default, in milliseconds
-/// (`CLANCY_TEXHEAP_COMPACT_MS`): it runs on the submitting thread under the
+/// (`VODKA_TEXHEAP_COMPACT_MS`): it runs on the submitting thread under the
 /// handles' lock, so on a slow processor a look of many textures held up the
 /// frame and every thread that shows a texture.
 const COMPACT_MOST_MS_DEFAULT: u64 = 1;
 
-/// `CLANCY_TEXHEAP_COMPACT_MS`, read once: the most time a look of the
+/// `VODKA_TEXHEAP_COMPACT_MS`, read once: the most time a look of the
 /// compaction takes before it moves nothing more; `None` for no limit (`0`).
 fn compact_most_time() -> Option<std::time::Duration> {
     static MS: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
-    let ms = *MS.get_or_init(|| compact_most_ms(std::env::var("CLANCY_TEXHEAP_COMPACT_MS").ok().as_deref()));
+    let ms = *MS.get_or_init(|| compact_most_ms(std::env::var("VODKA_TEXHEAP_COMPACT_MS").ok().as_deref()));
     (ms != 0).then(|| std::time::Duration::from_millis(ms))
 }
 
-/// A `CLANCY_TEXHEAP_COMPACT_MS` value: whole milliseconds (spaces around them
+/// A `VODKA_TEXHEAP_COMPACT_MS` value: whole milliseconds (spaces around them
 /// left out, at most 100), [`COMPACT_MOST_MS_DEFAULT`] for none or anything else.
 fn compact_most_ms(value: Option<&str>) -> u64 {
     value.and_then(|v| v.trim().parse::<u64>().ok()).map_or(COMPACT_MOST_MS_DEFAULT, |ms| ms.min(100))
@@ -2421,10 +2421,10 @@ fn single_plane_subresources(desc: &D3D12_RESOURCE_DESC) -> Option<u32> {
 }
 
 /// Whether the compaction runs: on by default on a small card, off on a larger one, where it
-/// gave nothing measurable (`crate::cardmem::small_card_switch`, `CLANCY_TEXHEAP_COMPACT`).
+/// gave nothing measurable (`crate::cardmem::small_card_switch`, `VODKA_TEXHEAP_COMPACT`).
 fn compact_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    crate::cardmem::small_card_switch("CLANCY_TEXHEAP_COMPACT", &ON)
+    crate::cardmem::small_card_switch("VODKA_TEXHEAP_COMPACT", &ON)
 }
 
 /// One look of the compaction (comment above), under the handles' lock.
@@ -2544,7 +2544,7 @@ pub(crate) fn compacted() -> [u64; 4] {
     std::array::from_fn(|i| COMPACTED[i].load(Relaxed))
 }
 
-/// Diagnostics builds with `CLANCY_KEPT_CHECK=1` (read once): a change
+/// Diagnostics builds with `VODKA_KEPT_CHECK=1` (read once): a change
 /// answered from the store is still read and detiled as before, and the
 /// hash of each piece it detiles is compared with the hash of what filled
 /// the found texture there ([`Stored::hashes`], made at its fill and
@@ -2554,7 +2554,7 @@ fn kept_check() -> bool {
     #[cfg(feature = "diagnostics")]
     {
         static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        *ON.get_or_init(|| std::env::var_os("CLANCY_KEPT_CHECK").is_some_and(|v| v == "1"))
+        *ON.get_or_init(|| std::env::var_os("VODKA_KEPT_CHECK").is_some_and(|v| v == "1"))
     }
     #[cfg(not(feature = "diagnostics"))]
     false
@@ -3453,7 +3453,7 @@ const PREMISE_NAMES: [&str; PREMISES] = [
     "a mip texture with no name (no file record for its texinfo, or the texinfo before its file's table): never kept",
     "a name found in the store with another description than the change's (the name does not name one texture)",
     "a read made for a change answered from the store",
-    "a piece of a found texture detiled again differs from what filled it (CLANCY_KEPT_CHECK; expected 0)",
+    "a piece of a found texture detiled again differs from what filled it (VODKA_KEPT_CHECK; expected 0)",
     "no budget reported for the card's memory (nothing is kept)",
 ];
 /// Since the start, in every build.

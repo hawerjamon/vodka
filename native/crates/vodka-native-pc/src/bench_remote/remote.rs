@@ -1,5 +1,5 @@
-//! The remote block (`CLANCY_REMOTE=<name>`): a page-file mapping of 0x2000 bytes through which a tool outside the process drives a test run nobody
-//! sits at: pads, pinned memory of the title, pictures, the tool's tags for the benchmark record and, with `CLANCY_REMOTE_PATCH=1` as well, patches
+//! The remote block (`VODKA_REMOTE=<name>`): a page-file mapping of 0x2000 bytes through which a tool outside the process drives a test run nobody
+//! sits at: pads, pinned memory of the title, pictures, the tool's tags for the benchmark record and, with `VODKA_REMOTE_PATCH=1` as well, patches
 //! to the title's code. The tool opens the same mapping (`mmap.mmap(-1, 0x2000, tagname=name)` in Python); either side may be first.
 //!
 //! The layout is Classic's, so one bench kit drives both engines. `crates/vodka-gpu/src/remote.rs` has the table of its fields and the rules for
@@ -10,7 +10,7 @@
 //! - **Pads.** A thread of ours reads the records every 8 ms ([`super::begins`]), and the frame's input takes the last ones: a scripted pad takes the
 //!   place of the PC's in its slot, an empty one removes it, the other slots stay. The keyboard and the mouse count for nothing meanwhile.
 //! - **Pins.** The engine's memory lies where Windows puts it, so the window is all of a program's memory ([`WINDOW`]) but the title's image. That
-//!   counts only with `CLANCY_REMOTE_PATCH=1`, as in Classic.
+//!   counts only with `VODKA_REMOTE_PATCH=1`, as in Classic.
 //! - **Writes** go by [`store`], which has the reason.
 //!
 //! The block works on any base pointer ([`Block`]), so the tests run on a buffer of their own. Every access to the shared bytes is atomic or volatile
@@ -28,7 +28,7 @@ pub const MAGIC: u32 = 0x314D_5256;
 /// 3 since the tag record; 2 had none, 1 no patch table either.
 pub const VERSION: u32 = 3;
 /// 4: version 3 plus the in-game route's two words (route_state, route_go),
-/// said only with `CLANCY_BENCH_ROUTE` set.
+/// said only with `VODKA_BENCH_ROUTE` set.
 pub const VERSION_WITH_ROUTE: u32 = 4;
 /// Pad slots in the block.
 pub const PADS: usize = 4;
@@ -325,7 +325,7 @@ pub struct Block {
     pins: Mutex<Box<[Pin; PINS]>>,
     /// The patches (the Present's).
     patching: Mutex<Patching>,
-    /// `CLANCY_REMOTE_PATCH=1`: patches may go in at all.
+    /// `VODKA_REMOTE_PATCH=1`: patches may go in at all.
     patch_allowed: AtomicBool,
     /// The title's image, `[base, end)`, once the loader has said; patches
     /// go only inside it.
@@ -336,7 +336,7 @@ pub struct Block {
     /// The last few tag records taken, each with the title Present it was
     /// first taken at.
     tags: Mutex<TagsTaken>,
-    /// Whether the in-game route is on (`CLANCY_BENCH_ROUTE` set): version
+    /// Whether the in-game route is on (`VODKA_BENCH_ROUTE` set): version
     /// 4, and the route's step at each poll and Present.
     route: bool,
     /// route_go as it was when the block was opened: that value does not
@@ -428,7 +428,7 @@ impl Block {
         Block { route, ..self }
     }
 
-    /// Whether patches may go in at all (`CLANCY_REMOTE_PATCH=1`).
+    /// Whether patches may go in at all (`VODKA_REMOTE_PATCH=1`).
     pub fn allow_patches(&self, allowed: bool) {
         self.patch_allowed.store(allowed, Ordering::Relaxed);
     }

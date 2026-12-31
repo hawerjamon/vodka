@@ -1,5 +1,5 @@
 //! What the game asks of the system, and how often: which of the console's functions are still called, by whom, and when ("The census" in
-//! docs/PC_SYSTEM.md). `CLANCY_NATIVE_CENSUS=<file>`; nothing without it.
+//! docs/PC_SYSTEM.md). `VODKA_NATIVE_CENSUS=<file>`; nothing without it.
 //!
 //! Every place of an import table leads to a few bytes of ours that count and jump on, so the function finds its caller, the stack and all
 //! registers as they were. The console's services are not imported: one helper of the game's hands them out, a call at a time, and its calls are
@@ -51,7 +51,7 @@ static SERVICE_ORIGINAL: AtomicUsize = AtomicUsize::new(0);
 
 /// `images`: the game's program first, then the libraries that come with it, each with its name. Before any of their code runs.
 pub fn install(images: &[(&str, &LoadedImage)]) -> Result<(), String> {
-    let Some(file) = std::env::var_os("CLANCY_NATIVE_CENSUS").filter(|file| !file.is_empty()) else { return Ok(()) };
+    let Some(file) = std::env::var_os("VODKA_NATIVE_CENSUS").filter(|file| !file.is_empty()) else { return Ok(()) };
     let base = images.first().ok_or("no program")?.1.base();
     let mut places = Vec::new();
     for (whose, image) in images {

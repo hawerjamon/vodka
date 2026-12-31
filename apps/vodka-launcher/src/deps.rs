@@ -9,7 +9,7 @@
 //! - `bin\dlss\`: NVIDIA DLSS v310.9.16 (NVIDIA's GitHub), on a PC with an NVIDIA card;
 //! - `bin\dlss-<version>\`: an older DLSS upscaler of [`DLSS_OLDER`], when the Graphics page
 //!   asks for it, with the frame generation of `bin\dlss\` beside it (NGX finds both in the
-//!   folder `CLANCY_DLSS_PATH` names);
+//!   folder `VODKA_DLSS_PATH` names);
 //! - `bin\xess\`: Intel XeSS frame generation and XeLL from the XeSS SDK v3.0.2 (Intel's GitHub
 //!   release; the whole package, 73 MB, of which two DLLs and Intel's license are kept), with the
 //!   files a new folder is offered at once (2.0, any card);
@@ -70,7 +70,7 @@ const XESS_SR_FILES: [(&str, &str); 1] = [("libxess.dll", "251659DD84A3E84DE67C8
 
 /// SDL3 (zlib licence), its official Windows build: pads XInput does not see (Nintendo's,
 /// the Switch 2 Pro Controller over USB, 8BitDo and others), read by `vodka.exe` from
-/// `bin\sdl` when the launcher's switch asks for it (`CLANCY_SDL_PATH`).
+/// `bin\sdl` when the launcher's switch asks for it (`VODKA_SDL_PATH`).
 const SDL_URL: &str = "https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22-win32-x64.zip";
 const SDL_SHA: &str = "274A51D063F1E66DC4A529AF80E52E5F9DE382BE3F045B84F0560D76B277F417";
 const SDL_DLL_SHA: &str = "6CFFCF8ABEA2D0368AC7685E1E9BDF02A4F8D02BC33F623801F5898DE70C9AA1";
@@ -330,11 +330,11 @@ mod fsr_tests {
 mod older_dlss_tests {
     use super::*;
 
-    /// With `CLANCY_TEST_DLSS_FETCH` set: the newest DLSS's three files are fetched from NVIDIA and
+    /// With `VODKA_TEST_DLSS_FETCH` set: the newest DLSS's three files are fetched from NVIDIA and
     /// checked, and a folder that lacks only Ray Reconstruction's gets that one alone.
     #[test]
     fn the_newest_dlss_is_fetched_and_a_missing_file_alone_completed() {
-        if std::env::var_os("CLANCY_TEST_DLSS_FETCH").is_none() {
+        if std::env::var_os("VODKA_TEST_DLSS_FETCH").is_none() {
             return;
         }
         let bin = std::env::temp_dir().join(format!("vodka-dlss-newest-{}", std::process::id()));
@@ -349,11 +349,11 @@ mod older_dlss_tests {
         let _ = std::fs::remove_dir_all(&bin);
     }
 
-    /// With `CLANCY_TEST_DLSS_FETCH` set: each older DLSS is fetched from NVIDIA, checked, and the
+    /// With `VODKA_TEST_DLSS_FETCH` set: each older DLSS is fetched from NVIDIA, checked, and the
     /// newest's frame generation copied beside it (downloads about 100 MB).
     #[test]
     fn older_dlss_upscalers_are_fetched_checked_and_given_frame_generation() {
-        if std::env::var_os("CLANCY_TEST_DLSS_FETCH").is_none() {
+        if std::env::var_os("VODKA_TEST_DLSS_FETCH").is_none() {
             return;
         }
         let bin = std::env::temp_dir().join(format!("vodka-dlss-older-{}", std::process::id()));

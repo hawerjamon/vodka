@@ -53,7 +53,7 @@ diagnostics = [
 # thread names for `tracy-profiler` or `tracy-capture` to read. Off in the
 # release and diag builds.
 tracy = ["vodka-tracy/tracy"]
-# NVIDIA's Aftermath on Windows (`vodka-gpu` `aftermath.rs`, `CLANCY_AFTERMATH`): built only
+# NVIDIA's Aftermath on Windows (`vodka-gpu` `aftermath.rs`, `VODKA_AFTERMATH`): built only
 # when asked for (`--features aftermath`).
 aftermath = ["vodka-hle/aftermath"]
 

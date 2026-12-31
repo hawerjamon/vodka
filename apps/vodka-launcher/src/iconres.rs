@@ -1,6 +1,6 @@
 //! The test that `assets/vodka-icon.res`, the resource file `build.rs` links in, is made of
 //! `assets/vodka.ico`: each image an `RT_ICON` (ids from 1) and their directory the
-//! `RT_GROUP_ICON` 1, the executable's icon. Run with `CLANCY_WRITE_ICON_RES=1` to make it again
+//! `RT_GROUP_ICON` 1, the executable's icon. Run with `VODKA_WRITE_ICON_RES=1` to make it again
 //! after the icon changes.
 
 /// A 32-bit resource file holding the icon file `ico`: each image an `RT_ICON` (ids from 1)
@@ -67,8 +67,8 @@ fn the_linked_resource_file_is_the_icons() {
     let ico = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/vodka.ico")).unwrap();
     let made = icon_res(&ico).expect("assets/vodka.ico is an icon file");
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/vodka-icon.res");
-    if std::env::var_os("CLANCY_WRITE_ICON_RES").is_some() {
+    if std::env::var_os("VODKA_WRITE_ICON_RES").is_some() {
         std::fs::write(path, &made).unwrap();
     }
-    assert!(std::fs::read(path).unwrap() == made, "assets/vodka-icon.res is not assets/vodka.ico's: run this test with CLANCY_WRITE_ICON_RES=1");
+    assert!(std::fs::read(path).unwrap() == made, "assets/vodka-icon.res is not assets/vodka.ico's: run this test with VODKA_WRITE_ICON_RES=1");
 }

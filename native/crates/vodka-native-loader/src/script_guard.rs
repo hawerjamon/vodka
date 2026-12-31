@@ -1,5 +1,5 @@
 //! Four more places where nothing is behind an address and the game would end (build b99f876b). On by default;
-//! `CLANCY_SCRIPT_NULL=0` leaves the crashes, as it does those of [`crate::script_null`].
+//! `VODKA_SCRIPT_NULL=0` leaves the crashes, as it does those of [`crate::script_null`].
 //!
 //! 1. A handle let go (`+0x3de5030`). A clean-up function of script 0x6c653e50 does, for each of two handles,
 //!    `d = this.data; if (!Equals(d.handle, 0)) { d.handle = 0; release(ref d.handle) }`. When it runs without its
@@ -166,10 +166,10 @@ pub(crate) fn recover(fault: &EXCEPTION_RECORD, ctx: &mut CONTEXT) -> bool {
     if times <= TOLD {
         match kind {
             GIVEN_UP => tracing::warn!("a script or a search without its data comes again and again: left to crash"),
-            SEARCHES => tracing::warn!("a search among entities met one without a model, answered \"no match\" ({times} times; CLANCY_SCRIPT_NULL)"),
-            ROWS => tracing::warn!("a script asked for the row of something its table does not have, answered \"nothing\" ({times} times; CLANCY_SCRIPT_NULL)"),
-            PARTS => tracing::warn!("a part of an object was gone between two looks, taken for none ({times} times; CLANCY_SCRIPT_NULL)"),
-            _ => tracing::warn!("script {RELEASE_PROGRAM:#010x}: let go of handle {kind} of an object that is gone, skipped ({times} times; CLANCY_SCRIPT_NULL)"),
+            SEARCHES => tracing::warn!("a search among entities met one without a model, answered \"no match\" ({times} times; VODKA_SCRIPT_NULL)"),
+            ROWS => tracing::warn!("a script asked for the row of something its table does not have, answered \"nothing\" ({times} times; VODKA_SCRIPT_NULL)"),
+            PARTS => tracing::warn!("a part of an object was gone between two looks, taken for none ({times} times; VODKA_SCRIPT_NULL)"),
+            _ => tracing::warn!("script {RELEASE_PROGRAM:#010x}: let go of handle {kind} of an object that is gone, skipped ({times} times; VODKA_SCRIPT_NULL)"),
         }
     }
     kind != GIVEN_UP

@@ -76,11 +76,11 @@ pub(crate) fn start(game: &Path, console: Option<crate::Console>, log: Option<&P
     let kept = |key: &str| settings.as_deref().and_then(|s| vodka_hle::settings::menu_value(s, key));
     // (What is shown before the game is there speaks the menu's language too.)
     vodka_native_core::i18n::initialize(kept("language").as_deref());
-    if std::env::var("CLANCY_ENGINE").ok().or_else(|| kept("engine")).is_some_and(|engine| engine.trim().eq_ignore_ascii_case("classic")) {
+    if std::env::var("VODKA_ENGINE").ok().or_else(|| kept("engine")).is_some_and(|engine| engine.trim().eq_ignore_ascii_case("classic")) {
         println!("native         the settings ask for Classic, which this version no longer has");
     }
-    let threads = threads(std::env::var("CLANCY_PRELOAD_JOBS").ok().or_else(|| workers(settings.as_deref())).as_deref());
-    let cvv = cvv(std::env::var("CLANCY_CVV").ok().as_deref(), settings.as_deref().and_then(|s| vodka_hle::settings::layer_value(s, "nvapi_cvv")).as_deref());
+    let threads = threads(std::env::var("VODKA_PRELOAD_JOBS").ok().or_else(|| workers(settings.as_deref())).as_deref());
+    let cvv = cvv(std::env::var("VODKA_CVV").ok().as_deref(), settings.as_deref().and_then(|s| vodka_hle::settings::layer_value(s, "nvapi_cvv")).as_deref());
     match native(game, console, &beside, &folder, log, threads, cvv) {
         // (Two games would write over each other's saves.)
         Err(why) if runs(&folder.join(PROGRAM)) => {
@@ -202,18 +202,18 @@ fn native(game: &Path, console: Option<crate::Console>, beside: &Path, folder: &
     }
     let around = |run: &mut Command| -> Result<()> {
         run.current_dir(folder)
-            .env("CLANCY_GAME_DIR", game.parent().context("the game's folder")?)
+            .env("VODKA_GAME_DIR", game.parent().context("the game's folder")?)
             .envs(folders([&config.data_dir, &config.cache_dir], vodka_native_core::folders::outside));
         // (It may start itself again with raw reflections turned on, and has them made by us then.)
         if let Some(by) = std::env::current_exe().ok().and_then(|own| raw_by(&own, game, &made_for)) {
             run.env(RAW_BY, by);
         }
         let models = beside.join("dlss");
-        if std::env::var_os("CLANCY_DLSS_PATH").is_none() && models.is_dir() {
-            run.env("CLANCY_DLSS_PATH", models);
+        if std::env::var_os("VODKA_DLSS_PATH").is_none() && models.is_dir() {
+            run.env("VODKA_DLSS_PATH", models);
         }
         if let Some(console) = console {
-            run.env("CLANCY_CONSOLE", console.name());
+            run.env("VODKA_CONSOLE", console.name());
         }
         Ok(())
     };
@@ -262,14 +262,14 @@ fn native(game: &Path, console: Option<crate::Console>, beside: &Path, folder: &
     }
     let mut run = Command::new(&program);
     around(&mut run)?;
-    if later.is_some() && std::env::var_os("CLANCY_NATIVE_RENDER_PREPARE").is_none() {
+    if later.is_some() && std::env::var_os("VODKA_NATIVE_RENDER_PREPARE").is_none() {
         // (It would open the same window once more. The game's log says why, and a start the menu asks for to have them made does not heed it.)
         let why = if skipped.is_empty() { "what needs no list was made" } else { &skipped };
-        run.env("CLANCY_NATIVE_RENDER_PREPARE", format!("later: {}", why.replace('\0', " ")));
+        run.env("VODKA_NATIVE_RENDER_PREPARE", format!("later: {}", why.replace('\0', " ")));
     }
     let its = named("native");
     if let Some(its) = &its {
-        run.env("CLANCY_LOG_FILE", its);
+        run.env("VODKA_LOG_FILE", its);
     }
     // (Not our pipes: they end with this process.)
     run.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
@@ -411,12 +411,12 @@ fn make(game: &Path, folder: &Path, build: &str, job: &prepare::Job) -> Result<b
 /// environment or in the settings. (Its menu keeps them there.)
 fn wants_raw(settings: Option<&Path>, asked: impl Fn(&str) -> Option<String>) -> bool {
     let kept = |key: &str| settings.and_then(|s| vodka_hle::settings::layer_value(s, key));
-    [("ray_reconstruction", "CLANCY_RR"), ("rr_raw", "CLANCY_RR_RAW")].iter().all(|(key, var)| is_on(asked(var).as_deref(), kept(key).as_deref()))
+    [("ray_reconstruction", "VODKA_RR"), ("rr_raw", "VODKA_RR_RAW")].iter().all(|(key, var)| is_on(asked(var).as_deref(), kept(key).as_deref()))
 }
 
 /// How the native program has the raw forms made if it finds them missing (`render/rr/made.rs` there): this program, the game's and what they are made
 /// for, with a sign between them that no path has.
-const RAW_BY: &str = "CLANCY_NATIVE_RAW_BY";
+const RAW_BY: &str = "VODKA_NATIVE_RAW_BY";
 
 fn raw_by(own: &Path, game: &Path, build: &str) -> Option<String> {
     Some([own.to_str()?, game.to_str()?, build].join("|"))
@@ -590,8 +590,8 @@ mod tests {
     fn folders_nobody_set_in_windows_are_marked_as_our_own() {
         let now = [Path::new("D"), Path::new("C")];
         let names = |all: Vec<(&'static str, std::ffi::OsString)>| all.into_iter().map(|(name, _)| name).collect::<Vec<_>>();
-        assert_eq!(names(folders(now, |_| false)), ["CLANCY_DATA_DIR", "CLANCY_DATA_DIR_PICKED", "CLANCY_CACHE_DIR", "CLANCY_CACHE_DIR_PICKED"]);
-        assert_eq!(names(folders(now, |name| name == "CLANCY_DATA_DIR")), ["CLANCY_DATA_DIR", "CLANCY_CACHE_DIR", "CLANCY_CACHE_DIR_PICKED"]);
+        assert_eq!(names(folders(now, |_| false)), ["VODKA_DATA_DIR", "VODKA_DATA_DIR_PICKED", "VODKA_CACHE_DIR", "VODKA_CACHE_DIR_PICKED"]);
+        assert_eq!(names(folders(now, |name| name == "VODKA_DATA_DIR")), ["VODKA_DATA_DIR", "VODKA_CACHE_DIR", "VODKA_CACHE_DIR_PICKED"]);
     }
 
     #[test]
@@ -613,7 +613,7 @@ mod tests {
         assert!(wants("[picture]\nray_reconstruction = on\nrr_raw = on\n", &[]));
         assert!(!wants("ray_reconstruction = on\nrr_raw = off\n", &[]) && !wants("ray_reconstruction = off\nrr_raw = on\n", &[]));
         assert!(!wants("ray_reconstruction = default\nrr_raw = on\n", &[]) && !wants("rr_raw = on\n", &[]));
-        assert!(wants("rr_raw = on\n", &[("CLANCY_RR", "1")]) && !wants("ray_reconstruction = on\nrr_raw = on\n", &[("CLANCY_RR_RAW", "0")]));
+        assert!(wants("rr_raw = on\n", &[("VODKA_RR", "1")]) && !wants("ray_reconstruction = on\nrr_raw = on\n", &[("VODKA_RR_RAW", "0")]));
         std::fs::write(settings.with_file_name("menu_style.ini"), "ray_reconstruction = 1\nrr_raw = 1\n").unwrap();
         assert!(!wants("", &[]) && !wants_raw(None, |_| None));
     }

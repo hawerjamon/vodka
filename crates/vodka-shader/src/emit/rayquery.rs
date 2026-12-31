@@ -608,11 +608,11 @@ fn emit_committed_read(
     (join, out)
 }
 
-/// `CLANCY_RT_TMIN=<t>` (unset: `0.0`, as the title's walk compares `t` with
+/// `VODKA_RT_TMIN=<t>` (unset: `0.0`, as the title's walk compares `t` with
 /// zero): optional minimum `TMin` floor for inline ray queries, in the ray's
 /// own units (direction is not normalized). Host ray-triangle intersection can
 /// differ from the console's in the last ULP so a ray starting on a surface
-/// can self-intersect at a tiny `t`; setting e.g. `CLANCY_RT_TMIN=0.001` skips
+/// can self-intersect at a tiny `t`; setting e.g. `VODKA_RT_TMIN=0.001` skips
 /// that self-intersection noise.
 pub fn rt_tmin() -> f32 {
     #[cfg(test)]
@@ -621,7 +621,7 @@ pub fn rt_tmin() -> f32 {
     }
     static T: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
     *T.get_or_init(|| {
-        parse_rt_tmin(std::env::var("CLANCY_RT_TMIN").ok().as_deref())
+        parse_rt_tmin(std::env::var("VODKA_RT_TMIN").ok().as_deref())
     })
 }
 
@@ -647,7 +647,7 @@ const RAY_STILL: f32 = 1e-20;
 /// `origin`, `direction` within [`RAY_REACH`], which nothing that is no number or infinite is,
 /// and a direction that goes somewhere (a ray that goes nowhere divides by zero at every box,
 /// and can send a card through a whole structure); and the ray's extent in order. The lower
-/// end is `tmin` raised to the `CLANCY_RT_TMIN` floor (0 unset); when `clamp_tmin` is set a
+/// end is `tmin` raised to the `VODKA_RT_TMIN` floor (0 unset); when `clamp_tmin` is set a
 /// negative or NaN `tmin` also becomes the floor, and a NaN `tmin` makes the ray invalid.
 /// `tmax` must be ordered, not negative (-0 is the same end as +0) and not below the lower end.
 ///
@@ -826,9 +826,9 @@ mod tests {
         #[cfg(windows)]
         {
             let explicit = validator::Validator::default_path();
-            if explicit.is_some() || std::env::var_os("CLANCY_DXIL").is_some() {
+            if explicit.is_some() || std::env::var_os("VODKA_DXIL").is_some() {
                 let mut val = validator::Validator::load(explicit.as_deref())
-                    .expect("Windows SDK / CLANCY_DXIL dxil.dll validator should load");
+                    .expect("Windows SDK / VODKA_DXIL dxil.dll validator should load");
                 val.validate(&mut shader.dxil)
                     .expect("dxil.dll should accept ray_valid shader");
             }
@@ -902,9 +902,9 @@ mod tests {
             #[cfg(windows)]
             {
                 let explicit = validator::Validator::default_path();
-                if explicit.is_some() || std::env::var_os("CLANCY_DXIL").is_some() {
+                if explicit.is_some() || std::env::var_os("VODKA_DXIL").is_some() {
                     let mut val = validator::Validator::load(explicit.as_deref())
-                        .expect("Windows SDK / CLANCY_DXIL dxil.dll validator should load");
+                        .expect("Windows SDK / VODKA_DXIL dxil.dll validator should load");
                     val.validate(&mut container)
                         .expect("dxil.dll should validate TraceRayInline shader");
                 }
@@ -1014,7 +1014,7 @@ mod tests {
         check_ray_valid_on_gpu(false, true, 0.0);
     }
 
-    /// A `CLANCY_RT_TMIN` floor, with a clamped and a constant t min.
+    /// A `VODKA_RT_TMIN` floor, with a clamped and a constant t min.
     #[cfg(windows)]
     #[test]
     fn ray_valid_with_a_tmin_floor_on_gpu() {
@@ -1473,9 +1473,9 @@ mod tests {
         let (mut on_dyn, _) = build_ray_valid_shader(true, false);
         let (mut on_zero, _) = build_ray_valid_shader(false, true);
         TEST_RT_TMIN.set(was);
-        assert!(on_const.dxil.len() > off_const.dxil.len(), "CLANCY_RT_TMIN should emit floor select on !clamp_tmin");
-        assert_ne!(on_dyn.dxil, off_dyn.dxil, "CLANCY_RT_TMIN should replace 0.0 floor on clamp_tmin");
-        assert_ne!(on_zero.dxil, off_zero.dxil, "CLANCY_RT_TMIN should raise a constant 0.0 t min");
+        assert!(on_const.dxil.len() > off_const.dxil.len(), "VODKA_RT_TMIN should emit floor select on !clamp_tmin");
+        assert_ne!(on_dyn.dxil, off_dyn.dxil, "VODKA_RT_TMIN should replace 0.0 floor on clamp_tmin");
+        assert_ne!(on_zero.dxil, off_zero.dxil, "VODKA_RT_TMIN should raise a constant 0.0 t min");
         if let Ok(mut val) = validator::Validator::load(validator::Validator::default_path().as_deref()) {
             val.validate(&mut on_const.dxil).expect("on_const DXIL valid");
             val.validate(&mut on_dyn.dxil).expect("on_dyn DXIL valid");

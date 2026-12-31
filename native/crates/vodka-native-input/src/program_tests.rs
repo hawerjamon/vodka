@@ -1,4 +1,4 @@
-//! Against the game's program itself, which is only read: `CLANCY_NATIVE_TEST_PROGRAM=<the game's exe>`. What this crate replaces and patches is where
+//! Against the game's program itself, which is only read: `VODKA_NATIVE_TEST_PROGRAM=<the game's exe>`. What this crate replaces and patches is where
 //! it says, nothing it leaves in place comes to the console's library, and the engine's own book gives our pad to a player.
 
 use std::collections::BTreeSet;
@@ -70,7 +70,7 @@ struct Program {
 
 impl Program {
     fn read() -> Self {
-        let file = std::fs::read(std::env::var_os("CLANCY_NATIVE_TEST_PROGRAM").expect("CLANCY_NATIVE_TEST_PROGRAM")).unwrap();
+        let file = std::fs::read(std::env::var_os("VODKA_NATIVE_TEST_PROGRAM").expect("VODKA_NATIVE_TEST_PROGRAM")).unwrap();
         let info = ImageInfo::parse(&file).unwrap();
         Self { file, info }
     }
@@ -221,7 +221,7 @@ fn changed(program: &Program, base: usize) -> Vec<(usize, usize)> {
 fn everything_finds_its_place_in_the_program() {
     let ini = std::env::temp_dir().join(format!("vodka-program-{}.ini", std::process::id()));
     let this = concat!(module_path!(), "::everything_finds_its_place_in_the_program");
-    if !alone(this, &[("CLANCY_MNK", &"1"), ("CLANCY_MNK_BINDINGS", &ini), ("CLANCY_DS_TRIGGERS", &"1")]) {
+    if !alone(this, &[("VODKA_MNK", &"1"), ("VODKA_MNK_BINDINGS", &ini), ("VODKA_DS_TRIGGERS", &"1")]) {
         std::fs::remove_file(ini).unwrap();
         return;
     }
@@ -261,7 +261,7 @@ fn everything_finds_its_place_in_the_program() {
 #[test]
 #[ignore = "needs the game's program"]
 fn a_pad_alone_has_the_camera_watched() {
-    if !alone(concat!(module_path!(), "::a_pad_alone_has_the_camera_watched"), &[("CLANCY_MNK", &"0")]) {
+    if !alone(concat!(module_path!(), "::a_pad_alone_has_the_camera_watched"), &[("VODKA_MNK", &"0")]) {
         return;
     }
     let program = Program::read();
@@ -279,7 +279,7 @@ fn a_pad_alone_has_the_camera_watched() {
 #[test]
 #[ignore = "needs the game's program"]
 fn a_mods_own_controls_stay_as_they_are() {
-    if !alone(concat!(module_path!(), "::a_mods_own_controls_stay_as_they_are"), &[("CLANCY_MNK", &"1")]) {
+    if !alone(concat!(module_path!(), "::a_mods_own_controls_stay_as_they_are"), &[("VODKA_MNK", &"1")]) {
         return;
     }
     let program = Program::read();

@@ -1,4 +1,4 @@
-//! The pace of the frames Intel's swap chain shows at 3x and 4x off Intel's cards (`CLANCY_XESS_FG_PACING`).
+//! The pace of the frames Intel's swap chain shows at 3x and 4x off Intel's cards (`VODKA_XESS_FG_PACING`).
 //!
 //! There Intel's library paces one generated frame: with two or three it hands them to DXGI one right after another
 //! and times only the last, so they come in a clump with a gap after it. Its swap chain presents on one of DXGI's own,
@@ -29,7 +29,7 @@ use windows::Win32::Graphics::Dxgi::{
 };
 use windows::core::{GUID, HRESULT, IUnknown, Interface};
 
-/// `CLANCY_XESS_FG_PACING`.
+/// `VODKA_XESS_FG_PACING`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Mode {
     /// `0`: Intel's own pace.
@@ -41,7 +41,7 @@ pub(super) enum Mode {
 }
 
 pub(super) fn mode() -> Mode {
-    mode_of(std::env::var("CLANCY_XESS_FG_PACING").ok().as_deref())
+    mode_of(std::env::var("VODKA_XESS_FG_PACING").ok().as_deref())
 }
 
 fn mode_of(value: Option<&str>) -> Mode {

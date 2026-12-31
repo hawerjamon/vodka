@@ -5,7 +5,7 @@
 //! the second by its address. Both get the time since the last frame's water here, a thirtieth at the most, so that nothing jumps after a pause and
 //! nothing changes under 30 frames a second.
 //!
-//! `CLANCY_NATIVE_WATER_CLOCK=0`: a thirtieth in every frame, as the title has it. Build 1.0.2.1 only; every call is compared before it is changed.
+//! `VODKA_NATIVE_WATER_CLOCK=0`: a thirtieth in every frame, as the title has it. Build 1.0.2.1 only; every call is compared before it is changed.
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering::Relaxed};
 use std::time::Instant;
@@ -66,7 +66,7 @@ extern "system" fn second() {
 /// # Safety
 /// The image of build 1.0.2.1 is mapped at `base`, and nothing of it runs yet.
 pub unsafe fn install(base: usize) {
-    if !super::stays_on("CLANCY_NATIVE_WATER_CLOCK") {
+    if !super::stays_on("VODKA_NATIVE_WATER_CLOCK") {
         return;
     }
     // (The frame's first: alone it changes nothing, and without it the others hand on the title's own thirtieth.)
@@ -123,7 +123,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_calls_are_the_builds() {
         let base = crate::engine::title_exe::mapped();
         for call in [FRAME, FIRST, SECOND] {

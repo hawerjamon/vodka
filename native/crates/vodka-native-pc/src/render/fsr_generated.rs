@@ -287,13 +287,13 @@ impl Drop for Generation {
     }
 }
 
-/// Where on the picture new ones are made: left, top, width, height. All of it, or between the rows `CLANCY_FG_RECT` names
+/// Where on the picture new ones are made: left, top, width, height. All of it, or between the rows `VODKA_FG_RECT` names
 /// (`<top>,<bottom>`, each in pixels or `%` of the height), for a picture with bars.
 fn part(size: [u32; 2]) -> [i32; 4] {
     static BETWEEN: LazyLock<Option<[Edge; 2]>> = LazyLock::new(|| {
-        let said = std::env::var("CLANCY_FG_RECT").ok()?;
+        let said = std::env::var("VODKA_FG_RECT").ok()?;
         between(&said).unwrap_or_else(|| {
-            tracing::warn!("frame generation: CLANCY_FG_RECT is not <top>,<bottom>: \"{said}\"; it takes the whole picture");
+            tracing::warn!("frame generation: VODKA_FG_RECT is not <top>,<bottom>: \"{said}\"; it takes the whole picture");
             None
         })
     });

@@ -1,4 +1,4 @@
-//! The engine's black bars above and below its cutscenes, left out if the player wants (`CLANCY_CUTSCENE_BARS=0`, F1's "Black bars in cutscenes").
+//! The engine's black bars above and below its cutscenes, left out if the player wants (`VODKA_CUTSCENE_BARS=0`, F1's "Black bars in cutscenes").
 //! From VODKA's `mousehook.rs`.
 //!
 //! Its update of the bars (+0x1914670) says whether they are drawn: `seta al`, `vucomiss xmm1, xmm9` (how far they are in, against 0), `seta cl`,
@@ -63,7 +63,7 @@ pub(super) fn install(base: usize) {
         return;
     }
     BYTE.store(base + SHOWN + AT, Release);
-    if std::env::var("CLANCY_CUTSCENE_BARS").is_ok_and(|v| v.trim() == "0") {
+    if std::env::var("VODKA_CUTSCENE_BARS").is_ok_and(|v| v.trim() == "0") {
         show(false);
     }
 }

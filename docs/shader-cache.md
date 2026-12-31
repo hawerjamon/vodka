@@ -83,7 +83,7 @@ on the sources, as do runs with any translator switch set and diagnostics builds
 
 ### An AMD card's own 16-bit operations
 
-With `CLANCY_NATIVE_F16=1` on an AMD card, what the translator makes depends on a check the card
+With `VODKA_NATIVE_F16=1` on an AMD card, what the translator makes depends on a check the card
 runs at the start (`vodka-gpu/src/f16check.rs`, `vodka-shader/src/emit/f16_check.rs`): the
 console's 16-bit operations both ways, compared bit for bit. The key takes the check's outcome,
 `native_f16_checked=1` in the host's settings, and neither the driver nor the switch:
@@ -94,7 +94,7 @@ console's 16-bit operations both ways, compared bit for bit. The key takes the c
 - it no longer passes: the key of a host without the switch, whose translations the cache may
   still hold, and back to the other set when a later driver passes;
 - a card that fails, or could not run the check, has the settings, the profile and the kept
-  translations of any other card of its kind. `CLANCY_NATIVE_F16` is the one later switch whose
+  translations of any other card of its kind. `VODKA_NATIVE_F16` is the one later switch whose
   value is left out of the settings.
 
 While the switch is off by default no profile has `native_f16_checked`, so those hosts key on the
@@ -122,7 +122,7 @@ After the last change to `crates/vodka-shader` of the release, before tagging:
 
 1. `cargo build --locked --release -p vodka`
 2. `target\release\vodka.exe shader-manifest --check` from the repository's root (the game
-   directory from `CLANCY_GAME_DIR`, or give its path; no `CLANCY_` translator switch set). It
+   directory from `VODKA_GAME_DIR`, or give its path; no `VODKA_` translator switch set). It
    translates the whole corpus (~26,800 containers) for every profile, twice with `--check`,
    compares each program's output with `crates/vodka-shader/translation/<profile>.digests`, gives
    every program whose output changed in any profile (or that is new to the corpus) the next

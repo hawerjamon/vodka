@@ -1,8 +1,8 @@
-//! How large the title draws its world under its own temporal upscaler (`CLANCY_NATIVE_SCALE`).
+//! How large the title draws its world under its own temporal upscaler (`VODKA_NATIVE_SCALE`).
 //!
 //! The title draws at two thirds of the output's width and height and leaves the rest to an upscaler of its own: a number in the code that
 //! sets that upscaler up. A console that shows 3840x2160 draws 2560x1440 that way; a PC that shows 2560x1440 gets 1706x960. With
-//! `CLANCY_NATIVE_SCALE=1` it draws every pixel of the output, and its upscaler is left with what it does besides, the smoothing of edges. The
+//! `VODKA_NATIVE_SCALE=1` it draws every pixel of the output, and its upscaler is left with what it does besides, the smoothing of edges. The
 //! title makes its targets for the number it finds, so it is changed before the title runs.
 //!
 //! The settings have the same as `scaling_mode`, in parts the engine has names for. Neither set, nothing is changed. Changed while the game runs, it
@@ -24,12 +24,12 @@ fn sets(scale: f32) -> [u8; 10] {
     code
 }
 
-/// What `CLANCY_NATIVE_SCALE` asks for; `None`: the title's own.
+/// What `VODKA_NATIVE_SCALE` asks for; `None`: the title's own.
 fn asked(value: Option<&str>) -> Result<Option<f32>, String> {
     let Some(value) = value.map(str::trim).filter(|v| !v.is_empty()) else { return Ok(None) };
     match value.parse::<f32>() {
         Ok(scale) if (LEAST..=1.0).contains(&scale) => Ok(Some(scale)),
-        _ => Err(format!("CLANCY_NATIVE_SCALE={value}: a scale is a number from {LEAST} to 1")),
+        _ => Err(format!("VODKA_NATIVE_SCALE={value}: a scale is a number from {LEAST} to 1")),
     }
 }
 
@@ -93,7 +93,7 @@ extern "system" fn size(upscaler: usize, width: *mut i32, height: *mut i32, of_w
 /// # Safety
 /// The image at `base` is the build this crate is for, mapped, and none of its code runs yet.
 pub unsafe fn install(base: usize) -> Result<(), String> {
-    if let Some(scale) = asked(std::env::var("CLANCY_NATIVE_SCALE").ok().as_deref())? {
+    if let Some(scale) = asked(std::env::var("VODKA_NATIVE_SCALE").ok().as_deref())? {
         FIXED.store(scale.to_bits(), Relaxed);
     }
     // (In a picture of a size that is not the title's own, VODKA has it draw every pixel.)

@@ -1,5 +1,5 @@
 //! More clean-up passes, each behind a pass bit of its own ([`super::WATERFALL`] to
-//! [`super::FENCES`]), none of them in [`super::DEFAULT`]: `CLANCY_OPT_MORE` (on by
+//! [`super::FENCES`]), none of them in [`super::DEFAULT`]: `VODKA_OPT_MORE` (on by
 //! default) adds them all. Every one is exact: the module computes the same values and has
 //! the same effects for every input. Each asks for proof before it changes anything:
 //!

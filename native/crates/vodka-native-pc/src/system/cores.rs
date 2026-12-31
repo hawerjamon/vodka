@@ -1,7 +1,7 @@
 //! A processor made of several pieces, each with a cache of its own (docs/PC_SYSTEM.md, "Threads").
 //!
 //! What threads share goes the long way round when they stand on different pieces (the two chiplets of a Ryzen 9), and Windows spreads the game's many
-//! threads over all of them. On the player's word (the menu's row `cores`, `CLANCY_CORES=ccd`) the process keeps to one: that with the largest cache,
+//! threads over all of them. On the player's word (the menu's row `cores`, `VODKA_CORES=ccd`) the process keeps to one: that with the largest cache,
 //! the first where they are alike. It is a wish: Windows still goes elsewhere when it has to. What works behind the game, making pipelines and
 //! reading files, stays free ([`anywhere`]), so that it takes nothing from the game while the other piece idles.
 //!

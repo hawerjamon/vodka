@@ -40,7 +40,7 @@ static CARD: OnceLock<ID3D12Device13> = OnceLock::new();
 /// How many bytes of new pieces may still stay in the card's reach.
 static STAY: AtomicU64 = AtomicU64::new(0);
 
-/// How many bytes of the pieces stay in the card's reach from when they are new (`CLANCY_PIECES_STAY`, in MiB; 0: none). Unless asked for,
+/// How many bytes of the pieces stay in the card's reach from when they are new (`VODKA_PIECES_STAY`, in MiB; 0: none). Unless asked for,
 /// 3 GiB on AMD's cards and none on others. Windows keeps them in the PC's memory for good, so no more than an eighth of that.
 fn stay(amd: bool, memory: u64, asked: Option<&str>) -> u64 {
     match asked.and_then(|v| v.trim().parse::<u64>().ok()) {
@@ -76,9 +76,9 @@ fn stays(left: &AtomicU64, bytes: usize) -> bool {
 pub(crate) fn open_with(device: &ID3D12Device) -> Result<(), String> {
     let device = device.cast().map_err(err("a device that opens memory in place"))?;
     CARD.get_or_init(|| {
-        let bytes = stay(amd(&device), memory(), std::env::var("CLANCY_PIECES_STAY").ok().as_deref());
+        let bytes = stay(amd(&device), memory(), std::env::var("VODKA_PIECES_STAY").ok().as_deref());
         STAY.store(bytes, Relaxed);
-        tracing::info!("memory: up to {} MiB of the game's stay in the card's reach (CLANCY_PIECES_STAY)", bytes >> 20);
+        tracing::info!("memory: up to {} MiB of the game's stay in the card's reach (VODKA_PIECES_STAY)", bytes >> 20);
         device
     });
     Ok(())

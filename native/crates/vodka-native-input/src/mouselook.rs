@@ -166,11 +166,11 @@ static LATCH: std::sync::Mutex<(usize, u64, u32, [f32; 2])> = std::sync::Mutex::
 const NOTHING: (usize, u64, u32, [f32; 2]) = (0, 0, 0, [0.0; 2]);
 /// Counts taken and not handed out yet ([`smoothed`]).
 static PENDING: std::sync::Mutex<[f32; 2]> = std::sync::Mutex::new([0.0; 2]);
-/// `CLANCY_MOUSE_CAMERA_SMOOTH_MS` (0 to 50; 0, off, by itself): over so long a turn is spread, for a mouse that tells of itself less often
+/// `VODKA_MOUSE_CAMERA_SMOOTH_MS` (0 to 50; 0, off, by itself): over so long a turn is spread, for a mouse that tells of itself less often
 /// than the game draws. Nothing is lost.
-static SMOOTH_MS: std::sync::LazyLock<f32> = std::sync::LazyLock::new(|| number("CLANCY_MOUSE_CAMERA_SMOOTH_MS").map_or(0.0, |n| n.clamp(0.0, 50.0)));
-/// `CLANCY_ADS_SENS` (0.1 to 2; 1 by itself): how fast the mouse turns the camera while a weapon is aimed on foot, by how fast it does otherwise.
-static AIMED: std::sync::LazyLock<f32> = std::sync::LazyLock::new(|| number("CLANCY_ADS_SENS").map_or(1.0, |n| n.clamp(0.1, 2.0)));
+static SMOOTH_MS: std::sync::LazyLock<f32> = std::sync::LazyLock::new(|| number("VODKA_MOUSE_CAMERA_SMOOTH_MS").map_or(0.0, |n| n.clamp(0.0, 50.0)));
+/// `VODKA_ADS_SENS` (0.1 to 2; 1 by itself): how fast the mouse turns the camera while a weapon is aimed on foot, by how fast it does otherwise.
+static AIMED: std::sync::LazyLock<f32> = std::sync::LazyLock::new(|| number("VODKA_ADS_SENS").map_or(1.0, |n| n.clamp(0.1, 2.0)));
 /// A weapon is aimed on foot now.
 static AIMING: AtomicBool = AtomicBool::new(false);
 
@@ -653,7 +653,7 @@ pub fn set_captured(hwnd: *mut std::ffi::c_void, on: bool) {
 
 fn raw_thread_enabled() -> bool {
     !matches!(
-        std::env::var("CLANCY_MOUSE_RAW_THREAD").ok().as_deref().map(str::trim),
+        std::env::var("VODKA_MOUSE_RAW_THREAD").ok().as_deref().map(str::trim),
         Some("0" | "off" | "OFF" | "false" | "FALSE" | "no" | "NO")
     )
 }
@@ -682,7 +682,7 @@ unsafe extern "system" fn raw_wndproc(
 fn start_raw_input_thread() {
     static STARTED: std::sync::OnceLock<()> = std::sync::OnceLock::new();
     if !raw_thread_enabled() {
-        tracing::info!("mouse aiming: dedicated raw-input thread disabled (CLANCY_MOUSE_RAW_THREAD=0); using game window pump");
+        tracing::info!("mouse aiming: dedicated raw-input thread disabled (VODKA_MOUSE_RAW_THREAD=0); using game window pump");
         return;
     }
     STARTED.get_or_init(|| {

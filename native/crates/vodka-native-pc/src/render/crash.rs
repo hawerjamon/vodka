@@ -1,5 +1,5 @@
-//! What is known of a card that stopped answering: why, and with `CLANCY_D3D12_DRED=1` the address it could not read, what lies there, and what
-//! it was at. (`CLANCY_D3D12_DRED=faults`: the address alone, which costs next to nothing. `0`: nothing of it.) Without that variable the record is
+//! What is known of a card that stopped answering: why, and with `VODKA_D3D12_DRED=1` the address it could not read, what lies there, and what
+//! it was at. (`VODKA_D3D12_DRED=faults`: the address alone, which costs next to nothing. `0`: nothing of it.) Without that variable the record is
 //! on in the one start after the card was lost (`settings::watch_next_start`): a card that stops often stops again, and the log then says where.
 //!
 //! The runtime then keeps the kinds of the commands of each list and how many of them the card has finished, but not whose they are. So each
@@ -53,14 +53,14 @@ pub(crate) fn asked() -> bool {
 
 /// The card was lost lately. (Before there is a device; what the variable says counts for more.)
 pub(crate) fn after_loss() {
-    AFTER_LOSS.store(std::env::var_os("CLANCY_D3D12_DRED").is_none(), Relaxed);
+    AFTER_LOSS.store(std::env::var_os("VODKA_D3D12_DRED").is_none(), Relaxed);
 }
 
 static AFTER_LOSS: AtomicBool = AtomicBool::new(false);
 
 fn kept() -> [bool; 2] {
     static KEPT: OnceLock<[bool; 2]> = OnceLock::new();
-    *KEPT.get_or_init(|| wanted(std::env::var_os("CLANCY_D3D12_DRED").as_deref().and_then(|v| v.to_str()), AFTER_LOSS.load(Relaxed)))
+    *KEPT.get_or_init(|| wanted(std::env::var_os("VODKA_D3D12_DRED").as_deref().and_then(|v| v.to_str()), AFTER_LOSS.load(Relaxed)))
 }
 
 /// Whether the addresses and the commands are kept.

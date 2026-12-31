@@ -16,7 +16,7 @@ vodka ships none of these third-party files, and their licences do not let us: N
 | AMD, Intel | FSR, or MVFG | FSR 2x; MVFG up to 6x |
 | Any card, with Intel's XeSS libraries from the launcher | XeSS | 2x, 3x, 4x |
 
-XeSS is chosen in the launcher (Quality → Frame generation) or in F10 → **Frame generator** → XeSS (Intel); it is made when the game opens, so a change to or from it takes effect at the next start. F10 → **Frame generation** changes it between off, 2x, 3x and 4x while the game runs. On cards that are not Intel's, Intel's library stops at 2x by itself. For 3x and 4x VODKA alters Intel's library in memory, in the game's process only; Intel's licence for it does not permit that, and `CLANCY_XESS_FG_UNLOCK=0` keeps it as Intel made it, at 2x. The generated frames come from Intel's 2x model there: with fast motion the outer ones can look less exact than on an Arc card. No other tool is needed, and MFG Unlocker, where it is installed, is left to do its own part. See `CLANCY_XESS_FG`, `CLANCY_XESS_FG_UNLOCK`, `CLANCY_XESS_FG_PACING` and `CLANCY_XESS_FG_XELL_TICK` in [environment-variables.md](environment-variables.md).
+XeSS is chosen in the launcher (Quality → Frame generation) or in F10 → **Frame generator** → XeSS (Intel); it is made when the game opens, so a change to or from it takes effect at the next start. F10 → **Frame generation** changes it between off, 2x, 3x and 4x while the game runs. On cards that are not Intel's, Intel's library stops at 2x by itself. For 3x and 4x VODKA alters Intel's library in memory, in the game's process only; Intel's licence for it does not permit that, and `VODKA_XESS_FG_UNLOCK=0` keeps it as Intel made it, at 2x. The generated frames come from Intel's 2x model there: with fast motion the outer ones can look less exact than on an Arc card. No other tool is needed, and MFG Unlocker, where it is installed, is left to do its own part. See `VODKA_XESS_FG`, `VODKA_XESS_FG_UNLOCK`, `VODKA_XESS_FG_PACING` and `VODKA_XESS_FG_XELL_TICK` in [environment-variables.md](environment-variables.md).
 
 DLSS frame generation does not start on RTX 20/30 cards: NVIDIA's DLSS-G needs an RTX 40 or newer. With no generator named, there is no frame generation there (vodka never uses FSR on an NVIDIA card by itself); MVFG or XeSS can be picked.
 
@@ -89,8 +89,8 @@ On v1.3.0 and older, also turn on F10 → Frames → **MFG Unlocker** (under *Co
 To keep vodka from doing this, put one of these in `VODKA\user.ps1` where your build has that file (updates keep it), else in `VODKA\bin\launch.ps1`:
 
 ```powershell
-$env:CLANCY_MFG_UNLOCKER = '0'    # do not use an unlocker found in vodka's folder
-$env:CLANCY_FG_BACKEND   = 'ngx'  # keep vodka's own frame generation path
+$env:VODKA_MFG_UNLOCKER = '0'    # do not use an unlocker found in vodka's folder
+$env:VODKA_FG_BACKEND   = 'ngx'  # keep vodka's own frame generation path
 ```
 
 ### Removing it

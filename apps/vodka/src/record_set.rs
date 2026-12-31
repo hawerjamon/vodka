@@ -1,5 +1,5 @@
 //! The title's record sets kept under their 16-bit limit, build 1.0.2.1
-//! only (`CLANCY_RECORD_SET_GUARD`: `0` off; `report`; `1`, the default
+//! only (`VODKA_RECORD_SET_GUARD`: `0` off; `report`; `1`, the default
 //! since 2.0).
 //!
 //! A record set (0x30 bytes: `+0x08` its buffer, `+0x24` the count of
@@ -33,7 +33,7 @@ use vodka_loader::callhook::{self, Regs};
 
 /// BLAKE3 of build 1.0.2.1's image, the only build the offsets below describe.
 const RETAIL_BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
-const SWITCH: &str = "CLANCY_RECORD_SET_GUARD";
+const SWITCH: &str = "VODKA_RECORD_SET_GUARD";
 
 /// The type-0x1A putter `(set, ...)`: `push r14; push rsi; push rdi; push
 /// rbx; sub rsp, 28h`.
@@ -80,7 +80,7 @@ enum Mode {
     Act,
 }
 
-/// What `CLANCY_RECORD_SET_GUARD` asks for: unset, `1` or `on` drop (the
+/// What `VODKA_RECORD_SET_GUARD` asks for: unset, `1` or `on` drop (the
 /// default since 2.0); `report` tells; anything else leaves the title's
 /// code as it is.
 fn mode(value: Option<&str>) -> Option<Mode> {
@@ -258,7 +258,7 @@ unsafe extern "C" fn before_put(regs: *mut Regs) {
 }
 
 /// Hooks the type-0x1A putter in the image at `base`, unless
-/// `CLANCY_RECORD_SET_GUARD` is off, if it is build 1.0.2.1. Call before the
+/// `VODKA_RECORD_SET_GUARD` is off, if it is build 1.0.2.1. Call before the
 /// title runs.
 pub fn install(blake3_hex: &str, base: usize) {
     let Some(mode) = mode(std::env::var(SWITCH).ok().as_deref()) else {
@@ -376,7 +376,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_bytes_are_the_builds() {
         let base = crate::title_exe::mapped();
         for (rva, bytes, what) in CHECKS {

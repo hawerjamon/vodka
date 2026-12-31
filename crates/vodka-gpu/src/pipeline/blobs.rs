@@ -118,15 +118,15 @@ struct Store {
     retained: Mutex<Retained>,
     /// The most bytes `retained` holds ([`retain`]): [`retained_cap_now`]
     /// for the run's store, given outright by tests so that none of them
-    /// depends on `CLANCY_PIPELINE_BLOBS_MEMORY_MB` in the environment.
+    /// depends on `VODKA_PIPELINE_BLOBS_MEMORY_MB` in the environment.
     retained_cap: u64,
-    /// With `CLANCY_PIPELINE_PACK`: the scope's entries in two append-only
+    /// With `VODKA_PIPELINE_PACK`: the scope's entries in two append-only
     /// files (`blobs.data`, `blobs.index`) beside the files of one entry each,
     /// which are still read ([`read`]); new entries go to the pack ([`keep`]).
     pack: Option<vodka_pipeline::PackfileStore>,
 }
 
-/// `CLANCY_PIPELINE_PACK` (off; `1` turns it on): the pipelines' blobs kept
+/// `VODKA_PIPELINE_PACK` (off; `1` turns it on): the pipelines' blobs kept
 /// in two files of a pack per scope ([`Store::pack`]), instead of one file
 /// each (some 77,000 files in a scope after long play). An entry in a file of
 /// its own is still read when the pack lacks it, and with the switch off the
@@ -135,9 +135,9 @@ struct Store {
 fn pack_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_PIPELINE_PACK");
+        let on = vodka_core::switch::on("VODKA_PIPELINE_PACK");
         if on {
-            tracing::info!("pipeline blobs: new entries kept in a pack of two files per scope (CLANCY_PIPELINE_PACK)");
+            tracing::info!("pipeline blobs: new entries kept in a pack of two files per scope (VODKA_PIPELINE_PACK)");
         }
         on
     })
@@ -190,7 +190,7 @@ fn open_pack(dir: &Path) -> Option<vodka_pipeline::PackfileStore> {
                 rebuilt = st.rebuilt_index,
                 merged_shards = st.merged_shards,
                 read_only = pack.is_read_only(),
-                "pipeline blobs: the pack opened (CLANCY_PIPELINE_PACK)"
+                "pipeline blobs: the pack opened (VODKA_PIPELINE_PACK)"
             );
             Some(pack)
         }
@@ -209,7 +209,7 @@ struct Retained {
     bytes: u64,
 }
 
-/// What [`retain`] holds at most when `CLANCY_PIPELINE_BLOBS_MEMORY_MB` is not set.
+/// What [`retain`] holds at most when `VODKA_PIPELINE_BLOBS_MEMORY_MB` is not set.
 const RETAINED_MB_DEFAULT: u64 = 1024;
 /// The same with the low-RAM mode on (`crate::lowram`): on a PC with 16 GB
 /// the gigabyte is committed memory a long session runs short of, and a
@@ -217,7 +217,7 @@ const RETAINED_MB_DEFAULT: u64 = 1024;
 const RETAINED_MB_LOW_RAM: u64 = 256;
 
 /// What the blobs retained in process may take, in bytes
-/// (`CLANCY_PIPELINE_BLOBS_MEMORY_MB`; if unset or not a number,
+/// (`VODKA_PIPELINE_BLOBS_MEMORY_MB`; if unset or not a number,
 /// [`RETAINED_MB_DEFAULT`], or [`RETAINED_MB_LOW_RAM`] with the low-RAM
 /// mode on; 0 retains none). Unbounded, a run of 94,000 pipelines kept
 /// 4.9 GB of blobs it would mostly never read again.
@@ -232,7 +232,7 @@ fn retained_cap(value: Option<&str>, low_ram: bool) -> u64 {
 fn retained_cap_now() -> u64 {
     static CAP: OnceLock<u64> = OnceLock::new();
     *CAP.get_or_init(|| {
-        retained_cap(std::env::var("CLANCY_PIPELINE_BLOBS_MEMORY_MB").ok().as_deref(), crate::lowram::on())
+        retained_cap(std::env::var("VODKA_PIPELINE_BLOBS_MEMORY_MB").ok().as_deref(), crate::lowram::on())
     })
 }
 
@@ -322,7 +322,7 @@ fn store() -> Option<&'static Store> {
 }
 
 /// Whether compiled pipelines are kept on disk and loaded from there
-/// (`CLANCY_PIPELINE_BLOBS=0` turns that off). Off, every pipeline is made
+/// (`VODKA_PIPELINE_BLOBS=0` turns that off). Off, every pipeline is made
 /// without a blob and none is kept, while the lists of the title's
 /// creations are still read and written. Under Wine with Mesa RADV on
 /// RDNA2, pipelines made from their blobs drew corrupted geometry and hung
@@ -330,15 +330,15 @@ fn store() -> Option<&'static Store> {
 fn blobs_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = blobs_switch(std::env::var("CLANCY_PIPELINE_BLOBS").ok().as_deref());
+        let on = blobs_switch(std::env::var("VODKA_PIPELINE_BLOBS").ok().as_deref());
         if !on {
-            tracing::info!("pipeline blobs: off (CLANCY_PIPELINE_BLOBS=0), every pipeline is made anew");
+            tracing::info!("pipeline blobs: off (VODKA_PIPELINE_BLOBS=0), every pipeline is made anew");
         }
         on
     })
 }
 
-/// `CLANCY_PIPELINE_BLOBS`: `0` or `off` turns the blobs off; unset or any
+/// `VODKA_PIPELINE_BLOBS`: `0` or `off` turns the blobs off; unset or any
 /// other value keeps them.
 fn blobs_switch(value: Option<&str>) -> bool {
     !value.map(str::trim).is_some_and(|v| v == "0" || v.eq_ignore_ascii_case("off"))
@@ -564,11 +564,11 @@ unsafe extern "C" {
 }
 
 /// Whether `Create*PipelineState` calls are wrapped in an MSVC SEH guard
-/// (`CLANCY_COMPILER_GUARD`: `1`/`on` enables, `0`/`off` disables; default on AMD).
+/// (`VODKA_COMPILER_GUARD`: `1`/`on` enables, `0`/`off` disables; default on AMD).
 fn compiler_guard_enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = match std::env::var("CLANCY_COMPILER_GUARD").ok().as_deref().map(str::trim) {
+        let on = match std::env::var("VODKA_COMPILER_GUARD").ok().as_deref().map(str::trim) {
             Some(v) if v.eq_ignore_ascii_case("1") || v.eq_ignore_ascii_case("on") || v.eq_ignore_ascii_case("true") => {
                 true
             }
@@ -581,7 +581,7 @@ fn compiler_guard_enabled() -> bool {
         };
         tracing::info!(
             on,
-            "pipelines: SEH guard around host Create*PipelineState (CLANCY_COMPILER_GUARD)"
+            "pipelines: SEH guard around host Create*PipelineState (VODKA_COMPILER_GUARD)"
         );
         on
     })
@@ -593,13 +593,13 @@ enum CompileLog {
     File(Mutex<std::fs::File>),
 }
 
-/// `CLANCY_LOG_PIPELINE_COMPILE`: when `1`/`stderr` (or a file path), writes and
+/// `VODKA_LOG_PIPELINE_COMPILE`: when `1`/`stderr` (or a file path), writes and
 /// flushes the pipeline key and constituent shader hashes immediately before
 /// invoking `Create*PipelineState`.
 fn compile_log() -> &'static CompileLog {
     static LOG: OnceLock<CompileLog> = OnceLock::new();
     LOG.get_or_init(|| {
-        let Some(raw) = std::env::var("CLANCY_LOG_PIPELINE_COMPILE").ok() else {
+        let Some(raw) = std::env::var("VODKA_LOG_PIPELINE_COMPILE").ok() else {
             return CompileLog::Off;
         };
         let v = raw.trim();
@@ -607,16 +607,16 @@ fn compile_log() -> &'static CompileLog {
             return CompileLog::Off;
         }
         if v == "1" || v.eq_ignore_ascii_case("true") || v.eq_ignore_ascii_case("stderr") {
-            tracing::info!("pipelines: pre-compile hash logging to stderr (CLANCY_LOG_PIPELINE_COMPILE)");
+            tracing::info!("pipelines: pre-compile hash logging to stderr (VODKA_LOG_PIPELINE_COMPILE)");
             return CompileLog::Stderr;
         }
         match std::fs::OpenOptions::new().create(true).append(true).open(v) {
             Ok(f) => {
-                tracing::info!(path = v, "pipelines: pre-compile hash logging to file (CLANCY_LOG_PIPELINE_COMPILE)");
+                tracing::info!(path = v, "pipelines: pre-compile hash logging to file (VODKA_LOG_PIPELINE_COMPILE)");
                 CompileLog::File(Mutex::new(f))
             }
             Err(e) => {
-                tracing::warn!(path = v, error = %e, "pipelines: CLANCY_LOG_PIPELINE_COMPILE open failed, logging to stderr");
+                tracing::warn!(path = v, error = %e, "pipelines: VODKA_LOG_PIPELINE_COMPILE open failed, logging to stderr");
                 CompileLog::Stderr
             }
         }
@@ -731,7 +731,7 @@ where
         exception = %format_args!("{:#010x}", fault.code),
         at = %at,
         access = %access,
-        "host pipeline: driver shader compiler fault caught by CLANCY_COMPILER_GUARD; skipping pipeline"
+        "host pipeline: driver shader compiler fault caught by VODKA_COMPILER_GUARD; skipping pipeline"
     );
     flush_compile_line(&format!(
         "pipeline-compile-CRASH tid={tid} mode={mode} kind={kind} pipeline={key} blob={name} shaders={shaders} code={:#010x} at={at}{access_suffix}",
@@ -780,7 +780,7 @@ impl Drop for Call {
     }
 }
 
-/// How many pipelines the driver may compile at once (`CLANCY_COMPILE_LANES`, a number from 1;
+/// How many pipelines the driver may compile at once (`VODKA_COMPILE_LANES`, a number from 1;
 /// unset, `0` or no number: no limit, as before): read once. Loads from a blob are not counted.
 /// Not on an AMD card, whose compiler guard leaves a worker the compiler crashed under asleep
 /// inside its call for good (`super::make`'s `lost`), lane and all. For the Intel Arc removals
@@ -789,7 +789,7 @@ impl Drop for Call {
 fn compile_lanes() -> usize {
     static LANES: OnceLock<usize> = OnceLock::new();
     *LANES.get_or_init(|| {
-        let asked = lanes_from(std::env::var("CLANCY_COMPILE_LANES").ok().as_deref());
+        let asked = lanes_from(std::env::var("VODKA_COMPILE_LANES").ok().as_deref());
         let amd = crate::host::host().is_some_and(|h| h.is_amd());
         let lanes = if amd { 0 } else { asked };
         if asked != 0 {
@@ -797,7 +797,7 @@ fn compile_lanes() -> usize {
                 asked,
                 lanes,
                 amd,
-                "pipelines: at most this many compiled by the driver at once (CLANCY_COMPILE_LANES; 0: no limit; never \
+                "pipelines: at most this many compiled by the driver at once (VODKA_COMPILE_LANES; 0: no limit; never \
                  on AMD)"
             );
         }
@@ -805,7 +805,7 @@ fn compile_lanes() -> usize {
     })
 }
 
-/// `CLANCY_COMPILE_LANES`'s value: a number, 0 (no limit) when unset or not a number.
+/// `VODKA_COMPILE_LANES`'s value: a number, 0 (no limit) when unset or not a number.
 fn lanes_from(value: Option<&str>) -> usize {
     value.and_then(|v| v.trim().parse().ok()).unwrap_or(0)
 }
@@ -919,7 +919,7 @@ pub(crate) fn driver_faults(within_us: u64) -> Vec<DriverFault> {
     faults
 }
 
-/// Installs, once, [`driver_fault_seen`] (`CLANCY_COMPILER_GUARD=0`: not). It handles nothing:
+/// Installs, once, [`driver_fault_seen`] (`VODKA_COMPILER_GUARD=0`: not). It handles nothing:
 /// it notes which creation call the driver faulted in, for the report of a removal that follows.
 fn observe_driver_faults() {
     static ONCE: std::sync::Once = std::sync::Once::new();

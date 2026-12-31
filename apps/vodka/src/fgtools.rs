@@ -277,7 +277,7 @@ pub struct Found {
 /// Where MFG Unlocker is looked for when nobody asked for it: vodka's own
 /// folders only (`<bin>\mfg`, `<root>\mfg`, then beside `vodka.exe`). The
 /// folders under `%LOCALAPPDATA%` are another program's or an older
-/// install's: those are used only when asked for (`CLANCY_MFG_UNLOCKER=1`).
+/// install's: those are used only when asked for (`VODKA_MFG_UNLOCKER=1`).
 fn unlocker_places(bin: &Path) -> Vec<PathBuf> {
     let mut dirs = vec![bin.join("mfg")];
     if let Some(root) = bin.parent() {
@@ -363,7 +363,7 @@ pub struct Run<'a> {
     pub unlocker: bool,
     /// The card (`vodka_hle::mfg::arch`).
     pub arch: Arch,
-    /// `CLANCY_FG_BACKEND`, where the user named a backend.
+    /// `VODKA_FG_BACKEND`, where the user named a backend.
     pub backend: Option<&'a str>,
     /// Streamline's files: found, or the first one missing and where it was
     /// looked for (`vodka_hle::slfg::find_runtime`).
@@ -377,7 +377,7 @@ const GUIDE: &str = "docs/frame-generation.md";
 ///
 /// - OptiScaler answering for DLSS-G (`Route::ThroughStreamline`): the
 ///   Streamline backend is picked unless the user named a backend; a missing
-///   Streamline file, or `CLANCY_FG_BACKEND=ngx`, is warned of, since
+///   Streamline file, or `VODKA_FG_BACKEND=ngx`, is warned of, since
 ///   OptiScaler then never sees frame generation.
 /// - OptiScaler generating by itself: said, with what to set in F10.
 /// - A DLSS preset forced in `OptiScaler.ini`: said (it is OptiScaler's
@@ -445,7 +445,7 @@ pub fn plan(optiscaler: Option<Option<&OptiScaler>>, run: Run) -> Plan {
                         say(
                             Level::Warn,
                             format!(
-                                "OptiScaler: CLANCY_FG_BACKEND={} keeps frame generation on vodka's own NGX path, where OptiScaler (FGInput={input}) sees none: unset it, or set it to streamline ({GUIDE})",
+                                "OptiScaler: VODKA_FG_BACKEND={} keeps frame generation on vodka's own NGX path, where OptiScaler (FGInput={input}) sees none: unset it, or set it to streamline ({GUIDE})",
                                 run.backend.unwrap_or_default().trim()
                             ),
                         );
@@ -469,7 +469,7 @@ pub fn plan(optiscaler: Option<Option<&OptiScaler>>, run: Run) -> Plan {
                         );
                     } else if run.backend.is_none() {
                         plan.streamline = true;
-                        say(Level::Info, "frame generation: Streamline backend picked for OptiScaler (CLANCY_FG_BACKEND is not set); in F10 set the frame generator to DLSS and frame generation on".to_owned());
+                        say(Level::Info, "frame generation: Streamline backend picked for OptiScaler (VODKA_FG_BACKEND is not set); in F10 set the frame generator to DLSS and frame generation on".to_owned());
                     }
                 }
                 Route::ItsOwn => {
@@ -790,7 +790,7 @@ mod tests {
         assert!(
             warnings(&ngx)
                 .iter()
-                .any(|w| w.contains("CLANCY_FG_BACKEND=ngx")),
+                .any(|w| w.contains("VODKA_FG_BACKEND=ngx")),
             "{:?}",
             ngx.lines
         );
@@ -799,7 +799,7 @@ mod tests {
         assert!(
             !warnings(&streamline)
                 .iter()
-                .any(|w| w.contains("CLANCY_FG_BACKEND")),
+                .any(|w| w.contains("VODKA_FG_BACKEND")),
             "{:?}",
             streamline.lines
         );

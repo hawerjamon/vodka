@@ -1,6 +1,6 @@
 //! Start variables that F1 changes while the title runs.
 //!
-//! Many features read their `CLANCY_*` variable once and kept the answer, so
+//! Many features read their `VODKA_*` variable once and kept the answer, so
 //! a row of the settings menu that sets the variable took effect only at the
 //! next start. A feature that can change at run time reads its variable
 //! through a [`Live`] instead: the answer is kept until F1 sets a variable

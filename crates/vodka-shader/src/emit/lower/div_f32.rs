@@ -1,6 +1,6 @@
 //! Pattern recognizer collapsing the RDNA2 IEEE-754 `f32` division sequence
 //! (`v_div_scale_f32` ... `v_div_fmas_f32` ... `v_div_fixup_f32`) into a single
-//! native DXIL `fdiv` (`Bin::SDiv` on `f32`) when `CLANCY_HOST_FLOAT` enables
+//! native DXIL `fdiv` (`Bin::SDiv` on `f32`) when `VODKA_HOST_FLOAT` enables
 //! [`super::super::rdna::DIV`].
 //!
 //! Every intermediate instruction is skipped only when the full SSA dataflow

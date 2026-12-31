@@ -1,4 +1,4 @@
-//! `CLANCY_MESH_EXACT`: mesh programs tell the host their own vertex and primitive counts
+//! `VODKA_MESH_EXACT`: mesh programs tell the host their own vertex and primitive counts
 //! instead of the declared maxima.
 //!
 //! The console program sends its counts from thread 0 in one allocation request (`s_sendmsg`

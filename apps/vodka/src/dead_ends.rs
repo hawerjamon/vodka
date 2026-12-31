@@ -1,29 +1,29 @@
 //! Six places where the title dies or never comes back, build 1.0.2.1 only. Each has its switch, on
 //! unless `0` or `off`.
 //!
-//! * `CLANCY_BROKEN_HALVES`: what was fixed to an object that breaks in two goes over to its other half.
+//! * `VODKA_BROKEN_HALVES`: what was fixed to an object that breaks in two goes over to its other half.
 //!   The title asks the first half's skeleton for the name of the bone it was fixed to, by the bone's
 //!   number, and the other half for the bone of that name. The skeleton is put together anew as the
 //!   object breaks, often of fewer pieces; the question does not compare the number with the count, so
 //!   one from before walks on into a piece that is gone (`0xc0000005` at title+0x4da10d5). It is
 //!   compared here. A number with no bone gets a bone of name 0, and a half with no skeleton knows no
 //!   bone: the title goes on to the next thing.
-//! * `CLANCY_LIST_SEARCH`: what a frame draws is in a table searched by number, groups of 16 places one
+//! * `VODKA_LIST_SEARCH`: what a frame draws is in a table searched by number, groups of 16 places one
 //!   after the other. A group with a place never used is the end, had the number been put in; one search
 //!   (for one thing, of a function that returns nothing) does not look for that and goes round for ever
 //!   where the number is not there (title+0x50eb750),
 //!   the frame waits for it, and the title ends itself 30 s later. It leaves by its own way out here.
-//! * `CLANCY_END_STOP`: as a session ends, a pool of the scripts' objects with some left in it is a stop
+//! * `VODKA_END_STOP`: as a session ends, a pool of the scripts' objects with some left in it is a stop
 //!   for a debugger (`int3` at title+0x3dde8ad), after which the title takes the pool down all the same.
 //!   Without a debugger that is a crash on the way out. The stop is a no-op here.
-//! * `CLANCY_KEEP_DRAWN_SHADER`: as a graphics option changes, the title frees one of its shaders (the pointer at
+//! * `VODKA_KEEP_DRAWN_SHADER`: as a graphics option changes, the title frees one of its shaders (the pointer at
 //!   title+0x84dca20) at once and makes another, while a frame put together before still draws with it on other
 //!   threads: a crash at title+0x5387667. The old one stays here, some kilobytes for each such change.
-//! * `CLANCY_UPLOAD_LIST_END`: a job goes round a list of at most 64 queues with work of the card's and takes out
+//! * `VODKA_UPLOAD_LIST_END`: a job goes round a list of at most 64 queues with work of the card's and takes out
 //!   those that are through, but asks a count that all threads share whether to go on. Work given to a queue as the
 //!   last one is taken out has it go on with an empty list and move memory past the end of the stack (after a
 //!   teleport). It goes by its own list here; the new work is the next job's.
-//! * `CLANCY_EMPTY_REQUEST`: a request of an object's is looked at once more after its lock was waited for, and may
+//! * `VODKA_EMPTY_REQUEST`: a request of an object's is looked at once more after its lock was waited for, and may
 //!   have been emptied by then: a read at 28h of nothing. Such a one is passed over here, as the title passes over
 //!   one that is empty from the start.
 
@@ -32,12 +32,12 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
 /// BLAKE3 of build 1.0.2.1's image, the only build the offsets below describe.
 const RETAIL_BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
-const HALVES: &str = "CLANCY_BROKEN_HALVES";
-const SEARCH: &str = "CLANCY_LIST_SEARCH";
-const STOP: &str = "CLANCY_END_STOP";
-const SHADER: &str = "CLANCY_KEEP_DRAWN_SHADER";
-const UPLOADS: &str = "CLANCY_UPLOAD_LIST_END";
-const REQUEST: &str = "CLANCY_EMPTY_REQUEST";
+const HALVES: &str = "VODKA_BROKEN_HALVES";
+const SEARCH: &str = "VODKA_LIST_SEARCH";
+const STOP: &str = "VODKA_END_STOP";
+const SHADER: &str = "VODKA_KEEP_DRAWN_SHADER";
+const UPLOADS: &str = "VODKA_UPLOAD_LIST_END";
+const REQUEST: &str = "VODKA_EMPTY_REQUEST";
 
 /// Code of the title's at an offset, compared before anything is written.
 type Code = (usize, &'static [u8]);
@@ -292,9 +292,9 @@ pub fn install(blake3_hex: &str, base: usize) {
         Ok(()) => tracing::info!("dead ends: closed ({switch})"),
         Err(e) => tracing::warn!("dead ends: left as it is ({switch}): {e}"),
     };
-    if vodka_core::switch::on_by_default("CLANCY_FRAME_POOL_WAIT") {
+    if vodka_core::switch::on_by_default("VODKA_FRAME_POOL_WAIT") {
         match vodka_loader::wait_for_frame_pools(blake3_hex, base) {
-            Ok(()) => tracing::info!("frame pools: one asked for room before it is set up is waited for (CLANCY_FRAME_POOL_WAIT)"),
+            Ok(()) => tracing::info!("frame pools: one asked for room before it is set up is waited for (VODKA_FRAME_POOL_WAIT)"),
             Err(e) => tracing::warn!("frame pools: not waited for: {e}"),
         }
     }

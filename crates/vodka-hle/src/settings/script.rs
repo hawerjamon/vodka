@@ -1,4 +1,4 @@
-//! `CLANCY_OPTION_SCRIPT=<file>`: options of the menu over the game (F10) changed at set times
+//! `VODKA_OPTION_SCRIPT=<file>`: options of the menu over the game (F10) changed at set times
 //! of a run, as a player would change them there, for runs nobody plays (test harnesses). One
 //! change a line, `<seconds from the start> <key> <value>`, the value one of the option's
 //! choices as `settings.ini` writes them or `default`; `#` starts a comment.
@@ -33,7 +33,7 @@ fn parse(text: &str) -> Result<Vec<Step>, String> {
 
 /// Starts the script's thread, if the variable names one: its times count from here.
 pub(super) fn start() {
-    let Some(path) = std::env::var_os("CLANCY_OPTION_SCRIPT") else { return };
+    let Some(path) = std::env::var_os("VODKA_OPTION_SCRIPT") else { return };
     let steps = match std::fs::read_to_string(&path).map_err(|e| e.to_string()).and_then(|t| parse(&t)) {
         Ok(steps) => steps,
         Err(e) => {

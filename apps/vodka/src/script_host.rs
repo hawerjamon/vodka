@@ -20,8 +20,8 @@
 //!   before that too.
 //! - Already there: a `vise_core.dll` in the process (the stand-in beside `vodka.exe`, or a mod
 //!   that brings the host, started it), or the stand-in itself: not started a second time.
-//! - Off: `CLANCY_VISE=0` (or `false`, `off`, `no`), `CLANCY_NO_MODS=1`, and a preload run
-//!   (`CLANCY_PRELOAD`), which only prepares pipelines.
+//! - Off: `VODKA_VISE=0` (or `false`, `off`, `no`), `VODKA_NO_MODS=1`, and a preload run
+//!   (`VODKA_PRELOAD`), which only prepares pipelines.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -44,18 +44,18 @@ const STATE_WAITING: i32 = 1;
 const STATE_ACTIVE: i32 = 2;
 const STATE_FAILED: i32 = 3;
 
-/// Why the host is not started this run, from `CLANCY_VISE`, `CLANCY_NO_MODS`,
-/// `CLANCY_PRELOAD` and whether the title is the build it knows (`known`; `None`: it is started
+/// Why the host is not started this run, from `VODKA_VISE`, `VODKA_NO_MODS`,
+/// `VODKA_PRELOAD` and whether the title is the build it knows (`known`; `None`: it is started
 /// when it is there).
 fn kept_out(vise: Option<&str>, no_mods: bool, preload: Option<&str>, known: bool) -> Option<&'static str> {
     if vise.is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "false" | "off" | "no")) {
-        return Some("CLANCY_VISE=0");
+        return Some("VODKA_VISE=0");
     }
     if no_mods {
-        return Some("CLANCY_NO_MODS=1");
+        return Some("VODKA_NO_MODS=1");
     }
     if preload.is_some_and(crate::mods::switch_on) {
-        return Some("a preload run (CLANCY_PRELOAD)");
+        return Some("a preload run (VODKA_PRELOAD)");
     }
     if !known {
         return Some("the game is not build 1.0.2.1, the only one VISE has a profile for");
@@ -156,8 +156,8 @@ struct Status {
 /// player; nothing it finds stops the game.
 pub fn start(base: usize, size: u32, build: &str) {
     let no_mods = crate::mods::no_mods();
-    let vise = std::env::var("CLANCY_VISE").ok();
-    let preload = std::env::var("CLANCY_PRELOAD").ok();
+    let vise = std::env::var("VODKA_VISE").ok();
+    let preload = std::env::var("VODKA_PRELOAD").ok();
     let dirs = crate::mods::mod_dirs();
     let Some((mods, core)) = find(&dirs, Path::is_file) else {
         return;
@@ -421,12 +421,12 @@ mod tests {
             assert_eq!(kept_out(Some(on), false, None, true), None, "{on:?}");
         }
         for off in ["0", "false", "OFF", " no ", "No"] {
-            assert_eq!(kept_out(Some(off), false, None, true), Some("CLANCY_VISE=0"), "{off:?}");
+            assert_eq!(kept_out(Some(off), false, None, true), Some("VODKA_VISE=0"), "{off:?}");
         }
-        assert_eq!(kept_out(None, true, None, true), Some("CLANCY_NO_MODS=1"));
-        assert_eq!(kept_out(Some("1"), true, None, true), Some("CLANCY_NO_MODS=1"), "no mods means none");
+        assert_eq!(kept_out(None, true, None, true), Some("VODKA_NO_MODS=1"));
+        assert_eq!(kept_out(Some("1"), true, None, true), Some("VODKA_NO_MODS=1"), "no mods means none");
         for preload in ["1", "on", "TRUE", "yes "] {
-            assert_eq!(kept_out(None, false, Some(preload), true), Some("a preload run (CLANCY_PRELOAD)"), "{preload:?}");
+            assert_eq!(kept_out(None, false, Some(preload), true), Some("a preload run (VODKA_PRELOAD)"), "{preload:?}");
         }
         assert_eq!(kept_out(None, false, Some("0"), true), None);
         assert_eq!(kept_out(None, false, Some(""), true), None);
@@ -437,7 +437,7 @@ mod tests {
     fn another_build_does_not_start_it() {
         let why = kept_out(None, false, None, false);
         assert_eq!(why, Some("the game is not build 1.0.2.1, the only one VISE has a profile for"));
-        assert_eq!(kept_out(Some("0"), false, None, false), Some("CLANCY_VISE=0"), "the switch is said first");
+        assert_eq!(kept_out(Some("0"), false, None, false), Some("VODKA_VISE=0"), "the switch is said first");
         assert!("b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93".starts_with(HOST_BUILD));
         assert_eq!(
             vodka_game::identify("b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93").map(|b| b.blake3),
@@ -478,7 +478,7 @@ mod tests {
     fn only_a_real_file_inside_the_mods_folder_is_loaded() {
         let mods = Path::new(r"\\?\C:\Games\VODKA\mods");
         assert_eq!(inside(mods, Path::new(r"\\?\C:\Games\VODKA\mods\vise\vise_core.dll"), false), Ok(()));
-        assert_eq!(inside(mods, Path::new(r"\\?\c:\games\CLANCY\Mods\vise\vise_core.dll"), false), Ok(()), "case");
+        assert_eq!(inside(mods, Path::new(r"\\?\c:\games\VODKA\Mods\vise\vise_core.dll"), false), Ok(()), "case");
         for outside in [
             r"\\?\C:\Games\VODKA\mods2\vise\vise_core.dll",
             r"\\?\C:\Games\VODKA\vise\vise_core.dll",

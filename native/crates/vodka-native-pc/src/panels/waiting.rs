@@ -161,7 +161,7 @@ fn page(now: &Now, over: Spot) -> Page {
     page.more(SIZE_OF[1]);
     // (A window of its own, over whatever there is.)
     page.covers = 1.0;
-    page.words([MARGIN, 1.0], [ROOM / 2.0, 1.4], "CLANCY", How::of(ACCENT).em(0.8).bold());
+    page.words([MARGIN, 1.0], [ROOM / 2.0, 1.4], "VODKA", How::of(ACCENT).em(0.8).bold());
     let mark = How::of(if over == Spot::Close { TEXT } else { QUIET }).em(1.4).at(Side::Middle);
     page.words(CLOSE[0], CLOSE[1], "\u{d7}", mark);
     page.words([MARGIN, 2.7], [ROOM, 2.4], i18n::text("waiting.title"), How::of(TEXT).em(1.6).bold());
@@ -378,7 +378,7 @@ mod tests {
         assert_eq!(spot([100.0, 260.0], 20.0, true), Spot::None);
     }
 
-    /// The window itself, as Windows has it: what is pressed on it is heard, and it goes when it is told to. (With `CLANCY_NATIVE_TEST_PICTURE` it is
+    /// The window itself, as Windows has it: what is pressed on it is heard, and it goes when it is told to. (With `VODKA_NATIVE_TEST_PICTURE` it is
     /// written into that file, to be looked at.)
     #[test]
     fn the_window_hears_what_is_pressed_and_goes_when_it_is_told_to() {
@@ -390,7 +390,7 @@ mod tests {
         let middle = |[[x, y], [w, h]]: [[f32; 2]; 2]| (((y + h / 2.0) * em) as isize) << 16 | ((x + w / 2.0) * em) as isize;
         // SAFETY: messages for a window of this process; they are answered before this goes on.
         let send = |message, wparam, lparam| unsafe { SendMessageW(window, message, wparam, lparam) };
-        if let Ok(path) = std::env::var("CLANCY_NATIVE_TEST_PICTURE") {
+        if let Ok(path) = std::env::var("VODKA_NATIVE_TEST_PICTURE") {
             let ([w, h], texels) = paint(&page(&now().0, Spot::Button), em).unwrap();
             let rgb: Vec<u8> = texels.iter().flat_map(|t| [(t >> 16) as u8, (t >> 8) as u8, *t as u8]).collect();
             std::fs::write(path, [format!("P6 {w} {h} 255\n").as_bytes(), &rgb].concat()).unwrap();

@@ -207,11 +207,11 @@ mod tests {
         }
     }
 
-    /// `CLANCY_NATIVE_TEST_PROGRAM=<the game's exe>`: what must be there is there, the functions are functions, and the nineteen names are the program's.
+    /// `VODKA_NATIVE_TEST_PROGRAM=<the game's exe>`: what must be there is there, the functions are functions, and the nineteen names are the program's.
     #[test]
     #[ignore = "needs the game's program"]
     fn the_places_are_the_programs() {
-        let file = std::fs::read(std::env::var_os("CLANCY_NATIVE_TEST_PROGRAM").expect("CLANCY_NATIVE_TEST_PROGRAM")).unwrap();
+        let file = std::fs::read(std::env::var_os("VODKA_NATIVE_TEST_PROGRAM").expect("VODKA_NATIVE_TEST_PROGRAM")).unwrap();
         let info = vodka_native_pe::ImageInfo::parse(&file).unwrap();
         let at = |rva: usize| info.rva_to_file_offset(rva as u32).unwrap_or_else(|| panic!("+{rva:x} is not in the file")) as usize;
         for (rva, bytes) in expected() {

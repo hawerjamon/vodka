@@ -6,7 +6,7 @@
 //! entries it was still stands where they had it from at the unlock. What lies behind is as it was at the unlock before, or as it was when the buffer
 //! was made, and that the card has.
 //!
-//! `CLANCY_NATIVE_WRITTEN_PARTS=0`: all of them is copied, as of any other buffer. `=check`: looks at each whether the card has all of it afterwards
+//! `VODKA_NATIVE_WRITTEN_PARTS=0`: all of them is copied, as of any other buffer. `=check`: looks at each whether the card has all of it afterwards
 //! (slow; the `buffers:` line says what came of it).
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
@@ -46,7 +46,7 @@ enum Way {
 
 fn way() -> Way {
     static WAY: OnceLock<Way> = OnceLock::new();
-    *WAY.get_or_init(|| way_of(std::env::var("CLANCY_NATIVE_WRITTEN_PARTS").ok().as_deref()))
+    *WAY.get_or_init(|| way_of(std::env::var("VODKA_NATIVE_WRITTEN_PARTS").ok().as_deref()))
 }
 
 fn way_of(value: Option<&str>) -> Way {

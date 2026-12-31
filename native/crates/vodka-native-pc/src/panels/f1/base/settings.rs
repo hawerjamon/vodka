@@ -376,7 +376,7 @@ pub fn renamed_key(key: &str) -> Option<&'static str> {
 /// presentation decides on this host (adapter and output, the other
 /// resolutions, refresh rate, the window, triple buffering) and the HDR
 /// fields (the layer's swap chain is not an HDR one).
-const CLANCYS: &[Setting] = &[
+const VODKAS: &[Setting] = &[
     Setting {
         key: "language",
         page: Page::Picture,
@@ -398,7 +398,7 @@ const CLANCYS: &[Setting] = &[
             c("cs", 11.0),
         ],
         when: When::Now,
-        env: Some("CLANCY_LANGUAGE"),
+        env: Some("VODKA_LANGUAGE"),
     },
     Setting {
         key: "resolution",
@@ -430,7 +430,7 @@ const CLANCYS: &[Setting] = &[
             c("1280x720", size(1280, 720)),
         ],
         when: When::Start("the title makes its window and back buffers at this size once, at start"),
-        env: Some("CLANCY_RESOLUTION"),
+        env: Some("VODKA_RESOLUTION"),
     },
     Setting {
         key: "frame_rate",
@@ -464,7 +464,7 @@ const CLANCYS: &[Setting] = &[
             c("unlimited", 1000.0),
         ],
         when: When::Now,
-        env: Some("CLANCY_FRAME_RATE"),
+        env: Some("VODKA_FRAME_RATE"),
     },
     Setting {
         key: "menus_60",
@@ -474,7 +474,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::FastMenus,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_MENUS_60"),
+        env: Some("VODKA_MENUS_60"),
     },
     Setting {
         key: "upscaler",
@@ -484,7 +484,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Upscaler,
         choices: &[c("off", 0.0), c("dlss", 1.0), c("fsr", 2.0), c("dittosr", 3.0), c("xess", 4.0)],
         when: When::Reset,
-        env: Some("CLANCY_UPSCALER"),
+        env: Some("VODKA_UPSCALER"),
     },
     Setting {
         key: "upscaler_mode",
@@ -501,7 +501,7 @@ const CLANCYS: &[Setting] = &[
             c("ultra performance", 1.0 / 3.0),
         ],
         when: When::Reset,
-        env: Some("CLANCY_UPSCALER_SCALE"),
+        env: Some("VODKA_UPSCALER_SCALE"),
     },
     Setting {
         key: "upscaler_sharpening",
@@ -523,7 +523,7 @@ const CLANCYS: &[Setting] = &[
             c("1", 1.0),
         ],
         when: When::Now,
-        env: Some("CLANCY_SHARPENING"),
+        env: Some("VODKA_SHARPENING"),
     },
     Setting {
         key: "hud_placement",
@@ -533,7 +533,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::HudPlacement,
         choices: &[c("centered", 0.0), c("screen edges", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_HUD_PLACEMENT"),
+        env: Some("VODKA_HUD_PLACEMENT"),
     },
     Setting {
         key: "hud_scale",
@@ -543,7 +543,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::HudScale,
         choices: &[c("50%", 0.5), c("75%", 0.75), c("100%", 1.0), c("125%", 1.25), c("150%", 1.5)],
         when: When::Now,
-        env: Some("CLANCY_HUD_SCALE"),
+        env: Some("VODKA_HUD_SCALE"),
     },
     Setting {
         key: "color_temperature",
@@ -581,7 +581,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Filter(vodka_native_game::settings::Filter::Cine),
         choices: &[c("off", 0.0), c("0.25", 0.25), c("0.5", 0.5), c("0.75", 0.75), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_CINE"),
+        env: Some("VODKA_COLOR_CINE"),
     },
     Setting {
         key: "color_saturation",
@@ -591,7 +591,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Filter(vodka_native_game::settings::Filter::Saturation),
         choices: &[c("0.0", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1.0", 1.0), c("1.1", 1.1), c("1.2", 1.2), c("1.3", 1.3), c("1.4", 1.4), c("1.5", 1.5)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_SATURATION"),
+        env: Some("VODKA_COLOR_SATURATION"),
     },
     Setting {
         key: "color_contrast",
@@ -601,7 +601,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Filter(vodka_native_game::settings::Filter::Contrast),
         choices: &[c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1.0", 1.0), c("1.1", 1.1), c("1.2", 1.2), c("1.3", 1.3), c("1.4", 1.4), c("1.5", 1.5)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_CONTRAST"),
+        env: Some("VODKA_COLOR_CONTRAST"),
     },
     Setting {
         key: "color_tint",
@@ -611,7 +611,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Filter(vodka_native_game::settings::Filter::TintHue),
         choices: &[c("red", 0.0), c("orange", 30.0), c("gold", 50.0), c("green", 120.0), c("teal", 180.0), c("blue", 215.0), c("violet", 275.0), c("rose", 330.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_TINT"),
+        env: Some("VODKA_COLOR_TINT"),
     },
     Setting {
         key: "color_tint_strength",
@@ -621,7 +621,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Filter(vodka_native_game::settings::Filter::TintStrength),
         choices: &[c("off", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_TINT_STRENGTH"),
+        env: Some("VODKA_COLOR_TINT_STRENGTH"),
     },
     Setting {
         key: "color_two_strip",
@@ -631,7 +631,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Filter(vodka_native_game::settings::Filter::TwoStrip),
         choices: &[c("off", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_TWO_STRIP"),
+        env: Some("VODKA_COLOR_TWO_STRIP"),
     },
     Setting {
         key: "color_split",
@@ -641,7 +641,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Filter(vodka_native_game::settings::Filter::Split),
         choices: &[c("off", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_SPLIT"),
+        env: Some("VODKA_COLOR_SPLIT"),
     },
     Setting {
         key: "color_shadow_tint",
@@ -651,7 +651,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Filter(vodka_native_game::settings::Filter::ShadowHue),
         choices: &[c("red", 0.0), c("orange", 30.0), c("gold", 50.0), c("green", 120.0), c("teal", 180.0), c("blue", 215.0), c("violet", 275.0), c("rose", 330.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_SHADOW_TINT"),
+        env: Some("VODKA_COLOR_SHADOW_TINT"),
     },
     Setting {
         key: "color_light_tint",
@@ -661,7 +661,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Filter(vodka_native_game::settings::Filter::LightHue),
         choices: &[c("red", 0.0), c("orange", 30.0), c("gold", 50.0), c("green", 120.0), c("teal", 180.0), c("blue", 215.0), c("violet", 275.0), c("rose", 330.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_LIGHT_TINT"),
+        env: Some("VODKA_COLOR_LIGHT_TINT"),
     },
     Setting {
         key: "color_neutral_greys",
@@ -671,7 +671,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Filter(vodka_native_game::settings::Filter::NeutralGreys),
         choices: &[c("off", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_NEUTRAL_GREYS"),
+        env: Some("VODKA_COLOR_NEUTRAL_GREYS"),
     },
     Setting {
         key: "color_clarity",
@@ -681,7 +681,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Filter(vodka_native_game::settings::Filter::Clarity),
         choices: &[c("off", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_CLARITY"),
+        env: Some("VODKA_COLOR_CLARITY"),
     },
     Setting {
         key: "color_sharpness",
@@ -691,7 +691,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Filter(vodka_native_game::settings::Filter::Sharpness),
         choices: &[c("off", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_SHARPNESS"),
+        env: Some("VODKA_COLOR_SHARPNESS"),
     },
     Setting {
         key: "color_grain",
@@ -701,7 +701,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Filter(vodka_native_game::settings::Filter::Grain),
         choices: &[c("off", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_GRAIN"),
+        env: Some("VODKA_COLOR_GRAIN"),
     },
     Setting {
         key: "color_vignette",
@@ -711,7 +711,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Filter(vodka_native_game::settings::Filter::Vignette),
         choices: &[c("off", 0.0), c("0.1", 0.1), c("0.2", 0.2), c("0.3", 0.3), c("0.4", 0.4), c("0.5", 0.5), c("0.6", 0.6), c("0.7", 0.7), c("0.8", 0.8), c("0.9", 0.9), c("1", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_COLOR_VIGNETTE"),
+        env: Some("VODKA_COLOR_VIGNETTE"),
     },
     Setting {
         key: "exposure",
@@ -735,7 +735,7 @@ const CLANCYS: &[Setting] = &[
             c("+2.0", 2.0),
         ],
         when: When::Now,
-        env: Some("CLANCY_EXPOSURE"),
+        env: Some("VODKA_EXPOSURE"),
     },
     Setting {
         key: "frame_generation",
@@ -745,7 +745,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::FrameGeneration,
         choices: &[c("off", 0.0), c("2x", 1.0), c("3x", 2.0), c("4x", 3.0), c("5x", 4.0), c("6x", 5.0)],
         when: When::Now,
-        env: Some("CLANCY_FRAME_GENERATION"),
+        env: Some("VODKA_FRAME_GENERATION"),
     },
     Setting {
         key: "frame_generator",
@@ -755,7 +755,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::FrameGenerator,
         choices: &[c("dlss", 1.0), c("fsr", 2.0), c("mvfg", 3.0), c("ditto", 4.0), c("xess", 5.0)],
         when: When::Now,
-        env: Some("CLANCY_FRAME_GENERATOR"),
+        env: Some("VODKA_FRAME_GENERATOR"),
     },
     Setting {
         key: "stay_under_screen",
@@ -775,7 +775,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Reflex,
         choices: &[c("off", 0.0), c("on", 1.0), c("boost", 2.0)],
         when: When::Now,
-        env: Some("CLANCY_REFLEX"),
+        env: Some("VODKA_REFLEX"),
     },
     Setting {
         key: "full_reflections",
@@ -785,7 +785,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::FullReflections,
         choices: SWITCH,
         when: When::Reset,
-        env: Some("CLANCY_FULL_REFLECTIONS"),
+        env: Some("VODKA_FULL_REFLECTIONS"),
     },
     Setting {
         key: "reflection_sparkles",
@@ -795,7 +795,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::ReflectionSparkles,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_CALM_REFLECTIONS"),
+        env: Some("VODKA_CALM_REFLECTIONS"),
     },
     Setting {
         key: "fsr4_model",
@@ -805,7 +805,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::Fsr4Model,
         choices: &[c("int8", 1.0), c("int8-rdna2", 2.0), c("lite", 3.0)],
         when: When::Start("AMD's library is given the model once, when FSR is made ready at start"),
-        env: Some("CLANCY_FSR4_MODEL"),
+        env: Some("VODKA_FSR4_MODEL"),
     },
     Setting {
         key: "fsr_ray_regen",
@@ -815,7 +815,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::FsrRayRegen,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_FSR_RAY_REGEN"),
+        env: Some("VODKA_FSR_RAY_REGEN"),
     },
     Setting {
         key: "antilag2",
@@ -825,7 +825,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::AntiLag,
         choices: &[c("off", 0.0), c("on", 1.0), c("frame_gen", 2.0)],
         when: When::Now,
-        env: Some("CLANCY_ANTILAG2"),
+        env: Some("VODKA_ANTILAG2"),
     },
     Setting {
         key: "frame_warp",
@@ -835,7 +835,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::FrameWarp,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_FRAME_WARP"),
+        env: Some("VODKA_FRAME_WARP"),
     },
     Setting {
         key: "frame_warp_reach",
@@ -845,7 +845,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::FrameWarpReach,
         choices: &[c("1.0°", 1.0), c("1.5°", 1.5), c("1.9°", 1.9), c("2.5°", 2.5), c("3.0°", 3.0), c("4.0°", 4.0)],
         when: When::Now,
-        env: Some("CLANCY_FRAME_WARP_MAX_DEG"),
+        env: Some("VODKA_FRAME_WARP_MAX_DEG"),
     },
     Setting {
         key: "sharper_textures",
@@ -865,7 +865,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::TextureDetail,
         choices: &[c("full", 0.0), c("1 level down", 1.0), c("2 levels down", 2.0)],
         when: When::Now,
-        env: Some("CLANCY_TEXTURE_DETAIL"),
+        env: Some("VODKA_TEXTURE_DETAIL"),
     },
     Setting {
         key: "nvapi_cvv",
@@ -875,7 +875,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::NvapiCvv,
         choices: &[c("off", 0.0), c("on", 1.0)],
         when: When::Start("host GPU upload buffers are chosen once at device startup"),
-        env: Some("CLANCY_CVV"),
+        env: Some("VODKA_CVV"),
     },
     Setting {
         key: "first_person",
@@ -885,7 +885,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::FirstPerson,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_FIRST_PERSON"),
+        env: Some("VODKA_FIRST_PERSON"),
     },
     Setting {
         key: "crowd_density",
@@ -895,7 +895,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::CrowdDensity,
         choices: DENSITY,
         when: When::Now,
-        env: Some("CLANCY_CROWD_DENSITY"),
+        env: Some("VODKA_CROWD_DENSITY"),
     },
     Setting {
         key: "traffic_density",
@@ -905,7 +905,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::TrafficDensity,
         choices: DENSITY,
         when: When::Now,
-        env: Some("CLANCY_TRAFFIC_DENSITY"),
+        env: Some("VODKA_TRAFFIC_DENSITY"),
     },
     Setting {
         key: "car_detail_distance",
@@ -925,7 +925,7 @@ const CLANCYS: &[Setting] = &[
         target: Target::DrawDistance,
         choices: DRAW_DISTANCE,
         when: When::Now,
-        env: Some("CLANCY_DRAW_DISTANCE"),
+        env: Some("VODKA_DRAW_DISTANCE"),
     },
     Setting {
         key: "scaling_mode",
@@ -1118,7 +1118,7 @@ pub static SETTINGS: std::sync::LazyLock<Vec<Setting>> = std::sync::LazyLock::ne
         ours::When::Reset => When::Reset,
         ours::When::Start(why) => When::Start(why),
     };
-    let mut all: Vec<Setting> = CLANCYS
+    let mut all: Vec<Setting> = VODKAS
         .iter()
         .map(|&s| match ours::SETTINGS.iter().find(|o| o.key == s.key) {
             Some(o) => Setting { choices: choices(o), when: when(o), env: o.env, ..s },

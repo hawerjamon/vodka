@@ -167,7 +167,7 @@ def make_summary(tag: str = "run", **overrides) -> dict:
         "tag": tag,
         "vodka": r"C:\Users\Alice\builds\vodka.exe",
         "console": "series-s",
-        "env": {"CLANCY_DATA_DIR": r"D:\vodka-measure\data", "CLANCY_UPSCALER": "dlss"},
+        "env": {"VODKA_DATA_DIR": r"D:\vodka-measure\data", "VODKA_UPSCALER": "dlss"},
         "extra_args": "",
         "measure_sec": 300,
         "presentmon_version": None,

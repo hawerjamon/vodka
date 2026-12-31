@@ -7,7 +7,7 @@
 //! `<data>\<title id>\profiles\<id>`, laid out the same way (`saves`, `storage`, a waiting
 //! save import), so everything that works on the data folder works on a profile's.
 //!
-//! `CLANCY_PROFILE` names the one that plays, else it is the first; the menu starts the game again with another
+//! `VODKA_PROFILE` names the one that plays, else it is the first; the menu starts the game again with another
 //! ([`super::switch_profile`]). From VODKA's `profiles.rs` (GPL-3.0-or-later).
 
 use std::path::{Path, PathBuf};
@@ -15,7 +15,7 @@ use std::sync::Mutex;
 
 /// The first profile's id: the data folder itself.
 pub const MAIN: &str = "main";
-/// Whoever plays the menu's benchmark (`panels/f1/base/optimise.rs`): a folder like any other profile's, in no list. Only `CLANCY_PROFILE` names it.
+/// Whoever plays the menu's benchmark (`panels/f1/base/optimise.rs`): a folder like any other profile's, in no list. Only `VODKA_PROFILE` names it.
 pub const BENCHMARK: &str = "benchmark";
 
 pub fn benchmark() -> Profile {

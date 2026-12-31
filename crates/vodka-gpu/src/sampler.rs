@@ -103,7 +103,7 @@ impl Fields {
     }
 }
 
-/// `CLANCY_ANISOTROPY` as the NVIDIA override reads it: `0`, `off`, `title` (and the other
+/// `VODKA_ANISOTROPY` as the NVIDIA override reads it: `0`, `off`, `title` (and the other
 /// off words) leave the console's anisotropy, `1..=16` (an `x` after it is taken) the least the
 /// world's samplers take; unset or empty, `None` (the NVIDIA default, 16).
 fn parse_anisotropy(val: Option<&str>) -> Option<u32> {
@@ -118,7 +118,7 @@ fn parse_anisotropy(val: Option<&str>) -> Option<u32> {
     }
     static WARNED: OnceLock<()> = OnceLock::new();
     WARNED.get_or_init(|| {
-        tracing::warn!(value = raw, "samplers: CLANCY_ANISOTROPY is no number from 0 to 16; the host's default holds");
+        tracing::warn!(value = raw, "samplers: VODKA_ANISOTROPY is no number from 0 to 16; the host's default holds");
     });
     None
 }
@@ -131,7 +131,7 @@ fn parse_anisotropy(val: Option<&str>) -> Option<u32> {
 fn target_anisotropy() -> u32 {
     static TARGET: OnceLock<u32> = OnceLock::new();
     *TARGET.get_or_init(|| {
-        target_for(vodka_shader::emit::host_nvidia(), std::env::var("CLANCY_ANISOTROPY").ok().as_deref())
+        target_for(vodka_shader::emit::host_nvidia(), std::env::var("VODKA_ANISOTROPY").ok().as_deref())
     })
 }
 
@@ -168,7 +168,7 @@ pub(crate) fn apply_anisotropy_override_with(desc: &mut D3D12_SAMPLER_DESC, targ
 }
 
 /// Anisotropic samplers, and mipmapped trilinear ones that wrap or mirror, raised to
-/// `CLANCY_ANISOTROPY` ([`target_anisotropy`]).
+/// `VODKA_ANISOTROPY` ([`target_anisotropy`]).
 pub(crate) fn apply_anisotropy_override(desc: &mut D3D12_SAMPLER_DESC) {
     apply_anisotropy_override_with(desc, target_anisotropy());
 }
@@ -216,7 +216,7 @@ pub(crate) fn aniso_point_mip(device: &ID3D12Device) -> bool {
 /// title sharpens with the secondary bias alone (the far trees' leaves)
 /// read a coarser level than on the console. A lone first bias passes as it
 /// is, to the bit; a value that is no number counts as none
-/// (`CLANCY_SECOND_LOD_BIAS=0` leaves the secondary out, as before).
+/// (`VODKA_SECOND_LOD_BIAS=0` leaves the secondary out, as before).
 fn level_bias(first: f32, second: f32) -> f32 {
     let number = |v: f32| if v.is_finite() { v } else { 0.0 };
     let second = if second_lod_bias() { number(second).clamp(-2.0, 31.0 / 16.0) } else { 0.0 };
@@ -224,7 +224,7 @@ fn level_bias(first: f32, second: f32) -> f32 {
         return first;
     }
     if SECOND_SEEN.fetch_add(1, std::sync::atomic::Ordering::Relaxed) == 0 {
-        tracing::info!(first, second, "samplers: the console's secondary level bias is added to the first (CLANCY_SECOND_LOD_BIAS=0 leaves it out)");
+        tracing::info!(first, second, "samplers: the console's secondary level bias is added to the first (VODKA_SECOND_LOD_BIAS=0 leaves it out)");
     }
     (number(first) + second).clamp(D3D12_MIP_LOD_BIAS_MIN, D3D12_MIP_LOD_BIAS_MAX)
 }
@@ -240,15 +240,15 @@ fn raised_anisotropy(reduction: u32, anisotropy: u32, floor: u32) -> u32 {
     if reduction != 0 || floor == 0 { anisotropy } else { anisotropy.max(floor).min(16) }
 }
 
-/// `CLANCY_ANISOTROPY`: the least anisotropy of the samplers the title makes
+/// `VODKA_ANISOTROPY`: the least anisotropy of the samplers the title makes
 /// anisotropic, 2 to 16 (an `x` after the number is taken; the launcher's
 /// "Anisotropic filtering 16x" gives 16); unset (the default), `title`, `off`
 /// or `0` (or any other text), the title's own. Read once.
 fn anisotropy_floor() -> u32 {
     static FLOOR: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
     *FLOOR.get_or_init(|| {
-        let floor = anisotropy_asked(std::env::var("CLANCY_ANISOTROPY").ok().as_deref());
-        tracing::info!(floor, "samplers: the title's anisotropic samplers filter with at least this (0: the title's own; CLANCY_ANISOTROPY)");
+        let floor = anisotropy_asked(std::env::var("VODKA_ANISOTROPY").ok().as_deref());
+        tracing::info!(floor, "samplers: the title's anisotropic samplers filter with at least this (0: the title's own; VODKA_ANISOTROPY)");
         floor
     })
 }
@@ -280,13 +280,13 @@ fn the_title_s_plain_anisotropic_samplers_filter_with_at_least_the_floor() {
     }
 }
 
-/// `CLANCY_SECOND_LOD_BIAS`: on unless `0` (or another off word).
+/// `VODKA_SECOND_LOD_BIAS`: on unless `0` (or another off word).
 fn second_lod_bias() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
         let off = ["0", "off", "false", "no"];
         let words = ["0", "off", "false", "no", "1", "on", "true", "yes"];
-        !vodka_core::switch::word_in("CLANCY_SECOND_LOD_BIAS", std::env::var_os("CLANCY_SECOND_LOD_BIAS").as_deref(), &words)
+        !vodka_core::switch::word_in("VODKA_SECOND_LOD_BIAS", std::env::var_os("VODKA_SECOND_LOD_BIAS").as_deref(), &words)
             .is_some_and(|w| off.contains(&w))
     })
 }
@@ -415,7 +415,7 @@ mod tests {
         w[1] = 2;
         for (asked, given) in [(0, 1), (1, 1), (16, 16), (17, 16), (u32::MAX, 16)] {
             w[13] = asked;
-            // (and at least `CLANCY_ANISOTROPY`'s floor, [`raised_anisotropy`])
+            // (and at least `VODKA_ANISOTROPY`'s floor, [`raised_anisotropy`])
             assert_eq!(console(&w, true).MaxAnisotropy, raised_anisotropy(0, given, anisotropy_floor()));
         }
         w[1] = 1;

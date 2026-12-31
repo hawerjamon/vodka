@@ -318,7 +318,7 @@ mod tests {
         assert_eq!(until("asks: Card 1\nfault: driver.dll+0x12\n"), ": Card 1, in driver.dll+0x12");
         assert_eq!([until("fault: beside.dll+0x12\n"), until("")], [", in beside.dll+0x12", ""]);
         // The same in a process that does crash.
-        let said = Command::new(std::env::current_exe().unwrap()).args(["--exact", "setup::card::tests::stands_in_for_a_driver_that_crashes", "--nocapture"]).env("CLANCY_TEST_CRASHES", "1").output().unwrap();
+        let said = Command::new(std::env::current_exe().unwrap()).args(["--exact", "setup::card::tests::stands_in_for_a_driver_that_crashes", "--nocapture"]).env("VODKA_TEST_CRASHES", "1").output().unwrap();
         let text = String::from_utf8_lossy(&said.stdout);
         let fault = text.lines().find_map(|line| line.split_once(FAULT)).unwrap_or_else(|| panic!("{text}")).1;
         assert!(!said.status.success() && fault.starts_with("vodka") && fault.contains(".exe+0x"), "{fault}");
@@ -326,7 +326,7 @@ mod tests {
 
     #[test]
     fn stands_in_for_a_driver_that_crashes() {
-        if std::env::var_os("CLANCY_TEST_CRASHES").is_none() {
+        if std::env::var_os("VODKA_TEST_CRASHES").is_none() {
             return;
         }
         say_where_it_crashes();

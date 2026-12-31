@@ -1,4 +1,4 @@
-//! A trap for tests (`CLANCY_NATIVE_HEAP_CHECK=1`): who writes into memory the game has given back already? What goes back to the game's main heap is
+//! A trap for tests (`VODKA_NATIVE_HEAP_CHECK=1`): who writes into memory the game has given back already? What goes back to the game's main heap is
 //! filled with a pattern and kept for a while; a block that is not as it was filled when its time is over was written to by somebody who had
 //! no business there any more, and the log says what was written, and who had given the block back.
 use std::collections::VecDeque;
@@ -143,7 +143,7 @@ pub(super) fn line() -> Option<String> {
 /// # Safety
 /// `base` is where the game's program is mapped, of the build this is for, and nothing of it runs yet.
 pub(super) unsafe fn install(base: usize) -> Result<(), String> {
-    if std::env::var("CLANCY_NATIVE_HEAP_CHECK").is_ok_and(|value| value == "1") {
+    if std::env::var("VODKA_NATIVE_HEAP_CHECK").is_ok_and(|value| value == "1") {
         // SAFETY: the function, by its first instructions, which `detour` compares.
         unsafe { vodka_native_loader::detour(base + GIVE_BACK, &ENTRY, &[], give_back as *const () as usize, &ORIGINAL) }.map_err(|e| format!("the heap trap: {e}"))?;
         tracing::info!("heap trap: set; what the game gives back is kept for a while and looked at");

@@ -30,7 +30,7 @@ pub(crate) struct Options {
     /// the player's; none: the player's own.
     pub scene: Option<PathBuf>,
     /// `vodka run`'s arguments (the title's executable first); none: the
-    /// game folder's (`CLANCY_GAME_DIR`).
+    /// game folder's (`VODKA_GAME_DIR`).
     pub run_args: Vec<String>,
 }
 
@@ -82,7 +82,7 @@ impl Tail {
 /// The title's id, which names its folder in the data folder: the game
 /// folder's manifest says it, else the title's.
 fn title_id() -> u32 {
-    std::env::var_os("CLANCY_GAME_DIR")
+    std::env::var_os("VODKA_GAME_DIR")
         .and_then(|game| std::fs::read_to_string(PathBuf::from(game).join("MicrosoftGame.config")).ok())
         .map(|manifest| vodka_hle::runtime::Title::from_manifest(&manifest).id)
         .filter(|&id| id != 0)
@@ -502,7 +502,7 @@ fn pairs(set: &[String]) -> Result<Vec<(String, String)>> {
 fn run_arguments(given: &[String]) -> Result<Vec<String>> {
     let mut args = vec!["run".to_owned()];
     if given.is_empty() {
-        let game = std::env::var_os("CLANCY_GAME_DIR").context("no arguments for `vodka run` and CLANCY_GAME_DIR is not set")?;
+        let game = std::env::var_os("VODKA_GAME_DIR").context("no arguments for `vodka run` and VODKA_GAME_DIR is not set")?;
         args.push(PathBuf::from(game).join("game_scarlett_master.exe").display().to_string());
     } else {
         args.extend(given.iter().cloned());
@@ -641,11 +641,11 @@ pub(crate) fn run(o: Options) -> Result<()> {
     let log_file = std::fs::File::create(&log).with_context(|| format!("making {}", log.display()))?;
     let mut cmd = std::process::Command::new(std::env::current_exe()?);
     cmd.args(&args)
-        .env("CLANCY_DATA_DIR", &data)
-        .env("CLANCY_METRICS", &metrics)
-        .env("CLANCY_CARD_TIMES", "1")
-        .env("CLANCY_CARD_PHASES_CSV", &phases)
-        .env("CLANCY_INPUT_SCRIPT", &route)
+        .env("VODKA_DATA_DIR", &data)
+        .env("VODKA_METRICS", &metrics)
+        .env("VODKA_CARD_TIMES", "1")
+        .env("VODKA_CARD_PHASES_CSV", &phases)
+        .env("VODKA_INPUT_SCRIPT", &route)
         .stdin(std::process::Stdio::null())
         .stdout(log_file.try_clone()?)
         .stderr(log_file);
@@ -657,13 +657,13 @@ pub(crate) fn run(o: Options) -> Result<()> {
         if asked {
             cmd.env_remove(name);
             if *key == "resolution" {
-                cmd.env_remove("CLANCY_NATIVE_OUTPUT").env_remove("CLANCY_NATIVE_SIZE");
+                cmd.env_remove("VODKA_NATIVE_OUTPUT").env_remove("VODKA_NATIVE_SIZE");
             }
         }
         !asked
     });
     // The forced options' variables say what the file says (theirs were taken off above).
-    cmd.env("CLANCY_WEATHER_FIX", "0");
+    cmd.env("VODKA_WEATHER_FIX", "0");
     tracing::info!(copied_mb = copied >> 20, "benchmark: starting the game on a copy of the data");
     let started = Instant::now();
     let mut game = Game::start(&mut cmd)?;
@@ -987,7 +987,7 @@ mod tests {
         assert_eq!(output_size_in_log(given).as_deref(), Some("2560x1440"));
         let own = "resolution     the title's output size this run: the title's own, its saved setting\nsettings       the title's own values: resolution=1920x1080, frame_rate=30\n";
         assert_eq!(output_size_in_log(own).as_deref(), Some("1920x1080"));
-        let variable = "resolution     the title's output size this run: 3440x1440 from CLANCY_RESOLUTION\n";
+        let variable = "resolution     the title's output size this run: 3440x1440 from VODKA_RESOLUTION\n";
         assert_eq!(output_size_in_log(variable).as_deref(), Some("3440x1440"));
         assert_eq!(output_size_in_log("nothing here\n"), None);
     }

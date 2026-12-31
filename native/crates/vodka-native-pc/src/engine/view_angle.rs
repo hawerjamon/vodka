@@ -87,7 +87,7 @@ fn angle_for(mode: u32, asked: impl Fn(Fov) -> f32, in_vehicle: impl FnOnce() ->
 
 fn trace_lens() -> bool {
     static TRACE: OnceLock<bool> = OnceLock::new();
-    *TRACE.get_or_init(|| std::env::var("CLANCY_TRACE_FOV").as_deref() == Ok("1"))
+    *TRACE.get_or_init(|| std::env::var("VODKA_TRACE_FOV").as_deref() == Ok("1"))
 }
 
 /// The reference is approximate. Apply a constant magnification change to

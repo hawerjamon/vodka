@@ -8,7 +8,7 @@
 //! So a worker looks on for a moment ([`Look`]) before it sleeps. It counts as awake meanwhile, so nobody wakes another one for what it will find.
 //! What follows is the engine's own again: it says that it sleeps, looks once more, and sleeps.
 //!
-//! `CLANCY_NATIVE_JOB_LOOK=<microseconds>[x<workers>]` says for how long, and how many of them at the same time; `0` leaves it as the engine has it. Several
+//! `VODKA_NATIVE_JOB_LOOK=<microseconds>[x<workers>]` says for how long, and how many of them at the same time; `0` leaves it as the engine has it. Several
 //! of these with commas between them take turns of [`TURN`] each, so that one run tells them apart. The log says what each of them did.
 use std::arch::x86_64::{_mm_pause, _rdtsc};
 use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize, Ordering::*};
@@ -413,10 +413,10 @@ unsafe extern "system" fn wake(event: usize) -> i32 {
 /// # Safety
 /// See [`super::install`].
 pub(super) unsafe fn install(base: usize) -> Result<(), String> {
-    let asked = std::env::var("CLANCY_NATIVE_JOB_LOOK").ok();
+    let asked = std::env::var("VODKA_NATIVE_JOB_LOOK").ok();
     let looks = asked.as_deref().and_then(looks).unwrap_or_else(|| {
         if let Some(asked) = &asked {
-            tracing::warn!("the engine: CLANCY_NATIVE_JOB_LOOK={asked} says nothing: microseconds[xworkers], up to {MOST} of them");
+            tracing::warn!("the engine: VODKA_NATIVE_JOB_LOOK={asked} says nothing: microseconds[xworkers], up to {MOST} of them");
         }
         vec![USUAL]
     });

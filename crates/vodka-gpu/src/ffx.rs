@@ -1,7 +1,7 @@
 //! AMD's FidelityFX runtime on the host: the loader
 //! `amd_fidelityfx_loader_dx12.dll` and the effect libraries beside it
 //! (`amd_fidelityfx_upscaler_dx12.dll`, `amd_fidelityfx_framegeneration_dx12.dll`),
-//! from the folder `CLANCY_FSR_PATH` names. FSR upscaling ([`crate::dlss`])
+//! from the folder `VODKA_FSR_PATH` names. FSR upscaling ([`crate::dlss`])
 //! and FSR frame generation ([`crate::dlssfg`]) call it through [`api`].
 //!
 //! The runtime is loaded and called by function pointer, not linked:
@@ -14,7 +14,7 @@
 //!
 //! A second runtime of the same API is DittoSR ([`Library::Ditto`]): one
 //! DLL, `amd_fidelityfx_dx12.dll` of its build, from the folder
-//! `CLANCY_DITTOSR_PATH` names, else `dittosr\` beside `vodka.exe`. It answers
+//! `VODKA_DITTOSR_PATH` names, else `dittosr\` beside `vodka.exe`. It answers
 //! the upscaler itself and, with `frame_gen=1` in the `dittosr.ini` beside
 //! it, frame generation with a context of its own (prepare and dispatch
 //! alone, as [`crate::fsrfg`] drives it). Without AMD's DLL beside it (as
@@ -107,7 +107,7 @@ pub(crate) fn texture_legacy_state(state: u32) -> Option<u32> {
 }
 
 /// `ffxOverrideVersion`: forces a specific FidelityFX provider version ID
-/// (e.g. forcing FSR 3.1.x on RDNA 4 via `CLANCY_FSR_VERSION=3`).
+/// (e.g. forcing FSR 3.1.x on RDNA 4 via `VODKA_FSR_VERSION=3`).
 #[repr(C)]
 pub struct OverrideVersion {
     pub header: Header,
@@ -418,7 +418,7 @@ pub fn provider(library: Library, context: &mut Context) -> Option<String> {
 }
 
 /// Loads a runtime once the host device is made: AMD's from
-/// `CLANCY_FSR_PATH`, DittoSR's from `CLANCY_DITTOSR_PATH` (else `dittosr\`
+/// `VODKA_FSR_PATH`, DittoSR's from `VODKA_DITTOSR_PATH` (else `dittosr\`
 /// beside `vodka.exe`). Ok: the line to print, with the versions offered on
 /// this device; Err: why it is not there. Calling again returns the first
 /// answer.
@@ -434,7 +434,7 @@ fn beside_exe(dir_name: &str) -> Result<String, String> {
     Ok(beside.display().to_string())
 }
 
-/// The file `name` in the folder AMD's loader is loaded from (`CLANCY_FSR_PATH`, else `fsr\\`
+/// The file `name` in the folder AMD's loader is loaded from (`VODKA_FSR_PATH`, else `fsr\\`
 /// beside `vodka.exe`), where the loader finds its effect libraries; `None` where there is no
 /// such folder to look in.
 pub fn beside_loader(name: &str) -> Option<std::path::PathBuf> {
@@ -447,18 +447,18 @@ fn library_path(library: Library) -> Result<String, String> {
     let named = |var: &str| std::env::var(var).ok().filter(|p| !p.trim().is_empty());
     match library {
         Library::Amd => {
-            let folder = match named("CLANCY_FSR_PATH") {
+            let folder = match named("VODKA_FSR_PATH") {
                 Some(folder) => folder,
                 None => beside_exe("fsr")?,
             };
             let dll = format!(r"{}\amd_fidelityfx_loader_dx12.dll", folder.trim_end_matches(['\\', '/']));
-            if named("CLANCY_FSR_PATH").is_none() && !std::path::Path::new(&dll).is_file() {
-                return Err("CLANCY_FSR_PATH unset (and no fsr\\ folder beside the executable)".to_owned());
+            if named("VODKA_FSR_PATH").is_none() && !std::path::Path::new(&dll).is_file() {
+                return Err("VODKA_FSR_PATH unset (and no fsr\\ folder beside the executable)".to_owned());
             }
             Ok(dll)
         }
         Library::Ditto => {
-            let folder = match named("CLANCY_DITTOSR_PATH") {
+            let folder = match named("VODKA_DITTOSR_PATH") {
                 Some(folder) => folder,
                 None => beside_exe("dittosr")?,
             };

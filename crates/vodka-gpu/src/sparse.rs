@@ -201,10 +201,10 @@ static REFUSED: [AtomicU64; CLASSES] = [const { AtomicU64::new(0) }; CLASSES];
 static MAPS: [AtomicU64; CLASSES] = [const { AtomicU64::new(0) }; CLASSES];
 static UNMAPS: [AtomicU64; CLASSES] = [const { AtomicU64::new(0) }; CLASSES];
 
-/// Whether `CLANCY_WINE_NO_SPARSE`'s value `value` asks for no reserved
+/// Whether `VODKA_WINE_NO_SPARSE`'s value `value` asks for no reserved
 /// buffers: any value other than `0` (the only off word this variable
 /// documents) once its surrounding whitespace is gone -- which cmd keeps,
-/// so `set CLANCY_WINE_NO_SPARSE=0 && ...` stores `"0 "` and must still undo
+/// so `set VODKA_WINE_NO_SPARSE=0 && ...` stores `"0 "` and must still undo
 /// the workaround. `None` -- unset, or not text, which `env::var` reports
 /// as `Err` too and the caller folds into `None` -- is the Wine default
 /// `on_wine`, as before: trimming touches only the readable value.
@@ -227,29 +227,29 @@ fn tier(device: &ID3D12Device) -> i32 {
         device.CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS, (&raw mut options).cast(), size_of_val(&options) as u32)
     };
     let mut tier = if asked.is_ok() { options.TiledResourcesTier.0 } else { 0 };
-    // `CLANCY_RT_WHOLE`: the buffers are made whole whatever the device has, for a frame
+    // `VODKA_RT_WHOLE`: the buffers are made whole whatever the device has, for a frame
     // capture: a replay builds the structures again in buffers it maps itself, and one of a
     // capture with reserved buffers stopped the card in a structure build (NVIDIA Nsight
     // Graphics 2026.4 under Proton; whether the mappings are why is not shown).
-    // `CLANCY_WINE_NO_SPARSE` (on by default under Wine; `=0` turns it off): no reserved
+    // `VODKA_WINE_NO_SPARSE` (on by default under Wine; `=0` turns it off): no reserved
     // buffers. A session on an RTX 5070 Ti (driver 620.73, Proton + vkd3d) ended with the
     // whole PC down, the kernel saying `intermapRegisterDmaMapping: Failed to insert new
     // mapping node` and `gpu_vaspace.c:1846/4155` asserts: the GPU virtual address space
     // map/unmap paths that vkd3d's sparse binding (UpdateTileMappings -> vkQueueBindSparse)
     // drives at every chunk map/unmap. Whole buffers take no such path.
     let no_sparse = wine_no_sparse(
-        std::env::var("CLANCY_WINE_NO_SPARSE").ok().as_deref(),
+        std::env::var("VODKA_WINE_NO_SPARSE").ok().as_deref(),
         crate::host::on_wine(),
     );
-    // Read `CLANCY_RT_WHOLE` before either early return below: behind them
+    // Read `VODKA_RT_WHOLE` before either early return below: behind them
     // it was never read (and never warned on an unknown word) when the
     // tier was below 1.0 or `no_sparse` already made the buffers whole.
-    let rt_whole = vodka_core::switch::on("CLANCY_RT_WHOLE");
+    let rt_whole = vodka_core::switch::on("VODKA_RT_WHOLE");
     if tier >= D3D12_TILED_RESOURCES_TIER_1.0 && no_sparse {
         tracing::warn!(
             tier,
-            "CLANCY_WINE_NO_SPARSE: no reserved buffers (NVIDIA GPU VA mapping crash under Wine); ray tracing's \
-             structure memory, positions' pool and streamed geometry's buffers are made whole (CLANCY_WINE_NO_SPARSE=0 to undo)"
+            "VODKA_WINE_NO_SPARSE: no reserved buffers (NVIDIA GPU VA mapping crash under Wine); ray tracing's \
+             structure memory, positions' pool and streamed geometry's buffers are made whole (VODKA_WINE_NO_SPARSE=0 to undo)"
         );
         tier = 0;
         TIER.store(tier, Ordering::Relaxed);
@@ -258,7 +258,7 @@ fn tier(device: &ID3D12Device) -> i32 {
     if tier >= D3D12_TILED_RESOURCES_TIER_1.0 && rt_whole {
         tracing::info!(
             tier,
-            "CLANCY_RT_WHOLE: ray tracing's structure memory and positions' pool are made whole although the host \
+            "VODKA_RT_WHOLE: ray tracing's structure memory and positions' pool are made whole although the host \
              device has tiled resources"
         );
         tier = 0;
@@ -502,7 +502,7 @@ fn release(r: &mut Registry, id: u64, first: u32, last: u32) {
 /// [`ray_tracing_stays_mapped`].
 const ENDED_US: u64 = 100_000;
 
-/// `CLANCY_RT_STAYS_MAPPED` (read once), on by default on an AMD card on Windows: no idle chunk of
+/// `VODKA_RT_STAYS_MAPPED` (read once), on by default on an AMD card on Windows: no idle chunk of
 /// ray tracing's buffers (its structures, their positions) is mapped to NULL while the buffer
 /// lives, and those of one that ended only once the submissions started before its end have
 /// finished and [`ENDED_US`] have gone. A Radeon was seen to lose the card in rays that ran by such
@@ -512,13 +512,13 @@ const ENDED_US: u64 = 100_000;
 fn ray_tracing_stays_mapped() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let name = "CLANCY_RT_STAYS_MAPPED";
+        let name = "VODKA_RT_STAYS_MAPPED";
         let on = if std::env::var_os(name).is_some() {
             vodka_core::switch::on(name)
         } else {
             !crate::host::on_wine() && crate::host::host().is_some_and(|h| h.is_amd())
         };
-        tracing::info!(on, "ray tracing's idle memory stays mapped while its buffer lives (CLANCY_RT_STAYS_MAPPED; on for AMD cards)");
+        tracing::info!(on, "ray tracing's idle memory stays mapped while its buffer lives (VODKA_RT_STAYS_MAPPED; on for AMD cards)");
         on
     })
 }
@@ -665,7 +665,7 @@ pub(crate) fn send(host: &crate::host::Host) {
     // has writes to it in the air a race (message 1047; issue 698 saw 41 of them before a
     // page fault on an RX 9070 XT): the graphics queue goes behind the copies sent so far
     // first. The copy queue only waits for mappings signalled before this, so neither waits
-    // for the other. `CLANCY_TILES_AFTER_COPIES=0` leaves it out.
+    // for the other. `VODKA_TILES_AFTER_COPIES=0` leaves it out.
     if geometry_any && (!unmaps.is_empty() || !maps.is_empty()) && tiles_after_copies() {
         host.tiles_behind_copies();
     }
@@ -685,10 +685,10 @@ pub(crate) fn send(host: &crate::host::Host) {
 }
 
 /// Whether the pieces' mappings go behind the copy queue's writes ([`send`]): on unless
-/// `CLANCY_TILES_AFTER_COPIES=0`.
+/// `VODKA_TILES_AFTER_COPIES=0`.
 fn tiles_after_copies() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("CLANCY_TILES_AFTER_COPIES").map_or(true, |v| v.trim() != "0"))
+    *ON.get_or_init(|| std::env::var("VODKA_TILES_AFTER_COPIES").map_or(true, |v| v.trim() != "0"))
 }
 
 /// `ops` on `queue`: one `UpdateTileMappings` a buffer and heap (to NULL: a buffer).
@@ -812,7 +812,7 @@ mod span_tests {
         assert!(wine_no_sparse(None, true), "unset on Wine");
         assert!(!wine_no_sparse(None, false), "unset off Wine");
         // The literal `0` -- with the trailing space cmd keeps
-        // (`set CLANCY_WINE_NO_SPARSE=0 && ...` stores `"0 "`) gone --
+        // (`set VODKA_WINE_NO_SPARSE=0 && ...` stores `"0 "`) gone --
         // undoes the workaround on either default.
         for value in ["0", "0 ", " 0", " 0\r"] {
             assert!(!wine_no_sparse(Some(value), true), "{value:?} on Wine");

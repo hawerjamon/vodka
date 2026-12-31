@@ -1,7 +1,7 @@
 //! Tests on a synthetic DLL: a PE32+ with a resource tree holding a weight map of made-up
 //! records, run through the whole path (PE, resources, records, plans, packing, sums). The real
 //! `nvngx_dlssnr.dll` is not in the tree: `the_players_dll_makes_the_tested_models` takes one from
-//! `CLANCY_TEST_DLSSNR` (ignored by default).
+//! `VODKA_TEST_DLSSNR` (ignored by default).
 
 use super::*;
 
@@ -331,12 +331,12 @@ fn sha256_of_a_known_text() {
     assert_eq!(sha256_hex(b"abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
 }
 
-/// With the player's own `nvngx_dlssnr.dll` (`CLANCY_TEST_DLSSNR=<path>`): the models it holds,
+/// With the player's own `nvngx_dlssnr.dll` (`VODKA_TEST_DLSSNR=<path>`): the models it holds,
 /// every entry matching the tested model's sums.
 #[test]
-#[ignore = "needs nvngx_dlssnr.dll 310.9.16 or 310.8.0 in CLANCY_TEST_DLSSNR"]
+#[ignore = "needs nvngx_dlssnr.dll 310.9.16 or 310.8.0 in VODKA_TEST_DLSSNR"]
 fn the_players_dll_makes_the_tested_models() {
-    let dll = std::path::PathBuf::from(std::env::var_os("CLANCY_TEST_DLSSNR").expect("CLANCY_TEST_DLSSNR"));
+    let dll = std::path::PathBuf::from(std::env::var_os("VODKA_TEST_DLSSNR").expect("VODKA_TEST_DLSSNR"));
     let dir = std::env::temp_dir().join(format!("vodka-nrmodel-real-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let made = make_models(&dll, &dir).expect("models");
@@ -546,12 +546,12 @@ fn another_dll_makes_no_model_by_content() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// With a copy of `nvngx_dlssnr.dll` whose own SHA-256 is not pinned (`CLANCY_TEST_DLSSNR_COPY=<path>`):
+/// With a copy of `nvngx_dlssnr.dll` whose own SHA-256 is not pinned (`VODKA_TEST_DLSSNR_COPY=<path>`):
 /// the model made by content is the tested one.
 #[test]
-#[ignore = "needs a copy of nvngx_dlssnr.dll in CLANCY_TEST_DLSSNR_COPY"]
+#[ignore = "needs a copy of nvngx_dlssnr.dll in VODKA_TEST_DLSSNR_COPY"]
 fn a_changed_copy_makes_the_tested_model_by_content() {
-    let dll = std::path::PathBuf::from(std::env::var_os("CLANCY_TEST_DLSSNR_COPY").expect("CLANCY_TEST_DLSSNR_COPY"));
+    let dll = std::path::PathBuf::from(std::env::var_os("VODKA_TEST_DLSSNR_COPY").expect("VODKA_TEST_DLSSNR_COPY"));
     let data = std::fs::read(&dll).unwrap();
     let file = build(&data, Network::SilverAardwold).expect("every entry checks");
     eprintln!("CC_SILVER_AARDWOLD.bin: {} bytes, SHA-256 {}", file.len(), sha256_hex(&file));

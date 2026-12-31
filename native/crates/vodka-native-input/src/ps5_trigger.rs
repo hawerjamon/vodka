@@ -10,7 +10,7 @@
 //! Ported from Chris346logo/dualsense-ps5-parity 1.3 (GPL-3.0-or-later).
 
 /// How strong the adaptive trigger effects are (the F1 menu's Trigger
-/// Strength, else `CLANCY_DS_TRIGGER_STRENGTH`): 10 as the title has them, down
+/// Strength, else `VODKA_DS_TRIGGER_STRENGTH`): 10 as the title has them, down
 /// to 1, and 0 for none; 11 to 20 stronger than the title has them ([`boost`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Intensity(u8);

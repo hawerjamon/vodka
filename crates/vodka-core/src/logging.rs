@@ -1,7 +1,7 @@
 //! One tracing setup for every binary.
 //!
-//! Filter with `CLANCY_LOG` (falls back to `RUST_LOG`), e.g.
-//! `CLANCY_LOG=vodka_loader=trace,info`. A plain release build logs info
+//! Filter with `VODKA_LOG` (falls back to `RUST_LOG`), e.g.
+//! `VODKA_LOG=vodka_loader=trace,info`. A plain release build logs info
 //! and above whatever the filter asks for; a build with the `diagnostics`
 //! feature can log every level and by default logs the layer's own debug
 //! lines too.
@@ -23,7 +23,7 @@
 //!   counters, once-per-kind notes, the debugging switches' states, and
 //!   events that come at most a few hundred times a run.
 //! - `trace`: one line per object, call or frame beyond that; shown only
-//!   when `CLANCY_LOG` asks for it.
+//!   when `VODKA_LOG` asks for it.
 //!
 //! # Form
 //!
@@ -43,7 +43,7 @@
 //! # Writer
 //!
 //! A thread that logs writes its line to stderr itself. With
-//! `CLANCY_ASYNC_LOG=1` it formats the line and leaves it to a thread of the
+//! `VODKA_ASYNC_LOG=1` it formats the line and leaves it to a thread of the
 //! log's own, which writes the lines in order, many at a time
 //! ([`queue`]): [`flush`] waits for the lines given so far, and [`close`]
 //! also has every later line written by its own thread, for the end of the
@@ -63,7 +63,7 @@ const CAP: LevelFilter = if cfg!(feature = "diagnostics") {
     LevelFilter::INFO
 };
 
-/// The filter without `CLANCY_LOG`: info, and in a diagnostics build the
+/// The filter without `VODKA_LOG`: info, and in a diagnostics build the
 /// debug lines of the layer's own crates (every target starting `vodka`).
 const DEFAULT: &str = if cfg!(feature = "diagnostics") {
     "info,vodka=debug"
@@ -73,7 +73,7 @@ const DEFAULT: &str = if cfg!(feature = "diagnostics") {
 
 mod queue;
 
-/// The log's own writer thread, with `CLANCY_ASYNC_LOG` ([`queue`]).
+/// The log's own writer thread, with `VODKA_ASYNC_LOG` ([`queue`]).
 static QUEUE: std::sync::OnceLock<std::sync::Arc<queue::Queue>> = std::sync::OnceLock::new();
 
 /// How long [`flush`] and [`close`] wait for the lines given so far.
@@ -81,16 +81,16 @@ const FLUSH_WAIT: std::time::Duration = std::time::Duration::from_millis(500);
 
 pub fn init() {
     let filter = filter(
-        std::env::var("CLANCY_LOG").ok(),
+        std::env::var("VODKA_LOG").ok(),
         std::env::var("RUST_LOG").ok(),
     );
-    if crate::switch::on("CLANCY_ASYNC_LOG")
+    if crate::switch::on("VODKA_ASYNC_LOG")
         && let Some(queue) = queue::Queue::start(std::sync::Arc::new(to_stderr))
     {
         let queue = std::sync::Arc::new(queue);
         if install(filter, queue::Lines(queue.clone())) {
             let _ = QUEUE.set(queue);
-            tracing::info!("log: lines written by a thread of the log's own (CLANCY_ASYNC_LOG)");
+            tracing::info!("log: lines written by a thread of the log's own (VODKA_ASYNC_LOG)");
         }
         return;
     }
@@ -120,7 +120,7 @@ fn to_stderr(bytes: &[u8]) {
     let _ = std::io::stderr().write_all(bytes);
 }
 
-/// With `CLANCY_ASYNC_LOG`, waits (up to half a second) until every line
+/// With `VODKA_ASYNC_LOG`, waits (up to half a second) until every line
 /// logged so far is written; nothing without it. Takes no lock and makes no
 /// allocation: a crash handler may call it. For a crash report, a panic,
 /// and anything that ends the process without returning from `main`.
@@ -131,7 +131,7 @@ pub fn flush() {
 }
 
 /// [`flush`], then every line logged later written by its own thread, as
-/// without `CLANCY_ASYNC_LOG`: for the end of the process, before other
+/// without `VODKA_ASYNC_LOG`: for the end of the process, before other
 /// threads are ended (a thread ended in the queue's lock would leave it
 /// taken).
 pub fn close() {
@@ -140,15 +140,15 @@ pub fn close() {
     }
 }
 
-/// The id of the log's writer thread (`CLANCY_ASYNC_LOG`), for whoever ends
+/// The id of the log's writer thread (`VODKA_ASYNC_LOG`), for whoever ends
 /// the process' other threads: ended in a write, it would leave stderr's
 /// lock taken.
 pub fn writer_thread() -> Option<u32> {
     QUEUE.get()?.writer_thread()
 }
 
-/// The filter `CLANCY_LOG`'s value asks for, else `RUST_LOG`'s, else
-/// [`DEFAULT`]. Whitespace goes, as cmd keeps it (`set CLANCY_LOG=info && ...`
+/// The filter `VODKA_LOG`'s value asks for, else `RUST_LOG`'s, else
+/// [`DEFAULT`]. Whitespace goes, as cmd keeps it (`set VODKA_LOG=info && ...`
 /// stores `"info "`, which the filter would read as a target named `info `)
 /// and as a user writes it after commas or around `=`; an empty value, or
 /// one with only commas and spaces, is as unset (the filter reads it as no
@@ -163,7 +163,7 @@ fn filter(vodka: Option<String>, rust: Option<String>) -> EnvFilter {
 /// Write errors are ignored so a closed or detached stderr (a GUI launch
 /// without a console) never turns a bad env value into a panic.
 fn filter_to(vodka: Option<String>, rust: Option<String>, warn: &mut impl Write) -> EnvFilter {
-    let Some((source, v)) = [("CLANCY_LOG", vodka), ("RUST_LOG", rust)]
+    let Some((source, v)) = [("VODKA_LOG", vodka), ("RUST_LOG", rust)]
         .into_iter()
         .filter_map(|(source, value)| normalize_filter_value(&value?).map(|v| (source, v)))
         .next()
@@ -263,7 +263,7 @@ mod tests {
         assert_ne!(
             off,
             Some(LevelFilter::OFF),
-            "an empty CLANCY_LOG must not silence every line"
+            "an empty VODKA_LOG must not silence every line"
         );
     }
 
@@ -300,11 +300,11 @@ mod tests {
 
     #[test]
     fn the_selected_value_is_the_one_reported() {
-        // CLANCY_LOG wins, so a good RUST_LOG does not rescue a bad CLANCY_LOG.
+        // VODKA_LOG wins, so a good RUST_LOG does not rescue a bad VODKA_LOG.
         let (filter, warning) = read_warning(Some("vodka_gpu=trac"), Some("warn"));
         assert_eq!(filter, DEFAULT);
         assert!(warning.contains("vodka_gpu=trac"));
-        // A bad RUST_LOG behind an unset CLANCY_LOG is reported too.
+        // A bad RUST_LOG behind an unset VODKA_LOG is reported too.
         let (_, warning) = read_warning(Some(" "), Some("vodka_gpu=trac"));
         assert!(warning.contains("vodka_gpu=trac"));
     }
@@ -382,7 +382,7 @@ mod tests {
         assert_ne!(
             level,
             Some(LevelFilter::OFF),
-            "a comma-only CLANCY_LOG must not silence every line"
+            "a comma-only VODKA_LOG must not silence every line"
         );
     }
 
@@ -420,7 +420,7 @@ mod tests {
     #[test]
     fn the_warning_names_the_variable_and_truncates_the_value() {
         let (_, warning) = read_warning(Some("vodka_gpu=trac"), None);
-        assert!(warning.contains("CLANCY_LOG"), "{warning}");
+        assert!(warning.contains("VODKA_LOG"), "{warning}");
         assert!(warning.contains("error parsing"), "{warning}");
         let (_, warning) = read_warning(None, Some("vodka_gpu=trac"));
         assert!(warning.contains("RUST_LOG"), "{warning}");

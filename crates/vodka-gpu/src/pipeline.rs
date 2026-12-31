@@ -336,21 +336,21 @@ pub(crate) fn code_again() -> (u64, u64, f64, f64) {
 }
 
 /// Whether translations' host code is let go ([`release_code`]):
-/// `CLANCY_RELEASE_SHADER_CODE`, on unless asked off, and only with the
+/// `VODKA_RELEASE_SHADER_CODE`, on unless asked off, and only with the
 /// shader cache in use (`crate::shader_cache::in_use`), from which a later
 /// pipeline has the code again cheaply. Read once, said once when off.
 fn release_shader_code() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        const NAME: &str = "CLANCY_RELEASE_SHADER_CODE";
+        const NAME: &str = "VODKA_RELEASE_SHADER_CODE";
         let asked = crate::shader_cache::on_unless_off(NAME, std::env::var_os(NAME).as_deref());
         let on = releases_code(asked, crate::shader_cache::in_use());
         if !asked {
-            tracing::info!("shaders: the host code of translations is kept in memory (CLANCY_RELEASE_SHADER_CODE=0)");
+            tracing::info!("shaders: the host code of translations is kept in memory (VODKA_RELEASE_SHADER_CODE=0)");
         } else if !on {
             tracing::info!(
                 "shaders: the host code of translations is kept in memory, there is no shader cache to have it \
-                 again from (CLANCY_RELEASE_SHADER_CODE)"
+                 again from (VODKA_RELEASE_SHADER_CODE)"
             );
         }
         on
@@ -455,7 +455,7 @@ pub(crate) fn release_some() {
             other_bytes_same_bindings = AGAIN[2].load(Relaxed),
             refused_since_start = AGAIN[1].load(Relaxed),
             "shaders: host code of translations let go from memory ({}); a pipeline made later has it translated \
-             again from the shader cache (CLANCY_RELEASE_SHADER_CODE=0 keeps it)",
+             again from the shader cache (VODKA_RELEASE_SHADER_CODE=0 keeps it)",
             done.why
         );
     }
@@ -535,9 +535,9 @@ impl Shader {
                     done = Ok(t);
                     without = true;
                 }
-                // `CLANCY_SHADER_SAVE=<dir>`: each shader as the title gave it (`.cdxil`) and as
+                // `VODKA_SHADER_SAVE=<dir>`: each shader as the title gave it (`.cdxil`) and as
                 // translated (`.dxil`), by the hash crash reports name it with
-                if let Some(dir) = std::env::var_os("CLANCY_SHADER_SAVE") {
+                if let Some(dir) = std::env::var_os("VODKA_SHADER_SAVE") {
                     let dir = std::path::PathBuf::from(dir);
                     let _ = std::fs::create_dir_all(&dir);
                     let stem = format!("{}.{}", self.hash, self.stage);
@@ -784,7 +784,7 @@ impl Shader {
                     refused_since_start = refused,
                     %error,
                     "shaders: the host code let go from memory could not be had again, the pipeline is not made \
-                     (CLANCY_RELEASE_SHADER_CODE=0 keeps it)"
+                     (VODKA_RELEASE_SHADER_CODE=0 keeps it)"
                 );
             }
         }
@@ -1107,7 +1107,7 @@ fn pipeline<'a>(this: This) -> &'a Pipeline {
 }
 
 /// List method: a pipeline not made yet is asked for ahead of its draws
-/// ([`make::ask_ahead`], `CLANCY_PIPELINE_ASK_AHEAD`), and each pipeline's
+/// ([`make::ask_ahead`], `VODKA_PIPELINE_ASK_AHEAD`), and each pipeline's
 /// shaders are logged the first time a list binds it, so a run lists the
 /// shaders its frames need first.
 pub(crate) fn bound(this: This) {
@@ -1192,7 +1192,7 @@ fn parse_skip_hashes(value: &str) -> Vec<String> {
             } else {
                 tracing::warn!(
                     hash,
-                    "CLANCY_SKIP_PIPELINES: expects 16-digit shader hashes, this one is ignored"
+                    "VODKA_SKIP_PIPELINES: expects 16-digit shader hashes, this one is ignored"
                 );
                 None
             }
@@ -1203,7 +1203,7 @@ fn parse_skip_hashes(value: &str) -> Vec<String> {
 fn skipped_shader(shaders: &[Arc<Shader>]) -> Option<&str> {
     static HASHES: OnceLock<Vec<String>> = OnceLock::new();
     let hashes = HASHES.get_or_init(|| {
-        let value = std::env::var("CLANCY_SKIP_PIPELINES").unwrap_or_default();
+        let value = std::env::var("VODKA_SKIP_PIPELINES").unwrap_or_default();
         parse_skip_hashes(&value)
     });
     if hashes.is_empty() {
@@ -1818,7 +1818,7 @@ mod code_release_tests {
     #[test]
     fn the_code_is_let_go_only_with_the_switch_on_and_a_shader_cache() {
         assert!(releases_code(true, true));
-        assert!(!releases_code(false, true), "CLANCY_RELEASE_SHADER_CODE=0");
+        assert!(!releases_code(false, true), "VODKA_RELEASE_SHADER_CODE=0");
         assert!(!releases_code(true, false), "no shader cache: every reload would be a full translation");
         assert!(!releases_code(false, false));
     }

@@ -106,14 +106,14 @@ impl Default for GraphicsState {
     }
 }
 
-/// `CLANCY_D16_BIAS`: the constant depth bias of the console's 16-bit depth
+/// `VODKA_D16_BIAS`: the constant depth bias of the console's 16-bit depth
 /// scaled to the host's 24 bits ([`GraphicsState::host_rasterizer`]); on
 /// unless `0` (or another off word).
 fn d16_bias() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
         let off = ["0", "off", "false", "no"];
-        !vodka_core::switch::word_in("CLANCY_D16_BIAS", std::env::var_os("CLANCY_D16_BIAS").as_deref(), &["0", "off", "false", "no", "1", "on", "true", "yes"])
+        !vodka_core::switch::word_in("VODKA_D16_BIAS", std::env::var_os("VODKA_D16_BIAS").as_deref(), &["0", "off", "false", "no", "1", "on", "true", "yes"])
             .is_some_and(|w| off.contains(&w))
     })
 }
@@ -186,7 +186,7 @@ const CABLES: &str = "38ad582f523fd7cf";
 /// conservative rasterization the title asks for. RDNA 3 cards hang in the
 /// cables' draws under AMD's Windows driver (the device is removed), and do
 /// not with this one flag off; far cables are then slightly thinner. Unset,
-/// for the cables on those cards alone; `CLANCY_MESH_CONSERVATIVE` (`asked`)
+/// for the cables on those cards alone; `VODKA_MESH_CONSERVATIVE` (`asked`)
 /// `1` keeps the flag wherever the title asks for it, `0` leaves it out of
 /// every mesh pipeline on any card.
 fn without_conservative(asked: Option<&str>, rdna3: bool, mesh: &str) -> bool {
@@ -332,7 +332,7 @@ impl GraphicsState {
     /// console's 16-bit depth is held in 24 bits on the host, where the
     /// title's constant bias would be 256 times too small and its shadows
     /// would mark themselves (acne), so it is scaled by 256
-    /// (`CLANCY_D16_BIAS=0` keeps it as the title gives it). The slope-scaled
+    /// (`VODKA_D16_BIAS=0` keeps it as the title gives it). The slope-scaled
     /// bias and the clamp are in depth units and stay as they are.
     pub(crate) fn host_rasterizer(&self) -> D3D12_RASTERIZER_DESC {
         D3D12_RASTERIZER_DESC { DepthBias: self.host_depth_bias(), ..self.rasterizer }
@@ -475,7 +475,7 @@ pub(crate) struct Stage {
 /// the host pipeline is made (`crate::draw`'s `bind` and `table_lists`).
 pub(crate) struct Plan {
     /// It reads its view tables through lists (`t<SLOT_TABLES>`); those as the constant buffer
-    /// `b<SLOT_TABLES>` (`CLANCY_TABLE_CBV`).
+    /// `b<SLOT_TABLES>` (`VODKA_TABLE_CBV`).
     pub(crate) lists: bool,
     pub(crate) lists_cbv: bool,
     /// It reads title memory by address (`t<SLOT_MEMORY>`); it traces a
@@ -690,7 +690,7 @@ pub(crate) struct HostPipeline {
     /// Precomputed draw/mesh->OMM alpha-source metadata when `Shader` kills or blends.
     pub(crate) omm_hook: Option<OmmHookBinding>,
     /// Whether a thread has bound the pipeline yet: its first bind is made one thread at a time
-    /// (`super::first_bind`, `CLANCY_PSO_FIRST_BIND_LOCK`).
+    /// (`super::first_bind`, `VODKA_PSO_FIRST_BIND_LOCK`).
     pub(crate) first_bind: super::first_bind::FirstBind,
 }
 
@@ -883,7 +883,7 @@ fn compute_omm_hook_from_translated(
 fn compute_omm_hook(stages: &[Stage], inputs: &[Input], alpha_to_coverage: bool) -> Option<OmmHookBinding> {
     static ALL: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     let allow_all = *ALL.get_or_init(|| {
-        std::env::var_os("CLANCY_RT_OMM_ALL")
+        std::env::var_os("VODKA_RT_OMM_ALL")
             .is_some_and(|v| v == "1")
     });
     let translated: Vec<&Translated> = stages.iter().map(Stage::translated).collect();
@@ -1040,7 +1040,7 @@ impl HostPipeline {
         // With Intel's emulation of 64-bit typed atomics asked for, a pipeline whose 64-bit image
         // atomic is one it does not do right stays refused (`crate::igdext`).
         if crate::igdext::unemulated_atomic64(shaders.iter().map(|s| &s.container[..])).is_some() {
-            return refuse("a 64-bit image atomic Intel's emulation does not do right (CLANCY_ARC_ATOMIC64)", shaders);
+            return refuse("a 64-bit image atomic Intel's emulation does not do right (VODKA_ARC_ATOMIC64)", shaders);
         }
         for &(s, _, quad) in &stages {
             stage_translation(s, quad, unreplaced_of(s, quad))?;
@@ -1324,14 +1324,14 @@ impl HostPipeline {
         let state = if quad { format!("{} quad mask", g.describe()) } else { g.describe() } + g.host_changes();
         if let Some(program) = mesh {
             static ASKED: OnceLock<Option<&'static str>> = OnceLock::new();
-            let asked = *ASKED.get_or_init(|| vodka_core::switch::word("CLANCY_MESH_CONSERVATIVE", &["0", "1"]));
+            let asked = *ASKED.get_or_init(|| vodka_core::switch::word("VODKA_MESH_CONSERVATIVE", &["0", "1"]));
             let rdna3 = crate::amdgen::host() == Some(crate::amdgen::AmdGen::Rdna3) && !crate::host::on_wine();
             let (raster, change) = mesh_raster(g.host_rasterizer(), without_conservative(asked, rdna3, &program.hash));
             let state = state + change;
             if !change.is_empty() {
                 tracing::info!(
                     ?shaders,
-                    "host mesh pipeline: made without conservative rasterization (CLANCY_MESH_CONSERVATIVE=1 keeps it)"
+                    "host mesh pipeline: made without conservative rasterization (VODKA_MESH_CONSERVATIVE=1 keeps it)"
                 );
             }
             // "triangles": the stream names its topology (`mesh_pipeline`).
@@ -1788,7 +1788,7 @@ struct RootStages {
 }
 
 /// Whether a graphics root signature denies the stages its pipeline does not run
-/// (`CLANCY_ROOT_FLAGS`): on by default on NVIDIA cards, under Windows, where the driver can
+/// (`VODKA_ROOT_FLAGS`): on by default on NVIDIA cards, under Windows, where the driver can
 /// then leave out the root arguments of those stages and the input assembler's setup of a draw
 /// with no input layout; off on other cards, whose pipelines keep the root signatures (and so
 /// the names in the cache) they had. `1` turns it on, `0` off, on any card.
@@ -1797,8 +1797,8 @@ fn deny_unused_stages() -> bool {
     if let Some(&on) = ON.get() {
         return on;
     }
-    let set = std::env::var_os("CLANCY_ROOT_FLAGS").is_some_and(|v| !v.to_string_lossy().trim().is_empty());
-    let asked = set.then(|| vodka_core::switch::on("CLANCY_ROOT_FLAGS"));
+    let set = std::env::var_os("VODKA_ROOT_FLAGS").is_some_and(|v| !v.to_string_lossy().trim().is_empty());
+    let asked = set.then(|| vodka_core::switch::on("VODKA_ROOT_FLAGS"));
     // Before the host is made the card is not known: answered without being kept.
     let Some(host) = crate::host::host_if_initialized() else {
         return asked.unwrap_or(false);
@@ -1809,7 +1809,7 @@ fn deny_unused_stages() -> bool {
         tracing::info!(
             on,
             nvidia,
-            "host root signatures: the stages a pipeline does not run are denied the root arguments (CLANCY_ROOT_FLAGS)"
+            "host root signatures: the stages a pipeline does not run are denied the root arguments (VODKA_ROOT_FLAGS)"
         );
         on
     })

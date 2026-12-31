@@ -238,7 +238,7 @@ fn memory() -> Option<[u64; 2]> {
 }
 
 fn cache() -> Option<PathBuf> {
-    std::env::var_os("CLANCY_CACHE_DIR").filter(|v| !v.is_empty()).map(PathBuf::from).or_else(super::vodka_folder)
+    std::env::var_os("VODKA_CACHE_DIR").filter(|v| !v.is_empty()).map(PathBuf::from).or_else(super::vodka_folder)
 }
 
 /// What is free on the drive a folder is on, and what that is called.

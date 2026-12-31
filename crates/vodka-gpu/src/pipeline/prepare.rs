@@ -1,9 +1,9 @@
 //! The launcher's "Prepare shaders": a preload run's progress
-//! (`CLANCY_PRELOAD=1`, `super::make::preload_done`), its stop request, and
+//! (`VODKA_PRELOAD=1`, `super::make::preload_done`), its stop request, and
 //! `vodka preload-status`, what a preload would still make.
 //!
 //! - Progress: `<data>\logs\prepare-progress.txt` ([`PROGRESS_FILE`], `<data>`
-//!   being `CLANCY_DATA_DIR`), written whole to a temporary name and renamed
+//!   being `VODKA_DATA_DIR`), written whole to a temporary name and renamed
 //!   over it ([`write_whole`]) about once a second ([`watch`]), and a last
 //!   time with `done 1` before the run ends ([`publish_final`]). A rename that
 //!   fails (the launcher reading the file at that moment) is tried again at
@@ -24,7 +24,7 @@
 //!   for a reason that can pass (no memory, the compiler's first crash, a
 //!   write that failed) are, until [`super::manifest::TRIES`] whole runs of
 //!   this executable, card and driver left them so.
-//!   What it cannot see: a change of a `CLANCY_` or `VKD3D_` variable that a
+//!   What it cannot see: a change of a `VODKA_` or `VKD3D_` variable that a
 //!   pipeline's description follows (part of the manifest's identity, which
 //!   the stamp only repeats), or of the D3D12 runtime's modules (an Agility
 //!   SDK update); both are found by the next game, which makes those
@@ -135,7 +135,7 @@ static WRITING: Mutex<bool> = Mutex::new(false);
 /// Whether a failed write was said (once a run).
 static WRITE_SAID: AtomicBool = AtomicBool::new(false);
 
-/// In a preload run (`CLANCY_PRELOAD=1`), before the title starts: writes the
+/// In a preload run (`VODKA_PRELOAD=1`), before the title starts: writes the
 /// first progress (`listing`) to `logs` (the data folder's), and starts the
 /// thread that writes it again each [`TICK`] and looks for the stop request.
 /// Nothing in any other run.

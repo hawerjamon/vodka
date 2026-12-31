@@ -5,7 +5,7 @@
 //! dictionary of its class, registered under a name of ours in a free place of its store; then the copy's icons, before the copy is set up, are
 //! pointed there. What the game has is only read.
 //!
-//! Whatever is not as expected leaves the gear, and nothing is tried again in this run. `CLANCY_ACH_TROPHY=0`: the gear, without trying.
+//! Whatever is not as expected leaves the gear, and nothing is tried again in this run. `VODKA_ACH_TROPHY=0`: the gear, without trying.
 
 use std::sync::OnceLock;
 use std::sync::atomic::AtomicBool;
@@ -260,9 +260,9 @@ const FOCUS_ALPHA: &[u8] = &[
 /// Our dictionary's name: FNV-1a 64 of `vodka_pause_achievements_trophy`.
 const BANK: usize = 0xF8B0_5A26_B1BA_13D0;
 
-/// Whether the trophy is wanted (`CLANCY_ACH_TROPHY=0`: the gear stays).
+/// Whether the trophy is wanted (`VODKA_ACH_TROPHY=0`: the gear stays).
 fn wanted() -> bool {
-    std::env::var("CLANCY_ACH_TROPHY").map_or(true, |v| v.trim() != "0")
+    std::env::var("VODKA_ACH_TROPHY").map_or(true, |v| v.trim() != "0")
 }
 
 /// 64 x 64 RGBA8 pixels of white with `alpha` (run-length), kept for the run.

@@ -155,7 +155,7 @@ pub use shader::{LOOP_REPORT_ENTRIES, loop_report_read, loop_report_slot};
 pub const DEFAULT_LOOP_LIMIT: u32 = lower::LOOP_LIMIT;
 
 /// Reflection ray budget cull pass (`03e3e26783a5799b`), dispatched once per layer with the
-/// layer in s6: 0 opaque, 1 glass, 2 water. With `CLANCY_RR=1`, the host supplies per-layer
+/// layer in s6: 0 opaque, 1 glass, 2 water. With `VODKA_RR=1`, the host supplies per-layer
 /// 2x2 block sub-sampling counts (`1..=4`, 0 = stock title budget) via `USER_REFLECTION_FRAME`
 /// dword [`REFLECTION_KEEP_MASK`].
 pub(crate) const RAY_BUDGET_CULL: [u8; 16] = [
@@ -182,17 +182,17 @@ pub fn set_no_rr() {
     NO_RR.store(true, std::sync::atomic::Ordering::Relaxed);
 }
 
-/// `CLANCY_RR=1`: Ray Reconstruction is active.
+/// `VODKA_RR=1`: Ray Reconstruction is active.
 pub fn rr_enabled() -> bool {
     if NO_RR.load(std::sync::atomic::Ordering::Relaxed) {
         return false;
     }
     static RR: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *RR.get_or_init(|| std::env::var_os("CLANCY_RR").is_some_and(|v| v == "1"))
+    *RR.get_or_init(|| std::env::var_os("VODKA_RR").is_some_and(|v| v == "1"))
 }
 
 /// Ray Reconstruction accumulates longer than the title's 8-frame reflection history, so with
-/// `CLANCY_RR=1` each pixel's ray sample sequence has the 64-frame period of the frame counter.
+/// `VODKA_RR=1` each pixel's ray sample sequence has the 64-frame period of the frame counter.
 pub(crate) fn sample_cycle(digest: [u8; 16]) -> Option<SampleCycle> {
     const OPAQUE: [u8; 16] = [0x33, 0xf4, 0xd8, 0x6f, 0x45, 0xf9, 0x18, 0x6a, 0xbc, 0x1f, 0xce, 0x2d, 0x84, 0x3c, 0x01, 0x8b];
     const OPAQUE_SSR: [u8; 16] = [0xad, 0x9b, 0x96, 0x01, 0xbb, 0x2b, 0x2a, 0x5e, 0x7a, 0x77, 0xfb, 0xdc, 0x6a, 0x44, 0x12, 0x60];
@@ -245,7 +245,7 @@ pub(crate) fn ray_numbers(digest: [u8; 16]) -> Option<RayPass> {
 /// The iteration count after which a translated loop is left, per lane and
 /// per entry into the loop: [`DEFAULT_LOOP_LIMIT`].
 ///
-/// With the `diagnostics` feature, `CLANCY_SHADER_LOOP_LIMIT` (decimal or
+/// With the `diagnostics` feature, `VODKA_SHADER_LOOP_LIMIT` (decimal or
 /// `0x` hex, at least 1) sets it instead. A loop that hits the limit in
 /// every lane of a full-screen pass still runs for seconds (2^20 times a
 /// 4K screen is about 10^13 iterations); a much lower limit shows whether
@@ -255,7 +255,7 @@ pub fn loop_limit() -> u32 {
     static LIMIT: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
     *LIMIT.get_or_init(|| {
         if cfg!(feature = "diagnostics") {
-            parse_loop_limit(std::env::var("CLANCY_SHADER_LOOP_LIMIT").ok().as_deref())
+            parse_loop_limit(std::env::var("VODKA_SHADER_LOOP_LIMIT").ok().as_deref())
         } else {
             lower::LOOP_LIMIT
         }
@@ -263,7 +263,7 @@ pub fn loop_limit() -> u32 {
 }
 
 /// Whether a lane stopped by the iteration limit ([`loop_limit`]) says so:
-/// with the `diagnostics` feature and `CLANCY_LOOP_REPORT` set (not `0`),
+/// with the `diagnostics` feature and `VODKA_LOOP_REPORT` set (not `0`),
 /// the back edge that stops it stores the program's hash and the loop
 /// header's console offset into the host's report buffer
 /// ([`loop_report_slot`], `shader::Shader::report_loop`), and the host says
@@ -277,11 +277,11 @@ pub fn loop_limit() -> u32 {
 pub fn loop_report() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        cfg!(feature = "diagnostics") && std::env::var_os("CLANCY_LOOP_REPORT").is_some_and(|v| v != "0")
+        cfg!(feature = "diagnostics") && std::env::var_os("VODKA_LOOP_REPORT").is_some_and(|v| v != "0")
     })
 }
 
-/// `CLANCY_EARLY_DEPTH` (F1 > Advanced > Early depth test): whether a pixel
+/// `VODKA_EARLY_DEPTH` (F1 > Advanced > Early depth test): whether a pixel
 /// program whose console code tests depth and stencil before it runs gets
 /// D3D12's early depth-stencil test too (`lower::early_depth`). On unless
 /// `0`, as VODKA ships it (its launcher sets `1`). Off, the host tests
@@ -290,17 +290,17 @@ pub fn loop_report() -> bool {
 /// of the translation: the shader cache keys on it ([`crate::SWITCHES`]).
 pub fn early_depth_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| early_depth_from(std::env::var("CLANCY_EARLY_DEPTH").ok().as_deref()))
+    *ON.get_or_init(|| early_depth_from(std::env::var("VODKA_EARLY_DEPTH").ok().as_deref()))
 }
 
 #[cfg(test)]
 thread_local! {
-    /// For tests on this thread: [`fast_fp`] as if `CLANCY_FAST_FP` were unset or `1`
+    /// For tests on this thread: [`fast_fp`] as if `VODKA_FAST_FP` were unset or `1`
     /// (`Some(true)`) or `0` (`Some(false)`), whatever the environment says.
     pub(crate) static TEST_FAST_FP: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
 }
 
-/// `CLANCY_FAST_FP` (on; `0` or `off` turns it off, [`on_by_default`]): the fast float
+/// `VODKA_FAST_FP` (on; `0` or `off` turns it off, [`on_by_default`]): the fast float
 /// lowering. LLVM `fast` flags on 32-bit float sums, differences, products and quotients
 /// outside the strict cone (`bitcode/fastfp.rs`: position, depth, layer and viewport
 /// index, clip and cull outputs, quotients, values that may be infinite; not what the
@@ -319,7 +319,7 @@ pub(crate) fn fast_fp() -> bool {
         return on;
     }
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| on_by_default(std::env::var("CLANCY_FAST_FP").ok().as_deref()))
+    *ON.get_or_init(|| on_by_default(std::env::var("VODKA_FAST_FP").ok().as_deref()))
 }
 
 thread_local! {
@@ -335,7 +335,7 @@ pub fn with_exact_floats<R>(on: bool, f: impl FnOnce() -> R) -> R {
     out
 }
 
-/// `CLANCY_CLASS_CONE=1` (off), with [`fast_fp`]: in a program that
+/// `VODKA_CLASS_CONE=1` (off), with [`fast_fp`]: in a program that
 /// tests a float's class, a legacy multiply keeps its rule only where such a test, or an output
 /// that must stay exact, reads what it gives, or where the program itself can make a factor
 /// infinite or the sign of a zero matter; elsewhere it is the plain product. And where one
@@ -346,7 +346,7 @@ pub fn with_exact_floats<R>(on: bool, f: impl FnOnce() -> R) -> R {
 /// Unset, it is on for [`lean`] programs.
 pub(crate) fn class_cone() -> bool {
     static ASKED: std::sync::OnceLock<Option<bool>> = std::sync::OnceLock::new();
-    let asked = *ASKED.get_or_init(|| match std::env::var("CLANCY_CLASS_CONE").ok()?.trim() {
+    let asked = *ASKED.get_or_init(|| match std::env::var("VODKA_CLASS_CONE").ok()?.trim() {
         "0" => Some(false),
         "1" => Some(true),
         _ => None,
@@ -429,28 +429,28 @@ pub fn without_lean<R>(f: impl FnOnce() -> R) -> R {
     out
 }
 
-/// `CLANCY_CBUF_DWORD` (on; `0` off, [`on_by_default`]): a dword read at a computed address of a
+/// `VODKA_CBUF_DWORD` (on; `0` off, [`on_by_default`]): a dword read at a computed address of a
 /// constant buffer whose place in its row is known is taken from the row at once
 /// (`lower.rs` `cbuffer_dword`). In [`crate::SWITCHES`].
 pub(crate) fn cbuf_dword() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| on_by_default(std::env::var("CLANCY_CBUF_DWORD").ok().as_deref()))
+    *ON.get_or_init(|| on_by_default(std::env::var("VODKA_CBUF_DWORD").ok().as_deref()))
 }
 
-/// `CLANCY_LOOP_ALIKE` (on; `0` off, [`on_by_default`]): what every lane holds alike is followed
+/// `VODKA_LOOP_ALIKE` (on; `0` off, [`on_by_default`]): what every lane holds alike is followed
 /// through loops some lanes leave or skip a part of (`bitcode/opt/more/lanes.rs`
 /// `split_joins`), and through half-float conversions. In [`crate::SWITCHES`].
 pub(crate) fn loop_alike() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| on_by_default(std::env::var("CLANCY_LOOP_ALIKE").ok().as_deref()))
+    *ON.get_or_init(|| on_by_default(std::env::var("VODKA_LOOP_ALIKE").ok().as_deref()))
 }
 
-/// `CLANCY_PAIRED_LANE_READS=1` (off): a first-lane read some lanes may skip asks the other
+/// `VODKA_PAIRED_LANE_READS=1` (off): a first-lane read some lanes may skip asks the other
 /// half wave whether it has a lane and for its value in one meeting instead of two
 /// (`lower.rs` `exchange_two`). In [`crate::SWITCHES`].
 pub(crate) fn paired_lane_reads() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("CLANCY_PAIRED_LANE_READS").is_ok_and(|v| v.trim() == "1"))
+    *ON.get_or_init(|| std::env::var("VODKA_PAIRED_LANE_READS").is_ok_and(|v| v.trim() == "1"))
 }
 
 /// A translation switch's value where the switch is on by default: off with `0`, `off`,
@@ -477,7 +477,7 @@ thread_local! {
     pub(crate) static TEST_SMEM_VEC: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
 }
 
-/// `CLANCY_SMEM_VEC` (on; `0` turns it off): multi-dword `s_buffer_load_dwordx2/x4/x8/x16`
+/// `VODKA_SMEM_VEC` (on; `0` turns it off): multi-dword `s_buffer_load_dwordx2/x4/x8/x16`
 /// (SRV, heap-picked buffer, dynamic table constants) and `global_load_dwordx2/x3/x4` emit
 /// vectorized `rawBufferLoad` calls (up to 4 dwords, `mask = (1 << len) - 1, align = 4`)
 /// instead of one 1-dword load (plus offset add, `shifted` wrap check, and `UMin` clamp) per
@@ -490,10 +490,10 @@ pub fn smem_vec() -> bool {
         return v;
     }
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("CLANCY_SMEM_VEC").map_or(true, |v| v.trim() != "0"))
+    *ON.get_or_init(|| std::env::var("VODKA_SMEM_VEC").map_or(true, |v| v.trim() != "0"))
 }
 
-/// `CLANCY_ROOT_CONSTANTS` (on with an NVIDIA card; `1` with any, `0` with none): the constant
+/// `VODKA_ROOT_CONSTANTS` (on with an NVIDIA card; `1` with any, `0` with none): the constant
 /// views a program reads most, of those it loads from fixed places in its tables, are read
 /// through root constant buffers of the host's ([`HostShader::rooted`]) instead of raw loads
 /// from the bytes the table's list names. The card then has them as constants, not as memory
@@ -501,7 +501,7 @@ pub fn smem_vec() -> bool {
 /// ([`crate::SWITCHES`]).
 pub fn rooted_constants() -> bool {
     static ASKED: std::sync::OnceLock<Option<bool>> = std::sync::OnceLock::new();
-    let asked = *ASKED.get_or_init(|| match std::env::var("CLANCY_ROOT_CONSTANTS").ok()?.trim() {
+    let asked = *ASKED.get_or_init(|| match std::env::var("VODKA_ROOT_CONSTANTS").ok()?.trim() {
         "0" => Some(false),
         "1" => Some(true),
         _ => None,
@@ -517,7 +517,7 @@ pub fn set_no_root_lists() {
     NO_LISTS.store(true, std::sync::atomic::Ordering::Relaxed);
 }
 
-/// `CLANCY_ROOT_LISTS` (on; `0` off), with [`rooted_constants`]: the lists that name the views of
+/// `VODKA_ROOT_LISTS` (on; `0` off), with [`rooted_constants`]: the lists that name the views of
 /// the tables a program reads at fixed places ([`SLOT_TABLES`]) are bound as root constant
 /// buffers too ([`WHOLE_LIST`]), so a view's slot and the bytes it begins early by are
 /// constants and not memory reads before each access. Part of the translation ([`crate::SWITCHES`]).
@@ -526,7 +526,7 @@ pub fn rooted_lists() -> bool {
         return false;
     }
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("CLANCY_ROOT_LISTS").map_or(true, |v| v.trim() != "0"))
+    *ON.get_or_init(|| std::env::var("VODKA_ROOT_LISTS").map_or(true, |v| v.trim() != "0"))
 }
 
 #[cfg(test)]
@@ -535,7 +535,7 @@ thread_local! {
     pub(crate) static TEST_MESH_EXACT: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
 }
 
-/// `CLANCY_MESH_EXACT` (on; `0` or `off` turns it off, [`on_by_default`]): a mesh program
+/// `VODKA_MESH_EXACT` (on; `0` or `off` turns it off, [`on_by_default`]): a mesh program
 /// whose vertex and primitive counts are provably one pair for its whole thread group gives
 /// the host those counts; any other, and every one with `0`, the declared maxima
 /// ([`meshexact`]). The console draws the program's counts alone, so the picture is the same.
@@ -548,10 +548,10 @@ pub(crate) fn mesh_exact() -> bool {
         return on;
     }
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    !lean() && *ON.get_or_init(|| on_by_default(std::env::var("CLANCY_MESH_EXACT").ok().as_deref()))
+    !lean() && *ON.get_or_init(|| on_by_default(std::env::var("VODKA_MESH_EXACT").ok().as_deref()))
 }
 
-/// `CLANCY_SHADER_NONUNIFORM_HELPER` (#1118): whether a pixel program's heap handle whose
+/// `VODKA_SHADER_NONUNIFORM_HELPER` (#1118): whether a pixel program's heap handle whose
 /// descriptor address comes from a first-lane read that helper lanes take their own value of
 /// (`lower::Lower::helper_reads_own`) is made with `NonUniformResourceIndex`. On unless `0`.
 /// Off, such a handle is uniform although a helper lane's index may differ from the other
@@ -564,7 +564,7 @@ pub fn nonuniform_helper_on() -> bool {
         return on;
     }
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| early_depth_from(std::env::var("CLANCY_SHADER_NONUNIFORM_HELPER").ok().as_deref()))
+    *ON.get_or_init(|| early_depth_from(std::env::var("VODKA_SHADER_NONUNIFORM_HELPER").ok().as_deref()))
 }
 
 /// [`early_depth_on`] for the variable's value: on unless it is `0`.
@@ -586,7 +586,7 @@ fn early_depth_is_on_unless_0() {
 /// written (`bitcode::opt`): a set of that module's pass bits. Every pass
 /// is exact, so the switch is for telling a translator fault from a
 /// clean-up fault, and for measuring what the clean-up is worth.
-/// `CLANCY_SHADER_OPT`:
+/// `VODKA_SHADER_OPT`:
 /// - unset: the default passes (127).
 /// - `0`: none (the module as the lowering made it).
 /// - a number (decimal or `0x` hex): those passes; 1 dead code, 2 constants
@@ -596,11 +596,11 @@ fn early_depth_is_on_unless_0() {
 ///   which half has a lane (where every lane has one).
 ///   64 one read for one place of a buffer the program cannot change,
 ///   over the blocks above it, 128 loop-invariant code moved out of loops
-///   (`CLANCY_LICM_CBUF`: which constant buffer reads may leave conditional blocks).
+///   (`VODKA_LICM_CBUF`: which constant buffer reads may leave conditional blocks).
 ///
-/// The extra passes (`bitcode::opt::MORE`: all of them by `CLANCY_OPT_MORE`, on unless
-/// `0`, added to whatever `CLANCY_SHADER_OPT` gives; or by number with
-/// `CLANCY_OPT_MORE=0`): 4096 a first-lane loop whose payload the loop does not make, 8192
+/// The extra passes (`bitcode::opt::MORE`: all of them by `VODKA_OPT_MORE`, on unless
+/// `0`, added to whatever `VODKA_SHADER_OPT` gives; or by number with
+/// `VODKA_OPT_MORE=0`): 4096 a first-lane loop whose payload the loop does not make, 8192
 /// reads of consecutive dwords as one, 16384 a lookup loop shared out over the lanes
 /// (compute programs of waves of 32), 32768 heap handles made once above the blocks that
 /// make them, 65536 first-lane reads of values every lane holds alike, 131072 raw reads
@@ -609,7 +609,7 @@ fn early_depth_is_on_unless_0() {
 /// integers with few values, in programs with a counted loop, 33554432 group barriers without
 /// a UAV fence where nothing touched a UAV before. (262144 runs nothing: pass 2 does its work.)
 ///
-/// 8388608 (`bitcode::opt::GUARDS`: by `CLANCY_GUARDED_SELECTS`, on unless `0`, or by
+/// 8388608 (`bitcode::opt::GUARDS`: by `VODKA_GUARDED_SELECTS`, on unless `0`, or by
 /// number) a select whose every reader wants one side alone as that side.
 ///
 /// Part of the translation: the shader cache keys on it (`vodka-gpu`'s
@@ -621,13 +621,13 @@ pub fn shader_opt() -> u32 {
     }
     static PASSES: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
     let all = *PASSES.get_or_init(|| {
-        let asked = parse_shader_opt(std::env::var("CLANCY_SHADER_OPT").ok().as_deref());
-        let asked = if opt_more_on(std::env::var("CLANCY_OPT_MORE").ok().as_deref()) {
+        let asked = parse_shader_opt(std::env::var("VODKA_SHADER_OPT").ok().as_deref());
+        let asked = if opt_more_on(std::env::var("VODKA_OPT_MORE").ok().as_deref()) {
             asked | bitcode::opt::MORE
         } else {
             asked
         };
-        if guarded_selects_on(std::env::var("CLANCY_GUARDED_SELECTS").ok().as_deref()) {
+        if guarded_selects_on(std::env::var("VODKA_GUARDED_SELECTS").ok().as_deref()) {
             asked | bitcode::opt::GUARDS
         } else {
             asked
@@ -654,15 +654,15 @@ thread_local! {
     pub(crate) static TEST_SHADER_OPT: std::cell::Cell<Option<u32>> = const { std::cell::Cell::new(None) };
 }
 
-/// `CLANCY_OPT_MORE` (on; `0` or `off` turns it off, [`on_by_default`]): [`shader_opt`]
-/// adds every extra pass (`bitcode::opt::MORE`) to what `CLANCY_SHADER_OPT` gives. With
+/// `VODKA_OPT_MORE` (on; `0` or `off` turns it off, [`on_by_default`]): [`shader_opt`]
+/// adds every extra pass (`bitcode::opt::MORE`) to what `VODKA_SHADER_OPT` gives. With
 /// `0`, the passes are the default ones (or the number's). Part of the translation: in
 /// [`crate::SWITCHES`].
 fn opt_more_on(value: Option<&str>) -> bool {
     on_by_default(value)
 }
 
-/// `CLANCY_GUARDED_SELECTS` (on; `0` or `off` turns it off, [`on_by_default`]): [`shader_opt`]
+/// `VODKA_GUARDED_SELECTS` (on; `0` or `off` turns it off, [`on_by_default`]): [`shader_opt`]
 /// adds `bitcode::opt::GUARDS`. With `0` the translation is the one made without that pass.
 /// Part of the translation: in [`crate::SWITCHES`].
 fn guarded_selects_on(value: Option<&str>) -> bool {
@@ -676,7 +676,7 @@ fn the_guarded_selects_pass_is_on_unless_turned_off() {
     assert!(guarded_selects_on(Some("1")));
     assert!(!guarded_selects_on(Some("0")));
     assert!(!guarded_selects_on(Some("off")));
-    // Neither an unset `CLANCY_SHADER_OPT` nor the extra passes hold its bit.
+    // Neither an unset `VODKA_SHADER_OPT` nor the extra passes hold its bit.
     let others = bitcode::opt::DEFAULT | bitcode::opt::MORE;
     assert_eq!((parse_shader_opt(None) | others) & bitcode::opt::GUARDS, 0);
     assert_eq!(parse_shader_opt(Some("8388608")), bitcode::opt::GUARDS);
@@ -691,8 +691,8 @@ fn the_extra_passes_are_on_unless_turned_off() {
     assert!(!opt_more_on(Some("0")));
     assert!(!opt_more_on(Some(" 0 ")));
     assert!(!opt_more_on(Some("off")));
-    // Not in the passes an unset `CLANCY_SHADER_OPT` gives: [`shader_opt`] adds them from
-    // `CLANCY_OPT_MORE`, not from `DEFAULT`.
+    // Not in the passes an unset `VODKA_SHADER_OPT` gives: [`shader_opt`] adds them from
+    // `VODKA_OPT_MORE`, not from `DEFAULT`.
     assert_eq!(parse_shader_opt(None) & bitcode::opt::MORE, 0);
     assert_eq!(bitcode::opt::DEFAULT, 0x7F);
     assert_eq!(parse_shader_opt(None), 0x7F);
@@ -703,7 +703,7 @@ fn the_extra_passes_are_on_unless_turned_off() {
     assert_eq!(bitcode::opt::MORE & 0x0FFF, 0);
 }
 
-/// `CLANCY_SHADER_OPT`'s value; the default passes when it is unset or
+/// `VODKA_SHADER_OPT`'s value; the default passes when it is unset or
 /// unreadable.
 fn parse_shader_opt(value: Option<&str>) -> u32 {
     let parsed = value
@@ -715,7 +715,7 @@ fn parse_shader_opt(value: Option<&str>) -> u32 {
     parsed.map_or(bitcode::opt::DEFAULT, |n| n & bitcode::opt::ALL)
 }
 
-/// `CLANCY_SHADER_LOOP_LIMIT`'s value; the default when it is unset,
+/// `VODKA_SHADER_LOOP_LIMIT`'s value; the default when it is unset,
 /// unreadable or 0.
 fn parse_loop_limit(value: Option<&str>) -> u32 {
     let parsed = value
@@ -1628,12 +1628,12 @@ fn widen_with(
 
 /// The bits of a corner's vertex index in a mesh primitive export. The hardware's export
 /// gives each corner ten bits: a 9-bit index and above it the corner's edge flag (bits 9,
-/// 19 and 29), which is no part of the index. `CLANCY_MESH_EDGE_FLAGS=1` reads it so;
+/// 19 and 29), which is no part of the index. `VODKA_MESH_EDGE_FLAGS=1` reads it so;
 /// without it all ten bits are taken as the index, and a primitive with an edge flag set
 /// names a vertex past the declared count and is culled.
 fn corner_index_mask() -> u32 {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    if *ON.get_or_init(|| std::env::var_os("CLANCY_MESH_EDGE_FLAGS").is_some_and(|v| v == "1")) {
+    if *ON.get_or_init(|| std::env::var_os("VODKA_MESH_EDGE_FLAGS").is_some_and(|v| v == "1")) {
         0x1FF
     } else {
         0x3FF

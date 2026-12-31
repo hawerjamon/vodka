@@ -63,7 +63,7 @@ fn the_lightings_byte_is_the_visibility_and_keeps_the_history() {
 fn the_card_comes_to_the_same_bytes() {
     let shared = include_str!("../../../../../pack/shaders/replace/shadow_atlas_byte.hlsli");
     let source = format!(
-        "#define CLANCY_NATIVE_PLAIN_LAMPS
+        "#define VODKA_NATIVE_PLAIN_LAMPS
         {shared}
         RWByteAddressBuffer said : register(u0, space2);
         [numthreads(64, 1, 1)] void main(uint3 at : SV_DispatchThreadID) {{ said.Store2(at.x * 8u, uint2(lit_byte(at.x), packed_byte(at.x))); }}"
@@ -98,7 +98,7 @@ fn the_programs_of_the_atlas_go_together() {
 
 /// A player's pack has all seven as these bind them.
 #[test]
-#[ignore = "needs a pack (`CLANCY_NATIVE_TEST_PACK=<file>`)"]
+#[ignore = "needs a pack (`VODKA_NATIVE_TEST_PACK=<file>`)"]
 fn a_players_pack_gets_all_of_them() {
     let pack = super::super::pack::Pack::open(&super::super::pack::tests::real()).unwrap();
     for (hash, forms) in LAMPS {

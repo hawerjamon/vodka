@@ -62,7 +62,7 @@ pub(super) const STARTS: &[Start] = &[
         key: "controls",
         store: Store::Menu,
         values: &[("auto", "menu.choice.auto"), ("mnk", "look.controls.mnk"), ("pad", "look.controls.pad")],
-        first: Some("CLANCY_CONTROLS"),
+        first: Some("VODKA_CONTROLS"),
     },
     Start {
         key: "prompts",
@@ -78,19 +78,19 @@ pub(super) const STARTS: &[Start] = &[
             ("steamdeck", "Steam Deck"),
             ("keys", "look.prompts.keys"),
         ],
-        first: Some("CLANCY_PROMPTS"),
+        first: Some("VODKA_PROMPTS"),
     },
     Start {
         key: "ds_triggers",
         store: Store::Menu,
         values: &[("auto", "menu.choice.auto"), ("1", "menu.choice.on"), ("0", "menu.choice.off")],
-        first: Some("CLANCY_DS_TRIGGERS"),
+        first: Some("VODKA_DS_TRIGGERS"),
     },
     Start {
         key: "output",
         store: Store::Menu,
         values: &[("0", "look.output.sdr"), ("1", "look.output.hdr10")],
-        first: Some("CLANCY_HDR"),
+        first: Some("VODKA_HDR"),
     },
     Start {
         key: "ds_trigger_strength",
@@ -101,7 +101,7 @@ pub(super) const STARTS: &[Start] = &[
             ("weak", "look.intensity.weak"),
             ("off", "menu.choice.off"),
         ],
-        first: Some("CLANCY_DS_TRIGGER_STRENGTH"),
+        first: Some("VODKA_DS_TRIGGER_STRENGTH"),
     },
     Start {
         key: "ds_lightbar",
@@ -115,13 +115,13 @@ pub(super) const STARTS: &[Start] = &[
             ("magenta", "look.lightbar.magenta"),
             ("white", "look.lightbar.white"),
         ],
-        first: Some("CLANCY_DS_LIGHTBAR"),
+        first: Some("VODKA_DS_LIGHTBAR"),
     },
     Start {
         key: "ds_haptics",
         store: Store::Menu,
         values: &[("auto", "menu.choice.auto"), ("1", "menu.choice.on"), ("0", "menu.choice.off")],
-        first: Some("CLANCY_DS_HAPTICS"),
+        first: Some("VODKA_DS_HAPTICS"),
     },
     Start {
         key: "haptics_gain",
@@ -135,23 +135,23 @@ pub(super) const STARTS: &[Start] = &[
             ("12", "+12 dB"),
             ("14", "+14 dB"),
         ],
-        first: Some("CLANCY_HAPTICS_GAIN_DB"),
+        first: Some("VODKA_HAPTICS_GAIN_DB"),
     },
-    Start { key: "mfg_unlocker", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_MFG_UNLOCKER") },
+    Start { key: "mfg_unlocker", store: Store::Menu, values: OFF_ON, first: Some("VODKA_MFG_UNLOCKER") },
     Start {
         key: "fg_backend",
         store: Store::Menu,
         values: &[("ngx", "look.fg_backend.vodka"), ("streamline", "Streamline")],
-        first: Some("CLANCY_FG_BACKEND"),
+        first: Some("VODKA_FG_BACKEND"),
     },
     Start {
         key: "perf_overlay",
         store: Store::Menu,
         values: &[("0", "menu.choice.off"), ("mini", "look.perf.small"), ("1", "look.perf.medium")],
-        first: Some("CLANCY_PERF_OVERLAY"),
+        first: Some("VODKA_PERF_OVERLAY"),
     },
-    Start { key: "advisor", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_NO_ADVISOR") },
-    Start { key: "perf_warnings", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_PERF_WARNINGS") },
+    Start { key: "advisor", store: Store::Menu, values: ON_OFF, first: Some("VODKA_NO_ADVISOR") },
+    Start { key: "perf_warnings", store: Store::Menu, values: ON_OFF, first: Some("VODKA_PERF_WARNINGS") },
     Start {
         key: "panel_shown",
         store: Store::Menu,
@@ -162,7 +162,7 @@ pub(super) const STARTS: &[Start] = &[
         key: "panel_scale",
         store: Store::Menu,
         values: &[("50", "50%"), ("60", "60%"), ("70", "70%"), ("80", "80%"), ("90", "90%"), ("100", "100%"), ("110", "110%"), ("120", "120%"), ("130", "130%"), ("140", "140%"), ("150", "150%")],
-        first: Some("CLANCY_PANEL_SCALE"),
+        first: Some("VODKA_PANEL_SCALE"),
     },
     Start {
         key: "panel_corner",
@@ -173,21 +173,21 @@ pub(super) const STARTS: &[Start] = &[
             ("bottom-left", "look.corner.bottom_left"),
             ("bottom-right", "look.corner.bottom_right"),
         ],
-        first: Some("CLANCY_PANEL_CORNER"),
+        first: Some("VODKA_PANEL_CORNER"),
     },
     Start {
         key: "panel_opacity",
         store: Store::Menu,
         values: &[("50", "50%"), ("0", "0%"), ("25", "25%"), ("75", "75%"), ("100", "100%")],
-        first: Some("CLANCY_PANEL_OPACITY"),
+        first: Some("VODKA_PANEL_OPACITY"),
     },
     Start {
         key: "panel_color",
         store: Store::Menu,
         values: &[("black", "look.color.black"), ("plum", "look.color.plum"), ("graphite", "look.color.graphite"), ("navy", "look.color.navy"), ("petrol", "look.color.petrol"), ("forest", "look.color.forest"), ("wine", "look.color.wine"), ("violet", "look.color.violet"), ("brown", "look.color.brown"), ("midnight", "look.color.midnight")],
-        first: Some("CLANCY_PANEL_COLOR"),
+        first: Some("VODKA_PANEL_COLOR"),
     },
-    Start { key: "panel_small_detail", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_PANEL_SMALL_DETAIL") },
+    Start { key: "panel_small_detail", store: Store::Menu, values: ON_OFF, first: Some("VODKA_PANEL_SMALL_DETAIL") },
     Start {
         key: "display_mode",
         store: Store::Menu,
@@ -196,9 +196,9 @@ pub(super) const STARTS: &[Start] = &[
             ("borderless", "look.display.borderless"),
             ("fullscreen", "look.display.fullscreen"),
         ],
-        first: Some("CLANCY_DISPLAY_MODE"),
+        first: Some("VODKA_DISPLAY_MODE"),
     },
-    Start { key: "stretch", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_STRETCH") },
+    Start { key: "stretch", store: Store::Menu, values: OFF_ON, first: Some("VODKA_STRETCH") },
     Start {
         key: "stream_budget",
         store: Store::Menu,
@@ -371,7 +371,7 @@ fn match_first_value(o: &Start, raw: &str) -> Option<usize> {
     let lower = trimmed.to_ascii_lowercase();
     let find = |needle: &str| o.values.iter().position(|(v, _)| v.eq_ignore_ascii_case(needle));
 
-    // `CLANCY_NO_ADVISOR` is inverted relative to the `advisor` on/off row.
+    // `VODKA_NO_ADVISOR` is inverted relative to the `advisor` on/off row.
     if o.key == "advisor" {
         return match lower.as_str() {
             "1" | "true" | "on" | "yes" => find("0"),
@@ -436,12 +436,12 @@ pub(super) fn fixed(i: usize) -> bool {
 
 /// Whether a start option's variable, of the value `value`, chooses for it:
 /// set and not blank. Every reader of these variables takes a blank value
-/// (cmd keeps the space of `set CLANCY_CONTROLS= && ...`) as unset, so it
+/// (cmd keeps the space of `set VODKA_CONTROLS= && ...`) as unset, so it
 /// neither fixes the option here nor keeps `vodka run` from taking the
 /// menu's choice. A value that is not text (`to_str` fails: invalid UTF-8,
 /// or on Windows unpaired surrogates) chooses nothing either, as the
 /// `env::var` readers take it as unset -- lossily decoding it would fix the
-/// row from junk (e.g. `CLANCY_FG_BACKEND=\xFF`) the runtime never reads.
+/// row from junk (e.g. `VODKA_FG_BACKEND=\xFF`) the runtime never reads.
 pub fn env_chooses(value: Option<&std::ffi::OsStr>) -> bool {
     value.and_then(|v| v.to_str()).is_some_and(|v| !v.trim().is_empty())
 }
@@ -490,7 +490,7 @@ pub(super) fn set(s: &mut State, i: usize, to: usize) {
     }
     if o.key == super::display::ROW {
         // At once, as Alt+Enter does, and kept for the next start unless
-        // what goes first (`CLANCY_DISPLAY_MODE`) chooses it then.
+        // what goes first (`VODKA_DISPLAY_MODE`) chooses it then.
         let kept = !fixed(i);
         if kept {
             let explicit = to != default_of(o) || super::display::old_option_left(&s.file);
@@ -786,10 +786,10 @@ mod tests {
     /// in the manifest's runtime list when it is added.
     #[test]
     fn every_start_variable_is_placed_for_the_warm_manifest() {
-        const IN_THE_IDENTITY: [&str; 2] = ["CLANCY_HDR", "CLANCY_MFG_UNLOCKER"];
+        const IN_THE_IDENTITY: [&str; 2] = ["VODKA_HDR", "VODKA_MFG_UNLOCKER"];
         let vars: Vec<&str> =
-            STARTS.iter().filter_map(|o| o.first).filter(|f| f.starts_with("CLANCY_")).collect();
-        for named in ["CLANCY_PANEL_COLOR", "CLANCY_DISPLAY_MODE"].iter().chain(&IN_THE_IDENTITY) {
+            STARTS.iter().filter_map(|o| o.first).filter(|f| f.starts_with("VODKA_")).collect();
+        for named in ["VODKA_PANEL_COLOR", "VODKA_DISPLAY_MODE"].iter().chain(&IN_THE_IDENTITY) {
             assert!(vars.contains(named), "{named} is no start option's variable: {vars:?}");
         }
         for var in vars {
@@ -876,7 +876,7 @@ mod tests {
     #[test]
     fn alt_enter_keeps_the_display_mode_for_the_next_start() {
         if fixed(STARTS.iter().position(|o| o.key == "display_mode").expect("display_mode")) {
-            return; // CLANCY_DISPLAY_MODE set where the tests run: the option is fixed
+            return; // VODKA_DISPLAY_MODE set where the tests run: the option is fixed
         }
         let dir = std::env::temp_dir().join(format!("vodka-extra-alt-enter-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("a scratch folder");
@@ -911,7 +911,7 @@ mod tests {
     #[test]
     fn alt_enter_keeps_a_full_screen_kept() {
         if fixed(STARTS.iter().position(|o| o.key == "display_mode").expect("display_mode")) {
-            return; // CLANCY_DISPLAY_MODE set where the tests run: the option is fixed
+            return; // VODKA_DISPLAY_MODE set where the tests run: the option is fixed
         }
         let dir = std::env::temp_dir().join(format!("vodka-extra-alt-enter-full-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("a scratch folder");
@@ -941,7 +941,7 @@ mod tests {
     fn a_window_is_kept_explicitly_while_the_old_option_stays() {
         let i = STARTS.iter().position(|o| o.key == "display_mode").expect("display_mode");
         if fixed(i) {
-            return; // CLANCY_DISPLAY_MODE set where the tests run: the option is fixed
+            return; // VODKA_DISPLAY_MODE set where the tests run: the option is fixed
         }
         let dir = std::env::temp_dir().join(format!("vodka-extra-old-left-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("a scratch folder");
@@ -1102,14 +1102,14 @@ mod tests {
             applied: false,
         };
 
-        let prev = std::env::var_os("CLANCY_FG_BACKEND");
+        let prev = std::env::var_os("VODKA_FG_BACKEND");
         // SAFETY: isolated single-var test, restored before returning.
-        unsafe { std::env::set_var("CLANCY_FG_BACKEND", "streamline") };
+        unsafe { std::env::set_var("VODKA_FG_BACKEND", "streamline") };
         let shown = STARTS[fg_idx].values[current(&s, fg_idx)].0;
         let is_fixed = fixed(fg_idx);
         match prev {
-            Some(v) => unsafe { std::env::set_var("CLANCY_FG_BACKEND", v) },
-            None => unsafe { std::env::remove_var("CLANCY_FG_BACKEND") },
+            Some(v) => unsafe { std::env::set_var("VODKA_FG_BACKEND", v) },
+            None => unsafe { std::env::remove_var("VODKA_FG_BACKEND") },
         }
         let _ = std::fs::remove_dir_all(&dir);
 

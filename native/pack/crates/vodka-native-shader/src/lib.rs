@@ -159,27 +159,27 @@ pub fn aux_sources() -> &'static [&'static str] {
     ]
 }
 
-/// The switches the translation of a shader reads (`CLANCY_...`): part of
+/// The switches the translation of a shader reads (`VODKA_...`): part of
 /// what a kept translation was made with.
 pub const SWITCHES: &[&str] = &[
-    "CLANCY_CBUF_DWORD",
-    "CLANCY_CLASS_CONE",
-    "CLANCY_EARLY_DEPTH",
-    "CLANCY_FAST_FP",
-    "CLANCY_GUARDED_SELECTS",
-    "CLANCY_LICM_CBUF",
-    "CLANCY_LOOP_ALIKE",
-    "CLANCY_LOOP_REPORT",
-    "CLANCY_MESH_EDGE_FLAGS",
-    "CLANCY_MESH_EXACT",
-    "CLANCY_MOVREL_WATERFALL",
-    "CLANCY_OPT_MORE",
-    "CLANCY_PAIRED_LANE_READS",
-    "CLANCY_ROOT_CONSTANTS",
-    "CLANCY_ROOT_LISTS",
-    "CLANCY_RR",
-    "CLANCY_SHADER_LOOP_LIMIT",
-    "CLANCY_SHADER_NONUNIFORM_HELPER",
-    "CLANCY_SHADER_OPT",
-    "CLANCY_SMEM_VEC",
+    "VODKA_CBUF_DWORD",
+    "VODKA_CLASS_CONE",
+    "VODKA_EARLY_DEPTH",
+    "VODKA_FAST_FP",
+    "VODKA_GUARDED_SELECTS",
+    "VODKA_LICM_CBUF",
+    "VODKA_LOOP_ALIKE",
+    "VODKA_LOOP_REPORT",
+    "VODKA_MESH_EDGE_FLAGS",
+    "VODKA_MESH_EXACT",
+    "VODKA_MOVREL_WATERFALL",
+    "VODKA_OPT_MORE",
+    "VODKA_PAIRED_LANE_READS",
+    "VODKA_ROOT_CONSTANTS",
+    "VODKA_ROOT_LISTS",
+    "VODKA_RR",
+    "VODKA_SHADER_LOOP_LIMIT",
+    "VODKA_SHADER_NONUNIFORM_HELPER",
+    "VODKA_SHADER_OPT",
+    "VODKA_SMEM_VEC",
 ];

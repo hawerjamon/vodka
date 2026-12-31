@@ -38,7 +38,7 @@ use told::{Told, Vram};
 /// How often there are new figures.
 pub(super) const EVERY: Duration = Duration::from_millis(500);
 /// The build, so that a picture of the card says which one a player has.
-const VERSION: &str = match option_env!("CLANCY_BUILD_ID") {
+const VERSION: &str = match option_env!("VODKA_BUILD_ID") {
     Some(build) => build,
     None => env!("CARGO_PKG_VERSION"),
 };

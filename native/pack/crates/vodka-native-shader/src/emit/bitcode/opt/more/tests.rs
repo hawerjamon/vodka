@@ -1,4 +1,4 @@
-//! The extra clean-up passes (`CLANCY_OPT_MORE`): an interpreter over random programs for
+//! The extra clean-up passes (`VODKA_OPT_MORE`): an interpreter over random programs for
 //! every bit, each pass's own forms and the forms it must leave alone, DXIL that `dxil.dll`
 //! takes with every pass on, and the default passes' output with them off.
 
@@ -2117,7 +2117,7 @@ fn unset_gives_the_default_passes_and_the_extra_ones() {
     let was = crate::emit::TEST_SHADER_OPT.replace(None);
     let unset = every_pass_shader().finish();
     crate::emit::TEST_SHADER_OPT.set(was);
-    if ["CLANCY_SHADER_OPT", "CLANCY_OPT_MORE", "CLANCY_GUARDED_SELECTS"].iter().any(|n| std::env::var_os(n).is_some()) {
+    if ["VODKA_SHADER_OPT", "VODKA_OPT_MORE", "VODKA_GUARDED_SELECTS"].iter().any(|n| std::env::var_os(n).is_some()) {
         return;
     }
     assert_eq!(finished(DEFAULT | MORE | GUARDS), unset, "the switches unset give the default passes and the extra ones");

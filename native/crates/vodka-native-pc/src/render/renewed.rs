@@ -12,7 +12,7 @@
 //!
 //! The shadows of local lights ([`LAMPS`]), all seven programs of their atlas together: what the lighting reads there is the visibility itself, not its
 //! root with the class beside it, which drew the edges of the tiles (`shadow_atlas_byte.hlsli`; origin: NOTICE.md). Their sources are the pack's, which
-//! has them as they were: so `CLANCY_NATIVE_LAMP_SHADOWS=0` has the pack's own run.
+//! has them as they were: so `VODKA_NATIVE_LAMP_SHADOWS=0` has the pack's own run.
 //!
 //! And one that a single kind of PC runs ([`ROUNDS_ON_RADV`]): the program that works out animation graphs in rounds. On AMD cards under
 //! vkd3d-proton RADV can read old values between two rounds, which deforms faces; ours keeps the first 4096 words in group memory. Nobody
@@ -22,9 +22,9 @@
 //! (`-Od`, `.plain`). NVIDIA's drivers 616 to 620 run out of memory over the pack's on RTX 50 cards, and there are no shadows then; VODKA's other
 //! engine has the same rule.
 //!
-//! They are made with `dxc -T cs_6_6 -E main -HV 2021 -O3 -Qstrip_reflect -Qstrip_debug -DCLANCY_VIEW_HEAP_SIZE=1000000u -I shaders/replace`
-//! from `shaders/replace/<hash>.compute.hlsl`, those with `.tabled` with `-DCLANCY_PACK_TABLES` too, those of [`LAMPS`] with
-//! `-DCLANCY_NATIVE_PLAIN_LAMPS`, and `.no-rays` with `#include "no_rays.hlsli"` before all else, as `crates/vodka-native-pack/build.rs` makes them.
+//! They are made with `dxc -T cs_6_6 -E main -HV 2021 -O3 -Qstrip_reflect -Qstrip_debug -DVODKA_VIEW_HEAP_SIZE=1000000u -I shaders/replace`
+//! from `shaders/replace/<hash>.compute.hlsl`, those with `.tabled` with `-DVODKA_PACK_TABLES` too, those of [`LAMPS`] with
+//! `-DVODKA_NATIVE_PLAIN_LAMPS`, and `.no-rays` with `#include "no_rays.hlsli"` before all else, as `crates/vodka-native-pack/build.rs` makes them.
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
@@ -69,13 +69,13 @@ static LAMPS: [(u64, &[&[u8]]); 7] = lamps! {
     0xc078_2359_1d4c_66c0 "c07823591d4c66c0": ".tabled", "";
 };
 
-/// `CLANCY_NATIVE_LAMP_SHADOWS=0`: the pack's own programs of the lamps' shadows run.
+/// `VODKA_NATIVE_LAMP_SHADOWS=0`: the pack's own programs of the lamps' shadows run.
 fn plain_lamps() -> bool {
     static IS: OnceLock<bool> = OnceLock::new();
     *IS.get_or_init(|| {
-        let is = !is_off(std::env::var("CLANCY_NATIVE_LAMP_SHADOWS").ok().as_deref());
+        let is = !is_off(std::env::var("VODKA_NATIVE_LAMP_SHADOWS").ok().as_deref());
         if !is {
-            tracing::info!("PC renderer: the lamps' shadows are the pack's own (CLANCY_NATIVE_LAMP_SHADOWS=0)");
+            tracing::info!("PC renderer: the lamps' shadows are the pack's own (VODKA_NATIVE_LAMP_SHADOWS=0)");
         }
         is
     })

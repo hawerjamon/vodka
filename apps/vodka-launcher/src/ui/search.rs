@@ -47,7 +47,7 @@ enum Need {
     Caps,
     /// VODKA's keys: vodka.exe has the commands and the catalogue is read.
     VODKAKeys,
-    /// The cores for compiling shaders: vodka.exe takes `CLANCY_SHADER_THREADS`.
+    /// The cores for compiling shaders: vodka.exe takes `VODKA_SHADER_THREADS`.
     ShaderThreads,
     /// A save of another console: vodka.exe takes one.
     SaveImport,

@@ -1,11 +1,11 @@
-//! Longer tree imposter-to-3D dither crossfade (`CLANCY_TREE_FADE`).
+//! Longer tree imposter-to-3D dither crossfade (`VODKA_TREE_FADE`).
 //!
 //! In build 1.0.2.1, `CS_Tree_BatchCull` crossfades trees between flat imposters and 3D meshes
 //! over a fixed 5 m band loaded at `0x035a_40d8` (trees only). At driving speed (~20 m/s), 5 m
 //! completes in ~0.25 s and reads like sudden pop-in. Replacing that 9-byte load with a
 //! RIP-relative load of the game's own `10.0` (`0x0615_9bd0`, default) or `15.0` (`0x0615_b980`)
 //! float constant lengthens the smooth crossfade without touching LOD masks.
-//! `CLANCY_TREE_FADE=0` (or `5` / `off`) keeps stock 5 m; `CLANCY_TREE_FADE=15` uses 15 m.
+//! `VODKA_TREE_FADE=0` (or `5` / `off`) keeps stock 5 m; `VODKA_TREE_FADE=15` uses 15 m.
 //! (Origin: NOTICE.md.)
 
 const LOAD: usize = 0x035a_40d8;
@@ -69,9 +69,9 @@ pub(super) unsafe fn install(build: &str, base: usize) {
     if build != crate::title::BUILD {
         return;
     }
-    let env = std::env::var("CLANCY_TREE_FADE").ok();
+    let env = std::env::var("VODKA_TREE_FADE").ok();
     let Some(fade) = parse(env.as_deref().or(Some("default"))) else {
-        tracing::info!("the engine: tree imposter crossfade kept at stock 5 m (CLANCY_TREE_FADE)");
+        tracing::info!("the engine: tree imposter crossfade kept at stock 5 m (VODKA_TREE_FADE)");
         return;
     };
     let want = fade.meters().to_le_bytes();
@@ -83,7 +83,7 @@ pub(super) unsafe fn install(build: &str, base: usize) {
     }
     // SAFETY: verified target constant and image idle.
     match unsafe { super::mend(base, LOAD, &STOCK, fade.bytes(), "tree imposter crossfade") } {
-        Ok(()) => tracing::info!("the engine: tree imposter-to-3D crossfade lengthened from 5 m to {} m (CLANCY_TREE_FADE=0: stock 5 m)", fade.meters()),
+        Ok(()) => tracing::info!("the engine: tree imposter-to-3D crossfade lengthened from 5 m to {} m (VODKA_TREE_FADE=0: stock 5 m)", fade.meters()),
         Err(why) => tracing::warn!("{why}"),
     }
 }

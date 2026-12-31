@@ -227,7 +227,7 @@ fn report(done: Done, at: &str, step: Step, node: usize, network: usize, lock: u
         class = format_args!("{class:#x}"),
         network = network != 0,
         lock = format_args!("{lock:#x}"),
-        "hook: a motion task's step was {what} (CLANCY_NODE_LOCK_PAIR)"
+        "hook: a motion task's step was {what} (VODKA_NODE_LOCK_PAIR)"
     );
 }
 
@@ -316,8 +316,8 @@ pub(super) fn install(hash: &str, base: usize) {
     if !crate::title::BUILD.eq_ignore_ascii_case(hash) {
         return;
     }
-    if !super::stays_on("CLANCY_NODE_LOCK_PAIR") {
-        tracing::info!("hook: motion task locks are the title's own (CLANCY_NODE_LOCK_PAIR=0)");
+    if !super::stays_on("VODKA_NODE_LOCK_PAIR") {
+        tracing::info!("hook: motion task locks are the title's own (VODKA_NODE_LOCK_PAIR=0)");
         return;
     }
     // SAFETY: two functions of this exact image, mapped before the title runs.
@@ -349,7 +349,7 @@ pub(super) fn install(hash: &str, base: usize) {
         }
     }
     ON.store(true, Ordering::Release);
-    tracing::info!("hook: motion task locks paired (CLANCY_NODE_LOCK_PAIR)");
+    tracing::info!("hook: motion task locks paired (VODKA_NODE_LOCK_PAIR)");
 }
 
 #[cfg(test)]
@@ -407,7 +407,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_calls_are_the_builds() {
         let base = crate::engine::title_exe::mapped();
         for (rva, bytes) in [DRIVER, TIMED, UNTIMED] {

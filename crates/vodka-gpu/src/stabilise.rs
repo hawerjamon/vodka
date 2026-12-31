@@ -1,5 +1,5 @@
 //! A pass after DLSS super resolution that steadies the stipple of the title's ray-traced reflections and shadows
-//! (`CLANCY_DLSS_STABILISE`, the settings' `dlss_stabilise`; off by default).
+//! (`VODKA_DLSS_STABILISE`, the settings' `dlss_stabilise`; off by default).
 //!
 //! The title traces its reflections and shadows at half size and leaves their last clean-up to its own TAA, which
 //! averages a pattern of period 2 away. DLSS super resolution is no denoiser and keeps that pattern as detail: hair,
@@ -82,7 +82,7 @@ impl Mode {
         }
     }
 
-    /// The mode of a word of `CLANCY_DLSS_STABILISE`'s (any case, spaces around it left out), or its number.
+    /// The mode of a word of `VODKA_DLSS_STABILISE`'s (any case, spaces around it left out), or its number.
     pub fn of_text(text: &str) -> Option<Mode> {
         Some(match text.trim().to_ascii_lowercase().as_str() {
             "off" | "0" | "false" | "no" => Mode::Off,

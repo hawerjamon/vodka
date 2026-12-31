@@ -422,10 +422,10 @@ fn said(what: std::fmt::Arguments) {
     }
 }
 
-/// With `CLANCY_NATIVE_FILES=1` the log says which files are opened, and which would be.
+/// With `VODKA_NATIVE_FILES=1` the log says which files are opened, and which would be.
 fn listed(what: std::fmt::Arguments) {
     static WANTED: OnceLock<bool> = OnceLock::new();
-    if *WANTED.get_or_init(|| std::env::var("CLANCY_NATIVE_FILES").is_ok_and(|value| value == "1")) {
+    if *WANTED.get_or_init(|| std::env::var("VODKA_NATIVE_FILES").is_ok_and(|value| value == "1")) {
         tracing::info!("files: {what}");
     }
 }

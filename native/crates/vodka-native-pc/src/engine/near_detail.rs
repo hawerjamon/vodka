@@ -1,5 +1,5 @@
 //! The area in which the title keeps objects in full detail holds still while the camera does
-//! (`CLANCY_STEADY_NEAR_DETAIL`), build 1.0.2.1 only.
+//! (`VODKA_STEADY_NEAR_DETAIL`), build 1.0.2.1 only.
 //!
 //! The title finds that area from the four far corners of its view, some 10,000 units away. A corner is a
 //! point of the screen taken back through the view's three matrices: multiplied together, turned round and
@@ -17,7 +17,7 @@
 //! was right, this one is the same.
 //!
 //! The defect is in the title's own code, not in how it runs here. On by default.
-//! `CLANCY_STEADY_NEAR_DETAIL=0` (or `off`) leaves the title's corners. Nothing is placed unless the
+//! `VODKA_STEADY_NEAR_DETAIL=0` (or `off`) leaves the title's corners. Nothing is placed unless the
 //! function and all eight calls are the ones read. One line, after [`SAY_AFTER`] corners, says how
 //! far off the title's were.
 
@@ -128,7 +128,7 @@ fn note(asked: &AtomicU32, off: &AtomicU32, title: [f32; 4], ours: [f32; 4]) -> 
     }
     (asked.fetch_add(1, Ordering::Relaxed) + 1 == SAY_AFTER).then(|| {
         format!(
-            "near detail: over {SAY_AFTER} far corners of the view the title's were up to {:.0} units off (CLANCY_STEADY_NEAR_DETAIL)",
+            "near detail: over {SAY_AFTER} far corners of the view the title's were up to {:.0} units off (VODKA_STEADY_NEAR_DETAIL)",
             f32::from_bits(off.load(Ordering::Relaxed))
         )
     })
@@ -180,18 +180,18 @@ unsafe fn place(base: usize) -> Result<(), String> {
 /// Steadies the corners in the image at `base`, if it is the build above and the switch is on. Called before
 /// the title runs.
 pub fn install(blake3_hex: &str, base: usize) {
-    if !super::stays_on("CLANCY_STEADY_NEAR_DETAIL") {
-        tracing::info!("near detail: the far corners of its area are the game's (CLANCY_STEADY_NEAR_DETAIL)");
+    if !super::stays_on("VODKA_STEADY_NEAR_DETAIL") {
+        tracing::info!("near detail: the far corners of its area are the game's (VODKA_STEADY_NEAR_DETAIL)");
         return;
     }
     if blake3_hex != RETAIL_BUILD {
-        tracing::info!("near detail: none for this build (CLANCY_STEADY_NEAR_DETAIL)");
+        tracing::info!("near detail: none for this build (VODKA_STEADY_NEAR_DETAIL)");
         return;
     }
     // SAFETY: the retail image (its hash), mapped at `base`; no title code runs yet.
     match unsafe { place(base) } {
-        Ok(()) => tracing::info!("near detail: the area of full detail near the player holds still with the camera (CLANCY_STEADY_NEAR_DETAIL)"),
-        Err(e) => tracing::warn!("near detail: left as it is: {e} (CLANCY_STEADY_NEAR_DETAIL)"),
+        Ok(()) => tracing::info!("near detail: the area of full detail near the player holds still with the camera (VODKA_STEADY_NEAR_DETAIL)"),
+        Err(e) => tracing::warn!("near detail: left as it is: {e} (VODKA_STEADY_NEAR_DETAIL)"),
     }
 }
 

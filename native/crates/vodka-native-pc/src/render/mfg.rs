@@ -1,4 +1,4 @@
-//! More than one generated picture to a frame on an RTX 40, whose library allows one (`CLANCY_MFG_UNLOCKER`, off unless the player asks). From VODKA's
+//! More than one generated picture to a frame on an RTX 40, whose library allows one (`VODKA_MFG_UNLOCKER`, off unless the player asks). From VODKA's
 //! `vodka-gpu/src/mfg.rs`: the library as it is loaded in this process is looked through for the one check it makes, and that is stepped over. No file is
 //! changed. Where the check is not found exactly once and in the shape known, nothing is touched and the card keeps what its driver says.
 #![allow(clippy::undocumented_unsafe_blocks)]
@@ -64,12 +64,12 @@ fn parse_enabled(value: Option<&str>) -> bool {
 
 /// Whether the player asks for it. (The other row, "Force 3x", asks for this one too.)
 pub(super) fn enabled() -> bool {
-    parse_enabled(std::env::var("CLANCY_MFG_UNLOCKER").ok().as_deref()) || forced()
+    parse_enabled(std::env::var("VODKA_MFG_UNLOCKER").ok().as_deref()) || forced()
 }
 
 /// Whether the player asks for the other maker's library, by the row or by naming its file.
 pub(super) fn others_asked() -> bool {
-    enabled() || std::env::var_os("CLANCY_MFG_UNLOCKER_DLL").is_some_and(|v| !v.is_empty())
+    enabled() || std::env::var_os("VODKA_MFG_UNLOCKER_DLL").is_some_and(|v| !v.is_empty())
 }
 
 /// An RTX 20 or 30 whose player has that library and asks for it: it comes in with Streamline alone, so with our own pacing the card gets nothing from DLSS.
@@ -80,7 +80,7 @@ pub(crate) fn needs_streamline() -> bool {
 
 /// Whether 2x is to be made 3x where the card can.
 pub(super) fn forced() -> bool {
-    parse_enabled(std::env::var("CLANCY_FORCE_MFG_RTX40").ok().as_deref())
+    parse_enabled(std::env::var("VODKA_FORCE_MFG_RTX40").ok().as_deref())
 }
 
 pub(super) fn classify_adapter_description(description: &str) -> Arch {

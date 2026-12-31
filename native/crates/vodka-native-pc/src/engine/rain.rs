@@ -760,7 +760,7 @@ pub(super) fn install(base: usize, weather_hooked: bool) {
     }
     // (On unless it is turned off, as in the translating engine.)
     let default_on =
-        !std::env::var("CLANCY_RAIN_FIX").is_ok_and(|v| matches!(v.trim(), "0" | "off" | "false" | "no"));
+        !std::env::var("VODKA_RAIN_FIX").is_ok_and(|v| matches!(v.trim(), "0" | "off" | "false" | "no"));
     let _ = SITE.set(Site {
         base,
         globals: w.globals,

@@ -39,7 +39,7 @@ impl Gpu {
     pub(crate) fn get() -> Option<Gpu> {
         // SAFETY: plain creations.
         unsafe {
-            if std::env::var("CLANCY_NATIVE_D3D_DEBUG").is_ok_and(|v| v == "1") {
+            if std::env::var("VODKA_NATIVE_D3D_DEBUG").is_ok_and(|v| v == "1") {
                 let mut debug: Option<ID3D12Debug1> = None;
                 if D3D12GetDebugInterface(&mut debug).is_ok()
                     && let Some(d) = debug

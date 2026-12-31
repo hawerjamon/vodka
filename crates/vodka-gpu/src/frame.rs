@@ -51,8 +51,8 @@ enum Mode {
     Adaptive,
 }
 
-/// The mode of `CLANCY_PACING` (`adaptive`, `even`, `off` or `0`) when it is set to one, else of
-/// `CLANCY_EVEN_PACING` (`1` even, `0` off), else adaptive (the default since 2.0).
+/// The mode of `VODKA_PACING` (`adaptive`, `even`, `off` or `0`) when it is set to one, else of
+/// `VODKA_EVEN_PACING` (`1` even, `0` off), else adaptive (the default since 2.0).
 fn mode_of(pacing: Option<&str>, even: Option<&str>) -> Mode {
     match pacing {
         Some("adaptive") => Mode::Adaptive,
@@ -68,13 +68,13 @@ fn mode_of(pacing: Option<&str>, even: Option<&str>) -> Mode {
 
 /// The pacing mode, read once and logged.
 ///
-/// - Even pacing (`CLANCY_PACING=even` or `CLANCY_EVEN_PACING=1`): frames begin at least one
+/// - Even pacing (`VODKA_PACING=even` or `VODKA_EVEN_PACING=1`): frames begin at least one
 ///   interval apart, never sooner to catch up (see [`wait`]). It acts only where the title's wait
 ///   for a frame's begin blocks: in the runs counted (`crate::framewaits`) the title polls that
 ///   event once a frame, and even pacing held nothing. Before 2.0 it was the default while AMD's
 ///   frame generation generated.
-/// - Adaptive pacing, the default since 2.0 (`CLANCY_PACING=off` or `0`, or
-///   `CLANCY_EVEN_PACING=0`, for the clock alone), at the title's blocking flip wait instead
+/// - Adaptive pacing, the default since 2.0 (`VODKA_PACING=off` or `0`, or
+///   `VODKA_EVEN_PACING=0`, for the clock alone), at the title's blocking flip wait instead
 ///   ([`FlipPacer`]): each flip held to one interval after the last one ended, the interval being
 ///   what the scene keeps ([`framepace`]) where the title cannot keep its own, else its own. Left
 ///   out where the generator's swap chain paces the pictures ([`paced_by_generator`]).
@@ -82,17 +82,17 @@ fn mode() -> Mode {
     static MODE: std::sync::OnceLock<Mode> = std::sync::OnceLock::new();
     *MODE.get_or_init(|| {
         // (The word as listed, whatever its case in the variable.)
-        let pacing = vodka_core::switch::word("CLANCY_PACING", &["adaptive", "even", "off", "0"]);
-        let even = std::env::var("CLANCY_EVEN_PACING").ok();
+        let pacing = vodka_core::switch::word("VODKA_PACING", &["adaptive", "even", "off", "0"]);
+        let even = std::env::var("VODKA_EVEN_PACING").ok();
         let mode = mode_of(pacing, even.as_deref());
         match mode {
-            Mode::Off => tracing::info!("frame pacing: the clock alone (CLANCY_PACING=off or 0, or CLANCY_EVEN_PACING=0)"),
+            Mode::Off => tracing::info!("frame pacing: the clock alone (VODKA_PACING=off or 0, or VODKA_EVEN_PACING=0)"),
             Mode::Even => tracing::info!(
                 "frame pacing: even (a frame begins at least one interval after the last, never sooner to catch up)"
             ),
             Mode::Adaptive => tracing::info!(
                 "frame pacing: adaptive (flips at least one interval apart: the title's, or where it cannot keep it one \
-                 found from the scene; the clock alone with a generator that paces its own pictures; CLANCY_PACING=off \
+                 found from the scene; the clock alone with a generator that paces its own pictures; VODKA_PACING=off \
                  for the clock alone)"
             ),
         }
@@ -112,7 +112,7 @@ fn even_pacing() -> bool {
 const FLIP: u32 = 2;
 
 /// Whether the presents go through a generator's own swap chain, which paces the pictures it
-/// shows by itself (Intel's, Streamline's, AMD's with `CLANCY_FSR_FG_PROXY`): adaptive pacing
+/// shows by itself (Intel's, Streamline's, AMD's with `VODKA_FSR_FG_PROXY`): adaptive pacing
 /// leaves the flips to the clock then.
 fn paced_by_generator() -> bool {
     crate::xefg::presents() || crate::slfg::live() || crate::fsrfg::proxy()
@@ -245,10 +245,10 @@ static CHANGED_AT: Mutex<Option<Instant>> = Mutex::new(None);
 /// at 30: the log of a smoke test, 22/12), and a change of the cap is no time for a 30 Hz sequence.
 const CHANGE_WINDOW: Duration = Duration::from_secs(5);
 
-/// The cap the clock follows and whether the player chose it: `CLANCY_FRAME_RATE` when set (it
+/// The cap the clock follows and whether the player chose it: `VODKA_FRAME_RATE` when set (it
 /// fixes the setting), else the settings' `frame_rate` (0 before any apply).
 fn rate_in_force() -> (u32, bool) {
-    std::env::var("CLANCY_FRAME_RATE")
+    std::env::var("VODKA_FRAME_RATE")
         .ok()
         .and_then(|rate| rate.trim().parse::<u32>().ok())
         .map_or_else(|| (SETTING_RATE.load(Ordering::Relaxed), CHOSEN.load(Ordering::Relaxed)), |rate| (rate, true))
@@ -563,7 +563,7 @@ mod tests {
     fn the_players_cap_holds_over_a_title_that_keeps_30() {
         static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
         let _held = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
-        if std::env::var_os("CLANCY_FRAME_RATE").is_some() {
+        if std::env::var_os("VODKA_FRAME_RATE").is_some() {
             return; // the variable fixes the cap
         }
         let reset = || {

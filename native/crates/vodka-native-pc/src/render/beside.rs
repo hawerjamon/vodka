@@ -344,15 +344,15 @@ mod tests {
         assert_eq!([threads(16, false, true), threads(16, true, true), threads(1, false, false)], [1, 1, 1]);
     }
 
-    /// With the game's own programs and the card: `CLANCY_NATIVE_TEST_STEPS` processes one after another compile a part of the engine's list as the game does
-    /// at its menu. All but the last end as the game does in the middle of it (`CLANCY_NATIVE_TEST_AMID` were made). Each says how much was missing.
+    /// With the game's own programs and the card: `VODKA_NATIVE_TEST_STEPS` processes one after another compile a part of the engine's list as the game does
+    /// at its menu. All but the last end as the game does in the middle of it (`VODKA_NATIVE_TEST_AMID` were made). Each says how much was missing.
     #[test]
-    #[ignore = "a measurement: needs the game's programs and a list no run had before (CLANCY_NATIVE_TEST_EVERY)"]
+    #[ignore = "a measurement: needs the game's programs and a list no run had before (VODKA_NATIVE_TEST_EVERY)"]
     fn processes_go_on_where_the_last_one_ended() {
-        const STEP: &str = "CLANCY_NATIVE_TEST_STEP";
+        const STEP: &str = "VODKA_NATIVE_TEST_STEP";
         let var = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("{name}")).parse::<u32>().unwrap();
         // (Its name has the process in it.)
-        let at = std::env::var_os("CLANCY_NATIVE_TEST_AT").map_or_else(|| test_folder("goes-on"), Into::into);
+        let at = std::env::var_os("VODKA_NATIVE_TEST_AT").map_or_else(|| test_folder("goes-on"), Into::into);
         if let Ok(step) = std::env::var(STEP) {
             let amid = step.parse::<u32>().unwrap();
             let gpu = crate::render::testgpu::Gpu::get().expect("a card");
@@ -382,12 +382,12 @@ mod tests {
         }
         std::fs::create_dir_all(at.join("kept")).unwrap();
         let engine = crate::render::pack::tests::real().with_extension("pipelines");
-        println!("{} pipelines", prepare::tests::some_of(&engine, var("CLANCY_NATIVE_TEST_EVERY") as usize, 5000, &at.join("list")));
-        for step in 1..=var("CLANCY_NATIVE_TEST_STEPS") {
-            let amid = if step < var("CLANCY_NATIVE_TEST_STEPS") - 1 { var("CLANCY_NATIVE_TEST_AMID") } else { 0 };
+        println!("{} pipelines", prepare::tests::some_of(&engine, var("VODKA_NATIVE_TEST_EVERY") as usize, 5000, &at.join("list")));
+        for step in 1..=var("VODKA_NATIVE_TEST_STEPS") {
+            let amid = if step < var("VODKA_NATIVE_TEST_STEPS") - 1 { var("VODKA_NATIVE_TEST_AMID") } else { 0 };
             let mut other = std::process::Command::new(std::env::current_exe().unwrap());
             other.args(["--exact", "render::beside::tests::processes_go_on_where_the_last_one_ended", "--ignored", "--nocapture", "--test-threads=1"]);
-            let said = other.env(STEP, amid.to_string()).env("CLANCY_NATIVE_TEST_AT", &at).output().unwrap();
+            let said = other.env(STEP, amid.to_string()).env("VODKA_NATIVE_TEST_AT", &at).output().unwrap();
             let said = String::from_utf8_lossy(&said.stdout).into_owned();
             println!("{}", said.lines().find_map(|l| l.find("STEP").map(|at| l[at..].to_owned())).unwrap_or(said));
         }

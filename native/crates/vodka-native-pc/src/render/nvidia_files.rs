@@ -1,6 +1,6 @@
 //! Where NVIDIA's files for DLSS are looked for, which the player has: this program brings none.
 //!
-//! In this order: the folder `CLANCY_DLSS_PATH` names; `dlss` beside the program and beside `vodka.exe`, which is one folder above it; beside either; and
+//! In this order: the folder `VODKA_DLSS_PATH` names; `dlss` beside the program and beside `vodka.exe`, which is one folder above it; beside either; and
 //! the folder `vodka get-dlss` fills, once every file of that is there (VODKA's `fetched.rs`, GPL-3.0-or-later). NGX gets the folders in the order they are to count.
 //!
 //! The library for neural rendering goes about in two kinds with one name: NVIDIA's own, and the one of VODKA's releases, which nobody signed and
@@ -20,9 +20,9 @@ const FETCHED: [&str; 8] =
 pub(super) fn folders() -> Vec<PathBuf> {
     let of = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
     let program = std::env::current_exe().ok().and_then(|exe| exe.parent().map(PathBuf::from));
-    let home = of("CLANCY_HOME").or_else(|| Some(of("LOCALAPPDATA")?.join("vodka")));
+    let home = of("VODKA_HOME").or_else(|| Some(of("LOCALAPPDATA")?.join("vodka")));
     let programs: Vec<_> = program.into_iter().chain(crate::mods::vodkas_folder()).collect();
-    in_order(there(of("CLANCY_DLSS_PATH"), &programs, home), signed)
+    in_order(there(of("VODKA_DLSS_PATH"), &programs, home), signed)
 }
 
 /// `programs`: this program's folder and that of `vodka.exe`, which may be the same.

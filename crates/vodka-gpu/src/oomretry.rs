@@ -23,10 +23,10 @@
 //!
 //! What it already had before: `crate::heaps` pauses a heap kind after out of memory and lets
 //! one try through a second later; `crate::lowram` cuts the kept mips and empty heaps ahead of
-//! a refusal by the commit headroom (`CLANCY_COMMIT_PRESSURE`); `crate::host::note_out_of_memory`
+//! a refusal by the commit headroom (`VODKA_COMMIT_PRESSURE`); `crate::host::note_out_of_memory`
 //! says the first refusal with the memory figures.
 //!
-//! `CLANCY_OOM_RETRY` (read once): on unless `0`, `off`, `false` or `no`. The picture is the
+//! `VODKA_OOM_RETRY` (read once): on unless `0`, `off`, `false` or `no`. The picture is the
 //! same either way: a creation that succeeds on its second try is one that failed before.
 
 use std::cell::Cell;
@@ -50,15 +50,15 @@ pub(crate) fn short_of_memory(code: HRESULT) -> bool {
     matches!(code.0, OUT_OF_MEMORY | NOT_ENOUGH_MEMORY | COMMITMENT_LIMIT)
 }
 
-/// `CLANCY_OOM_RETRY` (read once, said at info).
+/// `VODKA_OOM_RETRY` (read once, said at info).
 pub(crate) fn on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = asked(std::env::var("CLANCY_OOM_RETRY").ok().as_deref());
+        let on = asked(std::env::var("VODKA_OOM_RETRY").ok().as_deref());
         tracing::info!(
             on,
             "memory: a creation refused for want of memory is tried once more after letting go of what is kept \
-             for speed (CLANCY_OOM_RETRY)"
+             for speed (VODKA_OOM_RETRY)"
         );
         on
     })
@@ -154,7 +154,7 @@ pub(crate) fn once_more<T>(
             made_on_the_second_try = again_made,
             refused_again = again_refused,
             passes,
-            "memory: a creation refused for want of memory was tried once more (CLANCY_OOM_RETRY; said at most \
+            "memory: a creation refused for want of memory was tried once more (VODKA_OOM_RETRY; said at most \
              every 5 s)"
         );
     }
@@ -200,7 +200,7 @@ fn give_back() {
         buffer_heaps = heaps,
         kept_mips_mb = mips >> 20,
         "memory: refused for want of memory: empty heaps and kept mip textures let go before one more try \
-         (CLANCY_OOM_RETRY)"
+         (VODKA_OOM_RETRY)"
     );
 }
 

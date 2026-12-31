@@ -136,7 +136,7 @@ pub fn host_settings() -> String {
     for name in crate::LATER_SWITCHES {
         // (What is asked of 16-bit operations is not what an AMD host does with them: the
         // forms in use are above. A card that fails the check keeps every translation it has.)
-        if *name == "CLANCY_NATIVE_F16" {
+        if *name == "VODKA_NATIVE_F16" {
             continue;
         }
         if let Some(value) = std::env::var_os(name) {

@@ -1,6 +1,6 @@
 //! The benchmark's figures from the run's files: the frames of the metrics CSV
-//! (`CLANCY_METRICS`, a line a present) and the card's time by render phase
-//! (`CLANCY_CARD_PHASES_CSV`, a block of lines every report, some 5 s).
+//! (`VODKA_METRICS`, a line a present) and the card's time by render phase
+//! (`VODKA_CARD_PHASES_CSV`, a block of lines every report, some 5 s).
 
 /// One line of the metrics CSV, the columns the benchmark reads.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -146,7 +146,7 @@ pub(crate) enum RowKind {
     Phase,
 }
 
-/// A line of `CLANCY_CARD_PHASES_CSV`: `report,frames,kind,ms_per_frame,stretches_per_frame,longest_ms,name`.
+/// A line of `VODKA_CARD_PHASES_CSV`: `report,frames,kind,ms_per_frame,stretches_per_frame,longest_ms,name`.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct PhaseRow {
     pub report: u64,

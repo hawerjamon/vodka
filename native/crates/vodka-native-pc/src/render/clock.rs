@@ -1,9 +1,9 @@
-//! The card's time of our lists, by what they do (`CLANCY_NATIVE_RENDER_TIMES`: 1 by programs of dispatches and by targets of draws, 2 by programs of
-//! draws too). `CLANCY_NATIVE_RENDER_TIMES_NAMED=<n>`: so many kinds are named.
+//! The card's time of our lists, by what they do (`VODKA_NATIVE_RENDER_TIMES`: 1 by programs of dispatches and by targets of draws, 2 by programs of
+//! draws too). `VODKA_NATIVE_RENDER_TIMES_NAMED=<n>`: so many kinds are named.
 //!
 //! Without the variable a few frames in some minutes are looked at ([`EVERY`], [`LOOKED_AT`]), and the log has a line of each time: a player's frames that
 //! take longer after an hour can be held against those before. A few are looked at as well once frames stay slow ([`SLOW`]): a PC with half a frame a
-//! second never came to the next time. Between them there are no timestamps. (`CLANCY_NATIVE_RENDER_TIMES=0`: none at all.)
+//! second never came to the next time. Between them there are no timestamps. (`VODKA_NATIVE_RENDER_TIMES=0`: none at all.)
 //!
 //! A list takes a timestamp of the card's wherever the kind of its work changes, and one at its end. When the card is through with it
 //! ([`super::submit`] knows), the time between two of them is added to what the work was. Nothing waits for a timestamp. Work of two kinds that
@@ -243,7 +243,7 @@ pub(crate) fn part(name: &'static str) {
 
 fn variable() -> Option<u32> {
     static WANTED: OnceLock<Option<u32>> = OnceLock::new();
-    *WANTED.get_or_init(|| std::env::var("CLANCY_NATIVE_RENDER_TIMES").ok().and_then(|v| v.trim().parse().ok()))
+    *WANTED.get_or_init(|| std::env::var("VODKA_NATIVE_RENDER_TIMES").ok().and_then(|v| v.trim().parse().ok()))
 }
 
 /// 0: no clock is wanted for all frames.
@@ -258,7 +258,7 @@ pub(crate) fn start(device: &ID3D12Device) {
             None => (MARKS_THEN, LISTS_THEN, NAMED_THEN),
             Some(0) => return None,
             Some(_) => {
-                let named = std::env::var("CLANCY_NATIVE_RENDER_TIMES_NAMED").ok().and_then(|n| n.trim().parse().ok());
+                let named = std::env::var("VODKA_NATIVE_RENDER_TIMES_NAMED").ok().and_then(|n| n.trim().parse().ok());
                 (MARKS, LISTS, named.map_or(NAMED, |n| [n; 2]))
             }
         };

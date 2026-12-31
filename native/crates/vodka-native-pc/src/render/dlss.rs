@@ -273,10 +273,10 @@ struct Feature {
     model: u32,
 }
 
-/// Whether a picture so long ago says nothing of the next one. `CLANCY_UPSCALER_PAUSE_RESET=0`: it always does.
+/// Whether a picture so long ago says nothing of the next one. `VODKA_UPSCALER_PAUSE_RESET=0`: it always does.
 fn too_old(ago: Duration) -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    ago > Duration::from_secs(1) && *ON.get_or_init(|| !std::env::var("CLANCY_UPSCALER_PAUSE_RESET").is_ok_and(|v| matches!(v.trim(), "0" | "off")))
+    ago > Duration::from_secs(1) && *ON.get_or_init(|| !std::env::var("VODKA_UPSCALER_PAUSE_RESET").is_ok_and(|v| matches!(v.trim(), "0" | "off")))
 }
 
 #[derive(Default)]
@@ -607,10 +607,10 @@ extern "system" fn dispatch(context: *mut usize, desc: *const u8) -> u32 {
     }
 }
 
-/// Whether DLSS hears of the engine's mask of what its history knows nothing of: particles, and what is seen through. (`CLANCY_NATIVE_DLSS_MASK=0`: not.)
+/// Whether DLSS hears of the engine's mask of what its history knows nothing of: particles, and what is seen through. (`VODKA_NATIVE_DLSS_MASK=0`: not.)
 fn bias_wanted() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| crate::engine::stays_on("CLANCY_NATIVE_DLSS_MASK"))
+    *ON.get_or_init(|| crate::engine::stays_on("VODKA_NATIVE_DLSS_MASK"))
 }
 
 /// Whether a texture can be such a mask for a picture of this size: one number for each of its points.
@@ -973,11 +973,11 @@ mod tests {
         }
     }
 
-    /// What the library says with the models of one folder, `CLANCY_TEST_MODELS`. (It begins once in a program, so this is one for by hand.)
+    /// What the library says with the models of one folder, `VODKA_TEST_MODELS`. (It begins once in a program, so this is one for by hand.)
     #[test]
     #[ignore = "asks NVIDIA's library about a folder"]
     fn what_the_library_has_with_a_folder() {
-        let folder = std::path::PathBuf::from(std::env::var_os("CLANCY_TEST_MODELS").expect("CLANCY_TEST_MODELS names a folder"));
+        let folder = std::path::PathBuf::from(std::env::var_os("VODKA_TEST_MODELS").expect("VODKA_TEST_MODELS names a folder"));
         let gpu = super::super::testgpu::Gpu::get().expect("a card");
         println!("{folder:?}: {:?}", prepare(&gpu.device, &[folder.clone()]));
         println!("{:?}", rr::there());

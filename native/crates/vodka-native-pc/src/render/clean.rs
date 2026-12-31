@@ -1,6 +1,6 @@
 //! Broken texels (no number, or an endless one) taken out of the picture and of how it moved before an upscaler gets them. It spreads one such texel over
 //! the block around it and keeps it in its history: black or grey squares that take frames to fade. The engine's own textures are never written; the
-//! upscaler reads copies, in which every other texel is the engine's to the bit. `CLANCY_UPSCALER_CLEAN=0`: it reads the engine's.
+//! upscaler reads copies, in which every other texel is the engine's to the bit. `VODKA_UPSCALER_CLEAN=0`: it reads the engine's.
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
@@ -72,7 +72,7 @@ fn once<T>(what: &str, done: Result<T, String>) -> Option<T> {
 /// are at home, and so are the copies.
 pub(super) fn clean(device: &ID3D12Device, list: &ID3D12GraphicsCommandList7, of: [(&Arc<Tex>, [u32; 2]); 2]) -> [Option<ID3D12Resource>; 2] {
     static ON: OnceLock<bool> = OnceLock::new();
-    if !*ON.get_or_init(|| !std::env::var("CLANCY_UPSCALER_CLEAN").is_ok_and(|v| matches!(v.trim(), "0" | "off"))) {
+    if !*ON.get_or_init(|| !std::env::var("VODKA_UPSCALER_CLEAN").is_ok_and(|v| matches!(v.trim(), "0" | "off"))) {
         return [None, None];
     }
     record(device, list, of)

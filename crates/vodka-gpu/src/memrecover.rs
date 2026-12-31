@@ -1,5 +1,5 @@
 //! What the card's memory pressure sent to the PC's memory goes back to the
-//! card once the pressure has passed (`CLANCY_MEM_RECOVER`).
+//! card once the pressure has passed (`VODKA_MEM_RECOVER`).
 //!
 //! A host copy of title memory (`crate::shadow`) is made in the card's
 //! memory only while the card has room by the layer's budget
@@ -25,7 +25,7 @@
 //! Which copies may leave (`crate::shadow`'s `Recoverable::stays`): by
 //! default (`idle`) only those nothing but their table holds, no list not yet
 //! reset, no slot, no submission comparing it (`crate::shadow::let_go_idle`'s
-//! condition). `CLANCY_MEM_RECOVER=inuse` (experimental) lets go also those
+//! condition). `VODKA_MEM_RECOVER=inuse` (experimental) lets go also those
 //! lists still hold, the copies read every frame ("copy, swap, retire": the
 //! lists that hold the old copy keep it until they have run), where shaders
 //! were never recorded writing it, nothing of it waits to be copied back and
@@ -37,7 +37,7 @@
 //! had just left its table, and the first write recorded on a new copy while
 //! the one it replaced is still held by lists.
 //!
-//! `CLANCY_MEM_RECOVER=0` (or `off`) leaves every copy where it was made, as
+//! `VODKA_MEM_RECOVER=0` (or `off`) leaves every copy where it was made, as
 //! before, and has `may_place` go by an AMD driver's budget of 0 as by any
 //! other.
 
@@ -46,7 +46,7 @@ use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
 use crate::cardmem::Figures;
 
-/// Which copies the recovery lets go (`CLANCY_MEM_RECOVER`).
+/// Which copies the recovery lets go (`VODKA_MEM_RECOVER`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Mode {
     /// `0`, `off`, `false`, `no`: none, as before.
@@ -67,18 +67,18 @@ fn mode_of(value: Option<&str>) -> Mode {
     }
 }
 
-/// `CLANCY_MEM_RECOVER` ([`Mode`]). Read once.
+/// `VODKA_MEM_RECOVER` ([`Mode`]). Read once.
 pub(crate) fn mode() -> Mode {
     static MODE: std::sync::LazyLock<Mode> = std::sync::LazyLock::new(|| {
-        let mode = mode_of(std::env::var("CLANCY_MEM_RECOVER").ok().as_deref());
+        let mode = mode_of(std::env::var("VODKA_MEM_RECOVER").ok().as_deref());
         match mode {
             Mode::Off => tracing::info!(
-                "card memory: copies placed in the PC's memory for want of room stay there (CLANCY_MEM_RECOVER=0)"
+                "card memory: copies placed in the PC's memory for want of room stay there (VODKA_MEM_RECOVER=0)"
             ),
             Mode::Idle => {}
             Mode::InUse => tracing::info!(
                 "card memory: copies placed in the PC's memory for want of room go back to the card also while lists \
-                 still read them (CLANCY_MEM_RECOVER=inuse, experimental)"
+                 still read them (VODKA_MEM_RECOVER=inuse, experimental)"
             ),
         }
         mode
@@ -244,7 +244,7 @@ pub(crate) fn tick() {
             tracing::info!(
                 "card memory: the use stayed at or under {}% of the budget for {} s ({used} of {budget} MB): copies \
                  placed in the PC's memory for want of room go back to the card, {} MB a frame at most \
-                 (CLANCY_MEM_RECOVER)",
+                 (VODKA_MEM_RECOVER)",
                 CALM / 10,
                 CALM_FOR_MS / 1000,
                 PER_FRAME >> 20
@@ -252,7 +252,7 @@ pub(crate) fn tick() {
         } else {
             tracing::info!(
                 "card memory: the use is back over {}% of the budget ({used} of {budget} MB): copies stay where they \
-                 are until it is calm again (CLANCY_MEM_RECOVER)",
+                 are until it is calm again (VODKA_MEM_RECOVER)",
                 HOLD / 10
             );
         }

@@ -1,6 +1,6 @@
 //! Combinations of a pad's buttons that ask something of the program around the game (VODKA's `hotkeys.rs`).
 //!
-//! `CLANCY_PAD_HOTKEYS` is a list of `action=button+button`, split by `,` or `;`: `first_person=create+touchpad, settings=lb+rb+view`. Without it there
+//! `VODKA_PAD_HOTKEYS` is a list of `action=button+button`, split by `,` or `;`: `first_person=create+touchpad, settings=lb+rb+view`. Without it there
 //! is the one of Create held and the touchpad clicked, for first or third person; `none` turns all of them off. Actions: `first_person` (as F7),
 //! `settings` (as F1). The buttons' names are those of [`crate::pad_bindings`].
 //!
@@ -30,9 +30,9 @@ pub const PADDLE_L2: u32 = 0x0008_0000;
 /// All that the game never sees of [`PadState::buttons`].
 pub(crate) const OURS: u32 = CREATE | TOUCHPAD | GUIDE | MISC | PADDLE_R1 | PADDLE_L1 | PADDLE_R2 | PADDLE_L2;
 
-/// Create is the game's View as well (`CLANCY_PS_CREATE_SELECT=1`).
+/// Create is the game's View as well (`VODKA_PS_CREATE_SELECT=1`).
 pub(crate) fn create_is_select() -> bool {
-    static ON: LazyLock<bool> = LazyLock::new(|| std::env::var("CLANCY_PS_CREATE_SELECT").is_ok_and(|v| v.trim() == "1"));
+    static ON: LazyLock<bool> = LazyLock::new(|| std::env::var("VODKA_PS_CREATE_SELECT").is_ok_and(|v| v.trim() == "1"));
     *ON
 }
 
@@ -65,7 +65,7 @@ fn parse(value: Option<&str>) -> Vec<Hotkey> {
     let all = entries.filter_map(|entry| {
         let hotkey = one(entry);
         if hotkey.is_none() {
-            tracing::warn!("input: CLANCY_PAD_HOTKEYS: `{entry}` is left out (action=button+button, two buttons at least)");
+            tracing::warn!("input: VODKA_PAD_HOTKEYS: `{entry}` is left out (action=button+button, two buttons at least)");
         }
         hotkey
     });
@@ -86,7 +86,7 @@ pub(crate) struct Hotkeys {
 
 impl Hotkeys {
     pub(crate) fn from_env() -> Self {
-        Self::of(std::env::var("CLANCY_PAD_HOTKEYS").ok().as_deref())
+        Self::of(std::env::var("VODKA_PAD_HOTKEYS").ok().as_deref())
     }
 
     fn of(value: Option<&str>) -> Self {

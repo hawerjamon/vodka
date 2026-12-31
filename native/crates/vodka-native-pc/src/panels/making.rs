@@ -69,10 +69,10 @@ fn uncounted() -> bool {
     true
 }
 
-/// It is to be looked at whether something is missing. (`CLANCY_NATIVE_RENDER_HOLD=0`: the player may go on meanwhile.)
+/// It is to be looked at whether something is missing. (`VODKA_NATIVE_RENDER_HOLD=0`: the player may go on meanwhile.)
 pub(crate) fn begins() {
     *lock(&NOW) = Some(Now { far: Far::default(), since: Instant::now(), painted: None });
-    HOLDS.store(!std::env::var("CLANCY_NATIVE_RENDER_HOLD").is_ok_and(|v| v.trim() == "0"), Relaxed);
+    HOLDS.store(!std::env::var("VODKA_NATIVE_RENDER_HOLD").is_ok_and(|v| v.trim() == "0"), Relaxed);
     let watch = || while uncounted() { std::thread::sleep(EVERY) };
     if let Err(why) = std::thread::Builder::new().name("pc-making".into()).spawn(watch) {
         // (Nobody would let the player go.)

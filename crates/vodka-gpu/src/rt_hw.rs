@@ -1,4 +1,4 @@
-//! `CLANCY_RT_HW_PROBE=1`: what the device offers of DXR 1.2's hardware
+//! `VODKA_RT_HW_PROBE=1`: what the device offers of DXR 1.2's hardware
 //! features, logged once at device creation.
 //!
 //! - ray tracing tier (`OPTIONS5`); opacity micromaps (OMM) are part of
@@ -40,7 +40,7 @@ fn read_i32(b: &[u8], at: usize) -> i32 {
 }
 
 /// Whether ray-query pipelines carry the opacity micromap flag
-/// (`CLANCY_RT_OMM=1|bake|experimental` on a device of ray tracing tier 1.2:
+/// (`VODKA_RT_OMM=1|bake|experimental` on a device of ray tracing tier 1.2:
 /// the flag is refused below it). Asked once.
 pub(crate) fn omm_pipelines() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
@@ -55,7 +55,7 @@ pub(crate) fn omm_pipelines() -> bool {
         let tier = if ok.is_ok() { o5.RaytracingTier.0 } else { 0 };
         let on = tier >= ommd::RAYTRACING_TIER_1_2;
         if !on {
-            tracing::warn!(tier, "CLANCY_RT_OMM: ray tracing tier below 1.2; ray-query compute pipelines get no opacity micromap flag");
+            tracing::warn!(tier, "VODKA_RT_OMM: ray tracing tier below 1.2; ray-query compute pipelines get no opacity micromap flag");
         }
         on
     })
@@ -64,7 +64,7 @@ pub(crate) fn omm_pipelines() -> bool {
 /// Whether opacity micromaps are on by default on the card `vendor`:`device` (PCI ids): not on
 /// NVIDIA's before the GeForce RTX 40 (Ada's ids start at 0x2600). The RTX 30 reports ray tracing
 /// tier 1.2 with a recent driver but has no micromap hardware, and with them on its GPU time grew
-/// (#144). `CLANCY_RT_OMM=1` still asks for them there.
+/// (#144). `VODKA_RT_OMM=1` still asks for them there.
 pub(crate) fn omm_by_default(vendor: u32, device: u32) -> bool {
     !(vendor == 0x10de && device < 0x2600)
 }
@@ -88,17 +88,17 @@ fn adapter_ids(device: &ID3D12Device) -> Option<(u32, u32)> {
 }
 
 /// Whether the device takes opacity micromaps: ray tracing tier 1.2 and, unless
-/// `CLANCY_RT_OMM` asks for them, a card they are on by default on ([`omm_by_default`]).
+/// `VODKA_RT_OMM` asks for them, a card they are on by default on ([`omm_by_default`]).
 pub(crate) fn omm_device_ok(device: &ID3D12Device) -> bool {
     if !tier_1_2_supported(device) {
         return false;
     }
-    let asked = std::env::var("CLANCY_RT_OMM").is_ok_and(|v| matches!(v.trim(), "1" | "bake" | "experimental"));
+    let asked = std::env::var("VODKA_RT_OMM").is_ok_and(|v| matches!(v.trim(), "1" | "bake" | "experimental"));
     match adapter_ids(device) {
         Some((vendor, id)) if !asked && !omm_by_default(vendor, id) => {
             tracing::info!(
                 device = format_args!("{vendor:04x}:{id:04x}"),
-                "opacity micromaps: off by default on this card (NVIDIA before the GeForce RTX 40: no micromap hardware); CLANCY_RT_OMM=1 turns them on"
+                "opacity micromaps: off by default on this card (NVIDIA before the GeForce RTX 40: no micromap hardware); VODKA_RT_OMM=1 turns them on"
             );
             false
         }
@@ -242,15 +242,15 @@ fn omm_prebuild(device: &ID3D12Device5) -> Option<(u64, u64, u64)> {
     ))
 }
 
-/// Logs the probe when `CLANCY_RT_HW_PROBE=1`, and
-/// notes `CLANCY_RT_OMM=1|bake` without `CLANCY_RT_OMM_REPLACE=1`.
+/// Logs the probe when `VODKA_RT_HW_PROBE=1`, and
+/// notes `VODKA_RT_OMM=1|bake` without `VODKA_RT_OMM_REPLACE=1`.
 pub(crate) fn report(device: &ID3D12Device) {
     if vodka_shader::emit::rt_omm_refused() {
         tracing::info!(
-            "opacity micromaps: on (ray tracing tier 1.2; CLANCY_RT_OMM=0 turns them off): baked and linked, the software alpha walks kept (CLANCY_RT_OMM_REPLACE=1 skips them)"
+            "opacity micromaps: on (ray tracing tier 1.2; VODKA_RT_OMM=0 turns them off): baked and linked, the software alpha walks kept (VODKA_RT_OMM_REPLACE=1 skips them)"
         );
     }
-    let probe_on = std::env::var_os("CLANCY_RT_HW_PROBE")
+    let probe_on = std::env::var_os("VODKA_RT_HW_PROBE")
         .is_some_and(|v| v == "1");
     if !probe_on {
         return;
@@ -265,7 +265,7 @@ pub(crate) fn report(device: &ID3D12Device) {
         ser_api = v.ser_api,
         ser_reorders = v.ser_reorders,
         ser_from_rayquery = v.ser_from_rayquery,
-        "CLANCY_RT_HW_PROBE: DXR 1.2 hardware features (OMM is tier 1.2; SER needs raygen shaders, not RayQuery)"
+        "VODKA_RT_HW_PROBE: DXR 1.2 hardware features (OMM is tier 1.2; SER needs raygen shaders, not RayQuery)"
     );
     if !v.omm {
         return;
@@ -275,9 +275,9 @@ pub(crate) fn report(device: &ID3D12Device) {
             omm_array_bytes = array,
             omm_array_scratch = scratch,
             omm_blas_bytes = blas,
-            "CLANCY_RT_HW_PROBE: the device sizes a synthetic OMM array and OMM-linked BLAS"
+            "VODKA_RT_HW_PROBE: the device sizes a synthetic OMM array and OMM-linked BLAS"
         ),
-        None => tracing::warn!("CLANCY_RT_HW_PROBE: tier 1.2, but the OMM prebuild size query returned 0"),
+        None => tracing::warn!("VODKA_RT_HW_PROBE: tier 1.2, but the OMM prebuild size query returned 0"),
     }
 }
 

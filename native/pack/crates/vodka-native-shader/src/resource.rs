@@ -57,10 +57,10 @@ const RAW: [&str; 5] = [
 ];
 
 /// Whether waterfall loops over an M0 register index are proven and run once
-/// per lane (`CLANCY_MOVREL_WATERFALL`, on unless `0`).
+/// per lane (`VODKA_MOVREL_WATERFALL`, on unless `0`).
 fn movrel_waterfalls() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("CLANCY_MOVREL_WATERFALL").is_none_or(|v| v != "0"))
+    *ON.get_or_init(|| std::env::var_os("VODKA_MOVREL_WATERFALL").is_none_or(|v| v != "0"))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

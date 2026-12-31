@@ -1087,7 +1087,7 @@ extern "system" fn hook_update_dynamic() {
 // Installation
 // ---------------------------------------------------------------------------
 
-/// Whether the player asks for the fixes: opt-in, by the row the launcher has for them or `CLANCY_WEATHER_FIX=1`.
+/// Whether the player asks for the fixes: opt-in, by the row the launcher has for them or `VODKA_WEATHER_FIX=1`.
 ///
 /// They patch a module of the title in memory and arm a season sync and a
 /// watchdog of their own, and the season goes into the saves

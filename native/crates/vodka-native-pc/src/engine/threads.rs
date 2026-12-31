@@ -1,5 +1,5 @@
 //! More recording threads than the title's build has: eight, or what
-//! `CLANCY_SUBRENDER_WORKERS` asks (6 to 8; 5 leaves the title as it is).
+//! `VODKA_SUBRENDER_WORKERS` asks (6 to 8; 5 leaves the title as it is).
 //!
 //! The title records its parallel render phases on five threads, a count
 //! compiled into it: its per-thread data are static arrays of five (by the
@@ -298,7 +298,7 @@ mod tests {
         assert_eq!(default_workers(8, 32), Some(8));
         assert_eq!(default_workers(5, 16), None);
 
-        // Explicit CLANCY_SUBRENDER_WORKERS always overrides the default scaling.
+        // Explicit VODKA_SUBRENDER_WORKERS always overrides the default scaling.
         assert_eq!(resolve_workers(Some("8"), 8, 12), Some(8));
         assert_eq!(resolve_workers(Some("7"), 8, 12), Some(7));
         assert_eq!(resolve_workers(Some("5"), 8, 16), None);
@@ -819,7 +819,7 @@ fn tag_stub(s: &Subrender) -> Vec<u8> {
     stub
 }
 
-/// Default recording-thread count when `CLANCY_SUBRENDER_WORKERS` is unset.
+/// Default recording-thread count when `VODKA_SUBRENDER_WORKERS` is unset.
 ///
 /// Scales with half the effective title/frame logical processors (`6` on 6C/12T
 /// or 6P+8E bound pools, `7` on 14T, `8` on 8C/16T+): avoids oversubscribing
@@ -834,7 +834,7 @@ fn default_workers(most: usize, logical_frame_threads: usize) -> Option<usize> {
     Some((logical_frame_threads / 2).clamp(BUILT + 1, most))
 }
 
-/// Parses `CLANCY_SUBRENDER_WORKERS` if set, otherwise returns [`default_workers`].
+/// Parses `VODKA_SUBRENDER_WORKERS` if set, otherwise returns [`default_workers`].
 fn resolve_workers(asked: Option<&str>, most: usize, logical_frame_threads: usize) -> Option<usize> {
     let Some(text) = asked else {
         return default_workers(most, logical_frame_threads);
@@ -842,30 +842,30 @@ fn resolve_workers(asked: Option<&str>, most: usize, logical_frame_threads: usiz
     match text.trim().parse::<usize>() {
         Ok(n) if n <= BUILT => {
             if n < BUILT {
-                tracing::warn!("recording threads: CLANCY_SUBRENDER_WORKERS={text} is below {BUILT}; clamping to {BUILT}");
+                tracing::warn!("recording threads: VODKA_SUBRENDER_WORKERS={text} is below {BUILT}; clamping to {BUILT}");
             }
             None
         }
         Ok(n) if n > most => {
-            tracing::warn!("recording threads: CLANCY_SUBRENDER_WORKERS={text} exceeds max {most}; clamping to {most}");
+            tracing::warn!("recording threads: VODKA_SUBRENDER_WORKERS={text} exceeds max {most}; clamping to {most}");
             (most > BUILT).then_some(most)
         }
         Ok(n) => Some(n),
         Err(_) => {
             let fallback = default_workers(most, logical_frame_threads);
             let shown = fallback.unwrap_or(BUILT);
-            tracing::warn!("recording threads: CLANCY_SUBRENDER_WORKERS={text} is not a number ({BUILT} to {most}); using {shown}");
+            tracing::warn!("recording threads: VODKA_SUBRENDER_WORKERS={text} is not a number ({BUILT} to {most}); using {shown}");
             fallback
         }
     }
 }
 
 /// The recording threads to run, if more than the build's: what
-/// `CLANCY_SUBRENDER_WORKERS` asks for, else [`default_workers`] for the
+/// `VODKA_SUBRENDER_WORKERS` asks for, else [`default_workers`] for the
 /// effective title/frame processor pool.
 fn asked(most: usize) -> Option<usize> {
     let logical = std::thread::available_parallelism().map_or(8, |n| n.get());
-    resolve_workers(std::env::var("CLANCY_SUBRENDER_WORKERS").ok().as_deref(), most, logical)
+    resolve_workers(std::env::var("VODKA_SUBRENDER_WORKERS").ok().as_deref(), most, logical)
 }
 
 /// Gives the title in the image at `base` the recording threads

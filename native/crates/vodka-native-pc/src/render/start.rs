@@ -66,9 +66,9 @@ impl Places {
     }
 }
 
-/// The folder for what is kept of pipelines (`CLANCY_NATIVE_RENDER_KEEP=0`: nothing is).
+/// The folder for what is kept of pipelines (`VODKA_NATIVE_RENDER_KEEP=0`: nothing is).
 pub(super) fn folder(places: &Places) -> Option<PathBuf> {
-    let kept = !std::env::var("CLANCY_NATIVE_RENDER_KEEP").is_ok_and(|v| v.trim() == "0");
+    let kept = !std::env::var("VODKA_NATIVE_RENDER_KEEP").is_ok_and(|v| v.trim() == "0");
     kept.then(|| places.pipelines.join("pc"))
 }
 
@@ -106,7 +106,7 @@ pub(super) fn broken(device: &ID3D12Device, folder: Option<&Path>) -> Option<Bro
 }
 
 /// Whether targets and depth rest in the graphics queue's own layout ([`Textures::on_one_queue`]): with AMD's cards, which gain by it (no other maker's
-/// is known to), or as `CLANCY_PC_RENDER_NEAR` has it; never with a second queue.
+/// is known to), or as `VODKA_PC_RENDER_NEAR` has it; never with a second queue.
 fn rest_near(one_queue: bool, amds: bool, asked: Option<&str>) -> bool {
     one_queue
         && match asked.map(str::trim) {
@@ -141,12 +141,12 @@ pub unsafe fn install(base: usize, places: &Places) -> Result<(), String> {
     };
     let (compiled, drawn, before) = kept(&device, graphics, folder.as_deref());
     super::rr::made::if_wanted(&places.programs.with_file_name("render.raw.pack"));
-    let pack = Arc::new(Pack::open(&places.programs)?.with_others(std::env::var_os("CLANCY_NATIVE_RENDER_SWAP").map(Into::into)).with_raw(&places.programs.with_file_name("render.raw.pack")).with_more(&places.more()));
+    let pack = Arc::new(Pack::open(&places.programs)?.with_others(std::env::var_os("VODKA_NATIVE_RENDER_SWAP").map(Into::into)).with_raw(&places.programs.with_file_name("render.raw.pack")).with_more(&places.more()));
     super::rr::raw_is_there(pack.any_raw());
-    let most = std::env::var("CLANCY_NATIVE_RENDER_PIPELINES").ok().and_then(|v| v.trim().parse().ok()).unwrap_or_else(kept_here);
+    let most = std::env::var("VODKA_NATIVE_RENDER_PIPELINES").ok().and_then(|v| v.trim().parse().ok()).unwrap_or_else(kept_here);
     let pipelines = Pipelines::with(&device, pack.clone(), pipeline_threads(), compiled)?.at_most(most).without(broken(&device, folder.as_deref())).guarded(without_it);
     let space = Arc::new(Space::new(&device)?);
-    let near = rest_near(crate::engine::threads::one_queue(), card::radeon().is_some(), std::env::var("CLANCY_PC_RENDER_NEAR").ok().as_deref());
+    let near = rest_near(crate::engine::threads::one_queue(), card::radeon().is_some(), std::env::var("VODKA_PC_RENDER_NEAR").ok().as_deref());
     tracing::info!("PC renderer: targets and depth rest in {}", if near { "the graphics queue's own layout" } else { "COMMON" });
     let textures = Arc::new(Textures::new(&device)?.on_one_queue(near));
     let tables = Arc::new(space.near(TABLES)?);
@@ -154,7 +154,7 @@ pub unsafe fn install(base: usize, places: &Places) -> Result<(), String> {
     let views = Views::new(&device, space.clone(), textures.clone(), tables, files.clone())?;
     // A draw waits for its pipeline. What is left out may never come again: the engine fills tables its lighting divides by once, while it
     // starts, and draws into atlases when something appears.
-    let wait = if std::env::var("CLANCY_NATIVE_RENDER_WAIT").is_ok_and(|v| v.trim() == "0") { Duration::ZERO } else { WAIT };
+    let wait = if std::env::var("VODKA_NATIVE_RENDER_WAIT").is_ok_and(|v| v.trim() == "0") { Duration::ZERO } else { WAIT };
     let programs = Programs::new(pipelines, Box::new(device::described), wait).noted_in(drawn).with_raw_of(pack.clone());
     super::clock::start(&device);
     crate::panels::card_in_the_log();
@@ -195,7 +195,7 @@ pub unsafe fn install(base: usize, places: &Places) -> Result<(), String> {
         return Err("PC renderer: it is there already".into());
     }
     if let Some(folder) = folder {
-        let (known, r, soon) = (known(places), r.clone(), super::stays_on("CLANCY_NATIVE_PIPELINES_SOON"));
+        let (known, r, soon) = (known(places), r.clone(), super::stays_on("VODKA_NATIVE_PIPELINES_SOON"));
         let make = move |of: &Pipeline| if soon { r.programs.soon(of) };
         thread("pc-met".into(), Box::new(move || met.work(&folder, &known, &make)))?;
     }
@@ -214,7 +214,7 @@ pub unsafe fn install(base: usize, places: &Places) -> Result<(), String> {
     }
     {
         let (r, lists) = (r.clone(), lists.clone());
-        let mut tell = std::env::var("CLANCY_NATIVE_RENDER_LEARN").is_ok_and(|v| v.trim() == "0").then(|| device.clone());
+        let mut tell = std::env::var("VODKA_NATIVE_RENDER_LEARN").is_ok_and(|v| v.trim() == "0").then(|| device.clone());
         let turns = move || {
             let mut driver_last = None;
             for turn in 0u64.. {

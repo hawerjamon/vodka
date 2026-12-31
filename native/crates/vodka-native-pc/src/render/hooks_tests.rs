@@ -584,7 +584,7 @@ fn the_engines_calls_reach_the_recorder_and_its_own_functions_as_they_should() {
 /// The same in a process of its own that has ray tracing off, which is settled once.
 #[test]
 fn the_engine_gets_the_memory_it_insists_on_with_ray_tracing_off() {
-    const OFF: &str = "CLANCY_NATIVE_RENDER_RAYS";
+    const OFF: &str = "VODKA_NATIVE_RENDER_RAYS";
     let test = concat!(module_path!(), "::the_engines_calls_reach_the_recorder_and_its_own_functions_as_they_should");
     let test = test.split_once("::").unwrap().1;
     let ran = std::process::Command::new(std::env::current_exe().unwrap()).args(["--exact", test, "--nocapture"]).env(OFF, "0").output().unwrap();
@@ -782,7 +782,7 @@ fn the_logs_lines_are_spread_over_frames_and_none_is_left_out() {
     // All of them in one frame, on demand.
     let old = run(300, 900, false);
     assert!(old.iter().enumerate().all(|(i, parts)| *parts == if i % 300 == 299 { whole.clone() } else { vec![] }));
-    // Due again before all of them were said (`CLANCY_NATIVE_RENDER_EVERY`): the rest comes first.
+    // Due again before all of them were said (`VODKA_NATIVE_RENDER_EVERY`): the rest comes first.
     for every in [1, 2, ALL - 1, ALL] {
         let all = run(every, every * 5, true).concat();
         assert_eq!(all, [whole.repeat(4), vec![0]].concat(), "{every}");

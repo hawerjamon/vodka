@@ -242,7 +242,7 @@ pub fn title() -> Title {
 /// that request while the window is hidden unless the process opts out. Windows 11 also runs a
 /// background process at efficiency speed (EcoQoS): pipelines built while the player is
 /// Alt-Tabbed during the first load are built slowly. Process-wide, for the whole run;
-/// CLANCY_ECOQOS=1 leaves Windows its speed choice. Each opt-out is its own call, so Windows 10,
+/// VODKA_ECOQOS=1 leaves Windows its speed choice. Each opt-out is its own call, so Windows 10,
 /// which knows only the speed one, still takes it.
 pub fn use_console_timers() {
     use windows_sys::Win32::Media::timeBeginPeriod;
@@ -251,7 +251,7 @@ pub fn use_console_timers() {
         PROCESS_POWER_THROTTLING_EXECUTION_SPEED, PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION,
         PROCESS_POWER_THROTTLING_STATE, ProcessPowerThrottling, SetProcessInformation,
     };
-    let eco = std::env::var("CLANCY_ECOQOS").is_ok_and(|v| v.trim() == "1");
+    let eco = std::env::var("VODKA_ECOQOS").is_ok_and(|v| v.trim() == "1");
     let speed = (!eco).then_some(PROCESS_POWER_THROTTLING_EXECUTION_SPEED);
     for mask in [Some(PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION), speed].into_iter().flatten() {
         let keep = PROCESS_POWER_THROTTLING_STATE {
@@ -275,15 +275,15 @@ pub fn use_console_timers() {
     }
 }
 
-/// The process's priority class above normal when `CLANCY_PRIORITY=above_normal` (the
+/// The process's priority class above normal when `VODKA_PRIORITY=above_normal` (the
 /// launcher's Performance > Processor switch): ahead of the desktop's other programs, never ahead of the
 /// system's own work (audio, input, the display driver), as the high class would be. Off by
 /// default until measured. What was done, for the log.
 pub fn use_game_priority() -> Option<&'static str> {
     use windows_sys::Win32::System::Threading::{ABOVE_NORMAL_PRIORITY_CLASS, GetCurrentProcess, SetPriorityClass};
-    let asked = std::env::var("CLANCY_PRIORITY").ok()?;
+    let asked = std::env::var("VODKA_PRIORITY").ok()?;
     if !asked.trim().eq_ignore_ascii_case("above_normal") {
-        return Some("normal (CLANCY_PRIORITY takes only above_normal)");
+        return Some("normal (VODKA_PRIORITY takes only above_normal)");
     }
     // SAFETY: the process's own pseudo handle.
     let ok = unsafe { SetPriorityClass(GetCurrentProcess(), ABOVE_NORMAL_PRIORITY_CLASS) } != 0;

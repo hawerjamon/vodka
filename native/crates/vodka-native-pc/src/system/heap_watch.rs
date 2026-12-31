@@ -1,4 +1,4 @@
-//! Another trap for tests (`CLANCY_NATIVE_HEAP_CHECK=2`), one that changes nothing of what the game does: it writes down for every small block of the
+//! Another trap for tests (`VODKA_NATIVE_HEAP_CHECK=2`), one that changes nothing of what the game does: it writes down for every small block of the
 //! game's heaps who took it and who gave it back, and looks at a block whenever it changes hands. One that is given back twice, one that is
 //! handed out although somebody has it, and one that was written to after it had been given back (its first word says where the next free block
 //! is) are told with everybody who had to do with it. (`heap_check` keeps what was given back from being used again, and so it hides what goes
@@ -284,7 +284,7 @@ pub(super) fn line() -> Option<String> {
 /// # Safety
 /// `base` is where the game's program is mapped, of the build this is for, and nothing of it runs yet.
 pub(super) unsafe fn install(base: usize) -> Result<(), String> {
-    if std::env::var("CLANCY_NATIVE_HEAP_CHECK").is_ok_and(|value| value == "2") {
+    if std::env::var("VODKA_NATIVE_HEAP_CHECK").is_ok_and(|value| value == "2") {
         now();
         // SAFETY: the two functions, by their first instructions, which `detour` compares.
         unsafe {

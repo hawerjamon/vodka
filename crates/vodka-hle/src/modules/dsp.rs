@@ -38,22 +38,22 @@ const STEREO_OPTIONS: u32 = 2 | 8;
 const NOT_FOR_CONVOLUTION: u32 = 4;
 
 const BLOCK_SIZE: usize = 1024;
-/// Whether mono convolutions are computed (`CLANCY_DSP_CONVOLVE=0`: their outputs are silence,
+/// Whether mono convolutions are computed (`VODKA_DSP_CONVOLVE=0`: their outputs are silence,
 /// as before the DSP was computed; the speakers in the world, TVs and phone calls, go quiet).
 /// An idea from the Gimzzy build (GPL-3.0), against crackling sound.
 fn convolve_on() -> bool {
     use std::sync::OnceLock;
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("CLANCY_DSP_CONVOLVE").is_none_or(|v| v != "0"))
+    *ON.get_or_init(|| std::env::var_os("VODKA_DSP_CONVOLVE").is_none_or(|v| v != "0"))
 }
 
 /// What the computed convolutions are scaled by on top of the title's own gains
-/// (`CLANCY_DSP_GAIN`, 0 to 4; default 1): below 1 for loud TVs and phone calls that clip.
+/// (`VODKA_DSP_GAIN`, 0 to 4; default 1): below 1 for loud TVs and phone calls that clip.
 fn dsp_gain() -> f32 {
     use std::sync::OnceLock;
     static GAIN: OnceLock<f32> = OnceLock::new();
     *GAIN.get_or_init(|| {
-        std::env::var("CLANCY_DSP_GAIN")
+        std::env::var("VODKA_DSP_GAIN")
             .ok()
             .and_then(|v| v.trim().parse::<f32>().ok())
             .filter(|g| g.is_finite())

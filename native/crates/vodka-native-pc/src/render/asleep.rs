@@ -6,7 +6,7 @@
 //! and the original VRAM texture is evicted with `ID3D12Device::Evict`. If the game ever writes to
 //! the target again, the original texture is made resident again with nothing lost.
 //!
-//! `CLANCY_NATIVE_PICTURES_SLEEP=0`: disabled.
+//! `VODKA_NATIVE_PICTURES_SLEEP=0`: disabled.
 use std::sync::{Arc, OnceLock};
 
 use super::recorder::Recorder;
@@ -20,7 +20,7 @@ const QUIET: u32 = 300;
 
 fn on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| super::stays_on("CLANCY_NATIVE_PICTURES_SLEEP"))
+    *ON.get_or_init(|| super::stays_on("VODKA_NATIVE_PICTURES_SLEEP"))
 }
 
 /// A picture whose texels are being copied to system RAM.

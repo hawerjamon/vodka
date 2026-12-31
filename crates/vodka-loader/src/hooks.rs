@@ -109,7 +109,7 @@ const KNOWN_ENDS: &[KnownEnd] = &[
     },
     KnownEnd {
         rvas: &[0x31f50, 0x3202c],
-        cause: "the title's own assertion: a per-frame graphics pool ran out of room (or, with r14 0 at +0x31f50, was asked before the boot had set it up: waited for unless CLANCY_FRAME_POOL_WAIT=0), at its top (+0x31f50) or at its bottom (+0x3202c); r12 is the pool, r14 its bottom (its top in the high half), r15 (top) or rsi (bottom) the side asked for",
+        cause: "the title's own assertion: a per-frame graphics pool ran out of room (or, with r14 0 at +0x31f50, was asked before the boot had set it up: waited for unless VODKA_FRAME_POOL_WAIT=0), at its top (+0x31f50) or at its bottom (+0x3202c); r12 is the pool, r14 its bottom (its top in the high half), r15 (top) or rsi (bottom) the side asked for",
         what_helps: "no known fix: send the report with play.log, naming the scene, the render size and the card's memory",
     },
     KnownEnd {
@@ -120,7 +120,7 @@ const KNOWN_ENDS: &[KnownEnd] = &[
     KnownEnd {
         rvas: &[0x2215c35, WATCHDOG_TRAP],
         cause: "the game stood still for 30 s and its own watchdog closed it: while loading for the first time it is pipelines being compiled; during play it is usually the graphics card that stopped answering",
-        what_helps: "while loading for the first time, start again: the pipelines compiled so far are kept. During play: keep Windows' default GPU timeout (the launcher's Support > Windows' GPU timeout), try textures one level lower and update the graphics driver. If it happens every time, send the report. CLANCY_STACKS_AT_KILL=1 shows what stood still; CLANCY_TITLE_WATCHDOG=0 tells the watchdog to quit",
+        what_helps: "while loading for the first time, start again: the pipelines compiled so far are kept. During play: keep Windows' default GPU timeout (the launcher's Support > Windows' GPU timeout), try textures one level lower and update the graphics driver. If it happens every time, send the report. VODKA_STACKS_AT_KILL=1 shows what stood still; VODKA_TITLE_WATCHDOG=0 tells the watchdog to quit",
     },
 ];
 
@@ -343,7 +343,7 @@ mod tests {
         assert!(boot.what_helps.contains("verified original archive for the same build"));
         assert!(boot.what_helps.contains("compare size first, then SHA-256"));
         // Windows hands the file name back as the disk has it.
-        assert!(known_end("CLANCY-IMAGE-B99F876B74D4A77F.DLL", WATCHDOG_TRAP).is_some());
+        assert!(known_end("VODKA-IMAGE-B99F876B74D4A77F.DLL", WATCHDOG_TRAP).is_some());
     }
 
     #[test]

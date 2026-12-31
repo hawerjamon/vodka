@@ -377,7 +377,7 @@ void frag_main()
     float _1142 = mad(_69, TEXCOORD.x, _1136);
     float _1143 = mad(_70, TEXCOORD.x, _1138);
     float _1144 = mad(_71, TEXCOORD.x, _1132);
-    // Bit 11 (set unless `CLANCY_POSTFX_GUIDE=0`): the local-exposure lookup below keeps the console's gradient (the
+    // Bit 11 (set unless `VODKA_POSTFX_GUIDE=0`): the local-exposure lookup below keeps the console's gradient (the
     // grid is then built with it too) and only the drawn colour loses or scales it.
     bool _guide_console = (_postfx_strips & 2048u) != 0u;
     float _g964 = _964;

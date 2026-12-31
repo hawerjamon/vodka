@@ -1,18 +1,18 @@
 //! Four defects of the title's own in the picture, build 1.0.2.1 only. Each has its switch, on unless
 //! `0` or `off`, and nothing is written unless the code around it is the code read.
 //!
-//! * `CLANCY_FAST_TURNS`: above about 330 degrees a second the title turns the last frame's camera
+//! * `VODKA_FAST_TURNS`: above about 330 degrees a second the title turns the last frame's camera
 //!   towards this one's and makes the motion vectors from it. In a flick of the mouse they tell a part of
 //!   the turn, and what goes by them (the upscalers, frame generation) draws edges twice. The limit is
 //!   60 degrees a frame here, which no hand turns by; a look behind at once still meets it.
-//! * `CLANCY_FIRST_MOVE`: the way a drawable came since the last frame is stored for the filter of the
+//! * `VODKA_FIRST_MOVE`: the way a drawable came since the last frame is stored for the filter of the
 //!   ray-traced sun shadows. One just made has no old place, and its way is its whole place on the map; what
 //!   stands still is not stored again, so the shadows of a fence or a palm go without the filter, as dots.
 //!   The first way, and one of 64 metres or more in a frame, is none here.
-//! * `CLANCY_WATER_GLASS`: glass is drawn again after the water with a copy of the scene to show through it,
+//! * `VODKA_WATER_GLASS`: glass is drawn again after the water with a copy of the scene to show through it,
 //!   and the title binds its black picture over that copy: windows are black with the camera under water.
 //!   The test that decides reads the flag that pass alone sets.
-//! * `CLANCY_PHONE_EXPOSURE`: every look a script sets makes the exposure jump to its target for three
+//! * `VODKA_PHONE_EXPOSURE`: every look a script sets makes the exposure jump to its target for three
 //!   frames. The phone's look, which blurs what is behind it, no longer does.
 
 use std::sync::OnceLock;
@@ -20,10 +20,10 @@ use std::sync::atomic::{AtomicI32, AtomicU32, AtomicUsize, Ordering};
 
 /// BLAKE3 of build 1.0.2.1's image, the only build the offsets below describe.
 const RETAIL_BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
-const TURNS: &str = "CLANCY_FAST_TURNS";
-const MOVE: &str = "CLANCY_FIRST_MOVE";
-const GLASS: &str = "CLANCY_WATER_GLASS";
-const PHONE: &str = "CLANCY_PHONE_EXPOSURE";
+const TURNS: &str = "VODKA_FAST_TURNS";
+const MOVE: &str = "VODKA_FIRST_MOVE";
+const GLASS: &str = "VODKA_WATER_GLASS";
+const PHONE: &str = "VODKA_PHONE_EXPOSURE";
 
 /// Code of the title's at an offset, compared before anything is written.
 type Code = (usize, &'static [u8]);

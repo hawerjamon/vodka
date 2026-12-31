@@ -97,7 +97,7 @@
 
 // The ray-traced local shadows' atlas byte: stored and read through shadow_atlas.hlsli's ATLAS_PACK, ATLAS_VALUE
 // and ATLAS_CLASS, in the host's layout (round(63 sqrt(v)) << 2 | min(class, 3)), which the tiled lighting reads as
-// a plain visibility (byte / 255); built with CLANCY_ATLAS_CONSOLE (atlas-console/, CLANCY_SHADOW_ATLAS=0), the
+// a plain visibility (byte / 255); built with VODKA_ATLAS_CONSOLE (atlas-console/, VODKA_SHADOW_ATLAS=0), the
 // console's (min(class, 3) << 6 | round(63 sqrt(v))), in which a pixel in full shadow of class 3 is read as lit.
 // The other six replacements of the atlas and its two translated writers (by_hash/code.rs) take the same layout.
 #include "view_heap_layout.hlsli"

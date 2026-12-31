@@ -287,7 +287,7 @@ impl AlphaSource {
 }
 
 /// Whether runtime OMM GPU baking is on: by default on a ray tracing tier 1.2 device,
-/// off with `CLANCY_RT_OMM=0`.
+/// off with `VODKA_RT_OMM=0`.
 pub(crate) fn active() -> bool {
     vodka_shader::emit::rt_omm_bake_enabled()
 }
@@ -336,12 +336,12 @@ static BAKE_COUNTS: BakeCounts = BakeCounts {
     deferred_rebuilds: AtomicU64::new(0),
 };
 
-/// Maximum deferred BLAS rebuilds to drain per frame (`CLANCY_RT_OMM_REBUILD_BUDGET`).
+/// Maximum deferred BLAS rebuilds to drain per frame (`VODKA_RT_OMM_REBUILD_BUDGET`).
 #[allow(dead_code)]
 pub(crate) fn rebuild_budget() -> usize {
     static BUDGET: OnceLock<usize> = OnceLock::new();
     *BUDGET.get_or_init(|| {
-        std::env::var("CLANCY_RT_OMM_REBUILD_BUDGET")
+        std::env::var("VODKA_RT_OMM_REBUILD_BUDGET")
             .ok()
             .and_then(|v| v.parse::<usize>().ok())
             .unwrap_or(DEFAULT_REBUILD_BUDGET)
@@ -917,9 +917,9 @@ fn fnv1a64(bytes: &[u8]) -> u64 {
     h
 }
 
-/// Finds the PC `dxc.exe` (`CLANCY_PC_DXC` / `DXC`, else newest Windows SDK).
+/// Finds the PC `dxc.exe` (`VODKA_PC_DXC` / `DXC`, else newest Windows SDK).
 fn dxc() -> Option<PathBuf> {
-    for var in ["CLANCY_PC_DXC", "DXC"] {
+    for var in ["VODKA_PC_DXC", "DXC"] {
         if let Some(p) = std::env::var_os(var) {
             let p = PathBuf::from(p);
             if p.exists() {
@@ -963,10 +963,10 @@ fn ensure_pipeline(device: &ID3D12Device) {
         let src = omm_bake::emit_bake_hlsl(None);
         let hash = fnv1a64(src.as_bytes());
         if hash == SHIPPED_BAKE_SOURCE && init_pipeline(device, SHIPPED_BAKE) {
-            tracing::info!(bytes = SHIPPED_BAKE.len(), "CLANCY_RT_OMM_BAKE: shipped bake pipeline loaded");
+            tracing::info!(bytes = SHIPPED_BAKE.len(), "VODKA_RT_OMM_BAKE: shipped bake pipeline loaded");
             return;
         }
-        let dir = std::env::var_os("CLANCY_CACHE")
+        let dir = std::env::var_os("VODKA_CACHE")
             .filter(|v| !v.is_empty())
             .map(PathBuf::from)
             .unwrap_or_else(std::env::temp_dir)
@@ -976,11 +976,11 @@ fn ensure_pipeline(device: &ID3D12Device) {
             && !bytes.is_empty()
             && init_pipeline(device, &bytes)
         {
-            tracing::info!(bytes = bytes.len(), "CLANCY_RT_OMM_BAKE: loaded cached bake pipeline");
+            tracing::info!(bytes = bytes.len(), "VODKA_RT_OMM_BAKE: loaded cached bake pipeline");
             return;
         }
         let Some(dxc) = dxc() else {
-            tracing::warn!("CLANCY_RT_OMM_BAKE: no dxc.exe (set CLANCY_PC_DXC); GPU OMM bake is off");
+            tracing::warn!("VODKA_RT_OMM_BAKE: no dxc.exe (set VODKA_PC_DXC); GPU OMM bake is off");
             return;
         };
         if std::fs::create_dir_all(&dir).is_err() {
@@ -1000,7 +1000,7 @@ fn ensure_pipeline(device: &ID3D12Device) {
         let _ = std::fs::remove_file(&hlsl);
         if !status.is_ok_and(|s| s.success()) {
             let _ = std::fs::remove_file(&tmp_dxil);
-            tracing::warn!(dxc = %dxc.display(), "CLANCY_RT_OMM_BAKE: dxc failed; GPU OMM bake is off");
+            tracing::warn!(dxc = %dxc.display(), "VODKA_RT_OMM_BAKE: dxc failed; GPU OMM bake is off");
             return;
         }
         let Ok(bytes) = std::fs::read(&tmp_dxil) else {
@@ -1009,9 +1009,9 @@ fn ensure_pipeline(device: &ID3D12Device) {
         };
         let _ = std::fs::rename(&tmp_dxil, &cached);
         if init_pipeline(device, &bytes) {
-            tracing::info!(bytes = bytes.len(), "CLANCY_RT_OMM_BAKE: bake pipeline compiled");
+            tracing::info!(bytes = bytes.len(), "VODKA_RT_OMM_BAKE: bake pipeline compiled");
         } else {
-            tracing::warn!("CLANCY_RT_OMM_BAKE: the bake pipeline was refused");
+            tracing::warn!("VODKA_RT_OMM_BAKE: the bake pipeline was refused");
         }
     });
 }
@@ -1021,7 +1021,7 @@ static SAMPLER: OnceLock<Option<(ID3D12DescriptorHeap, D3D12_GPU_DESCRIPTOR_HAND
 fn sampler(device: &ID3D12Device) -> Option<&'static (ID3D12DescriptorHeap, D3D12_GPU_DESCRIPTOR_HANDLE)> {
     SAMPLER
         .get_or_init(|| {
-            let clamp = std::env::var_os("CLANCY_RT_OMM_CLAMP")
+            let clamp = std::env::var_os("VODKA_RT_OMM_CLAMP")
                 .is_some_and(|v| v == "1");
             let addr = if clamp {
                 D3D12_TEXTURE_ADDRESS_MODE_CLAMP

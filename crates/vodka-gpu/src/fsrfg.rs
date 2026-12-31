@@ -34,7 +34,7 @@
 //! so the same description is passed with the first's type, and the camera's
 //! axes after them are not read.
 //!
-//! **AMD's swap chain** (`CLANCY_FSR_FG_PROXY=1`, launcher `FSR_FG_PROXY=1`):
+//! **AMD's swap chain** (`VODKA_FSR_FG_PROXY=1`, launcher `FSR_FG_PROXY=1`):
 //! the layer's swap chain is wrapped by AMD's frame generation swap chain
 //! ([`wrap`]) when it is made. The context is then configured onto it, with
 //! a generation callback and without `NO_SWAPCHAIN_CONTEXT_NOTIFY`; a frame
@@ -94,14 +94,14 @@ struct OverrideVersion {
     id: u64,
 }
 
-/// The version id `CLANCY_FSR_FG_VERSION` asks for (`3.1`, `4.0`, `3.1.6`: the first version
+/// The version id `VODKA_FSR_FG_VERSION` asks for (`3.1`, `4.0`, `3.1.6`: the first version
 /// the runtime offers whose name holds it), if it names one the card has. `None`: the
 /// runtime picks the newest, as without the switch.
 fn pinned_version(library: ffx::Library) -> Option<(u64, String)> {
     static PINNED: std::sync::OnceLock<Option<(u64, String)>> = std::sync::OnceLock::new();
     PINNED
         .get_or_init(|| {
-            let asked = std::env::var("CLANCY_FSR_FG_VERSION").ok().map(|v| v.trim().to_owned()).unwrap_or_default();
+            let asked = std::env::var("VODKA_FSR_FG_VERSION").ok().map(|v| v.trim().to_owned()).unwrap_or_default();
             let asked = if asked.is_empty() || asked.eq_ignore_ascii_case("default") {
                 // Under AMD's swap chain, which takes 3.1 unless asked ([`wrap`]), the frame
                 // generation of the same line: 4.0 on an RX 9070 XT took the card down there.
@@ -115,11 +115,11 @@ fn pinned_version(library: ffx::Library) -> Option<(u64, String)> {
             let offered = ffx::versions(library, ffx::CREATE_FRAMEGENERATION);
             let found = offered.iter().find(|(_, name)| name.contains(asked.as_str())).cloned();
             match &found {
-                Some((_, name)) => tracing::info!(asked, version = %name, "FSR frame generation: version pinned by CLANCY_FSR_FG_VERSION"),
+                Some((_, name)) => tracing::info!(asked, version = %name, "FSR frame generation: version pinned by VODKA_FSR_FG_VERSION"),
                 None => tracing::warn!(
                     asked,
                     offered = ?offered.iter().map(|(_, n)| n.as_str()).collect::<Vec<_>>(),
-                    "FSR frame generation: CLANCY_FSR_FG_VERSION names no version the card offers; the newest is taken"
+                    "FSR frame generation: VODKA_FSR_FG_VERSION names no version the card offers; the newest is taken"
                 ),
             }
             found
@@ -275,10 +275,10 @@ struct WaitForPresents {
 /// `FFX_FRAMEGENERATION_SWAPCHAIN_DX12_VERSION` (4.0.0).
 const SWAP_CHAIN_VERSION: u32 = 4 << 22;
 
-/// AMD's swap chain was asked for (`CLANCY_FSR_FG_PROXY=1`).
+/// AMD's swap chain was asked for (`VODKA_FSR_FG_PROXY=1`).
 pub(crate) fn proxy_asked() -> bool {
     static ASKED: OnceLock<bool> = OnceLock::new();
-    *ASKED.get_or_init(|| std::env::var("CLANCY_FSR_FG_PROXY").is_ok_and(|v| v.trim() == "1"))
+    *ASKED.get_or_init(|| std::env::var("VODKA_FSR_FG_PROXY").is_ok_and(|v| v.trim() == "1"))
 }
 
 /// The context of AMD's swap chain, once [`wrap`] made it (0: none). Kept
@@ -313,7 +313,7 @@ pub(crate) fn wrap(
     let Ok(four) = swap_chain.cast::<IDXGISwapChain4>() else { return Err(Some(swap_chain)) };
     drop(swap_chain);
     let offered = ffx::versions(ffx::Library::Amd, ffx::CREATE_FGSWAPCHAIN_WRAP_DX12);
-    let wanted = std::env::var("CLANCY_FSR_SWAPCHAIN_VERSION").ok().filter(|v| !v.trim().is_empty());
+    let wanted = std::env::var("VODKA_FSR_SWAPCHAIN_VERSION").ok().filter(|v| !v.trim().is_empty());
     let pick = match &wanted {
         Some(w) => offered.iter().find(|(_, name)| name.contains(w.trim())),
         // 3.1 unless asked: on an RX 9070 XT the 4.0 swap chain took the card down as its frame
@@ -657,7 +657,7 @@ impl Context {
             return Err(format!("no context for an empty picture ({size:?}, inputs of at most {render:?})"));
         }
         // One creation, with the chain made anew for it: the version of the headers, the
-        // pinned version if any (`CLANCY_FSR_FG_VERSION`), the backend.
+        // pinned version if any (`VODKA_FSR_FG_VERSION`), the backend.
         let create = |pin: Option<u64>| -> Result<(u32, ffx::Context), String> {
             let mut backend = ffx::backend().ok_or("no host device")?;
             let mut over = OverrideVersion { header: Header { kind: ffx::OVERRIDE_VERSION, next: &mut backend.header }, id: pin.unwrap_or(0) };

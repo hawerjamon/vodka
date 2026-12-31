@@ -11,12 +11,12 @@
 //! is misnamed, or names no source, and a subdirectory under
 //! `shaders/replace`, fails the build. The sources of `shaders/replace-unguarded`
 //! (each named as one of `shaders/replace`, its includes taken from there) are
-//! compiled into the output's `unguarded/` folder, for `CLANCY_RT_HIT_GUARD=0`.
-//! A source with a form for host waves of any width (`#ifdef CLANCY_WAVE_ANY`)
+//! compiled into the output's `unguarded/` folder, for `VODKA_RT_HIT_GUARD=0`.
+//! A source with a form for host waves of any width (`#ifdef VODKA_WAVE_ANY`)
 //! is compiled again with that defined into the output's `wave-any/` folder,
-//! for an Intel card (`CLANCY_ARC_WAVE_ANY`). A source that includes
-//! `shadow_atlas.hlsli` is compiled again with `CLANCY_ATLAS_CONSOLE` defined
-//! into the output's `atlas-console/` folder, for `CLANCY_SHADOW_ATLAS=0`.
+//! for an Intel card (`VODKA_ARC_WAVE_ANY`). A source that includes
+//! `shadow_atlas.hlsli` is compiled again with `VODKA_ATLAS_CONSOLE` defined
+//! into the output's `atlas-console/` folder, for `VODKA_SHADOW_ATLAS=0`.
 //!
 //! The compiler is dxc: the one `DXC` names, else on a Windows host the
 //! newest of the Windows Kits, else `dxc` on the path. Flags: `-O3` (dxc's
@@ -40,12 +40,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::SystemTime;
 
 /// The commit the program is built from, for the first line of its log
-/// (`src/header.rs`): `CLANCY_COMMIT` where the build sets it (a source
+/// (`src/header.rs`): `VODKA_COMMIT` where the build sets it (a source
 /// archive has no repository), else what git says of the checkout, with
 /// `-dirty` when tracked files differ from it. "unknown" without either.
 fn source_commit() {
-    println!("cargo:rerun-if-env-changed=CLANCY_COMMIT");
-    println!("cargo:rerun-if-env-changed=CLANCY_BUILD");
+    println!("cargo:rerun-if-env-changed=VODKA_COMMIT");
+    println!("cargo:rerun-if-env-changed=VODKA_BUILD");
     let git = |args: &[&str]| -> Option<String> {
         let out = Command::new("git").args(args).output().ok()?;
         let text = String::from_utf8(out.stdout).ok()?;
@@ -57,14 +57,14 @@ fn source_commit() {
             println!("cargo:rerun-if-changed={path}");
         }
     }
-    let commit = std::env::var("CLANCY_COMMIT").ok().filter(|c| !c.trim().is_empty()).or_else(|| {
+    let commit = std::env::var("VODKA_COMMIT").ok().filter(|c| !c.trim().is_empty()).or_else(|| {
         let commit = git(&["rev-parse", "--short=12", "HEAD"])?;
         let dirty = Command::new("git").args(["diff", "--quiet", "HEAD"]).status().is_ok_and(|s| !s.success());
         Some(if dirty { format!("{commit}-dirty") } else { commit })
     });
     let commit = commit.unwrap_or_else(|| "unknown".to_owned());
     let commit: String = commit.trim().chars().filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '.' | '_')).collect();
-    println!("cargo:rustc-env=CLANCY_COMMIT_BUILT={commit}");
+    println!("cargo:rustc-env=VODKA_COMMIT_BUILT={commit}");
 }
 
 #[path = "build_support/shader_sources.rs"]
@@ -79,7 +79,7 @@ fn main() {
         println!("cargo:rustc-link-arg-bin=vodka=/EXPORT:D3D12SDKPath,DATA");
         // A `winmm.dll` proxy beside the program is loaded by `mods::load_all`,
         // not while Windows starts the process: mods that read the host's
-        // name then see `CLANCY_HOST_NAME` (`src/host_name.rs`).
+        // name then see `VODKA_HOST_NAME` (`src/host_name.rs`).
         println!("cargo:rustc-link-arg-bin=vodka=/DELAYLOAD:winmm.dll");
         // Windows reads `D3D12SDKVersion` when `d3d12.dll` is loaded: on
         // its first use, after `agility::choose` set it in `main`.
@@ -94,12 +94,12 @@ fn main() {
     }
     // The build the command line and `zip-logs` name: the tag the checkout is
     // at, with -dirty for local changes (`git describe`);
-    // CLANCY_RELEASE_VERSION for a build whose sources have no git (a release
+    // VODKA_RELEASE_VERSION for a build whose sources have no git (a release
     // zip); and nothing, read as "source", otherwise. A rebuild picks up a
     // new tag: cargo watches .git/HEAD, not the tags.
     println!("cargo:rerun-if-changed=../../.git/HEAD");
-    println!("cargo:rerun-if-env-changed=CLANCY_RELEASE_VERSION");
-    let version = std::env::var("CLANCY_RELEASE_VERSION")
+    println!("cargo:rerun-if-env-changed=VODKA_RELEASE_VERSION");
+    let version = std::env::var("VODKA_RELEASE_VERSION")
         .ok()
         .map(|v| v.trim().to_owned())
         .filter(|v| !v.is_empty())
@@ -114,7 +114,7 @@ fn main() {
                 .filter(|v| !v.is_empty())
         });
     if let Some(version) = version {
-        println!("cargo:rustc-env=CLANCY_VERSION={version}");
+        println!("cargo:rustc-env=VODKA_VERSION={version}");
     }
     replacements();
 }
@@ -185,7 +185,7 @@ fn dxc() -> PathBuf {
 /// One file compiled; written beside the output and renamed, so a reader
 /// never sees half a file, and on failure the old output stays. With
 /// `define`, that name defined: the source's form for host waves of any width
-/// (`CLANCY_WAVE_ANY`) or of the console's atlas layout (`CLANCY_ATLAS_CONSOLE`).
+/// (`VODKA_WAVE_ANY`) or of the console's atlas layout (`VODKA_ATLAS_CONSOLE`).
 #[allow(clippy::too_many_arguments)]
 fn compile(
     dxc: &Path,
@@ -207,7 +207,7 @@ fn compile(
     if let Some(size) = heap_size {
         // No -validator-version pin: dxc 1.8 (the current Windows SDK) rejects
         // 1.9, and the DXIL it emits is what every existing replacement uses.
-        command.arg(format!("-DCLANCY_VIEW_HEAP_SIZE={size}u"));
+        command.arg(format!("-DVODKA_VIEW_HEAP_SIZE={size}u"));
     }
     if let Some(name) = define {
         command.arg(format!("-D{name}"));
@@ -229,7 +229,7 @@ fn compile(
 /// `191ecaed66eea3b1`, so the default four workers stay near 1 GB. (#249 is the
 /// driver's compiler at runtime, not dxc.)
 fn parallel_jobs() -> usize {
-    if let Ok(val) = std::env::var("CLANCY_DXC_JOBS")
+    if let Ok(val) = std::env::var("VODKA_DXC_JOBS")
         && let Ok(n) = val.trim().parse::<usize>()
     {
         return n.clamp(1, 16);
@@ -245,7 +245,7 @@ fn replacements() {
     println!("cargo:rerun-if-changed={}", shaders.display());
     println!("cargo:rerun-if-changed={}", out.display());
     println!("cargo:rerun-if-env-changed=DXC");
-    println!("cargo:rerun-if-env-changed=CLANCY_DXC_JOBS");
+    println!("cargo:rerun-if-env-changed=VODKA_DXC_JOBS");
     // The compiler is an input too: a newer dxc can emit different DXIL, and
     // an output kept from the old one would never be rebuilt. A resolved
     // compiler file is watched; `DXC` itself is watched above, and a bare
@@ -282,7 +282,7 @@ fn replacements() {
     // `shaders/replace-unguarded` (its README.md): replacements as they were before their reads
     // of a committed hit's instance, geometry, primitive, face and barycentrics were put behind
     // the hit test, each beside the source of the same name here. They are compiled into
-    // `unguarded/` (and `unguarded/heap-2097152/`) for `CLANCY_RT_HIT_GUARD=0`.
+    // `unguarded/` (and `unguarded/heap-2097152/`) for `VODKA_RT_HIT_GUARD=0`.
     let unguarded_sources = shaders.join("replace-unguarded");
     let mut unguarded = source_files(&unguarded_sources).unwrap_or_else(|e| {
         panic!("{e}; include `shaders/replace-unguarded` (also in sparse checkouts); refusing incomplete build")
@@ -331,8 +331,8 @@ fn replacements() {
         let needs_nvidia_od = name == "191ecaed66eea3b1.compute";
         let wave_any = uses_wave_any(&source);
         let atlas = uses_shadow_atlas(&source);
-        const ANY: Option<&str> = Some("CLANCY_WAVE_ANY");
-        const CONSOLE_ATLAS: Option<&str> = Some("CLANCY_ATLAS_CONSOLE");
+        const ANY: Option<&str> = Some("VODKA_WAVE_ANY");
+        const CONSOLE_ATLAS: Option<&str> = Some("VODKA_ATLAS_CONSOLE");
         let variants: Vec<(PathBuf, Option<u32>, &str, Option<&'static str>)> = [
             (out.clone(), uses_layout.then_some(1_000_000), "-O3", None),
         ]
@@ -342,12 +342,12 @@ fn replacements() {
         .chain((needs_nvidia_od && uses_layout).then(|| {
             (out.join("nvidia-od").join("heap-2097152"), Some(2_097_152), "-Od", None)
         }))
-        // A source written for host waves of any width as well (`CLANCY_WAVE_ANY`): that build
+        // A source written for host waves of any width as well (`VODKA_WAVE_ANY`): that build
         // in `wave-any/`, which the layer takes on an Intel card.
         .chain(wave_any.then(|| (out.join("wave-any"), uses_layout.then_some(1_000_000), "-O3", ANY)))
         .chain((wave_any && uses_layout).then(|| (out.join("wave-any").join("heap-2097152"), Some(2_097_152), "-O3", ANY)))
         // A pass of the local shadows' atlas (`shadow_atlas.hlsli`): its build of the console's
-        // layout in `atlas-console/`, which the layer takes with `CLANCY_SHADOW_ATLAS=0`.
+        // layout in `atlas-console/`, which the layer takes with `VODKA_SHADOW_ATLAS=0`.
         .chain(atlas.then(|| (out.join("atlas-console"), uses_layout.then_some(1_000_000), "-O3", CONSOLE_ATLAS)))
         .chain((atlas && uses_layout).then(|| {
             (out.join("atlas-console").join("heap-2097152"), Some(2_097_152), "-O3", CONSOLE_ATLAS)
@@ -418,7 +418,7 @@ fn replacements() {
         }
     }
     // An unguarded build whose source left `shaders/replace-unguarded` goes too: the loader
-    // would take it as its program's variant for `CLANCY_RT_HIT_GUARD=0`.
+    // would take it as its program's variant for `VODKA_RT_HIT_GUARD=0`.
     for dir in [out.join("unguarded"), out.join("unguarded").join("heap-2097152")] {
         for entry in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
             let built = entry.path();

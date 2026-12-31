@@ -94,7 +94,7 @@ impl Style {
     }
 }
 
-/// The words `CLANCY_PROMPTS` and the menu's `prompts` (`menu_style.ini`) take,
+/// The words `VODKA_PROMPTS` and the menu's `prompts` (`menu_style.ini`) take,
 /// each with the value it stands for. The values: `auto`, `xbox` (the title's
 /// own Xbox Series pictures), `xbox360`, `playstation` (PS5), `ps4`,
 /// `nintendo` (Switch), `steamdeck` and `keys`.

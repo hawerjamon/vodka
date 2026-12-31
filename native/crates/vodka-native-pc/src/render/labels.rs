@@ -1,4 +1,4 @@
-//! Who waits for whom (`CLANCY_NATIVE_RENDER_LABELS=1`, a tool): the engine's waits, and what it has the card write behind its work, by address and
+//! Who waits for whom (`VODKA_NATIVE_RENDER_LABELS=1`, a tool): the engine's waits, and what it has the card write behind its work, by address and
 //! value; and when our submission gives them to the card, and the card is through with them. A `shot` of a scene writes the last of them down
 //! (`<shot>-labels.txt`), with the words of the engine's fences.
 //!
@@ -36,7 +36,7 @@ static ALL: Mutex<VecDeque<Event>> = Mutex::new(VecDeque::new());
 #[inline]
 pub(super) fn on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var("CLANCY_NATIVE_RENDER_LABELS").is_ok_and(|v| v.trim() == "1"))
+    *ON.get_or_init(|| std::env::var("VODKA_NATIVE_RENDER_LABELS").is_ok_and(|v| v.trim() == "1"))
 }
 
 /// The engine is about to put this into one of its lists.

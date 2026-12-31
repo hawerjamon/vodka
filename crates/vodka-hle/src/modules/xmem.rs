@@ -69,7 +69,7 @@ fn record_reservation(base: usize, size: usize) {
 }
 
 /// Whether reservations are recorded and their releases watched: only when
-/// the title is told its own memory (`CLANCY_TITLE_MEMORY=title`), so the
+/// the title is told its own memory (`VODKA_TITLE_MEMORY=title`), so the
 /// default path takes no lock and no hook. Always in this crate's tests.
 fn tracking() -> bool {
     cfg!(test) || report_title_memory()
@@ -313,23 +313,23 @@ fn title_used() -> Option<usize> {
     Some(used)
 }
 
-/// `CLANCY_TITLE_MEMORY=title`: tell the title its own memory as what it uses
+/// `VODKA_TITLE_MEMORY=title`: tell the title its own memory as what it uses
 /// ([`title_used`]). Otherwise (`process`, the default) all the process has
 /// committed, as before.
 pub(crate) fn report_title_memory() -> bool {
     static TITLE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *TITLE.get_or_init(|| {
-        let value = std::env::var("CLANCY_TITLE_MEMORY").ok();
+        let value = std::env::var("VODKA_TITLE_MEMORY").ok();
         let title = title_mode(value.as_deref()).unwrap_or_else(|| {
-            tracing::warn!(value = ?value, "CLANCY_TITLE_MEMORY is neither `title` nor `process`: taken as `process`");
+            tracing::warn!(value = ?value, "VODKA_TITLE_MEMORY is neither `title` nor `process`: taken as `process`");
             false
         });
-        tracing::info!(title, "title memory: what the title is told it uses (CLANCY_TITLE_MEMORY=title|process)");
+        tracing::info!(title, "title memory: what the title is told it uses (VODKA_TITLE_MEMORY=title|process)");
         title
     })
 }
 
-/// What a value of `CLANCY_TITLE_MEMORY` asks: `Some(true)` for `title`,
+/// What a value of `VODKA_TITLE_MEMORY` asks: `Some(true)` for `title`,
 /// `Some(false)` for `process` or none, `None` for anything else.
 fn title_mode(value: Option<&str>) -> Option<bool> {
     match value.map(|v| v.trim().to_ascii_lowercase()).as_deref() {
@@ -1154,7 +1154,7 @@ fn physical() -> MutexGuard<'static, Physical> {
     PHYSICAL.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// `CLANCY_XMEM_LAZY_COMMIT` (off; `1` turns it on): every section of
+/// `VODKA_XMEM_LAZY_COMMIT` (off; `1` turns it on): every section of
 /// physical pages but the alias pool's is made reserved, its pages
 /// committed as they are mapped (`commit`), as one is today when Windows
 /// refuses to commit it whole. Windows charges a section committed whole
@@ -1163,9 +1163,9 @@ fn physical() -> MutexGuard<'static, Physical> {
 fn lazy_commit() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_XMEM_LAZY_COMMIT");
+        let on = vodka_core::switch::on("VODKA_XMEM_LAZY_COMMIT");
         if on {
-            tracing::info!("physical pages: sections reserved, their pages committed as they are mapped (CLANCY_XMEM_LAZY_COMMIT)");
+            tracing::info!("physical pages: sections reserved, their pages committed as they are mapped (VODKA_XMEM_LAZY_COMMIT)");
         }
         on
     })
@@ -1197,7 +1197,7 @@ pub extern "system" fn XMemAllocatePhysicalPages(
     // charged to the commit limit at once, and the title asks for 6.1 GiB
     // at a time, which a busy host may not have (errors 1450, 1455): then a
     // reserved section, its pages committed when first mapped or written
-    // (`commit`), as every one is with `CLANCY_XMEM_LAZY_COMMIT`.
+    // (`commit`), as every one is with `VODKA_XMEM_LAZY_COMMIT`.
     let make = |kind| {
         // SAFETY: plain section creation.
         unsafe {
@@ -1822,7 +1822,7 @@ fn commit_limit_refusal(error: u32) -> bool {
     error == ERROR_COMMITMENT_LIMIT
 }
 
-/// `CLANCY_COMMIT_RETRY` (`0`: off; default on). A commit Windows refuses for its commit limit
+/// `VODKA_COMMIT_RETRY` (`0`: off; default on). A commit Windows refuses for its commit limit
 /// (`ERROR_COMMITMENT_LIMIT` only: the page file is too small and may still grow) is asked again, up to 12 asks within 10 s, 20 ms apart at
 /// first and doubling to 500 ms, before the caller gets its failure (and the crash note). `once`
 /// is the call; the refusal that made the caller come here is the thread's last error. Returns
@@ -1836,7 +1836,7 @@ fn commit_again(mut once: impl FnMut() -> *mut c_void) -> *mut c_void {
     let spent = commit_limit_refusal;
     // SAFETY: reads this thread's last error.
     let mut last = unsafe { GetLastError() };
-    if !*ON.get_or_init(|| std::env::var("CLANCY_COMMIT_RETRY").map_or(true, |v| v.trim() != "0")) || !spent(last) {
+    if !*ON.get_or_init(|| std::env::var("VODKA_COMMIT_RETRY").map_or(true, |v| v.trim() != "0")) || !spent(last) {
         return std::ptr::null_mut();
     }
     let start = std::time::Instant::now();
@@ -2019,7 +2019,7 @@ pub extern "system" fn XMemGetWorkingSetStatistics(_which: u32, out: *mut Workin
     // the card's included (27 GB in one run's gameplay against a limit of
     // 13.5 GB): a title that budgets its streaming from these two figures
     // believes it is far over its limit. The title's own memory
-    // ([`title_used`]) is told with `CLANCY_TITLE_MEMORY=title`, and then
+    // ([`title_used`]) is told with `VODKA_TITLE_MEMORY=title`, and then
     // both are logged, to compare.
     // What the title is told, logged at the first asking and at every 1,024th.
     static ASKED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -2307,7 +2307,7 @@ mod tests {
         assert!(!reservations().contains_key(&(block as usize)), "forgotten at its free");
     }
 
-    /// `CLANCY_TITLE_MEMORY` and what the title is told.
+    /// `VODKA_TITLE_MEMORY` and what the title is told.
     #[test]
     fn the_title_is_told_its_own_memory_only_when_asked_and_known() {
         assert_eq!(title_mode(None), Some(false));

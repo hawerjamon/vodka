@@ -143,7 +143,7 @@ pub(crate) struct Shadow {
     /// Its place in a heap shared with other copies (`crate::ownedslab`).
     slab: Option<crate::ownedslab::Placed>,
     /// Of a buffer object's or a taken buffer's copy in card memory the
-    /// CPU maps (`CLANCY_BUFOBJ_MAPPED`, [`upload_mapped_for`]): `buffer`'s
+    /// CPU maps (`VODKA_BUFOBJ_MAPPED`, [`upload_mapped_for`]): `buffer`'s
     /// first byte for the CPU, write-combined (written, never read). Its
     /// uploads are written here at once ([`owned_upload_held`]), with no
     /// upload memory and no copy on the copy queue. 0 where not.
@@ -183,7 +183,7 @@ struct Lines {
     /// stands.
     made: Mutex<Vec<(u64, ID3D12Resource)>>,
     /// The copy's buffer as the CPU maps it (its first byte), where its heap
-    /// is card memory the CPU maps (`CLANCY_FED_MAPPED`); 0 where not.
+    /// is card memory the CPU maps (`VODKA_FED_MAPPED`); 0 where not.
     mapped: usize,
 }
 
@@ -461,14 +461,14 @@ fn window_mapped_for(size: u64) -> Result<(ID3D12Resource, *mut u8), bool> {
 }
 
 /// Buffer objects' and taken buffers' copies in card memory the CPU maps
-/// (`CLANCY_BUFOBJ_MAPPED`, on unless `0` / `off`,
+/// (`VODKA_BUFOBJ_MAPPED`, on unless `0` / `off`,
 /// `crate::perf_flags::bufobj_mapped`): where the
 /// host has such memory (`GPUUploadHeapSupported`, a large BAR), the copy
 /// of a buffer object (`crate::bufobj`) or of a taken buffer that is no
 /// readback object (`crate::wcheap`) is made there, and each of its uploads
 /// (first use, a write lock's close, a use under an open lock at a
 /// submission) is written into it by the CPU at that moment, as the fed
-/// heap's announcements are (`CLANCY_FED_MAPPED`): no upload memory, no
+/// heap's announcements are (`VODKA_FED_MAPPED`): no upload memory, no
 /// copy on the copy queue, and no host submission waiting for one
 /// (`Host::behind_copies`).
 ///
@@ -1866,7 +1866,7 @@ type AwayList<S> = std::collections::VecDeque<((u64, usize), std::sync::Weak<S>)
 /// Why a copy away stays where it is at a look of [`recover`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Stay {
-    /// Something besides its table holds it (`CLANCY_MEM_RECOVER=idle` only).
+    /// Something besides its table holds it (`VODKA_MEM_RECOVER=idle` only).
     Held,
     /// A view slot shows its buffer.
     Slot,
@@ -2000,7 +2000,7 @@ impl Shadow {
                     start = format_args!("{:#x}", self.start),
                     len = self.len,
                     "card memory recovery: shaders recorded writing a copy that had just left its table for the card \
-                     (CLANCY_MEM_RECOVER=inuse; the default, idle, leaves copies in use alone)"
+                     (VODKA_MEM_RECOVER=inuse; the default, idle, leaves copies in use alone)"
                 );
             }
         }
@@ -2020,7 +2020,7 @@ impl Shadow {
                         start = format_args!("{:#x}", self.start),
                         len = self.len,
                         "card memory recovery: shaders recorded writing a copy made again on the card while lists \
-                         still hold the one it replaced (CLANCY_MEM_RECOVER=inuse; the default, idle, leaves copies in \
+                         still hold the one it replaced (VODKA_MEM_RECOVER=inuse; the default, idle, leaves copies in \
                          use alone)"
                     );
                 }
@@ -2029,7 +2029,7 @@ impl Shadow {
     }
 }
 
-/// Copies that left their table with `CLANCY_MEM_RECOVER=inuse`, by the start
+/// Copies that left their table with `VODKA_MEM_RECOVER=inuse`, by the start
 /// of their title buffer, while something still holds them (lists to run,
 /// their retirement): [`Shadow::note_written`] counts the first write recorded
 /// on the copy made again for the same buffer meanwhile.
@@ -2043,7 +2043,7 @@ impl Recoverable for Shadow {
     }
 
     /// A copy away that its table holds goes, with the default
-    /// `CLANCY_MEM_RECOVER` (`idle`), only where nothing but its table holds
+    /// `VODKA_MEM_RECOVER` (`idle`), only where nothing but its table holds
     /// it, as [`let_go_idle`] has it. With `inuse` (experimental) also while
     /// lists hold it: those keep it until they have run ([`retire_copy`]),
     /// and the lists made from then on read the copy made again on the card;
@@ -2235,7 +2235,7 @@ pub(crate) fn memory_line() {
     }
     if upload_mapped() {
         tracing::info!(
-            "  buffer objects' and taken buffers' copies written by the CPU in the card's memory (CLANCY_BUFOBJ_MAPPED): \
+            "  buffer objects' and taken buffers' copies written by the CPU in the card's memory (VODKA_BUFOBJ_MAPPED): \
              {} MB alive, {} made so far, {} made as before (room or no such memory)",
             UPLOAD_MAPPED[0].load(Ordering::Relaxed) >> 20,
             UPLOAD_MAPPED[1].load(Ordering::Relaxed),
@@ -2591,7 +2591,7 @@ impl Shadow {
         let size = len.next_multiple_of(1 << 16);
         let taken = !window && crate::regions::in_taken(start as usize, len as usize);
         // A taken buffer that is no readback object: in card memory the CPU
-        // maps where asked (`CLANCY_BUFOBJ_MAPPED`, [`upload_mapped_for`]).
+        // maps where asked (`VODKA_BUFOBJ_MAPPED`, [`upload_mapped_for`]).
         let mapped = if taken && crate::copyback::readbacks::of(start as usize, len as usize).is_none() {
             upload_mapped_for(size)
         } else {
@@ -2617,7 +2617,7 @@ impl Shadow {
                 if !crate::perf_flags::copy_slab() {
                     return None;
                 }
-                // In a range freed by another copy and cleared since (`CLANCY_SLAB_REUSE`).
+                // In a range freed by another copy and cleared since (`VODKA_SLAB_REUSE`).
                 if crate::ownedslab::reuse_on()
                     && let Some(buffer) = crate::ownedslab::reuse_buffer(size)
                 {
@@ -2713,7 +2713,7 @@ impl Shadow {
     }
 
     /// Where the CPU writes this copy's uploads straight into card memory
-    /// it maps (`CLANCY_BUFOBJ_MAPPED`, [`upload_mapped_for`]): a buffer
+    /// it maps (`VODKA_BUFOBJ_MAPPED`, [`upload_mapped_for`]): a buffer
     /// object's or a taken buffer's copy made there that is no readback
     /// object (those go up on the graphics queue behind their writers).
     fn writes_in(&self) -> Option<*mut u8> {
@@ -2722,7 +2722,7 @@ impl Shadow {
 
     /// The fed heap's card buffer as the CPU maps it (its first byte, the
     /// title buffer's first byte), where it lies in card memory the CPU maps
-    /// (`CLANCY_FED_MAPPED`).
+    /// (`VODKA_FED_MAPPED`).
     pub(crate) fn fed_mapped(&self) -> Option<*mut u8> {
         self.lines.as_ref().map(|l| l.mapped).filter(|&m| m != 0).map(|m| m as *mut u8)
     }
@@ -2835,7 +2835,7 @@ impl Shadow {
     fn uploaded_copy(object: Arc<crate::bufobj::Object>) -> Option<Shadow> {
         let (start, len) = (object.start as u64, object.len as u64);
         let size = len.next_multiple_of(1 << 16);
-        // In card memory the CPU maps where asked (`CLANCY_BUFOBJ_MAPPED`).
+        // In card memory the CPU maps where asked (`VODKA_BUFOBJ_MAPPED`).
         let mapped = upload_mapped_for(size);
         let buffer = match &mapped {
             Some((buffer, ..)) => buffer.clone(),
@@ -4558,7 +4558,7 @@ impl Drop for CopyingNow {
     }
 }
 
-/// [`OWNED_SENDS`], with the time stood at it counted (`CLANCY_CPU_COUNTS`).
+/// [`OWNED_SENDS`], with the time stood at it counted (`VODKA_CPU_COUNTS`).
 fn sends_lock() -> std::sync::MutexGuard<'static, Sends> {
     let since = crate::cpucounts::clock();
     let sends = OWNED_SENDS.lock().unwrap_or_else(|e| e.into_inner());
@@ -4642,7 +4642,7 @@ fn owned_upload(shadow: &Arc<Shadow>, why: Upload) {
     // writes in the card's memory goes whole unless asked, `perf_flags`.)
     let mapped = shadow.writes_in().is_some();
     if !(crate::perf_flags::bufobj_pages(mapped) && object_pages_up(shadow, object)) {
-        // Where the switch changes in the run (`CLANCY_AB`), a whole upload
+        // Where the switch changes in the run (`VODKA_AB`), a whole upload
         // says that the copy's pages are other than the sums kept, and
         // keeps the order of the uploads by pages beside it.
         let sums = crate::perf_flags::bufobj_pages_ever(mapped).then(|| {
@@ -4660,7 +4660,7 @@ fn owned_upload(shadow: &Arc<Shadow>, why: Upload) {
 }
 
 /// [`owned_upload`] of the buffer object `object` with only the pages of it
-/// that changed since its last one (`CLANCY_BUFOBJ_PAGES`,
+/// that changed since its last one (`VODKA_BUFOBJ_PAGES`,
 /// `crate::pagesums`): written into the copy where the CPU maps it, else
 /// queued in upload memory of their bytes alone; nothing where none changed.
 /// False, with nothing done, where the whole must go up: the object has left
@@ -4870,7 +4870,7 @@ fn owned_upload_held(
 }
 
 /// [`owned_upload_held`] with the title's bytes read after `sends` is let
-/// go (`CLANCY_UPLOAD_COPY_OFFLOCK`): the upload is queued in the section
+/// go (`VODKA_UPLOAD_COPY_OFFLOCK`): the upload is queued in the section
 /// that cut it, as one there would be, and counted as being written
 /// ([`Copying`]) until its bytes are, before this returns; a submission that
 /// takes it waits for that ([`owned_sends`]). The uploads reach the copy in

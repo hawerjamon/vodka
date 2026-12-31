@@ -1,8 +1,8 @@
-//! A trial of what is kept of pipelines (`docs/PC_RENDER.md`, "Pipelines before play"; `CLANCY_NATIVE_RENDER_TRY=<folder>`).
+//! A trial of what is kept of pipelines (`docs/PC_RENDER.md`, "Pipelines before play"; `VODKA_NATIVE_RENDER_TRY=<folder>`).
 //!
 //! A pipeline that is on disk should take two thousandths of a second. In play some took the driver a hundred times that, and threads of its own
 //! compiled on behind for minutes. A trial makes pipelines the game drew with, one after the other, and writes down what each took, how long the
-//! driver goes on by itself afterwards, and what it then has to keep of them ([`KEPT`]); the next trial can begin with that (`CLANCY_NATIVE_RENDER_TRY_FROM`).
+//! driver goes on by itself afterwards, and what it then has to keep of them ([`KEPT`]); the next trial can begin with that (`VODKA_NATIVE_RENDER_TRY_FROM`).
 //! The process ends behind it: the game does not run.
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -22,19 +22,19 @@ use super::compiled::Name;
 use super::{created, driver};
 use super::pipelines::{Pipelines, Trial, blob};
 
-const FOLDER: &str = "CLANCY_NATIVE_RENDER_TRY";
+const FOLDER: &str = "VODKA_NATIVE_RENDER_TRY";
 /// The file of another trial to take what is kept from.
-const FROM: &str = "CLANCY_NATIVE_RENDER_TRY_FROM";
+const FROM: &str = "VODKA_NATIVE_RENDER_TRY_FROM";
 /// The driver's own threads are waited for this long.
 const PATIENCE: Duration = Duration::from_secs(1200);
 /// So many pipelines, spread over all that were drawn with.
-const MOST: &str = "CLANCY_NATIVE_RENDER_TRY_MOST";
+const MOST: &str = "VODKA_NATIVE_RENDER_TRY_MOST";
 /// `<from>-<to>`: these of all pipelines, in the order they are compiled in before play, on all threads; not some of what was drawn with on one.
-const PART: &str = "CLANCY_NATIVE_RENDER_TRY_PART";
+const PART: &str = "VODKA_NATIVE_RENDER_TRY_PART";
 /// `0`: does not wait for the driver's own threads.
-const WAITS: &str = "CLANCY_NATIVE_RENDER_TRY_WAITS";
+const WAITS: &str = "VODKA_NATIVE_RENDER_TRY_WAITS";
 /// `write`: puts all of them into a library of Direct3D's as well; else the file of one to take them from.
-const LIBRARY: &str = "CLANCY_NATIVE_RENDER_TRY_LIBRARY";
+const LIBRARY: &str = "VODKA_NATIVE_RENDER_TRY_LIBRARY";
 const LIST: &str = "trial.csv";
 /// Each: its name (16 bytes), its length (8) and what the driver has of it.
 const KEPT: &str = "trial.kept";

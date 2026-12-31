@@ -47,14 +47,14 @@ pub fn run(
         }
     }
     match crate::allocator() {
-        crate::Allocator::Segment => println!("allocator      a segment heap (CLANCY_ALLOCATOR)"),
+        crate::Allocator::Segment => println!("allocator      a segment heap (VODKA_ALLOCATOR)"),
         crate::Allocator::System if crate::allocator_asked() == crate::Allocator::Segment => {
-            println!("allocator      the system heap: the system gave no segment heap (CLANCY_ALLOCATOR=segment)")
+            println!("allocator      the system heap: the system gave no segment heap (VODKA_ALLOCATOR=segment)")
         }
-        crate::Allocator::System => println!("allocator      the system heap (CLANCY_ALLOCATOR=segment or mimalloc for another)"),
+        crate::Allocator::System => println!("allocator      the system heap (VODKA_ALLOCATOR=segment or mimalloc for another)"),
         crate::Allocator::Mimalloc => match crate::purge_delay_set() {
-            Some(ms) => println!("allocator      mimalloc (CLANCY_ALLOCATOR), freed pages given back after {ms} ms (CLANCY_MIMALLOC_PURGE_DELAY)"),
-            None => println!("allocator      mimalloc (CLANCY_ALLOCATOR), its own purge delay"),
+            Some(ms) => println!("allocator      mimalloc (VODKA_ALLOCATOR), freed pages given back after {ms} ms (VODKA_MIMALLOC_PURGE_DELAY)"),
+            None => println!("allocator      mimalloc (VODKA_ALLOCATOR), its own purge delay"),
         },
     }
 
@@ -65,14 +65,14 @@ pub fn run(
     let title = vodka_hle::runtime::Title::from_manifest(&manifest);
     let settings = cfg.data_dir.join(format!("{:08X}", title.id)).join("settings.ini");
     let keep = vodka_hle::settings::layer_value(&settings, "keep_graphics_pipelines");
-    let keep_env = std::env::var_os("CLANCY_KEEP_GRAPHICS_PIPELINES");
+    let keep_env = std::env::var_os("VODKA_KEEP_GRAPHICS_PIPELINES");
     vodka_hle::modules::d3d12x::configure_graphics_pipeline_residency(keep_graphics_pipelines(
         keep_env.as_deref(),
         keep.as_deref(),
     ));
     let images = cfg.cache_subdir("images")?;
     vodka_hle::modules::d3d12x::use_shader_cache(cfg.cache_subdir("shaders")?, pipelines_dir(&cfg, &settings)?);
-    // A preload run (`CLANCY_PRELOAD=1`): its progress for the launcher and its stop request,
+    // A preload run (`VODKA_PRELOAD=1`): its progress for the launcher and its stop request,
     // in the data folder's `logs` (nothing in any other run).
     vodka_gpu::pipeline::prepare::watch(cfg.data_dir.join("logs"));
     // Our replacement shaders, before the title starts.
@@ -144,7 +144,7 @@ pub fn run(
         dlls: &dlls,
     };
     // The title's Bink exports go through the movie skipper when
-    // CLANCY_SKIP_BINK / CLANCY_SKIP_INTRO ask for it (bound as before otherwise).
+    // VODKA_SKIP_BINK / VODKA_SKIP_INTRO ask for it (bound as before otherwise).
     let with_dlls = vodka_hle::modules::bink::SkipMovies { inner: &with_dlls };
     let show = |name: &str, report: BindReport| {
         println!(
@@ -170,8 +170,8 @@ pub fn run(
 
     // Button prompts drawn into the title's Xbox Series pictures (the only
     // ones it has): PS5, PS4, Xbox 360, Switch, Steam Deck or key caps.
-    //   CLANCY_PROMPTS=auto (default):
-    //     CLANCY_CONTROLS=auto: follow the last device used, prompts already on
+    //   VODKA_PROMPTS=auto (default):
+    //     VODKA_CONTROLS=auto: follow the last device used, prompts already on
     //       screen included (key caps after a key or the mouse; PS5 or PS4
     //       symbols after a DualSense or DualShock 4; Xbox 360 buttons after a
     //       360 pad, Steam Deck labels after the Deck's controls (both through
@@ -179,16 +179,16 @@ pub fn run(
     //       paired Joy-Con; stock Xbox prompts after another pad). Until
     //       anything is used, as below.
     //     otherwise, chosen once at start:
-    //       CLANCY_CONTROLS=mnk                      -> keyboard key caps
+    //       VODKA_CONTROLS=mnk                      -> keyboard key caps
     //       a DualSense (or a DualShock 4) connected -> PS5 (PS4) symbols
     //       on a Steam Deck (SteamDeck=1)            -> Steam Deck labels
-    //       CLANCY_CONTROLS=pad, or an XInput pad    -> stock Xbox prompts
+    //       VODKA_CONTROLS=pad, or an XInput pad    -> stock Xbox prompts
     //       no controller at all                     -> keyboard key caps
     //   any other value forces its look (vodka_game::prompts::PROMPT_WORDS);
-    //   CLANCY_PROMPTS=xbox keeps the stock Xbox prompts.
+    //   VODKA_PROMPTS=xbox keeps the stock Xbox prompts.
     {
         use vodka_game::prompts::Style;
-        let asked = prompts_asked(std::env::var_os("CLANCY_PROMPTS").as_deref());
+        let asked = prompts_asked(std::env::var_os("VODKA_PROMPTS").as_deref());
         let at_start = match asked {
             PromptsAsked::Auto => auto_prompt_style(),
             PromptsAsked::Xbox => None,
@@ -304,7 +304,7 @@ pub fn run(
     vodka_hle::modules::kernel::report_host_aborts();
     vodka_hle::runtime::use_console_timers();
     if let Some(class) = vodka_hle::runtime::use_game_priority() {
-        println!("priority      the process's priority class: {class} (CLANCY_PRIORITY)");
+        println!("priority      the process's priority class: {class} (VODKA_PRIORITY)");
     }
     // Every thread's stack when the title stops for good (the stall observer).
     vodka_hle::modules::d3d12x::stacks_at_stall(vodka_loader::dump_stacks, vodka_loader::sample_stacks);
@@ -327,10 +327,10 @@ pub fn run(
     crate::hooks::capacities(&hash, image.base());
     crate::hooks::range_allocator(&hash, image.base());
     // The vehicles' buffer pool is the range allocator's: its walks guarded
-    // (`CLANCY_VEHICLE_POOL_GUARD`, on); the title's spins and contention
-    // (`CLANCY_TITLE_SPIN`, on); the record sets' 16-bit limit
-    // (`CLANCY_RECORD_SET_GUARD`, on); the empty element pool's stop
-    // (`CLANCY_POOL_EMPTY_GUARD`, on). Each `0` leaves the title's code.
+    // (`VODKA_VEHICLE_POOL_GUARD`, on); the title's spins and contention
+    // (`VODKA_TITLE_SPIN`, on); the record sets' 16-bit limit
+    // (`VODKA_RECORD_SET_GUARD`, on); the empty element pool's stop
+    // (`VODKA_POOL_EMPTY_GUARD`, on). Each `0` leaves the title's code.
     crate::vehicle_pool::install(&hash, image.base());
     crate::title_spin::install(&hash, image.base());
     crate::record_set::install(&hash, image.base());
@@ -374,7 +374,7 @@ pub fn run(
     crate::job_contexts::install(&hash, image.base());
     crate::queue_put::install(&hash, image.base());
     crate::hooks::hair_tile_shadows(&hash, image.base());
-    // Job workers woken at the main thread's joins (`CLANCY_JOIN_WAKE`), before the title runs.
+    // Job workers woken at the main thread's joins (`VODKA_JOIN_WAKE`), before the title runs.
     // SAFETY: the mapped title image; no title thread runs yet.
     unsafe { vodka_hle::joinwake::install(&hash, image.base()) };
     keep_display_on();
@@ -395,7 +395,7 @@ pub fn run(
     // The mouse on the world map (build 1.0.2.1 only), before the title runs.
     // SAFETY: the mapped title image; no title thread runs yet.
     unsafe { vodka_hle::mapmouse::install(image.base()) };
-    // The water disturbers' order against their rotation (CLANCY_WATER_DISTURBER_ORDER,
+    // The water disturbers' order against their rotation (VODKA_WATER_DISTURBER_ORDER,
     // build 1.0.2.1 only), before the title runs.
     // SAFETY: the mapped title image; no title thread runs yet.
     unsafe { vodka_hle::water_order::install(&hash, image.base(), image.info().size_of_image as usize) };
@@ -406,22 +406,22 @@ pub fn run(
     crate::hooks::speech(&hash, image.base());
     crate::hooks::video_planes(&hash, image.base());
     // The 48-byte record pool: a scratch for a taker with none, and the pool
-    // made larger after the frame heaps' layout (`CLANCY_POOL48`).
+    // made larger after the frame heaps' layout (`VODKA_POOL48`).
     crate::record_pool::install(&hash, image.base());
     crate::heap_events::heap_events(&hash, image.base());
-    // The constant heap's tail for the blocks it has no room for (`CLANCY_CONSTANT_HEAP_TAIL`,
+    // The constant heap's tail for the blocks it has no room for (`VODKA_CONSTANT_HEAP_TAIL`,
     // build 1.0.2.1 only), before the title runs.
     crate::constant_heap::tail::install(&hash, image.base());
-    // The constant heap's free units, counted on a thread of its own (`CLANCY_CONSTANT_HEAP_WATCH`).
+    // The constant heap's free units, counted on a thread of its own (`VODKA_CONSTANT_HEAP_WATCH`).
     crate::constant_heap::watch(&hash, image.base());
-    // Direct 1:1 mouse camera (`CLANCY_MOUSE_CAMERA=direct`), before the title runs.
+    // Direct 1:1 mouse camera (`VODKA_MOUSE_CAMERA=direct`), before the title runs.
     // SAFETY: the mapped title image; no title thread runs yet.
     unsafe { vodka_hle::mousehook::install(image.base()) };
     // Keyboard driving and the vehicle camera auto-center switch (both opt-in).
     // SAFETY: the mapped title image; no title thread runs yet.
     unsafe { vodka_hle::vehicle::install(&hash, image.base()) };
-    // For processors of few or slow cores (`CLANCY_TITLE_CAS_ADD`, `CLANCY_TITLE_FAST_SCAN`,
-    // `CLANCY_TITLE_JOB_RING` on by default, `CLANCY_TITLE_PSO_CACHE` checking by default): after
+    // For processors of few or slow cores (`VODKA_TITLE_CAS_ADD`, `VODKA_TITLE_FAST_SCAN`,
+    // `VODKA_TITLE_JOB_RING` on by default, `VODKA_TITLE_PSO_CACHE` checking by default): after
     // vodka's other hooks, so that none takes a place one of those wants; before the title runs.
     crate::title_cpu::install(&hash, image.base());
     let late = LateDlls {
@@ -435,7 +435,7 @@ pub fn run(
     vodka_hle::runtime::set_title_dll_loader(Box::new(move |file| {
         late.load(file, show).map_err(|e| format!("{e:#}"))
     }));
-    // The script host of `mods\vise` (`CLANCY_VISE`), after the mods and vodka's own hooks,
+    // The script host of `mods\vise` (`VODKA_VISE`), after the mods and vodka's own hooks,
     // before the title's first code: it hooks the title as it finds it.
     crate::script_host::start(image.base(), image.info().size_of_image, hash.as_str());
     // Start only after setup succeeds, immediately before title code can run.
@@ -453,7 +453,7 @@ pub fn run(
     Ok(())
 }
 
-/// The folder compiled pipelines are kept in: `CLANCY_PIPELINE_CACHE_DIR`,
+/// The folder compiled pipelines are kept in: `VODKA_PIPELINE_CACHE_DIR`,
 /// else `pipeline_cache_dir` of the title's settings file (read here, before
 /// the title starts), else the cache's `pipelines`. A folder asked for that
 /// is inside the source tree or cannot be made is said once, and the
@@ -461,10 +461,10 @@ pub fn run(
 fn pipelines_dir(cfg: &vodka_core::Config, settings: &Path) -> Result<std::path::PathBuf> {
     use vodka_core::config::{PipelinesFrom, cache_dir_at, pipelines_override};
     let setting = vodka_hle::settings::layer_value(settings, "pipeline_cache_dir");
-    let env = std::env::var_os("CLANCY_PIPELINE_CACHE_DIR");
+    let env = std::env::var_os("VODKA_PIPELINE_CACHE_DIR");
     if let Some((dir, from)) = pipelines_override(env.as_deref(), setting.as_deref()) {
         let by = match from {
-            PipelinesFrom::Env => "CLANCY_PIPELINE_CACHE_DIR".to_owned(),
+            PipelinesFrom::Env => "VODKA_PIPELINE_CACHE_DIR".to_owned(),
             PipelinesFrom::Settings => format!("pipeline_cache_dir in {}", settings.display()),
         };
         match cache_dir_at(&dir) {
@@ -473,7 +473,7 @@ fn pipelines_dir(cfg: &vodka_core::Config, settings: &Path) -> Result<std::path:
                 println!(
                     "pipelines      kept in {} (from {by}){}",
                     dir.display(),
-                    if fixed { "; fixed by the environment: pipeline_cache_dir (CLANCY_PIPELINE_CACHE_DIR)" } else { "" }
+                    if fixed { "; fixed by the environment: pipeline_cache_dir (VODKA_PIPELINE_CACHE_DIR)" } else { "" }
                 );
                 return Ok(dir);
             }
@@ -486,9 +486,9 @@ fn pipelines_dir(cfg: &vodka_core::Config, settings: &Path) -> Result<std::path:
     cfg.cache_subdir("pipelines")
 }
 
-/// Whether warmed graphics pipelines stay resident: `CLANCY_KEEP_GRAPHICS_PIPELINES`
+/// Whether warmed graphics pipelines stay resident: `VODKA_KEEP_GRAPHICS_PIPELINES`
 /// when set, else `keep_graphics_pipelines` in settings.ini. The variable is read
-/// trimmed, as `CLANCY_PRELOAD` is: cmd's `set CLANCY_KEEP_GRAPHICS_PIPELINES=1 && ...`
+/// trimmed, as `VODKA_PRELOAD` is: cmd's `set VODKA_KEEP_GRAPHICS_PIPELINES=1 && ...`
 /// leaves `1 `, which was read as off with no word. Any value but `0` or `1` is
 /// still off, and is now said.
 fn keep_graphics_pipelines(env: Option<&std::ffi::OsStr>, setting: Option<&str>) -> bool {
@@ -501,7 +501,7 @@ fn keep_graphics_pipelines(env: Option<&std::ffi::OsStr>, setting: Option<&str>)
         _ => {
             tracing::warn!(
                 value = ?value,
-                "CLANCY_KEEP_GRAPHICS_PIPELINES: not 0 or 1, graphics pipelines are not kept resident"
+                "VODKA_KEEP_GRAPHICS_PIPELINES: not 0 or 1, graphics pipelines are not kept resident"
             );
             false
         }
@@ -575,7 +575,7 @@ fn bvh_builder(image: &vodka_loader::LoadedImage, hash: &str) -> Result<()> {
     Ok(())
 }
 
-/// Tier 2 opt-in title RT denoiser patches (`title_denoisers` / `CLANCY_TITLE_DENOISERS`),
+/// Tier 2 opt-in title RT denoiser patches (`title_denoisers` / `VODKA_TITLE_DENOISERS`),
 /// applied once at startup before any title thread runs.
 fn apply_denoiser_patches(hash: &str, base: usize) {
     let mode = vodka_hle::settings::title_denoisers();
@@ -634,7 +634,7 @@ fn apply_denoiser_patches(hash: &str, base: usize) {
     tracing::info!(mode, label, applied, total, "dlss: applied title RT denoiser patches");
 }
 
-/// Unless `CLANCY_UPSCALER=off` (or `0`): the title's FidelityFX upscaler is answered
+/// Unless `VODKA_UPSCALER=off` (or `0`): the title's FidelityFX upscaler is answered
 /// by DLSS, FSR or DittoSR (`vodka_gpu::dlss`, `vodka_gpu::fsr`): the four
 /// FidelityFX imports go to the layer and the title's upscaler pick is
 /// detoured to the FidelityFX path. Everything is checked first (the build's
@@ -707,7 +707,7 @@ fn dlss(hash: &str, image: &vodka_loader::LoadedImage) -> Result<()> {
     // never called.
     for (symbol, entry) in imports {
         image.hook_import(DLL, symbol, entry)?;
-        tracing::debug!("hook: {symbol} (CLANCY_UPSCALER)");
+        tracing::debug!("hook: {symbol} (VODKA_UPSCALER)");
     }
     if crate::hooks::upscaler_mode(image.base(), &mode) {
         // Frame generation goes by the upscaler dispatch's inputs.
@@ -937,7 +937,7 @@ mod loader_lock_tests {
     }
 }
 
-/// What `CLANCY_PROMPTS` asks for.
+/// What `VODKA_PROMPTS` asks for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PromptsAsked {
     /// `auto`, and unset, empty or unknown: chosen at start.
@@ -948,20 +948,20 @@ enum PromptsAsked {
     Forced(vodka_game::prompts::Style),
 }
 
-/// `CLANCY_PROMPTS`, as [`vodka_core::switch::word_in`] reads it, any word of
+/// `VODKA_PROMPTS`, as [`vodka_core::switch::word_in`] reads it, any word of
 /// [`vodka_game::prompts::PROMPT_WORDS`].
 fn prompts_asked(value: Option<&std::ffi::OsStr>) -> PromptsAsked {
     use vodka_game::prompts::{PROMPT_WORDS, forced_style, prompts_value};
     let words: Vec<&str> = PROMPT_WORDS.iter().map(|&(word, _)| word).collect();
-    match vodka_core::switch::word_in("CLANCY_PROMPTS", value, &words).and_then(prompts_value) {
+    match vodka_core::switch::word_in("VODKA_PROMPTS", value, &words).and_then(prompts_value) {
         Some("xbox") => PromptsAsked::Xbox,
         Some(value) => forced_style(value).map_or(PromptsAsked::Auto, PromptsAsked::Forced),
         None => PromptsAsked::Auto,
     }
 }
 
-/// The prompt style `CLANCY_PROMPTS=auto` picks, once at start: key caps when
-/// mouse & keyboard is asked for (`CLANCY_CONTROLS=mnk`) or no controller is
+/// The prompt style `VODKA_PROMPTS=auto` picks, once at start: key caps when
+/// mouse & keyboard is asked for (`VODKA_CONTROLS=mnk`) or no controller is
 /// connected, PS5 or PS4 symbols for a DualSense or DualShock 4, Steam Deck
 /// labels on a Deck, else the stock Xbox prompts (`None`).
 fn auto_prompt_style() -> Option<vodka_game::prompts::Style> {
@@ -980,12 +980,12 @@ fn auto_prompt_style() -> Option<vodka_game::prompts::Style> {
             ControlsMode::Auto => "auto",
         },
         style = style.map_or("Xbox", vodka_game::prompts::Style::described),
-        "prompts: CLANCY_PROMPTS=auto picked the button style"
+        "prompts: VODKA_PROMPTS=auto picked the button style"
     );
     style
 }
 
-/// What `CLANCY_PROMPTS=auto` shows for the last device used: each pad told
+/// What `VODKA_PROMPTS=auto` shows for the last device used: each pad told
 /// apart by its look; until any input, `at_start`. A pad not told apart
 /// (an XInput pad, another SDL pad) keeps a PS5, PS4 or Steam Deck look
 /// chosen at the start (a remapper or Steam Input shows that pad as an
@@ -1192,12 +1192,12 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>, execute:
     // `vodka_hle::settings::display_mode_at_start`.
     if let Some((mode, by_menu)) = vodka_hle::settings::display_mode_at_start(settings.as_deref(), execute).variable() {
         // SAFETY: at the start, before any thread of ours reads the environment.
-        unsafe { std::env::set_var("CLANCY_DISPLAY_MODE", mode) };
+        unsafe { std::env::set_var("VODKA_DISPLAY_MODE", mode) };
         if by_menu {
-            vodka_hle::settings::set_by_menu("CLANCY_DISPLAY_MODE");
-            println!("settings       menu: CLANCY_DISPLAY_MODE={mode}");
+            vodka_hle::settings::set_by_menu("VODKA_DISPLAY_MODE");
+            println!("settings       menu: VODKA_DISPLAY_MODE={mode}");
         } else {
-            println!("display mode   CLANCY_DISPLAY_MODE={mode}, from CLANCY_BORDERLESS");
+            println!("display mode   VODKA_DISPLAY_MODE={mode}, from VODKA_BORDERLESS");
         }
     }
     let Some(settings) = settings else { return (stream, card) };
@@ -1207,25 +1207,25 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>, execute:
     }
     let value = vodka_hle::settings::menu_reader(&settings);
     let vars: [(&str, &'static str, fn(&str) -> Option<&'static str>); 19] = [
-        ("output", "CLANCY_HDR", |v| (v == "1").then_some("1")),
-        ("controls", "CLANCY_CONTROLS", |v| match v {
+        ("output", "VODKA_HDR", |v| (v == "1").then_some("1")),
+        ("controls", "VODKA_CONTROLS", |v| match v {
             "mnk" => Some("mnk"),
             "pad" => Some("pad"),
             _ => None,
         }),
-        ("prompts", "CLANCY_PROMPTS", vodka_game::prompts::prompts_value),
-        ("ds_triggers", "CLANCY_DS_TRIGGERS", |v| match v {
+        ("prompts", "VODKA_PROMPTS", vodka_game::prompts::prompts_value),
+        ("ds_triggers", "VODKA_DS_TRIGGERS", |v| match v {
             "0" => Some("0"),
             "1" => Some("1"),
             _ => None,
         }),
-        ("ds_trigger_strength", "CLANCY_DS_TRIGGER_STRENGTH", |v| match v {
+        ("ds_trigger_strength", "VODKA_DS_TRIGGER_STRENGTH", |v| match v {
             "medium" => Some("medium"),
             "weak" => Some("weak"),
             "off" => Some("off"),
             _ => None,
         }),
-        ("ds_lightbar", "CLANCY_DS_LIGHTBAR", |v| match v {
+        ("ds_lightbar", "VODKA_DS_LIGHTBAR", |v| match v {
             "off" => Some("off"),
             "blue" => Some("blue"),
             "red" => Some("red"),
@@ -1234,12 +1234,12 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>, execute:
             "white" => Some("white"),
             _ => None,
         }),
-        ("ds_haptics", "CLANCY_DS_HAPTICS", |v| match v {
+        ("ds_haptics", "VODKA_DS_HAPTICS", |v| match v {
             "0" => Some("0"),
             "1" => Some("1"),
             _ => None,
         }),
-        ("haptics_gain", "CLANCY_HAPTICS_GAIN_DB", |v| match v {
+        ("haptics_gain", "VODKA_HAPTICS_GAIN_DB", |v| match v {
             "0" => Some("0"),
             "4" => Some("4"),
             "6" => Some("6"),
@@ -1249,31 +1249,31 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>, execute:
             "14" => Some("14"),
             _ => None,
         }),
-        ("mfg_unlocker", "CLANCY_MFG_UNLOCKER", |v| (v == "1").then_some("1")),
-        ("fg_backend", "CLANCY_FG_BACKEND", |v| (v == "streamline").then_some("streamline")),
-        ("perf_overlay", "CLANCY_PERF_OVERLAY", |v| match v {
+        ("mfg_unlocker", "VODKA_MFG_UNLOCKER", |v| (v == "1").then_some("1")),
+        ("fg_backend", "VODKA_FG_BACKEND", |v| (v == "streamline").then_some("streamline")),
+        ("perf_overlay", "VODKA_PERF_OVERLAY", |v| match v {
             "mini" => Some("mini"),
             "1" | "medium" => Some("medium"),
             _ => None,
         }),
-        ("advisor", "CLANCY_NO_ADVISOR", |v| (v == "0").then_some("1")),
-        ("perf_warnings", "CLANCY_PERF_WARNINGS", |v| (v == "0").then_some("0")),
-        ("stretch", "CLANCY_STRETCH", |v| (v == "1").then_some("1")),
-        ("panel_corner", "CLANCY_PANEL_CORNER", |v| match v {
+        ("advisor", "VODKA_NO_ADVISOR", |v| (v == "0").then_some("1")),
+        ("perf_warnings", "VODKA_PERF_WARNINGS", |v| (v == "0").then_some("0")),
+        ("stretch", "VODKA_STRETCH", |v| (v == "1").then_some("1")),
+        ("panel_corner", "VODKA_PANEL_CORNER", |v| match v {
             "top-right" => Some("top-right"),
             "bottom-left" => Some("bottom-left"),
             "bottom-right" => Some("bottom-right"),
             _ => None,
         }),
-        ("panel_opacity", "CLANCY_PANEL_OPACITY", |v| match v {
+        ("panel_opacity", "VODKA_PANEL_OPACITY", |v| match v {
             "0" => Some("0"),
             "25" => Some("25"),
             "75" => Some("75"),
             "100" => Some("100"),
             _ => None,
         }),
-        ("panel_small_detail", "CLANCY_PANEL_SMALL_DETAIL", |v| (v == "0").then_some("0")),
-        ("panel_scale", "CLANCY_PANEL_SCALE", |v| match v {
+        ("panel_small_detail", "VODKA_PANEL_SMALL_DETAIL", |v| (v == "0").then_some("0")),
+        ("panel_scale", "VODKA_PANEL_SCALE", |v| match v {
             "50" => Some("50"),
             "60" => Some("60"),
             "70" => Some("70"),
@@ -1286,7 +1286,7 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>, execute:
             "150" => Some("150"),
             _ => None,
         }),
-        ("panel_color", "CLANCY_PANEL_COLOR", |v| match v {
+        ("panel_color", "VODKA_PANEL_COLOR", |v| match v {
             "plum" => Some("plum"),
             "graphite" => Some("graphite"),
             "navy" => Some("navy"),
@@ -1313,7 +1313,7 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>, execute:
     let budget = |key: &str| value(key).and_then(|v| crate::parse_budget_mb(&v).ok());
     (stream.or_else(|| budget("stream_budget")), card.or_else(|| budget("card_budget")))
 }
-/// `CLANCY_TITLE_WATCHDOG=0`: the title's watchdog is told to quit. It ends
+/// `VODKA_TITLE_WATCHDOG=0`: the title's watchdog is told to quit. It ends
 /// the process when its heartbeat has not changed for 30 one-second ticks,
 /// by writing to address 0 (`+0x23cf683`, which reads as a crash); vodka
 /// feeds the heartbeat while a draw waits for its pipeline, but a stall
@@ -1340,16 +1340,16 @@ impl Drop for QuietTitleWatchdog {
 }
 
 fn quiet_title_watchdog(base: usize, hash: &blake3::Hash) -> Option<QuietTitleWatchdog> {
-    if !std::env::var("CLANCY_TITLE_WATCHDOG").is_ok_and(|v| v.trim() == "0") {
+    if !std::env::var("VODKA_TITLE_WATCHDOG").is_ok_and(|v| v.trim() == "0") {
         return None;
     }
     let Some(flag) = vodka_loader::watchdog_quit_flag(base, hash) else {
         eprintln!(
-            "CLANCY_TITLE_WATCHDOG=0: the title's watchdog is not where it is in 1.0.2.1; left alone"
+            "VODKA_TITLE_WATCHDOG=0: the title's watchdog is not where it is in 1.0.2.1; left alone"
         );
         return None;
     };
-    eprintln!("CLANCY_TITLE_WATCHDOG=0: the title's 30 s watchdog is told to quit");
+    eprintln!("VODKA_TITLE_WATCHDOG=0: the title's 30 s watchdog is told to quit");
     let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let worker_stop = std::sync::Arc::clone(&stop);
     let worker = std::thread::Builder::new()
@@ -1370,7 +1370,7 @@ fn quiet_title_watchdog(base: usize, hash: &blake3::Hash) -> Option<QuietTitleWa
         }),
         Err(error) => {
             eprintln!(
-                "CLANCY_TITLE_WATCHDOG=0: the title's watchdog could not be told to quit: {error}"
+                "VODKA_TITLE_WATCHDOG=0: the title's watchdog could not be told to quit: {error}"
             );
             None
         }
@@ -1407,7 +1407,7 @@ mod quiet_title_watchdog_tests {
 }
 
 /// The title's `clzero` zeroing loops done by stores of ours where the
-/// processor has no `clzero` and `CLANCY_ZERO_LOOPS` asks
+/// processor has no `clzero` and `VODKA_ZERO_LOOPS` asks
 /// (`vodka_loader::zeroloops`): one exception a loop otherwise.
 fn zero_loops(image: &vodka_loader::LoadedImage) {
     if !vodka_loader::zeroloops::wanted() {
@@ -1428,16 +1428,16 @@ fn zero_loops(image: &vodka_loader::LoadedImage) {
         Ok((patched, refused)) => tracing::info!(
             patched,
             refused,
-            "console instructions: the title's clzero loops done by stores of ours (CLANCY_ZERO_LOOPS)"
+            "console instructions: the title's clzero loops done by stores of ours (VODKA_ZERO_LOOPS)"
         ),
         Err(e) => tracing::warn!("console instructions: clzero loops not patched: {e}"),
     }
 }
 
 /// The title's `insertq`, `monitorx` and `mwaitx` replaced where each first faults, on a
-/// processor without them (`vodka_loader::console_patch`, `CLANCY_CONSOLE_INSN_PATCH`): one
+/// processor without them (`vodka_loader::console_patch`, `VODKA_CONSOLE_INSN_PATCH`): one
 /// exception an execution otherwise. And the counts of the console instructions in the log
-/// (`CLANCY_LOG_CONSOLE_FAULTS`).
+/// (`VODKA_LOG_CONSOLE_FAULTS`).
 fn console_instructions(image: &vodka_loader::LoadedImage) {
     let on = vodka_loader::console_patch::install(image.base(), image.info().size_of_image as usize);
     let what = match (on.insertq, on.waits) {
@@ -1447,7 +1447,7 @@ fn console_instructions(image: &vodka_loader::LoadedImage) {
         (false, false) => None,
     };
     if let Some(what) = what {
-        tracing::info!("console instructions: {what} replaced where each first faults (CLANCY_CONSOLE_INSN_PATCH)");
+        tracing::info!("console instructions: {what} replaced where each first faults (VODKA_CONSOLE_INSN_PATCH)");
     }
     if let Some(why) = on.insertq_refused {
         tracing::warn!("console instructions: insertq stays emulated: {why}");
@@ -1458,10 +1458,10 @@ fn console_instructions(image: &vodka_loader::LoadedImage) {
 /// Keeps the screen and the PC awake while the game runs: Windows counts only the keyboard and
 /// the mouse as someone being there, so a player on a controller saw the screen go dark and the
 /// PC sleep mid-game. The request belongs to the thread that makes it and ends with it, so a
-/// thread of its own makes it and stays; it ends with the process. `CLANCY_KEEP_DISPLAY_ON=0`
+/// thread of its own makes it and stays; it ends with the process. `VODKA_KEEP_DISPLAY_ON=0`
 /// leaves Windows' own timers alone.
 fn keep_display_on() {
-    if std::env::var("CLANCY_KEEP_DISPLAY_ON").is_ok_and(|v| matches!(v.trim(), "0" | "off")) {
+    if std::env::var("VODKA_KEEP_DISPLAY_ON").is_ok_and(|v| matches!(v.trim(), "0" | "off")) {
         return;
     }
     let made = std::thread::Builder::new().name("keep display on".into()).spawn(|| {
@@ -1472,7 +1472,7 @@ fn keep_display_on() {
             tracing::warn!("display: Windows did not take the request to keep the screen on");
             return;
         }
-        tracing::info!("display: the screen and the PC stay awake while the game runs (CLANCY_KEEP_DISPLAY_ON=0: Windows' timers)");
+        tracing::info!("display: the screen and the PC stay awake while the game runs (VODKA_KEEP_DISPLAY_ON=0: Windows' timers)");
         loop {
             std::thread::park();
         }

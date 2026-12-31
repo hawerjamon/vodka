@@ -1,6 +1,6 @@
 //! Where AMD's files for FSR are looked for, which the player has: this program brings none.
 //!
-//! In this order: the folder `CLANCY_FSR_PATH` names; `fsr` beside this program; `fsr` beside `vodka.exe`, which is one folder above `native`,
+//! In this order: the folder `VODKA_FSR_PATH` names; `fsr` beside this program; `fsr` beside `vodka.exe`, which is one folder above `native`,
 //! where it puts this program; and the folder `vodka get-fsr` fills, once every file of that is there. The first with what it takes is it.
 use std::path::{Path, PathBuf};
 
@@ -17,7 +17,7 @@ pub(in super::super) fn places_of_intels(home: Option<&Path>) -> Vec<Place> {
     const FILES: [&str; 2] = [PART, LATENCY];
     let program = std::env::current_exe().ok().and_then(|exe| exe.parent().map(PathBuf::from));
     let fetched = Place { what: "what vodka get-xess fetches", folder: home.map(|h| h.join("intel-xess")), files: &FILES };
-    beside(Place { what: "CLANCY_XESS_PATH", folder: of("CLANCY_XESS_PATH"), files: &FILES }, "xess", program.as_deref(), fetched)
+    beside(Place { what: "VODKA_XESS_PATH", folder: of("VODKA_XESS_PATH"), files: &FILES }, "xess", program.as_deref(), fetched)
 }
 
 /// The same for its upscaler, which is a file of its own.
@@ -25,7 +25,7 @@ pub(in super::super) fn places_of_intels_upscaler(home: Option<&Path>) -> Vec<Pl
     const FILES: [&str; 1] = [super::super::xess::upscale::FILE];
     let program = std::env::current_exe().ok().and_then(|exe| exe.parent().map(PathBuf::from));
     let fetched = Place { what: "VODKA's folder", folder: home.map(|h| h.join("intel-xess")), files: &FILES };
-    beside(Place { what: "CLANCY_XESS_PATH", folder: of("CLANCY_XESS_PATH"), files: &FILES }, "xess", program.as_deref(), fetched)
+    beside(Place { what: "VODKA_XESS_PATH", folder: of("VODKA_XESS_PATH"), files: &FILES }, "xess", program.as_deref(), fetched)
 }
 
 /// A folder to look in, what it is, and the files it has to have.
@@ -39,19 +39,19 @@ fn of(name: &str) -> Option<PathBuf> {
     std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from)
 }
 
-/// The VODKA folder: `vodka.exe` sets `CLANCY_HOME` where the player has moved it.
+/// The VODKA folder: `vodka.exe` sets `VODKA_HOME` where the player has moved it.
 pub(in super::super) fn home() -> Option<PathBuf> {
-    of("CLANCY_HOME").or_else(|| Some(of("LOCALAPPDATA")?.join("vodka")))
+    of("VODKA_HOME").or_else(|| Some(of("LOCALAPPDATA")?.join("vodka")))
 }
 
 pub(super) fn places(home: Option<&Path>) -> Vec<Place> {
     let program = std::env::current_exe().ok().and_then(|exe| exe.parent().map(PathBuf::from));
-    all(of("CLANCY_FSR_PATH"), program.as_deref(), home)
+    all(of("VODKA_FSR_PATH"), program.as_deref(), home)
 }
 
 fn all(named: Option<PathBuf>, program: Option<&Path>, home: Option<&Path>) -> Vec<Place> {
     let fetched = Place { what: "what vodka get-fsr fetches", folder: home.map(|h| h.join("amd-fidelityfx")), files: &FETCHED };
-    beside(Place { what: "CLANCY_FSR_PATH", folder: named, files: &USED }, "fsr", program, fetched)
+    beside(Place { what: "VODKA_FSR_PATH", folder: named, files: &USED }, "fsr", program, fetched)
 }
 
 /// The folder that is `named`, those called `folder` beside the program and beside `vodka.exe`, and the one with what was `fetched`.
@@ -105,7 +105,7 @@ mod tests {
         let look = |named: Option<&PathBuf>| first(&all(named.cloned(), Some(&program), Some(&home)));
         // Nowhere: it says every place.
         let said = look(None).unwrap_err();
-        assert!(said.starts_with("CLANCY_FSR_PATH (not set)"), "{said}");
+        assert!(said.starts_with("VODKA_FSR_PATH (not set)"), "{said}");
         for folder in [&beside, &above, &fetched] {
             assert!(said.contains(&format!("{} (", folder.display())), "{said}");
         }

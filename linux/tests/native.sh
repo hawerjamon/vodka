@@ -45,10 +45,10 @@ fresh() {
   FOLDER="$TMP/run/the package/bin/native"
   GAME="$TMP/run/my game/game_scarlett_master.exe"
   PROTON="$TMP/run/GE-Proton11-17"
-  export CLANCY_LINUX_DATA="$TMP/run/data" CLANCY_LINUX_CACHE="$TMP/run/cache" CLANCY_DRM_SYSFS="$TMP/run/drm" CALLS="$TMP/run/calls"
-  mkdir -p "$FOLDER" "${GAME%/*}" "$PROTON" "$CLANCY_LINUX_DATA" "$CLANCY_LINUX_CACHE" "$CLANCY_DRM_SYSFS/card0/device"
-  echo 0x1002 >"$CLANCY_DRM_SYSFS/card0/device/vendor"
-  echo 0x73ff >"$CLANCY_DRM_SYSFS/card0/device/device"
+  export VODKA_LINUX_DATA="$TMP/run/data" VODKA_LINUX_CACHE="$TMP/run/cache" VODKA_DRM_SYSFS="$TMP/run/drm" CALLS="$TMP/run/calls"
+  mkdir -p "$FOLDER" "${GAME%/*}" "$PROTON" "$VODKA_LINUX_DATA" "$VODKA_LINUX_CACHE" "$VODKA_DRM_SYSFS/card0/device"
+  echo 0x1002 >"$VODKA_DRM_SYSFS/card0/device/vendor"
+  echo 0x73ff >"$VODKA_DRM_SYSFS/card0/device/device"
   echo 1.2.3 >"$FOLDER/version.txt"
   echo game >"$GAME"
   : >"$CALLS"
@@ -61,7 +61,7 @@ if [[ "$1" == setup ]]; then
   if [[ -n "${REFUSES:-}" ]]; then printf 'card: x\r\nrefused\tcard\tCard 1 lacks mesh shaders\r\n'; exit 3; fi
   touch render.pack
   printf '%s' "$4" >ready.txt
-  printf '#!/usr/bin/env bash\necho "game $CLANCY_CONSOLE $CLANCY_HOME $CLANCY_GAME_DIR $CLANCY_DISPLAY_SIZE ${CLANCY_SHADER_REPLACE:-none}" >>"$CALLS"\nexit "${GAME_ENDS:-0}"\n' >vodka-game.exe
+  printf '#!/usr/bin/env bash\necho "game $VODKA_CONSOLE $VODKA_HOME $VODKA_GAME_DIR $VODKA_DISPLAY_SIZE ${VODKA_SHADER_REPLACE:-none}" >>"$CALLS"\nexit "${GAME_ENDS:-0}"\n' >vodka-game.exe
   chmod +x vodka-game.exe
 else
   exit "${COMPILE_ENDS:-0}"
@@ -74,26 +74,26 @@ export PATH="$TMP/tools:$PATH"
 NO_TAIL=1
 play() {
   (
-    export CLANCY_SHADER_REPLACE='Z:\x'
+    export VODKA_SHADER_REPLACE='Z:\x'
     vodka_native_play "$FOLDER" "$GAME" "$PROTON" "${1:-series-x}" "${2:-1}"
   ) >"$TMP/said" 2>&1
 }
 game_line() {
-  printf 'game %s %s %s host none' "$1" "$(vodka_to_wine_path "$CLANCY_LINUX_DATA")" "$(vodka_to_wine_path "${GAME%/*}")"
+  printf 'game %s %s %s host none' "$1" "$(vodka_to_wine_path "$VODKA_LINUX_DATA")" "$(vodka_to_wine_path "${GAME%/*}")"
 }
 
 fresh
 play && rc=0 || rc=$?
 check 'the first start ends well' "$rc" 0
 check 'the first start does all three steps' "$(<"$CALLS")" "$(printf 'setup 1.2.3\ncompile alone\n%s' "$(game_line series-x)")"
-check 'no batch file is left' "$(find "$CLANCY_LINUX_CACHE" -name 'vodka-native.*')" ''
+check 'no batch file is left' "$(find "$VODKA_LINUX_CACHE" -name 'vodka-native.*')" ''
 
 : >"$CALLS"
 play series-s
 check 'the second start only plays' "$(<"$CALLS")" "$(game_line series-s)"
 
 : >"$CALLS"
-echo 0x7550 >"$CLANCY_DRM_SYSFS/card0/device/device"
+echo 0x7550 >"$VODKA_DRM_SYSFS/card0/device/device"
 play series-x 0
 check 'another card makes both again, and --dry-run does not play' "$(<"$CALLS")" "$(printf 'setup 1.2.3\ncompile alone')"
 
@@ -115,7 +115,7 @@ check 'a refusal is told in its own words' "$(grep -c 'Card 1 lacks mesh shaders
 fresh
 COMPILE_ENDS=3 play && rc=0 || rc=$?
 check 'the game starts though not all was compiled' "$rc $(tail -n 1 "$CALLS" | cut -d ' ' -f 1)" '0 game'
-check 'and that is tried again' "$([[ -e "$CLANCY_LINUX_CACHE/native/compiled.txt" ]] && echo kept || echo open)" open
+check 'and that is tried again' "$([[ -e "$VODKA_LINUX_CACHE/native/compiled.txt" ]] && echo kept || echo open)" open
 
 fresh
 GAME_ENDS=5 play && rc=0 || rc=$?

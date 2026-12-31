@@ -4,12 +4,12 @@
 //! with its own folder (`dlssg_sm86\`) that hooks NGX inside the process, so it has to be loaded
 //! before Streamline or NGX start. Nothing of it is part of vodka; the launcher fetches it.
 //!
-//! - `CLANCY_DLSS_INT8`: `off` (the default when unset), `auto-precision` (`auto-int8`),
+//! - `VODKA_DLSS_INT8`: `off` (the default when unset), `auto-precision` (`auto-int8`),
 //!   `auto-performance` (`auto-perf`), `m-int8`, `m-perf`, `l-int8`, `l-perf` (and the long
 //!   `preset-m-precision` style names). Each names the package's Super Resolution mode and its
 //!   Ray Reconstruction mode ([`modes`]).
-//! - `CLANCY_DLSS_INT8_DIR`: the package's folder; unset, `dlss-int8` beside `vodka.exe`.
-//! - `CLANCY_DLSS_INT8_FG`: `1` or `0`, whether the package makes the generated frames. Unset, it
+//! - `VODKA_DLSS_INT8_DIR`: the package's folder; unset, `dlss-int8` beside `vodka.exe`.
+//! - `VODKA_DLSS_INT8_FG`: `1` or `0`, whether the package makes the generated frames. Unset, it
 //!   does when MFG Unlocker is asked for on an RTX 20 or 30 card ([`frame_generation_with`]); on
 //!   RTX 40 and 50 the card's own DLSS frame generation stays. The package and MFG Unlocker both
 //!   hook NGX and do not live in one process (NGX's start fails inside Streamline, which unloads
@@ -41,7 +41,7 @@ pub(crate) struct Modes {
     pub(crate) rr: &'static str,
 }
 
-/// `CLANCY_DLSS_INT8`'s value as modes: `Ok(None)` for `off`, `Err` for a word it does not know.
+/// `VODKA_DLSS_INT8`'s value as modes: `Ok(None)` for `off`, `Err` for a word it does not know.
 pub(crate) fn modes(value: &str) -> Result<Option<Modes>, ()> {
     let (sr, rr) = match value.trim().to_ascii_lowercase().as_str() {
         "off" => return Ok(None),
@@ -56,7 +56,7 @@ pub(crate) fn modes(value: &str) -> Result<Option<Modes>, ()> {
     Ok(Some(Modes { sr, rr }))
 }
 
-/// Whether the package makes the generated frames: `CLANCY_DLSS_INT8_FG` (`fg`) when it says
+/// Whether the package makes the generated frames: `VODKA_DLSS_INT8_FG` (`fg`) when it says
 /// `1`/`0` (or `true`/`on`, `false`/`off`/`no`), else whether MFG Unlocker is asked for on an
 /// RTX 20 or 30 card (`rtx_20_30`): on RTX 40 and 50 the card's own frame generation stays.
 pub(crate) fn frame_generation_with(fg: Option<&str>, unlocker_asked: bool, rtx_20_30: bool) -> bool {
@@ -80,7 +80,7 @@ pub(crate) fn ini(modes: Modes, fg: bool) -> String {
     let enabled = u8::from(fg);
     let Modes { sr, rr } = modes;
     format!(
-        "; Written by vodka from CLANCY_DLSS_INT8\n\
+        "; Written by vodka from VODKA_DLSS_INT8\n\
          [General]\nEnabled={enabled}\n\n\
          [SuperResolution]\nMode={sr}\n\n\
          [RayReconstruction]\nMode={rr}\n\n\
@@ -192,9 +192,9 @@ fn say_workstation(name: &str) {
 /// What [`load`] does.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Plan {
-    /// Not asked for (`CLANCY_DLSS_INT8` unset, empty or `off`).
+    /// Not asked for (`VODKA_DLSS_INT8` unset, empty or `off`).
     Off,
-    /// `CLANCY_DLSS_INT8` holds a word it does not know.
+    /// `VODKA_DLSS_INT8` holds a word it does not know.
     Unknown(String),
     /// The card is not NVIDIA's (`None`: no hardware adapter was found).
     NotNvidia(Option<u32>),
@@ -206,7 +206,7 @@ pub(crate) enum Plan {
     Load { modes: Modes, fg: bool },
 }
 
-/// [`load`]'s choice, from `CLANCY_DLSS_INT8` (`value`), the card's vendor id and name, the package's
+/// [`load`]'s choice, from `VODKA_DLSS_INT8` (`value`), the card's vendor id and name, the package's
 /// folder (`dir`, with `exists` to look for a file) and whether it makes the frames (`fg`).
 pub(crate) fn plan(
     value: Option<&str>,
@@ -231,10 +231,10 @@ pub(crate) fn plan(
     Plan::Load { modes, fg }
 }
 
-/// The package's folder: `CLANCY_DLSS_INT8_DIR` made absolute, else `dlss-int8` beside
+/// The package's folder: `VODKA_DLSS_INT8_DIR` made absolute, else `dlss-int8` beside
 /// `vodka.exe`.
 fn dir() -> std::io::Result<PathBuf> {
-    match std::env::var_os("CLANCY_DLSS_INT8_DIR").filter(|dir| !dir.is_empty()) {
+    match std::env::var_os("VODKA_DLSS_INT8_DIR").filter(|dir| !dir.is_empty()) {
         Some(dir) => std::path::absolute(dir),
         None => std::env::current_exe().map(|exe| exe.with_file_name("dlss-int8")),
     }
@@ -249,7 +249,7 @@ pub enum Settled {
     /// which [`load`] then says).
     WithoutFrameGeneration,
     /// It makes the generated frames: no MFG Unlocker is loaded. `streamline`: the Streamline
-    /// backend is to be picked for it (`CLANCY_FG_BACKEND` is not set).
+    /// backend is to be picked for it (`VODKA_FG_BACKEND` is not set).
     FrameGeneration { streamline: bool },
     /// Its frame generation was asked for, but Streamline's files, which it goes through, are not
     /// there and no backend is named: it runs without it.
@@ -257,7 +257,7 @@ pub enum Settled {
 }
 
 /// [`settle`]'s rule: whether a mode is asked for (`wanted`), whether its frame generation is
-/// (`fg`), whether its files are there (`files`), whether `CLANCY_FG_BACKEND` names a backend
+/// (`fg`), whether its files are there (`files`), whether `VODKA_FG_BACKEND` names a backend
 /// (`backend_named`, which then stands) and whether Streamline's files are found (`streamline`,
 /// asked only when it matters).
 pub(crate) fn settle_with(
@@ -284,11 +284,11 @@ static SETTLED: OnceLock<Settled> = OnceLock::new();
 
 /// Settles the package for this run, once: `vodka run` calls this before MFG Unlocker would be
 /// loaded and before the host is made, with whether the unlocker is asked for, whether
-/// `CLANCY_FG_BACKEND` names a backend and how to find Streamline's files. [`load`] does nothing
+/// `VODKA_FG_BACKEND` names a backend and how to find Streamline's files. [`load`] does nothing
 /// in a process where this was not called.
 pub fn settle(unlocker_asked: bool, backend_named: bool, streamline: impl FnOnce() -> bool) -> Settled {
     *SETTLED.get_or_init(|| {
-        let Some(value) = std::env::var_os("CLANCY_DLSS_INT8").filter(|v| !v.is_empty()) else {
+        let Some(value) = std::env::var_os("VODKA_DLSS_INT8").filter(|v| !v.is_empty()) else {
             return Settled::Off;
         };
         let wanted = match value.to_str().map(modes) {
@@ -296,13 +296,13 @@ pub fn settle(unlocker_asked: bool, backend_named: bool, streamline: impl FnOnce
             Some(Ok(None)) => false,
             Some(Err(())) => {
                 tracing::warn!(
-                    "DLSS INT8: CLANCY_DLSS_INT8={value:?} is none of off, auto-precision, auto-performance, m-int8, \
+                    "DLSS INT8: VODKA_DLSS_INT8={value:?} is none of off, auto-precision, auto-performance, m-int8, \
                      m-perf, l-int8, l-perf; not loaded"
                 );
                 false
             }
             None => {
-                tracing::warn!(?value, "DLSS INT8: CLANCY_DLSS_INT8 is not Unicode text; not loaded");
+                tracing::warn!(?value, "DLSS INT8: VODKA_DLSS_INT8 is not Unicode text; not loaded");
                 false
             }
         };
@@ -316,7 +316,7 @@ pub fn settle(unlocker_asked: bool, backend_named: bool, streamline: impl FnOnce
             return Settled::Off;
         }
         let fg = frame_generation_with(
-            std::env::var("CLANCY_DLSS_INT8_FG").ok().as_deref(),
+            std::env::var("VODKA_DLSS_INT8_FG").ok().as_deref(),
             unlocker_asked,
             crate::mfg::arch() == crate::mfg::Arch::AmpereTuring,
         );
@@ -353,7 +353,7 @@ pub(crate) fn load() {
         if settled == Settled::Off {
             return Loaded::default();
         }
-        let value = std::env::var("CLANCY_DLSS_INT8").unwrap_or_default();
+        let value = std::env::var("VODKA_DLSS_INT8").unwrap_or_default();
         let dir = match dir() {
             Ok(dir) => dir,
             Err(error) => {
@@ -381,7 +381,7 @@ pub(crate) fn load() {
                     missing = %missing.display(),
                     folder = %dir.display(),
                     "DLSS INT8: the package is not complete in its folder (the launcher installs it; \
-                     CLANCY_DLSS_INT8_DIR names another folder); not loaded"
+                     VODKA_DLSS_INT8_DIR names another folder); not loaded"
                 );
                 Loaded::default()
             }
@@ -407,7 +407,7 @@ fn load_package(dir: &Path, modes: Modes, fg: bool, card: Option<&str>) -> Loade
             frame_generation = fg,
             "DLSS INT8: its Super Resolution and Ray Reconstruction modes act on RTX 20 and 30 cards; on this \
              card NVIDIA's own networks run, and the generated frames are the package's only with \
-             CLANCY_DLSS_INT8_FG=1"
+             VODKA_DLSS_INT8_FG=1"
         );
     }
     let ini_path = dir.join(INI);
@@ -429,7 +429,7 @@ fn load_package(dir: &Path, modes: Modes, fg: bool, card: Option<&str>) -> Loade
             tracing::info!(
                 path = %ini_path.display(),
                 "DLSS INT8: [General] Enabled, [SuperResolution] Mode and [RayReconstruction] Mode set from \
-                 CLANCY_DLSS_INT8 in its settings; the file's other lines kept"
+                 VODKA_DLSS_INT8 in its settings; the file's other lines kept"
             );
         }
     }
@@ -555,7 +555,7 @@ mod tests {
         assert_eq!(
             ini(modes, false),
             concat!(
-                "; Written by vodka from CLANCY_DLSS_INT8\n",
+                "; Written by vodka from VODKA_DLSS_INT8\n",
                 "[General]\nEnabled=0\n\n",
                 "[SuperResolution]\nMode=L-PERF\n\n",
                 "[RayReconstruction]\nMode=Performance\n\n",

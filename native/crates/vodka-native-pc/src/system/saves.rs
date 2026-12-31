@@ -1220,12 +1220,12 @@ mod tests {
         }
     }
 
-    /// `CLANCY_NATIVE_TEST_SAVES=<a copy of a configuration's folder>`: each slot written anew has the very files it had. (The oldest had no count of their
+    /// `VODKA_NATIVE_TEST_SAVES=<a copy of a configuration's folder>`: each slot written anew has the very files it had. (The oldest had no count of their
     /// parts: that is new then, and right.)
     #[test]
     #[ignore = "needs a copy of saves"]
     fn the_saves_there_are_read_and_written_alike() {
-        let from = PathBuf::from(std::env::var_os("CLANCY_NATIVE_TEST_SAVES").expect("CLANCY_NATIVE_TEST_SAVES"));
+        let from = PathBuf::from(std::env::var_os("VODKA_NATIVE_TEST_SAVES").expect("VODKA_NATIVE_TEST_SAVES"));
         let folder = Folder::new();
         let slots = listed(&from);
         assert!(!slots.is_empty());

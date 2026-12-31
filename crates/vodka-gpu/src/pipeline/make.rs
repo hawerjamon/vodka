@@ -22,7 +22,7 @@
 //! its SPIR-V in the host's memory for the whole run (11.7 GB resident in
 //! one run, the size of the blobs on disk), for the few thousand a
 //! session draws with. Set `keep_graphics_pipelines = on` or
-//! `CLANCY_KEEP_GRAPHICS_PIPELINES=1` to retain those pipelines through first use.
+//! `VODKA_KEEP_GRAPHICS_PIPELINES=1` to retain those pipelines through first use.
 //!
 //! A compute pipeline is kept from its making on, as the title holds its
 //! own: it creates each of its few thousand before its world. They are the
@@ -30,14 +30,14 @@
 //! made makes it itself, and a dispatch dropped meanwhile loses what later
 //! passes and frames read ([`Pending::lasting`]).
 //!
-//! With `CLANCY_PIPELINE_HOLD=drawn` ([`hold_drawn`]) the title is held only
+//! With `VODKA_PIPELINE_HOLD=drawn` ([`hold_drawn`]) the title is held only
 //! for the pipelines draws and dispatches of earlier runs asked for (the
-//! drawn list, `CLANCY_KEEP_DRAWN_PIPELINES`, and the dispatched list),
+//! drawn list, `VODKA_KEEP_DRAWN_PIPELINES`, and the dispatched list),
 //! queued ahead of the rest ([`Queue`]'s first lane). The rest is made after
 //! the hold, beside the title, by fewer workers at a lower priority
 //! ([`role`]).
 //!
-//! With `CLANCY_DEFER_CACHED_COMPUTE=1`
+//! With `VODKA_DEFER_CACHED_COMPUTE=1`
 //! and a supported title watchdog, an existing cached compute pipeline is
 //! loaded on first dispatch. Newly compiled compute pipelines stay resident.
 
@@ -265,9 +265,9 @@ impl Pending {
             SKIPPED_BAD.fetch_add(1, Ordering::Relaxed);
             if by_removal {
                 left_out_by_removal(&self.key);
-                tracing::warn!(pipeline = %self.key, shaders = ?self.shaders, "pipeline: not made, it was being made when the device was removed in two runs (warm-bad.txt; CLANCY_WARM_BAD=0: the list is unread)");
+                tracing::warn!(pipeline = %self.key, shaders = ?self.shaders, "pipeline: not made, it was being made when the device was removed in two runs (warm-bad.txt; VODKA_WARM_BAD=0: the list is unread)");
             } else {
-                tracing::warn!(pipeline = %self.key, shaders = ?self.shaders, "pipeline: not made, the driver's compiler crashed on it before (CLANCY_WARM_BAD=0: the list is unread)");
+                tracing::warn!(pipeline = %self.key, shaders = ?self.shaders, "pipeline: not made, the driver's compiler crashed on it before (VODKA_WARM_BAD=0: the list is unread)");
             }
             let _ = self.made.set(None);
             let (lock, done) = &DONE;
@@ -311,7 +311,7 @@ impl Pending {
         // Only defer a cached compute pipeline when dispatch is guaranteed to wait.
         // The heartbeat may not yet be installed when the first warm-up workers start.
         static DEFER_COMPUTE: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
-            std::env::var("CLANCY_DEFER_CACHED_COMPUTE").as_deref() == Ok("1")
+            std::env::var("VODKA_DEFER_CACHED_COMPUTE").as_deref() == Ok("1")
         });
         // In resident mode an existing blob must still become a live D3D12
         // object during warmup, including for a quad-mask variant. Graphics
@@ -329,7 +329,7 @@ impl Pending {
         // drawn whole with its base pipeline until then ([`ready`]), which
         // shows (dithered clouds flickering).
         let keep_quad = !compute && keeps_quad_variant(self.base.is_some(), commit_low);
-        // One the title created during its world's load (`CLANCY_KEEP_WORLD_LOAD`)
+        // One the title created during its world's load (`VODKA_KEEP_WORLD_LOAD`)
         // is made and kept too, as if a draw had asked for it, under the same
         // commit guard as the drawn ones and the quad mask variants.
         let world = !compute && kept_under_commit_guard(self.world.load(Ordering::Relaxed), commit_low);
@@ -654,7 +654,7 @@ fn shadow_named(container: &[u8]) -> bool {
     entry_name(container).is_some_and(|n| n.contains("Shadow"))
 }
 
-/// `CLANCY_SHADOW_WAIT` (on; `0` or `off` turns it off): a draw of the
+/// `VODKA_SHADOW_WAIT` (on; `0` or `off` turns it off): a draw of the
 /// title's shadows ([`shadow_named`]) whose pipeline is still being made
 /// waits for it as a dispatch does ([`Pending::lasting`]), instead of being
 /// skipped. The far shadow cascades are drawn once and kept: a caster
@@ -664,13 +664,13 @@ fn shadow_named(container: &[u8]) -> bool {
 fn shadow_wait() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = shadow_wait_for(std::env::var("CLANCY_SHADOW_WAIT").ok().as_deref());
-        tracing::info!(on, "pipelines: shadow draws wait for their pipeline, never skipped while it is made (CLANCY_SHADOW_WAIT)");
+        let on = shadow_wait_for(std::env::var("VODKA_SHADOW_WAIT").ok().as_deref());
+        tracing::info!(on, "pipelines: shadow draws wait for their pipeline, never skipped while it is made (VODKA_SHADOW_WAIT)");
         on
     })
 }
 
-/// [`shadow_wait`] by `CLANCY_SHADOW_WAIT`: on unless `0` or `off`.
+/// [`shadow_wait`] by `VODKA_SHADOW_WAIT`: on unless `0` or `off`.
 fn shadow_wait_for(asked: Option<&str>) -> bool {
     !matches!(asked.map(str::trim), Some("0" | "off"))
 }
@@ -711,7 +711,7 @@ fn cull_chain_bare(n: &str) -> bool {
     PARTS.iter().any(|p| n.contains(p)) || n == "CS_Visibility"
 }
 
-/// `CLANCY_CULL_FIRST` (on; `0`, `off`, `false` or `no` turns it off): a
+/// `VODKA_CULL_FIRST` (on; `0`, `off`, `false` or `no` turns it off): a
 /// draw of a pixel pass of the title's culling on the card
 /// ([`cull_chain_named`]) whose pipeline is still being made waits for it, as
 /// a dispatch does ([`Pending::lasting`]), instead of being skipped. The
@@ -719,17 +719,17 @@ fn cull_chain_bare(n: &str) -> bool {
 fn cull_first() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = cull_first_for(std::env::var_os("CLANCY_CULL_FIRST").as_deref());
-        tracing::info!(on, "pipelines: the culling's pixel passes wait for their pipeline, never skipped while it is made (CLANCY_CULL_FIRST)");
+        let on = cull_first_for(std::env::var_os("VODKA_CULL_FIRST").as_deref());
+        tracing::info!(on, "pipelines: the culling's pixel passes wait for their pipeline, never skipped while it is made (VODKA_CULL_FIRST)");
         on
     })
 }
 
-/// [`cull_first`] by `CLANCY_CULL_FIRST`: on unless an off word.
+/// [`cull_first`] by `VODKA_CULL_FIRST`: on unless an off word.
 fn cull_first_for(value: Option<&std::ffi::OsStr>) -> bool {
     const WORDS: [&str; 8] = ["0", "off", "false", "no", "1", "on", "true", "yes"];
     !matches!(
-        vodka_core::switch::word_in("CLANCY_CULL_FIRST", value, &WORDS),
+        vodka_core::switch::word_in("VODKA_CULL_FIRST", value, &WORDS),
         Some(w) if WORDS[..4].contains(&w)
     )
 }
@@ -922,9 +922,9 @@ fn keep_drawn_pipelines_enabled() -> bool {
     static ENABLED: OnceLock<bool> = OnceLock::new();
     *ENABLED.get_or_init(|| {
         // The same reading as the preload run's own check (`preload_asked`),
-        // so `CLANCY_PRELOAD=0 ` (cmd keeps the space) is a normal run here too.
-        let preload = preload_asked(std::env::var("CLANCY_PRELOAD").ok().as_deref());
-        !preload && parse_keep_drawn_pipelines(std::env::var("CLANCY_KEEP_DRAWN_PIPELINES").ok().as_deref())
+        // so `VODKA_PRELOAD=0 ` (cmd keeps the space) is a normal run here too.
+        let preload = preload_asked(std::env::var("VODKA_PRELOAD").ok().as_deref());
+        !preload && parse_keep_drawn_pipelines(std::env::var("VODKA_KEEP_DRAWN_PIPELINES").ok().as_deref())
     })
 }
 
@@ -933,12 +933,12 @@ fn drawn_commit_headroom_low(headroom_bytes: u64) -> bool {
 }
 
 /// The commit headroom at which a paused retention of drawn pipelines
-/// resumes (`CLANCY_MEM_RECOVER`): twice the floor that paused it.
+/// resumes (`VODKA_MEM_RECOVER`): twice the floor that paused it.
 const DRAWN_RESUME_COMMIT_HEADROOM_BYTES: u64 = 2 * DRAWN_LOW_COMMIT_HEADROOM_BYTES;
 
 /// Whether the progress thread's 30-second commit sample, with `headroom`
 /// bytes left to commit, resumes a retention the guard paused (`low`): with
-/// `recover` (`CLANCY_MEM_RECOVER`, on by default) once the headroom is back
+/// `recover` (`VODKA_MEM_RECOVER`, on by default) once the headroom is back
 /// to [`DRAWN_RESUME_COMMIT_HEADROOM_BYTES`]. A PC whose memory filled for a
 /// while (another program) paused it for the rest of the run, and every
 /// pipeline drawn after was made again at each of its draws' returns.
@@ -1007,7 +1007,7 @@ fn drawn_before(key: &str) -> bool {
 
 /// The keys of the graphics pipelines draws of earlier runs asked for
 /// (`super::created::drawn`, `drawn-pipelines.txt`), read once; empty with
-/// `CLANCY_KEEP_DRAWN_PIPELINES` off and in a preload run
+/// `VODKA_KEEP_DRAWN_PIPELINES` off and in a preload run
 /// ([`keep_drawn_pipelines_enabled`]). Kept resident once made
 /// ([`keep_drawn_pipeline`]), and a `drawn` hold's first lane
 /// ([`Pending::first_lane`]).
@@ -1021,7 +1021,7 @@ fn drawn_list() -> &'static HashSet<String> {
         let drawn = super::created::drawn();
         tracing::info!(
             count = drawn.len(),
-            "pipelines: graphics pipelines draws asked for in earlier runs are kept resident (CLANCY_KEEP_DRAWN_PIPELINES=0 to disable)"
+            "pipelines: graphics pipelines draws asked for in earlier runs are kept resident (VODKA_KEEP_DRAWN_PIPELINES=0 to disable)"
         );
         drawn
     })
@@ -1040,7 +1040,7 @@ fn known_list() -> &'static HashSet<String> {
         let known = super::created::known_drawn(drawn_list());
         tracing::info!(
             count = known.len(),
-            "pipelines: ones the title is known to draw, not drawn here yet, are kept resident too (CLANCY_KNOWN_DRAWN=0 to disable)"
+            "pipelines: ones the title is known to draw, not drawn here yet, are kept resident too (VODKA_KNOWN_DRAWN=0 to disable)"
         );
         known
     })
@@ -1056,7 +1056,7 @@ fn dispatched_list() -> &'static HashSet<String> {
     })
 }
 
-/// `CLANCY_PIPELINE_HOLD` (`all`, the default, or `drawn`): what the title is
+/// `VODKA_PIPELINE_HOLD` (`all`, the default, or `drawn`): what the title is
 /// held at its menu for ([`holding_input`]) and its render phases wait for
 /// ([`wait_until_all_made`]).
 ///
@@ -1071,22 +1071,22 @@ fn dispatched_list() -> &'static HashSet<String> {
 ///   compute pipelines dispatches of earlier runs asked for (all of them
 ///   while none is listed), and what the title asks for meanwhile. The rest
 ///   is made after the hold, beside the title, by fewer workers at a lower
-///   priority ([`role`], `CLANCY_PIPELINE_BACKGROUND_THREADS`). A draw with
+///   priority ([`role`], `VODKA_PIPELINE_BACKGROUND_THREADS`). A draw with
 ///   one of them not made yet asks for it ahead of the rest and waits for
-///   it as with `all` ([`ready`]); with `CLANCY_PIPELINE_WAIT_MS` it is
+///   it as with `all` ([`ready`]); with `VODKA_PIPELINE_WAIT_MS` it is
 ///   dropped for a frame instead (from the next frame on it waits as with
 ///   `all`, [`dropped_before`]), never a draw or dispatch whose loss would
 ///   last ([`Pending::lasting`]).
 ///
 /// `drawn` stands as `all` when the drawn list has fewer than
-/// [`DRAWN_HOLD_MIN`] entries (a first run, `CLANCY_KEEP_DRAWN_PIPELINES=0`,
+/// [`DRAWN_HOLD_MIN`] entries (a first run, `VODKA_KEEP_DRAWN_PIPELINES=0`,
 /// a preload run): the world would start with most of what it draws not
 /// made.
 fn hold_drawn() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        if !parse_hold_drawn(std::env::var("CLANCY_PIPELINE_HOLD").ok().as_deref()) {
-            tracing::info!("pipelines: the title is held until every queued pipeline is made (CLANCY_PIPELINE_HOLD=all)");
+        if !parse_hold_drawn(std::env::var("VODKA_PIPELINE_HOLD").ok().as_deref()) {
+            tracing::info!("pipelines: the title is held until every queued pipeline is made (VODKA_PIPELINE_HOLD=all)");
             return false;
         }
         let drawn = drawn_list().len();
@@ -1095,7 +1095,7 @@ fn hold_drawn() -> bool {
                 drawn,
                 needed = DRAWN_HOLD_MIN,
                 keep_drawn = keep_drawn_pipelines_enabled(),
-                "pipelines: CLANCY_PIPELINE_HOLD=drawn, but the drawn list is too short; the title is held until every \
+                "pipelines: VODKA_PIPELINE_HOLD=drawn, but the drawn list is too short; the title is held until every \
                  queued pipeline is made"
             );
             return false;
@@ -1107,7 +1107,7 @@ fn hold_drawn() -> bool {
             every_compute_pipeline = dispatched == 0,
             background_workers = background_workers(),
             "pipelines: the title is held for the pipelines draws and dispatches of earlier runs asked for, the \
-             rest is made after it in the background (CLANCY_PIPELINE_HOLD=drawn)"
+             rest is made after it in the background (VODKA_PIPELINE_HOLD=drawn)"
         );
         true
     })
@@ -1120,12 +1120,12 @@ fn parse_hold_drawn(value: Option<&str>) -> bool {
     value.is_some_and(|v| v.trim().eq_ignore_ascii_case("drawn"))
 }
 
-/// `CLANCY_PIPELINE_BACKGROUND_THREADS` (1 to 32, default 2): the workers
+/// `VODKA_PIPELINE_BACKGROUND_THREADS` (1 to 32, default 2): the workers
 /// that make the rest after a `drawn` hold ([`role`]). Beside them one
 /// worker makes only what the title waits for.
 fn background_workers() -> usize {
     static COUNT: OnceLock<usize> = OnceLock::new();
-    *COUNT.get_or_init(|| parse_background_workers(std::env::var("CLANCY_PIPELINE_BACKGROUND_THREADS").ok().as_deref()))
+    *COUNT.get_or_init(|| parse_background_workers(std::env::var("VODKA_PIPELINE_BACKGROUND_THREADS").ok().as_deref()))
 }
 
 fn parse_background_workers(value: Option<&str>) -> usize {
@@ -1216,7 +1216,7 @@ fn keeps_quad_variant(is_quad_variant: bool, commit_low: bool) -> bool {
 /// Whether a pipeline `wanted` resident is kept: not while the Windows
 /// commit headroom is below the drawn-pipeline floor
 /// ([`refresh_drawn_commit_guard`]). The one guard of the quad mask variants
-/// ([`keeps_quad_variant`]) and of the world's load (`CLANCY_KEEP_WORLD_LOAD`,
+/// ([`keeps_quad_variant`]) and of the world's load (`VODKA_KEEP_WORLD_LOAD`,
 /// [`world_load_may_mark`]).
 fn kept_under_commit_guard(wanted: bool, commit_low: bool) -> bool {
     wanted && !commit_low
@@ -1326,7 +1326,7 @@ pub fn configure_graphics_pipeline_residency(keep: bool) {
 }
 
 fn keep_graphics_pipelines() -> bool {
-    // `CLANCY_PIPELINES_ALL=1` ([`all_kept`]) asks for the same.
+    // `VODKA_PIPELINES_ALL=1` ([`all_kept`]) asks for the same.
     KEEP_GRAPHICS_PIPELINES.get().copied().unwrap_or(false) || all_kept()
 }
 
@@ -1366,7 +1366,7 @@ impl SystemCommit {
     }
 
     /// The commit left: under today's limit, and what the page files can
-    /// still grow by (`CLANCY_COMMIT_GROWTH`, `crate::pagefile`).
+    /// still grow by (`VODKA_COMMIT_GROWTH`, `crate::pagefile`).
     pub(crate) fn headroom(&self) -> u64 {
         self.left_now().saturating_add(self.growth)
     }
@@ -1491,7 +1491,7 @@ pub(crate) fn ready(p: &Arc<Pending>) -> Option<&HostPipeline> {
 /// of its draws or dispatches: if it is not made, it is asked for now, at
 /// the front of the queue, so that the workers make it while the title
 /// records on, and the pipelines one list binds before its draws, or lists
-/// recorded later (`CLANCY_DEFER_LISTS`), are made side by side rather than
+/// recorded later (`VODKA_DEFER_LISTS`), are made side by side rather than
 /// one after another at their draws. Never waits and never makes a
 /// pipeline on the calling thread; the draw still waits for its own
 /// ([`ready`]): nothing is left out or drawn with another pipeline.
@@ -1506,7 +1506,7 @@ pub(crate) fn ready(p: &Arc<Pending>) -> Option<&HostPipeline> {
 /// took was made whole on the draw's thread ([`wait`]), and an ask ahead
 /// would turn that into a dropped draw. Read from the heartbeat itself, so
 /// the answer of [`waits_for_all`] is not fixed before it is known.
-/// `CLANCY_PIPELINE_ASK_AHEAD=0` leaves the ask to the draw.
+/// `VODKA_PIPELINE_ASK_AHEAD=0` leaves the ask to the draw.
 pub(crate) fn ask_ahead(p: &Arc<Pending>) {
     if HEARTBEAT.load(Ordering::Relaxed) == 0 || p.made.get().is_some() || !ask_ahead_on() {
         return;
@@ -1547,12 +1547,12 @@ fn asks_ahead_at(state: u8) -> bool {
 /// Pipelines a bind asked for ahead of their draws ([`ask_ahead`]).
 static ASKED_AHEAD: AtomicU64 = AtomicU64::new(0);
 
-/// `CLANCY_PIPELINE_ASK_AHEAD` (on unless `0` or `off`; read once).
+/// `VODKA_PIPELINE_ASK_AHEAD` (on unless `0` or `off`; read once).
 fn ask_ahead_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     crate::perf_flags::env_bool(
         &ON,
-        "CLANCY_PIPELINE_ASK_AHEAD",
+        "VODKA_PIPELINE_ASK_AHEAD",
         "a pipeline not made yet is asked for when a list binds it, ahead of its draw",
     )
 }
@@ -1565,7 +1565,7 @@ enum BudgetedWait {
 }
 
 /// A quad mask variant that is not lasting is never waited for unless
-/// `CLANCY_QUAD_VARIANT_WAIT=1` ([`quad_variant_waits`]), with or without a
+/// `VODKA_QUAD_VARIANT_WAIT=1` ([`quad_variant_waits`]), with or without a
 /// wait budget: its draw has the base pipeline meanwhile
 /// (`draw::State::quad_pipeline`). A lasting one (its pixel program bakes
 /// into a target kept across frames) keeps the default wait: drawn whole
@@ -1593,7 +1593,7 @@ fn budgeted_wait(
 /// Whether a budgeted wait dropped a draw with a pipeline in a frame before
 /// `frame` (`dropped_in`, [`Pending`]'s; `u64::MAX`: never): its draws wait
 /// in full from then on ([`budgeted_wait`]). In the frame of the first drop
-/// they stay budgeted, so `CLANCY_PIPELINE_WAIT_MS` skips the pipeline's
+/// they stay budgeted, so `VODKA_PIPELINE_WAIT_MS` skips the pipeline's
 /// draws for that frame as it says, not only the first of them: with the
 /// first drop alone, the very next draw with it (a few microseconds later,
 /// the same frame) waited however long the pipeline took.
@@ -1602,7 +1602,7 @@ fn dropped_before(dropped_in: u64, frame: u64) -> bool {
 }
 
 /// Whether a draw waits for its quad mask variant (`Pending::quad_of`)
-/// being made, `CLANCY_QUAD_VARIANT_WAIT=1` (the earlier behaviour). By
+/// being made, `VODKA_QUAD_VARIANT_WAIT=1` (the earlier behaviour). By
 /// default it does not: a variant not made yet is made on the thread that
 /// waits for it, the title's, a graphics compile of up to 2.7 s in one run
 /// at sea with the whole frame held. Drawn with its base pipeline meanwhile,
@@ -1611,9 +1611,9 @@ fn dropped_before(dropped_in: u64, frame: u64) -> bool {
 fn quad_variant_waits() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var("CLANCY_QUAD_VARIANT_WAIT").as_deref() == Ok("1");
+        let on = std::env::var("VODKA_QUAD_VARIANT_WAIT").as_deref() == Ok("1");
         if on {
-            tracing::info!("pipelines: draws wait for their quad mask variant being made (CLANCY_QUAD_VARIANT_WAIT)");
+            tracing::info!("pipelines: draws wait for their quad mask variant being made (VODKA_QUAD_VARIANT_WAIT)");
         }
         on
     })
@@ -1624,16 +1624,16 @@ fn parse_wait_budget(raw: Option<&str>) -> Option<Duration> {
     (ms > 0).then(|| Duration::from_millis(ms))
 }
 
-/// Opt-in per-frame wait budget (`CLANCY_PIPELINE_WAIT_MS=<ms>`) for
+/// Opt-in per-frame wait budget (`VODKA_PIPELINE_WAIT_MS=<ms>`) for
 /// non-lasting graphics pipelines. Unset or 0 keeps the default wait path.
 fn pipeline_wait_budget() -> Option<Duration> {
     static BUDGET: OnceLock<Option<Duration>> = OnceLock::new();
     *BUDGET.get_or_init(|| {
-        let budget = parse_wait_budget(std::env::var("CLANCY_PIPELINE_WAIT_MS").ok().as_deref());
+        let budget = parse_wait_budget(std::env::var("VODKA_PIPELINE_WAIT_MS").ok().as_deref());
         if let Some(d) = budget {
             tracing::info!(
                 budget_ms = d.as_millis() as u64,
-                "pipelines: graphics pipelines use opt-in per-frame wait budget (CLANCY_PIPELINE_WAIT_MS)"
+                "pipelines: graphics pipelines use opt-in per-frame wait budget (VODKA_PIPELINE_WAIT_MS)"
             );
         }
         budget
@@ -1662,7 +1662,7 @@ fn waits_for_all() -> bool {
             on,
             wait_budget_ms = pipeline_wait_budget().map(|d| d.as_millis() as u64),
             "pipelines: draws and dispatches wait for every pipeline being made, however long (where the title's \
-             watchdog is fed); with CLANCY_PIPELINE_WAIT_MS a graphics draw whose loss does not last is skipped in \
+             watchdog is fed); with VODKA_PIPELINE_WAIT_MS a graphics draw whose loss does not last is skipped in \
              the frame its pipeline is first not ready, and waits from the next frame on"
         );
         on
@@ -1680,7 +1680,7 @@ pub(crate) fn feed_watchdog_at(at: usize) {
 
 /// Whether the watchdog is fed for the whole run and not only while a title
 /// thread waits for a pipeline: with GPU-based validation on
-/// (`CLANCY_D3D12_GBV` with the debug layer; [`crate::host::d3d12_gbv_on`]). Validation
+/// (`VODKA_D3D12_GBV` with the debug layer; [`crate::host::d3d12_gbv_on`]). Validation
 /// patches every shader, a pipeline's first use then takes a third of a
 /// second to a second with no title thread in [`wait_for`], and the
 /// world's first frame outlasts the watchdog's 30 seconds (one run
@@ -2317,7 +2317,7 @@ pub(crate) fn shared(p: Pending) -> Arc<Pending> {
 }
 
 /// Hands `p` to the workers unless it is queued or made, or one of its
-/// shaders is skipped (`CLANCY_SKIP_PIPELINES`).
+/// shaders is skipped (`VODKA_SKIP_PIPELINES`).
 fn queue(p: &Arc<Pending>) {
     // One made and released already has its blob: its first draw makes it,
     // unless the title created it during its world's load: a blob on disk
@@ -2344,7 +2344,7 @@ pub(crate) fn created(p: Pending) -> Arc<Pending> {
     CREATED[usize::from(p.computes())].fetch_add(1, Ordering::Relaxed);
     let p = shared(p);
     // The world's load (after the menu's hold, before the render phases):
-    // kept once made (`CLANCY_KEEP_WORLD_LOAD`, on unless `0`). Otherwise these
+    // kept once made (`VODKA_KEEP_WORLD_LOAD`, on unless `0`). Otherwise these
     // are made and let go with nothing asking, and the world's first frames
     // make them again at their draws (139 in the first second of one run, a
     // 1.6 s frame).
@@ -2362,14 +2362,14 @@ pub(crate) fn created(p: Pending) -> Arc<Pending> {
         p.world.store(true, Ordering::Relaxed);
     }
     queue(&p);
-    // `CLANCY_QUAD_PREWARM`: a creation before the render phases (the menu's
+    // `VODKA_QUAD_PREWARM`: a creation before the render phases (the menu's
     // set, the world's load) has its quad mask variant queued with it, so
     // that the hold and the load make both, and keep it (`keeps_quad_variant`,
     // under the commit guard). Without it, on a start with no list of
     // variants (a new install) each variant's first draw finds none: drawn
     // whole with its base pipeline until the workers have made it
     // (`BudgetedWait::SkipQuadVariant`, the dithered fade-in flickering), or
-    // made on the draw thread with `CLANCY_QUAD_VARIANT_WAIT=1`. `shared` and
+    // made on the draw thread with `VODKA_QUAD_VARIANT_WAIT=1`. `shared` and
     // the queue hand back the one already queued or made, so a variant is
     // never queued twice.
     if quad_prewarm()
@@ -2467,16 +2467,16 @@ fn under_world_load_cap(marked: u64, cap: usize) -> bool {
     usize::try_from(marked).is_ok_and(|marked| marked < cap)
 }
 
-/// Whether `CLANCY_KEEP_WORLD_LOAD` keeps the pipelines made for the world's
+/// Whether `VODKA_KEEP_WORLD_LOAD` keeps the pipelines made for the world's
 /// load: on unless an off word (`0`, `off`, `false`, `no`), as
-/// `CLANCY_KEEP_DRAWN_PIPELINES` reads.
+/// `VODKA_KEEP_DRAWN_PIPELINES` reads.
 fn parse_keep_world_load(value: Option<&str>) -> bool {
     parse_keep_drawn_pipelines(value)
 }
 
 fn keep_world_load() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| parse_keep_world_load(std::env::var("CLANCY_KEEP_WORLD_LOAD").ok().as_deref()))
+    *ON.get_or_init(|| parse_keep_world_load(std::env::var("VODKA_KEEP_WORLD_LOAD").ok().as_deref()))
 }
 
 /// The detour of the title's render-phase build is placed
@@ -2498,7 +2498,7 @@ const WORLD_LOAD_WINDOW_MS: u64 = 600_000;
 
 /// The menu's hold ended: sets the world load's cap for the commit headroom
 /// now ([`world_load_cap`]) and opens the world-load window
-/// ([`in_world_load`]). Neither unless `CLANCY_KEEP_WORLD_LOAD` is on.
+/// ([`in_world_load`]). Neither unless `VODKA_KEEP_WORLD_LOAD` is on.
 fn note_hold_ended() {
     if keep_world_load() {
         let cap = world_load_cap(SystemCommit::sample().map(|c| c.headroom()));
@@ -2531,7 +2531,7 @@ fn in_world_load(hooked: bool, hold: bool, phases_done: bool, hold_ended_ms: u64
 /// keys a previous draw requested. Many pipelines share render targets
 /// with fading draws but never use the mask. A first request for a new
 /// variant is handled by [`ready`], including its usual cache lookup.
-/// `CLANCY_QUAD_PREWARM=1` ([`quad_prewarm`]) adds the variant of every
+/// `VODKA_QUAD_PREWARM=1` ([`quad_prewarm`]) adds the variant of every
 /// pipeline that can take the mask.
 fn listed() {
     // What the hold is for, settled before anything is queued: a creation
@@ -2539,7 +2539,7 @@ fn listed() {
     hold_drawn();
     let _ = HELD_FROM.set(Instant::now());
     HOLD.store(true, Ordering::Relaxed);
-    // A preload asked to run minimized (`CLANCY_PRELOAD_WINDOW`): from here the workers
+    // A preload asked to run minimized (`VODKA_PRELOAD_WINDOW`): from here the workers
     // have the whole list, whatever the title does while its window is minimized.
     crate::preloadwindow::minimize(crate::preloadwindow::Step::HoldBegan);
     let spawned = std::thread::Builder::new().name("vodka-pipelines-listed".into()).spawn(|| {
@@ -2556,14 +2556,14 @@ fn listed() {
             let p = shared(pending);
             queue(&p);
             queued += 1;
-            // `CLANCY_QUAD_PREWARM=1`: also every pipeline that can take the
+            // `VODKA_QUAD_PREWARM=1`: also every pipeline that can take the
             // quad sample mask (the title's dithered fade-in), not only those
             // an earlier run's draw asked a variant of. An unseen variant is
             // not ready at its first fade-in draw: since v1.2.1 that draw is
             // drawn whole with the base pipeline until the workers have made
             // it (by default), or waits for it to be compiled on the draw
             // thread, 0.3-1.8 s each (83 of one run's 93 in-play compiles),
-            // with `CLANCY_QUAD_VARIANT_WAIT=1`. Prewarmed, it is made here and
+            // with `VODKA_QUAD_VARIANT_WAIT=1`. Prewarmed, it is made here and
             // kept (`keeps_quad_variant`), so it is ready. Guessing is why it
             // is opt-in: #109 narrowed the startup prewarm to the variants
             // used before, as guessed ones caused real creations on warm
@@ -2606,7 +2606,7 @@ fn listed() {
     progress();
 }
 
-/// `CLANCY_QUAD_PREWARM=1`: [`listed`] and [`created`] also prewarm the quad
+/// `VODKA_QUAD_PREWARM=1`: [`listed`] and [`created`] also prewarm the quad
 /// mask variant of every pipeline that can take the mask
 /// (`GraphicsState::takes_quad_mask`), not only those a draw asked for in an
 /// earlier run. Opt-in: upstream's #109 narrowed the startup prewarm to
@@ -2617,28 +2617,28 @@ fn listed() {
 fn quad_prewarm() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = parse_quad_prewarm(std::env::var("CLANCY_QUAD_PREWARM").ok().as_deref());
+        let on = parse_quad_prewarm(std::env::var("VODKA_QUAD_PREWARM").ok().as_deref());
         if on {
-            tracing::info!("pipelines (CLANCY_QUAD_PREWARM): quad mask variants of every depth-tested triangle pipeline are prewarmed");
+            tracing::info!("pipelines (VODKA_QUAD_PREWARM): quad mask variants of every depth-tested triangle pipeline are prewarmed");
         }
         on
     })
 }
 
-/// The value of `CLANCY_QUAD_PREWARM`: on only for `1`.
+/// The value of `VODKA_QUAD_PREWARM`: on only for `1`.
 fn parse_quad_prewarm(value: Option<&str>) -> bool {
     value.is_some_and(|v| v.trim() == "1")
 }
 
 /// Quad mask variants queued with their pipeline's creation before the
-/// render phases (`CLANCY_QUAD_PREWARM`).
+/// render phases (`VODKA_QUAD_PREWARM`).
 static QUAD_AT_CREATION: AtomicU64 = AtomicU64::new(0);
 
 /// Whether [`listed`] has queued all it had.
 static LISTED_QUEUED: AtomicBool = AtomicBool::new(false);
 
 /// Whether every graphics pipeline earlier runs listed is made and kept
-/// while the title is held at its menu (`CLANCY_PIPELINES_ALL=1`), not only
+/// while the title is held at its menu (`VODKA_PIPELINES_ALL=1`), not only
 /// the compute ones: by default a graphics pipeline whose blob is on disk is
 /// not made then and is made from its blob at its first draw, a hitch where
 /// a scene brings many at once; kept, each holds the driver's memory for its
@@ -2646,8 +2646,8 @@ static LISTED_QUEUED: AtomicBool = AtomicBool::new(false);
 fn all_kept() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var("CLANCY_PIPELINES_ALL").is_ok_and(|v| v.trim() == "1");
-        tracing::info!(on, "pipelines: every listed graphics pipeline made and kept at the menu (CLANCY_PIPELINES_ALL)");
+        let on = std::env::var("VODKA_PIPELINES_ALL").is_ok_and(|v| v.trim() == "1");
+        tracing::info!(on, "pipelines: every listed graphics pipeline made and kept at the menu (VODKA_PIPELINES_ALL)");
         on
     })
 }
@@ -2752,7 +2752,7 @@ pub fn wait_until_all_made() {
             ms = began.elapsed().as_millis() as u64,
             still_made_in_the_background = WAITING.load(Ordering::Relaxed),
             "pipelines: the title's render phases are built, it was held until those drawn and dispatched before \
-             were made (CLANCY_PIPELINE_HOLD=drawn)"
+             were made (VODKA_PIPELINE_HOLD=drawn)"
         );
         return;
     }
@@ -2766,7 +2766,7 @@ pub fn wait_until_all_made() {
             world_load_kept = WORLD_LOAD_KEPT.load(Ordering::Relaxed),
             world_load_marked = WORLD_LOAD_MARKED.load(Ordering::Relaxed),
             world_load_cap = WORLD_LOAD_CAP.load(Ordering::Relaxed),
-            "pipelines: the world's load is over, no more of its pipelines are marked to keep (CLANCY_KEEP_WORLD_LOAD=0 to disable)"
+            "pipelines: the world's load is over, no more of its pipelines are marked to keep (VODKA_KEEP_WORLD_LOAD=0 to disable)"
         );
     }
 }
@@ -2962,7 +2962,7 @@ fn progress() {
                         tracing::info!(
                             headroom_mib = commit.headroom() >> 20,
                             "pipelines: Windows commit headroom is back over {} GiB; drawn-pipeline and quad mask variant \
-                             retention resumes (CLANCY_MEM_RECOVER)",
+                             retention resumes (VODKA_MEM_RECOVER)",
                             DRAWN_RESUME_COMMIT_HEADROOM_BYTES >> 30
                         );
                     }
@@ -2983,7 +2983,7 @@ fn progress() {
                     s = since.elapsed().as_secs(),
                     workers_raised_for_waits = BOOSTS.load(Ordering::Relaxed),
                     "pipelines: the rest is made, in the background since the title got its input \
-                     (CLANCY_PIPELINE_HOLD=drawn)"
+                     (VODKA_PIPELINE_HOLD=drawn)"
                 );
                 // The start's translations' code is read again only by a pipeline made later.
                 super::release_code("the pipelines queued at the start are made");
@@ -3060,7 +3060,7 @@ fn progress() {
                             shader_cache_misses,
                             worker_priority_boosts = BOOSTS.load(Ordering::Relaxed),
                             "pipelines: those drawn and dispatched before are made, the title gets its input \
-                             (CLANCY_PIPELINE_HOLD=drawn)"
+                             (VODKA_PIPELINE_HOLD=drawn)"
                         );
                     } else {
                         tracing::info!(
@@ -3085,10 +3085,10 @@ fn progress() {
                     if quad_prewarm() {
                         tracing::info!(
                             quad_variants_at_creation = QUAD_AT_CREATION.load(Ordering::Relaxed),
-                            "pipelines (CLANCY_QUAD_PREWARM): quad mask variants queued with their pipeline's creation"
+                            "pipelines (VODKA_QUAD_PREWARM): quad mask variants queued with their pipeline's creation"
                         );
                     }
-                    if preload_asked(std::env::var("CLANCY_PRELOAD").ok().as_deref()) {
+                    if preload_asked(std::env::var("VODKA_PRELOAD").ok().as_deref()) {
                         preload_done(made);
                     }
                     // The start's translations' code is read again only by a pipeline made later.
@@ -3170,15 +3170,15 @@ fn charged_frame(current: u64, frame: u64, shared: bool) -> u64 {
     if current == u64::MAX || frame >= current || !shared { frame } else { current }
 }
 
-/// `CLANCY_WAIT_BUDGET_SHARED=1`: a wait of a frame older than the
+/// `VODKA_WAIT_BUDGET_SHARED=1`: a wait of a frame older than the
 /// budget's takes the newer frame's budget ([`charged_frame`]). Off by
 /// default until measured. (An idea from Ocean Drive's monotonic wait
 /// budgets, GPL-3.0-or-later; written here anew.)
 fn shared_budget() -> bool {
     static ON: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
-        let on = std::env::var("CLANCY_WAIT_BUDGET_SHARED").is_ok_and(|v| v.trim() == "1");
+        let on = std::env::var("VODKA_WAIT_BUDGET_SHARED").is_ok_and(|v| v.trim() == "1");
         if on {
-            tracing::info!("pipeline: a wait of an older frame takes the newer frame's budget (CLANCY_WAIT_BUDGET_SHARED)");
+            tracing::info!("pipeline: a wait of an older frame takes the newer frame's budget (VODKA_WAIT_BUDGET_SHARED)");
         }
         on
     });
@@ -3294,11 +3294,11 @@ struct Queue {
 const GRAPHICS_SCAN: usize = 256;
 
 /// Whether the graphics lanes pass over pipelines whose new shaders another
-/// worker is compiling ([`take_graphics`]); CLANCY_PIPELINE_SCAN=0 takes them
+/// worker is compiling ([`take_graphics`]); VODKA_PIPELINE_SCAN=0 takes them
 /// in order.
 fn graphics_scan() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| !std::env::var("CLANCY_PIPELINE_SCAN").is_ok_and(|v| v.trim() == "0"))
+    *ON.get_or_init(|| !std::env::var("VODKA_PIPELINE_SCAN").is_ok_and(|v| v.trim() == "0"))
 }
 
 /// The first queued graphics pipeline of `lane` none of whose shaders
@@ -3459,7 +3459,7 @@ fn next(index: usize, workers: usize, slot: usize) -> Option<(Arc<Pending>, bool
         if let Some(job) = queue.pop(role == Role::Any, slot) {
             return Some(job);
         }
-        // The idle making of released pipelines (`CLANCY_PSO_IDLE_HYDRATE`).
+        // The idle making of released pipelines (`VODKA_PSO_IDLE_HYDRATE`).
         let (guard, look) = hydrate::step(index, queue);
         queue = guard;
         // (Its lock may have been let go meanwhile: a pipeline queued then is taken now.)
@@ -3495,17 +3495,17 @@ fn next(index: usize, workers: usize, slot: usize) -> Option<(Arc<Pending>, bool
 /// process may run on (`vodka_core::processors::usable`).
 /// On AMD the default is capped at 8: the driver's compiler (amdxc64)
 /// crashes under parallel load (vodka #208). An explicit
-/// `CLANCY_PRELOAD_THREADS` (or `CLANCY_PRELOAD_CPU`) value still wins:
-/// `low`, `medium`, `high`, `max` or a number. `CLANCY_SHADER_THREADS`
+/// `VODKA_PRELOAD_THREADS` (or `VODKA_PRELOAD_CPU`) value still wins:
+/// `low`, `medium`, `high`, `max` or a number. `VODKA_SHADER_THREADS`
 /// is a ceiling over all of that ([`decide_workers`]).
 fn worker_count() -> (usize, usize) {
     let logical = vodka_core::processors::usable();
     let ram_gib = total_ram_gib();
-    let preload = std::env::var("CLANCY_PIPELINE_WORKERS")
-        .or_else(|_| std::env::var("CLANCY_PRELOAD_THREADS"))
-        .or_else(|_| std::env::var("CLANCY_PRELOAD_CPU"))
+    let preload = std::env::var("VODKA_PIPELINE_WORKERS")
+        .or_else(|_| std::env::var("VODKA_PRELOAD_THREADS"))
+        .or_else(|_| std::env::var("VODKA_PRELOAD_CPU"))
         .ok();
-    let raw = std::env::var("CLANCY_SHADER_THREADS").ok();
+    let raw = std::env::var("VODKA_SHADER_THREADS").ok();
     let limit = parse_shader_threads(raw.as_deref(), logical);
     let amd_cap = !crate::host::on_wine() && amd_host();
     let d = decide_workers(logical, ram_gib, preload.as_deref(), limit.limit(), amd_cap);
@@ -3514,7 +3514,7 @@ fn worker_count() -> (usize, usize) {
             workers = d.workers,
             while_held = d.while_held,
             logical,
-            "host pipeline workers: AMD default capped at 8 (amdxc64 compiler crashes, vodka #208; CLANCY_PRELOAD_THREADS wins)"
+            "host pipeline workers: AMD default capped at 8 (amdxc64 compiler crashes, vodka #208; VODKA_PRELOAD_THREADS wins)"
         );
     }
     SHADER_THREADS_SHOWN.store(limit.limit().unwrap_or(0), Ordering::Relaxed);
@@ -3523,14 +3523,14 @@ fn worker_count() -> (usize, usize) {
     if hydrate::left_out_by_workers(d.workers) {
         tracing::warn!(
             workers = d.workers,
-            "pipelines: idle making of released ones from their blobs off (CLANCY_PSO_IDLE_HYDRATE): it runs on a \
-             second pipeline worker, and CLANCY_SHADER_THREADS or CLANCY_PRELOAD_THREADS leaves one"
+            "pipelines: idle making of released ones from their blobs off (VODKA_PSO_IDLE_HYDRATE): it runs on a \
+             second pipeline worker, and VODKA_SHADER_THREADS or VODKA_PRELOAD_THREADS leaves one"
         );
     }
     (d.workers, d.while_held)
 }
 
-/// What `CLANCY_SHADER_THREADS` asks for ([`parse_shader_threads`]).
+/// What `VODKA_SHADER_THREADS` asks for ([`parse_shader_threads`]).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum ShaderThreads {
     /// Unset, empty or `0`: the counts as they are without it.
@@ -3551,7 +3551,7 @@ impl ShaderThreads {
     }
 }
 
-/// `CLANCY_SHADER_THREADS` on `logical` usable processors: unset, empty or
+/// `VODKA_SHADER_THREADS` on `logical` usable processors: unset, empty or
 /// `0` automatic; a whole number outside 1 to `logical` is brought inside
 /// (a negative one to 1, one too large to `logical`); anything else is
 /// unreadable and automatic.
@@ -3583,13 +3583,13 @@ struct WorkerCounts {
     while_held: usize,
     /// The AMD default of 8 applied.
     amd_capped: bool,
-    /// `CLANCY_SHADER_THREADS` lowered either count.
+    /// `VODKA_SHADER_THREADS` lowered either count.
     limited: bool,
 }
 
 /// The workers' counts on `logical` usable processors with `ram_gib` of
-/// memory. `preload`: `CLANCY_PRELOAD_THREADS` (or its aliases), which sets
-/// both counts as before. `limit`: `CLANCY_SHADER_THREADS`
+/// memory. `preload`: `VODKA_PRELOAD_THREADS` (or its aliases), which sets
+/// both counts as before. `limit`: `VODKA_SHADER_THREADS`
 /// ([`parse_shader_threads`]), a ceiling applied last, over the preload
 /// value too: it only ever lowers a count. `amd_cap`: the host is an AMD
 /// card off Wine, whose default is capped at 8 (#208) unless `preload`
@@ -3631,17 +3631,17 @@ fn decide_workers(
 /// The AMD default's most workers (the driver's compiler under parallel load, #208).
 const AMD_DEFAULT_WORKERS: usize = 8;
 
-/// `CLANCY_SHADER_THREADS` as [`worker_count`] took it (0: automatic), for
+/// `VODKA_SHADER_THREADS` as [`worker_count`] took it (0: automatic), for
 /// the performance panel ([`shader_threads_limit`]).
 static SHADER_THREADS_SHOWN: AtomicUsize = AtomicUsize::new(0);
 
-/// The limit `CLANCY_SHADER_THREADS` set on the threads that prepare
+/// The limit `VODKA_SHADER_THREADS` set on the threads that prepare
 /// shaders and pipelines, once the workers started; `None` automatic.
 pub(crate) fn shader_threads_limit() -> Option<usize> {
     Some(SHADER_THREADS_SHOWN.load(Ordering::Relaxed)).filter(|&n| n > 0)
 }
 
-/// The log's one line on `CLANCY_SHADER_THREADS`: what was asked, what it
+/// The log's one line on `VODKA_SHADER_THREADS`: what was asked, what it
 /// came to and the counts it left.
 fn shader_threads_line(raw: Option<&str>, asked: ShaderThreads, preload: bool, d: &WorkerCounts) -> String {
     let limit = match asked {
@@ -3651,7 +3651,7 @@ fn shader_threads_line(raw: Option<&str>, asked: ShaderThreads, preload: bool, d
     };
     let raw = raw.map_or_else(|| "unset".to_owned(), |r| format!("{:?}", r.trim()));
     format!(
-        "shader threads: CLANCY_SHADER_THREADS={raw} limit={limit} workers={} while_held={}{}{}{}",
+        "shader threads: VODKA_SHADER_THREADS={raw} limit={limit} workers={} while_held={}{}{}{}",
         d.workers,
         d.while_held,
         if d.limited { " (lowered by the limit)" } else { "" },
@@ -3689,7 +3689,7 @@ fn default_workers_for(logical: usize, ram_gib: Option<u64>) -> usize {
     cpu_target.min(memory_cap(ram_gib)).max(2)
 }
 
-/// Unset `CLANCY_PIPELINE_WORKERS`, the workers that stay once the title
+/// Unset `VODKA_PIPELINE_WORKERS`, the workers that stay once the title
 /// has its input on a small processor (12 logical processors or fewer):
 /// there each one compiling takes a core from the title's threads while it
 /// plays. The count while it is held at its menu is not limited by it
@@ -3739,13 +3739,13 @@ fn leaves(index: usize, steady: usize, holding: bool) -> bool {
 /// the 2 MiB default once (#1153, 1.9.5: `Bools::forget` in
 /// `vodka_shader::structure` recursing over a decision diagram of some
 /// 650,000 nodes, at the first preparation of the title's pipelines).
-/// `CLANCY_WORKER_STACK_MB=<n>` sets it (`0`: the default); unset, 64 MiB
+/// `VODKA_WORKER_STACK_MB=<n>` sets it (`0`: the default); unset, 64 MiB
 /// under Wine, 8 MiB elsewhere ([`default_worker_stack`]). Reserved, not
 /// committed (the standard library creates the thread with
 /// `STACK_SIZE_PARAM_IS_A_RESERVATION`): it costs address space, and memory
 /// only for the pages a worker's stack does reach.
 fn worker_stack() -> Option<usize> {
-    let mb = std::env::var("CLANCY_WORKER_STACK_MB").ok().and_then(|v| v.trim().parse::<usize>().ok());
+    let mb = std::env::var("VODKA_WORKER_STACK_MB").ok().and_then(|v| v.trim().parse::<usize>().ok());
     match mb {
         Some(0) => None,
         Some(mb) => Some(mb.min(1024) << 20),
@@ -3753,7 +3753,7 @@ fn worker_stack() -> Option<usize> {
     }
 }
 
-/// The workers' stack when `CLANCY_WORKER_STACK_MB` is unset: 64 MiB under
+/// The workers' stack when `VODKA_WORKER_STACK_MB` is unset: 64 MiB under
 /// Wine, 8 MiB on Windows.
 fn default_worker_stack(on_wine: bool) -> usize {
     if on_wine { 64 << 20 } else { 8 << 20 }
@@ -3775,10 +3775,10 @@ fn workers() -> bool {
 
 /// Whether the workers run at normal priority while the title is held at
 /// its menu ([`holding_input`]), and below normal only from then on.
-/// `CLANCY_PIPELINE_HOLD_PRIORITY=normal|below`.
+/// `VODKA_PIPELINE_HOLD_PRIORITY=normal|below`.
 fn raise_in_hold() -> bool {
     static RAISE: OnceLock<bool> = OnceLock::new();
-    *RAISE.get_or_init(|| parse_raise_in_hold(std::env::var("CLANCY_PIPELINE_HOLD_PRIORITY").ok().as_deref()))
+    *RAISE.get_or_init(|| parse_raise_in_hold(std::env::var("VODKA_PIPELINE_HOLD_PRIORITY").ok().as_deref()))
 }
 
 fn parse_raise_in_hold(value: Option<&str>) -> bool {
@@ -3998,7 +3998,7 @@ fn boost_maker_in(p: &Pending, locks: &[Mutex<()>], marks: &[AtomicU8], raise: i
 fn boost_maker(p: &Pending) {
     let raised = boost_maker_in(p, &PRIORITY_LOCKS, &BOOSTED, |i| {
         let handle = WORKER_HANDLES[i].load(Ordering::Acquire);
-        // `CLANCY_SLOW_FIRST`, `CLANCY_SMT_SPLIT`: on any processor while it is waited for.
+        // `VODKA_SLOW_FIRST`, `VODKA_SMT_SPLIT`: on any processor while it is waited for.
         if handle != 0 {
             vodka_core::cpusets::any_processor(handle as isize);
         }
@@ -4138,7 +4138,7 @@ fn spawn_worker_slot(hold_role: Option<(usize, usize)>) -> bool {
     let spawned = builder.spawn(move || {
         WORKER_SLOT.set(slot);
         register_worker(slot);
-        // `CLANCY_SLOW_FIRST`, `CLANCY_SMT_SPLIT`: the background cores
+        // `VODKA_SLOW_FIRST`, `VODKA_SMT_SPLIT`: the background cores
         // preferred while nothing waits for this worker.
         vodka_core::cpusets::background_thread();
         // Its lock and mark ([`PRIORITY_LOCKS`], [`BOOSTED`]); a worker past
@@ -4290,12 +4290,12 @@ fn say_drained() {
 /// Breakable-glass alpha prepass pixel shader that crashes AMD's `amdxc64`
 /// shader compiler on RX 9060 XT / 9070 XT (RDNA 4). Left out there, and on an
 /// AMD card of a generation the table does not know ([`glass_left_out_on`]);
-/// `CLANCY_AMD_GLASS_PREPASS=1` keeps it on every AMD card, `0` leaves it out on
+/// `VODKA_AMD_GLASS_PREPASS=1` keeps it on every AMD card, `0` leaves it out on
 /// every one. Left out, a car's glass shows black or flickers.
 const AMD_GLASS_PREPASS: &str = "cad3ecfdcdcf2a7d";
 
 /// Whether the glass prepass is left out on an AMD card of `generation`, `asked` being
-/// `CLANCY_AMD_GLASS_PREPASS`: kept on RX 6000 and RX 7000, whose compiler makes it.
+/// `VODKA_AMD_GLASS_PREPASS`: kept on RX 6000 and RX 7000, whose compiler makes it.
 fn glass_left_out_on(generation: Option<crate::amdgen::AmdGen>, asked: Option<&str>) -> bool {
     use crate::amdgen::AmdGen;
     match asked.map(str::trim) {
@@ -4323,7 +4323,7 @@ fn the_glass_prepass_is_kept_on_rx_6000_and_7000_only_unless_asked() {
 /// programs and stays). Provisional, until the program's translation is fixed on AMD.
 const AMD_LENS_PREPASS: &str = "3f1c61d954b46f31";
 
-/// Whether the lamp lens prepass is left out, `asked` being `CLANCY_AMD_SKIP_LENS_PREPASS`
+/// Whether the lamp lens prepass is left out, `asked` being `VODKA_AMD_SKIP_LENS_PREPASS`
 /// (`0`/`off`/`false`/`no` keep it): on AMD cards only.
 fn lens_prepass_left_out(is_amd: bool, asked: Option<&str>) -> bool {
     let kept = asked.map(str::trim).is_some_and(|v| {
@@ -4346,14 +4346,14 @@ fn the_lens_prepass_is_left_out_on_amd_only_unless_kept() {
 #[test]
 fn an_unmade_pipeline_is_said_with_its_first_reason() {
     let untranslated = ["pixel 3f1c61d954b46f31".to_owned()];
-    let lens = Some("the lamp lens prepass on AMD (CLANCY_AMD_SKIP_LENS_PREPASS=0 keeps it)");
+    let lens = Some("the lamp lens prepass on AMD (VODKA_AMD_SKIP_LENS_PREPASS=0 keeps it)");
     assert_eq!(
         unmade_reason(true, lens, &untranslated),
         "the driver's compiler crashed on it before (warm-bad.txt)"
     );
     assert_eq!(
         unmade_reason(false, lens, &untranslated),
-        "left out: the lamp lens prepass on AMD (CLANCY_AMD_SKIP_LENS_PREPASS=0 keeps it)"
+        "left out: the lamp lens prepass on AMD (VODKA_AMD_SKIP_LENS_PREPASS=0 keeps it)"
     );
     let two = ["mesh c7ede3ef60c9fa72".to_owned(), "pixel 3f1c61d954b46f31".to_owned()];
     assert_eq!(
@@ -4369,7 +4369,7 @@ fn an_unmade_pipeline_is_said_with_its_first_reason() {
 fn only_what_every_run_leaves_out_lasts() {
     use super::prepare::Lasts;
     assert_eq!(lasts(true, false, false), Lasts::Yes, "warm-bad.txt, as the run found it");
-    assert_eq!(lasts(false, true, false), Lasts::Yes, "left out by a rule or CLANCY_LEAVE_OUT");
+    assert_eq!(lasts(false, true, false), Lasts::Yes, "left out by a rule or VODKA_LEAVE_OUT");
     assert_eq!(lasts(false, false, true), Lasts::Yes, "a program that does not translate");
     // No memory, a refusal, a panic: nothing that says it of the pipeline itself.
     assert_eq!(lasts(false, false, false), Lasts::No);
@@ -4415,17 +4415,17 @@ fn amd_lens_left_out(shaders: &[Arc<Shader>]) -> bool {
     static OUT: OnceLock<bool> = OnceLock::new();
     let out = *OUT.get_or_init(|| {
         let is_amd = crate::host::host().is_some_and(|h| h.is_amd());
-        let asked = std::env::var("CLANCY_AMD_SKIP_LENS_PREPASS").ok();
+        let asked = std::env::var("VODKA_AMD_SKIP_LENS_PREPASS").ok();
         let out = lens_prepass_left_out(is_amd, asked.as_deref());
         if is_amd {
-            tracing::info!(left_out = out, "pipelines: the lamp lens prepass on this AMD card (CLANCY_AMD_SKIP_LENS_PREPASS)");
+            tracing::info!(left_out = out, "pipelines: the lamp lens prepass on this AMD card (VODKA_AMD_SKIP_LENS_PREPASS)");
         }
         out
     });
     out && shaders.iter().any(|s| s.hash.eq_ignore_ascii_case(AMD_LENS_PREPASS))
 }
 
-/// Parses `CLANCY_LEAVE_OUT` hashes (with an optional `0x` prefix) and invalid entries.
+/// Parses `VODKA_LEAVE_OUT` hashes (with an optional `0x` prefix) and invalid entries.
 fn parse_leave_out(value: Option<&str>) -> (Vec<String>, Vec<String>) {
     let mut hashes = Vec::new();
     let mut invalid = Vec::new();
@@ -4450,17 +4450,17 @@ fn parse_leave_out(value: Option<&str>) -> (Vec<String>, Vec<String>) {
     (hashes, invalid)
 }
 
-/// Shader hashes whose pipelines are skipped via `CLANCY_LEAVE_OUT=<hash>[,...]`.
+/// Shader hashes whose pipelines are skipped via `VODKA_LEAVE_OUT=<hash>[,...]`.
 fn leave_out() -> &'static [String] {
     static HASHES: OnceLock<Vec<String>> = OnceLock::new();
     HASHES.get_or_init(|| {
-        let value = std::env::var("CLANCY_LEAVE_OUT").ok();
+        let value = std::env::var("VODKA_LEAVE_OUT").ok();
         let (hashes, invalid) = parse_leave_out(value.as_deref());
         if !invalid.is_empty() {
             tracing::warn!(
                 invalid = ?invalid,
                 valid = hashes.len(),
-                "CLANCY_LEAVE_OUT ignored invalid shader hash entries"
+                "VODKA_LEAVE_OUT ignored invalid shader hash entries"
             );
         }
         hashes
@@ -4471,10 +4471,10 @@ fn amd_glass_left_out(shaders: &[Arc<Shader>]) -> bool {
     static OUT: OnceLock<bool> = OnceLock::new();
     let out = *OUT.get_or_init(|| {
         let is_amd = crate::host::host().is_some_and(|h| h.is_amd());
-        let asked = std::env::var("CLANCY_AMD_GLASS_PREPASS").ok();
+        let asked = std::env::var("VODKA_AMD_GLASS_PREPASS").ok();
         let out = is_amd && glass_left_out_on(crate::amdgen::host(), asked.as_deref());
         if is_amd {
-            tracing::info!(left_out = out, "pipelines: the breakable glass prepass on this AMD card (CLANCY_AMD_GLASS_PREPASS)");
+            tracing::info!(left_out = out, "pipelines: the breakable glass prepass on this AMD card (VODKA_AMD_GLASS_PREPASS)");
         }
         out
     });
@@ -4483,13 +4483,13 @@ fn amd_glass_left_out(shaders: &[Arc<Shader>]) -> bool {
 
 fn left_out(shaders: &[Arc<Shader>]) -> Option<&'static str> {
     if !leave_out().is_empty() && shaders.iter().any(|s| leave_out().contains(&s.hash)) {
-        return Some("named in CLANCY_LEAVE_OUT");
+        return Some("named in VODKA_LEAVE_OUT");
     }
     if amd_glass_left_out(shaders) {
-        return Some("the AMD compiler's breakable-glass prepass crash (CLANCY_AMD_GLASS_PREPASS=1 keeps it)");
+        return Some("the AMD compiler's breakable-glass prepass crash (VODKA_AMD_GLASS_PREPASS=1 keeps it)");
     }
     if amd_lens_left_out(shaders) {
-        return Some("the lamp lens prepass on AMD (CLANCY_AMD_SKIP_LENS_PREPASS=0 keeps it)");
+        return Some("the lamp lens prepass on AMD (VODKA_AMD_SKIP_LENS_PREPASS=0 keeps it)");
     }
     None
 }
@@ -4508,7 +4508,7 @@ static SKIPPED_BAD: AtomicU64 = AtomicU64::new(0);
 static GUARD_CAUGHT: AtomicU64 = AtomicU64::new(0);
 
 /// The keys of the pipelines the driver's compiler crashed or hung on, or that were being made
-/// at device removals in two runs. Loaded on first use; `CLANCY_WARM_BAD=0` leaves the file unread.
+/// at device removals in two runs. Loaded on first use; `VODKA_WARM_BAD=0` leaves the file unread.
 static BAD_KEYS: Mutex<Option<BadList>> = Mutex::new(None);
 
 /// The pipelines this run left out for removal entries alone ([`BadList::by_removal`]), for
@@ -4520,9 +4520,9 @@ fn left_out_by_removal(key: &str) {
     LEFT_OUT_BY_REMOVAL.lock().unwrap_or_else(|e| e.into_inner()).insert(key.to_owned());
 }
 
-/// Whether `warm-bad.txt` is ignored (`CLANCY_WARM_BAD=0`).
+/// Whether `warm-bad.txt` is ignored (`VODKA_WARM_BAD=0`).
 fn warm_bad_disabled() -> bool {
-    std::env::var("CLANCY_WARM_BAD").is_ok_and(|v| v.trim() == "0")
+    std::env::var("VODKA_WARM_BAD").is_ok_and(|v| v.trim() == "0")
 }
 
 /// Whether the host GPU is an AMD card (read-only use of the existing host
@@ -4674,15 +4674,15 @@ fn tagged<'a>(line: &'a str, prefix: &str, fingerprint: &str) -> Option<&'a str>
 
 /// Whether `warm-bad.txt`'s pipelines left out after device removals are tried again when a
 /// later removal shows that leaving them out did not keep the device ([`retry_line`];
-/// `CLANCY_WARM_BAD_RETRY=0`: not, and the retry lines already written are not read). Read once.
+/// `VODKA_WARM_BAD_RETRY=0`: not, and the retry lines already written are not read). Read once.
 fn warm_bad_retry() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var_os("CLANCY_WARM_BAD_RETRY").is_none() || vodka_core::switch::on("CLANCY_WARM_BAD_RETRY");
+        let on = std::env::var_os("VODKA_WARM_BAD_RETRY").is_none() || vodka_core::switch::on("VODKA_WARM_BAD_RETRY");
         tracing::info!(
             on,
             "pipelines: warm-bad.txt's pipelines left out after device removals are tried again once when a removal \
-             comes without them (CLANCY_WARM_BAD_RETRY)"
+             comes without them (VODKA_WARM_BAD_RETRY)"
         );
         on
     })
@@ -4692,7 +4692,7 @@ fn warm_bad_retry() -> bool {
 /// chance under `fingerprint` (`why`: the removal that came with it left out, in words): its
 /// removal entries and strikes above are read as gone ([`parse_bad_list`], [`has_strike`]), once
 /// per key and fingerprint. A comment line: older builds and readers with
-/// `CLANCY_WARM_BAD_RETRY=0` skip it.
+/// `VODKA_WARM_BAD_RETRY=0` skip it.
 fn retry_line(key: &str, fingerprint: &str, why: &str) -> String {
     format!("# retry {key} fp={fingerprint} left out after device removals, and the device was removed with it left out: {why}")
 }
@@ -4705,7 +4705,7 @@ fn strike_line(key: &str, fingerprint: &str, once: &str, shaders: &str) -> Strin
 }
 
 /// Whether `listed` holds a strike for `key` under `fingerprint`, below the first retry line of
-/// `key` ([`retry_line`]; above it with `CLANCY_WARM_BAD_RETRY=0`).
+/// `key` ([`retry_line`]; above it with `VODKA_WARM_BAD_RETRY=0`).
 fn has_strike(listed: &str, key: &str, fingerprint: &str) -> bool {
     has_strike_in(listed, key, fingerprint, warm_bad_retry())
 }
@@ -4822,7 +4822,7 @@ pub(crate) fn removed_while_making() {
             pipelines = making.len(),
             ?keys,
             "pipelines: the device was removed with these inside the driver's creation call, and not struck: {why} \
-             (CLANCY_STRIKE_STOPPED_LIST=1: struck as before)"
+             (VODKA_STRIKE_STOPPED_LIST=1: struck as before)"
         );
     } else {
         for (key, what) in &making {
@@ -4856,7 +4856,7 @@ struct Removal {
 
 impl Removal {
     /// Why the pipelines in the making take no strike (`strike_anyway`:
-    /// `CLANCY_STRIKE_STOPPED_LIST=1`), if they take none: the card stopped inside a list of
+    /// `VODKA_STRIKE_STOPPED_LIST=1`), if they take none: the card stopped inside a list of
     /// ours, and a pipeline in a creation call is in no list the card runs. #1389 (Arc B570, DRED
     /// on): the card stopped at command 124 of 179, a dispatch, during the load, and three mesh
     /// pipelines that had been in the driver for 340 to 500 ms were struck.
@@ -4882,15 +4882,15 @@ impl Removal {
 }
 
 /// Whether the pipelines in the making at a removal are struck even when the card stopped inside
-/// a list of ours (`CLANCY_STRIKE_STOPPED_LIST=1`, as before 1.10). Read once.
+/// a list of ours (`VODKA_STRIKE_STOPPED_LIST=1`, as before 1.10). Read once.
 fn strike_stopped_list() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_STRIKE_STOPPED_LIST");
+        let on = vodka_core::switch::on("VODKA_STRIKE_STOPPED_LIST");
         tracing::info!(
             on,
             "pipelines: those in the making at a device removal are struck even when the card stopped inside a \
-             list of ours (CLANCY_STRIKE_STOPPED_LIST)"
+             list of ours (VODKA_STRIKE_STOPPED_LIST)"
         );
         on
     })
@@ -4924,7 +4924,7 @@ fn retry_left_out(why: &str) {
         retried = ?again,
         kept_out = ?kept,
         "pipelines: the device was removed with these left out for earlier removals ({why}): those retried are \
-         made again from the next run on, those retried once before stay out (CLANCY_WARM_BAD_RETRY=0: none retried)"
+         made again from the next run on, those retried once before stay out (VODKA_WARM_BAD_RETRY=0: none retried)"
     );
 }
 
@@ -4970,7 +4970,7 @@ fn removed_after_driver_fault() -> bool {
     tracing::error!(
         pipelines = noted,
         "pipelines: the device was removed after the driver faulted making these; noted in {WARM_BAD_FILE} and \
-         left out from the next run on (the others in the making are not struck; CLANCY_COMPILER_GUARD=0: not noted)"
+         left out from the next run on (the others in the making are not struck; VODKA_COMPILER_GUARD=0: not noted)"
     );
     true
 }
@@ -5054,20 +5054,20 @@ fn is_bad_key(key: &str) -> bool {
 }
 
 /// Whether the driver's compiler crashes are caught
-/// (`CLANCY_COMPILER_GUARD=0`: not).
+/// (`VODKA_COMPILER_GUARD=0`: not).
 pub(super) fn guard_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var("CLANCY_COMPILER_GUARD").map_or(true, |v| v.trim() != "0"))
+    *ON.get_or_init(|| std::env::var("VODKA_COMPILER_GUARD").map_or(true, |v| v.trim() != "0"))
 }
 
 /// Whether the guard takes only a fault at one of the first pages (a null
-/// pointer's), as before 1.5.3 (`CLANCY_COMPILER_GUARD=null`), not any access
+/// pointer's), as before 1.5.3 (`VODKA_COMPILER_GUARD=null`), not any access
 /// violation of the compiler's own code. #29 (RX 6600): `amdxc64.dll+0x86ec1a`
 /// read `0x265b3129df8` (reserved, never committed) on a worker and ended the
 /// run, a fault the null-page test let through.
 fn guard_null_only() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var("CLANCY_COMPILER_GUARD").is_ok_and(|v| v.trim().eq_ignore_ascii_case("null")))
+    *ON.get_or_init(|| std::env::var("VODKA_COMPILER_GUARD").is_ok_and(|v| v.trim().eq_ignore_ascii_case("null")))
 }
 
 /// Worker threads that can be told apart by the guard, over the run.
@@ -5125,7 +5125,7 @@ fn on_worker() -> bool {
     WORKER_SLOT.try_with(std::cell::Cell::get).unwrap_or(usize::MAX) != usize::MAX
 }
 
-/// `CLANCY_MESH_WARM`: on unless an off word (`0`, `off`, `false`, `no`).
+/// `VODKA_MESH_WARM`: on unless an off word (`0`, `off`, `false`, `no`).
 fn parse_mesh_warm(value: Option<&str>) -> bool {
     parse_keep_drawn_pipelines(value)
 }
@@ -5133,9 +5133,9 @@ fn parse_mesh_warm(value: Option<&str>) -> bool {
 fn mesh_warm() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = parse_mesh_warm(std::env::var("CLANCY_MESH_WARM").ok().as_deref());
+        let on = parse_mesh_warm(std::env::var("VODKA_MESH_WARM").ok().as_deref());
         if !on {
-            tracing::info!("pipelines: mesh pipelines made in play are not used once ahead of their first draw (CLANCY_MESH_WARM=0)");
+            tracing::info!("pipelines: mesh pipelines made in play are not used once ahead of their first draw (VODKA_MESH_WARM=0)");
         }
         on
     })
@@ -5308,7 +5308,7 @@ fn guard_start() {
         unsafe {
             AddVectoredExceptionHandler(1, Some(compiler_crashed));
         }
-        tracing::info!("the driver's compiler crashing on a worker is caught (CLANCY_COMPILER_GUARD=0: not)");
+        tracing::info!("the driver's compiler crashing on a worker is caught (VODKA_COMPILER_GUARD=0: not)");
     });
 }
 
@@ -5435,7 +5435,7 @@ fn watch() {
                 crate::host::fail(format_args!(
                     "pipelines: none created in {} s since the driver's compiler crashed, with {} in the making: \
                      the driver is stuck where the crash left it. The pipeline it crashed on is in warm-bad.txt, \
-                     and the next run passes over it (vodka #208; CLANCY_COMPILER_GUARD=0: not caught)",
+                     and the next run passes over it (vodka #208; VODKA_COMPILER_GUARD=0: not caught)",
                     STUCK_AFTER_CRASH.as_secs(),
                     making_now()
                 ));
@@ -5459,7 +5459,7 @@ fn lost(slot: usize) {
         shaders = ?p.shaders,
         rip = format_args!("{:#x}", FAULT_RIP[slot].load(Ordering::Relaxed)),
         address = format_args!("{:#x}", FAULT_ADDR[slot].load(Ordering::Relaxed)),
-        "the driver's compiler crashed making a pipeline: it is left out, the worker is replaced (vodka #208; CLANCY_COMPILER_GUARD=0: not caught)"
+        "the driver's compiler crashed making a pipeline: it is left out, the worker is replaced (vodka #208; VODKA_COMPILER_GUARD=0: not caught)"
     );
     // Left out for the rest of this run either way.
     let known = !bad_now(&p.key);
@@ -5485,7 +5485,7 @@ fn lost(slot: usize) {
     if caught > MAX_GUARD_REPLACEMENTS {
         crate::host::fail(format_args!(
             "pipelines: the driver's compiler crashed {caught} times in this run; each crash is noted in warm-bad.txt \
-             and a pipeline that crashes it in two runs is left out from then on (vodka #208; CLANCY_COMPILER_GUARD=0: \
+             and a pipeline that crashes it in two runs is left out from then on (vodka #208; VODKA_COMPILER_GUARD=0: \
              not caught)"
         ));
     } else if !spawn_worker() {
@@ -5496,10 +5496,10 @@ fn lost(slot: usize) {
 /// Workers [`lost`] replaces in one run before the run is ended.
 const MAX_GUARD_REPLACEMENTS: u64 = 4;
 
-/// `CLANCY_PRELOAD=1` (off unless set): the run only makes the pipelines the
+/// `VODKA_PRELOAD=1` (off unless set): the run only makes the pipelines the
 /// list of earlier runs names, then leaves before any input, once the
 /// list and the blobs are on disk; the next start finds them all and its
-/// hold at the menu is short. `CLANCY_PRELOAD_FLUSH_S` (default 120): how long
+/// hold at the menu is short. `VODKA_PRELOAD_FLUSH_S` (default 120): how long
 /// it waits at most for the blob writer before leaving.
 fn preload_done(made: u64) {
     if LEAVING.swap(true, Ordering::SeqCst) {
@@ -5508,7 +5508,7 @@ fn preload_done(made: u64) {
             std::thread::park();
         }
     }
-    let limit = Duration::from_secs(flush_limit_s(std::env::var("CLANCY_PRELOAD_FLUSH_S").ok().as_deref()));
+    let limit = Duration::from_secs(flush_limit_s(std::env::var("VODKA_PRELOAD_FLUSH_S").ok().as_deref()));
     let not_written = preload_save(limit);
     if crate::host::lost() {
         // Most of the queue was answered as not made for the device alone: nothing is said of it,
@@ -5567,8 +5567,8 @@ pub(super) fn preload_stop() {
     let made = FINISHED.load(Ordering::Relaxed);
     tracing::info!(made, left = WAITING.load(Ordering::Relaxed), "pipelines: preload asked to stop (prepare-stop), saving what is made");
     // The launcher ends the process 20 s after it asks: the writer gets a few seconds, not
-    // `CLANCY_PRELOAD_FLUSH_S`.
-    let limit = super::prepare::STOP_FLUSH.min(Duration::from_secs(flush_limit_s(std::env::var("CLANCY_PRELOAD_FLUSH_S").ok().as_deref())));
+    // `VODKA_PRELOAD_FLUSH_S`.
+    let limit = super::prepare::STOP_FLUSH.min(Duration::from_secs(flush_limit_s(std::env::var("VODKA_PRELOAD_FLUSH_S").ok().as_deref())));
     let not_written = preload_save(limit);
     tracing::info!(made, blobs_not_written = not_written, "pipelines: preload stopped, leaving");
     super::prepare::publish_final(progress_now(), true);
@@ -5585,10 +5585,10 @@ pub(super) fn preload_stop() {
     std::process::exit(super::prepare::EXIT_STOPPED);
 }
 
-/// Whether this run is a preload run (`CLANCY_PRELOAD`, [`preload_asked`]), read once.
+/// Whether this run is a preload run (`VODKA_PRELOAD`, [`preload_asked`]), read once.
 pub(crate) fn preload_run() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| preload_asked(std::env::var("CLANCY_PRELOAD").ok().as_deref()))
+    *ON.get_or_init(|| preload_asked(std::env::var("VODKA_PRELOAD").ok().as_deref()))
 }
 
 /// Where a preload run is (`super::prepare`): the pipelines made and those
@@ -5611,16 +5611,16 @@ pub(super) fn progress_now() -> super::prepare::Progress {
 
 const PRELOAD_FLUSH_S: u64 = 120;
 
-/// Whether `CLANCY_PRELOAD`'s value asks for a preload run, which leaves
+/// Whether `VODKA_PRELOAD`'s value asks for a preload run, which leaves
 /// before any input: only `1` (or `on`, `true`, `yes`), case and
 /// surrounding whitespace ignored. Anything else, empty and `0 ` (cmd
-/// keeps the space in `set CLANCY_PRELOAD=0 && ...`) among them, is a
+/// keeps the space in `set VODKA_PRELOAD=0 && ...`) among them, is a
 /// normal run.
 fn preload_asked(value: Option<&str>) -> bool {
     value.is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true" | "yes"))
 }
 
-/// `CLANCY_PRELOAD_FLUSH_S`'s value in seconds, [`PRELOAD_FLUSH_S`] when unset or not a number.
+/// `VODKA_PRELOAD_FLUSH_S`'s value in seconds, [`PRELOAD_FLUSH_S`] when unset or not a number.
 fn flush_limit_s(value: Option<&str>) -> u64 {
     value.and_then(|s| s.trim().parse().ok()).unwrap_or(PRELOAD_FLUSH_S)
 }
@@ -5685,7 +5685,7 @@ mod tests {
     }
 
     /// Shadow programs are found by the title's name in the container, and the switch reads
-    /// as `CLANCY_SHADOW_WAIT` says.
+    /// as `VODKA_SHADOW_WAIT` says.
     #[test]
     fn shadow_programs_by_name_and_switch() {
         assert!(shadow_named(b"\0\x07MS_VS_CascadeShadows_draw_0123456789abcdef_Wrapped\0rest"));
@@ -6029,7 +6029,7 @@ mod tests {
     #[test]
     fn preload_runs_only_when_asked_for() {
         assert!(!preload_asked(None));
-        // `set CLANCY_PRELOAD=0 && vodka ...` in cmd keeps the space before `&&`.
+        // `set VODKA_PRELOAD=0 && vodka ...` in cmd keeps the space before `&&`.
         for off in ["0", "0 ", " 0", "", " ", "off", "OFF", "false", "no"] {
             assert!(!preload_asked(Some(off)), "{off:?}");
         }
@@ -6160,7 +6160,7 @@ mod tests {
 
     #[test]
     fn preload_threads_sets_the_count_and_shader_threads_caps_it() {
-        // `CLANCY_PRELOAD_THREADS` alone: as before, and on AMD past the cap (asked for).
+        // `VODKA_PRELOAD_THREADS` alone: as before, and on AMD past the cap (asked for).
         assert_eq!(decide_workers(12, Some(31), Some("high"), None, false).workers, 9);
         let amd = decide_workers(32, Some(63), Some("16"), None, true);
         assert_eq!((amd.workers, amd.while_held, amd.amd_capped), (16, 16, false));
@@ -6184,17 +6184,17 @@ mod tests {
         let d = decide_workers(32, Some(63), None, Some(6), true);
         assert_eq!(
             shader_threads_line(Some(" 6"), ShaderThreads::Limit(6), false, &d),
-            "shader threads: CLANCY_SHADER_THREADS=\"6\" limit=6 workers=6 while_held=6 (lowered by the limit) amd_default_cap=8"
+            "shader threads: VODKA_SHADER_THREADS=\"6\" limit=6 workers=6 while_held=6 (lowered by the limit) amd_default_cap=8"
         );
         let auto = decide_workers(12, Some(31), None, None, false);
         assert_eq!(
             shader_threads_line(None, ShaderThreads::Auto, false, &auto),
-            "shader threads: CLANCY_SHADER_THREADS=unset limit=auto workers=3 while_held=12"
+            "shader threads: VODKA_SHADER_THREADS=unset limit=auto workers=3 while_held=12"
         );
         let both = decide_workers(12, Some(31), Some("high"), Some(4), false);
         assert_eq!(
             shader_threads_line(Some("x"), ShaderThreads::Unreadable, true, &both),
-            "shader threads: CLANCY_SHADER_THREADS=\"x\" limit=auto (unreadable) workers=4 while_held=4 (lowered by the limit) preload_threads=set"
+            "shader threads: VODKA_SHADER_THREADS=\"x\" limit=auto (unreadable) workers=4 while_held=4 (lowered by the limit) preload_threads=set"
         );
     }
 
@@ -6625,7 +6625,7 @@ mod tests {
         let b570 = Removal { making: 3, card_stopped: Some("command 124 of 179 (op 6)".to_owned()), lost_in_creation: true };
         let why = b570.spares_strikes(false).expect("spared");
         assert!(why.contains("command 124 of 179 (op 6)"), "{why}");
-        // CLANCY_STRIKE_STOPPED_LIST=1: struck as before.
+        // VODKA_STRIKE_STOPPED_LIST=1: struck as before.
         assert_eq!(b570.spares_strikes(true), None);
         // No breadcrumbs to say where the card was: struck as before.
         let blind = Removal { making: 3, card_stopped: None, lost_in_creation: false };
@@ -6676,7 +6676,7 @@ mod tests {
         assert!(retried_before(&file, key, fp));
         assert!(parse_bad_list(&file, fp, true).keys.is_empty());
         assert!(!has_strike_in(&file, key, fp, true));
-        // CLANCY_WARM_BAD_RETRY=0: the retry line is not read.
+        // VODKA_WARM_BAD_RETRY=0: the retry line is not read.
         assert_eq!(parse_bad_list(&file, fp, false).keys, HashSet::from([key.to_owned()]));
         assert!(has_strike_in(&file, key, fp, false));
         // Another fingerprint's retry line takes nothing back.
@@ -6721,7 +6721,7 @@ mod tests {
     #[test]
     fn quad_mask_variants_skip_wait_budget_while_normal_pipelines_keep_dropped_once_guard() {
         let b = Some(Duration::from_millis(8));
-        // With CLANCY_QUAD_VARIANT_WAIT=1, an unset budget keeps the default path.
+        // With VODKA_QUAD_VARIANT_WAIT=1, an unset budget keeps the default path.
         for lasting in [false, true] {
             for is_quad in [false, true] {
                 for dropped_once in [false, true] {
@@ -7341,7 +7341,7 @@ mod tests {
         assert_eq!(warm_or_make(true, || panic!("undescribed"), || p.release_if_unasked(false), || Some(1)), Some(Some(1)));
     }
 
-    /// One kept resident (the world's load, `CLANCY_KEEP_WORLD_LOAD`, or any
+    /// One kept resident (the world's load, `VODKA_KEEP_WORLD_LOAD`, or any
     /// other reason) is not made only for its blob, so the manifest never
     /// passes it over unless the commit guard clears retention.
     #[test]

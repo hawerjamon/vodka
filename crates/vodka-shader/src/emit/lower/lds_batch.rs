@@ -1,5 +1,5 @@
 //! One meeting of the host waves for a run of LDS accesses only one half of the console wave
-//! makes (`CLANCY_LDS_BATCH=1`, off).
+//! makes (`VODKA_LDS_BATCH=1`, off).
 //!
 //! A console wave64 program run as two host waves of 32 keeps the console's order of LDS
 //! accesses by a meeting of the two host waves before each access whose order counts
@@ -25,7 +25,7 @@ use crate::gfx10::{Fields, Operand};
 use crate::ir::{Program, Reg};
 use crate::structure::{Bool, Meets, Structured};
 
-/// Whether runs of one-half LDS accesses share a meeting: on by default on NVIDIA hosts only (`CLANCY_LDS_BATCH=0` disables).
+/// Whether runs of one-half LDS accesses share a meeting: on by default on NVIDIA hosts only (`VODKA_LDS_BATCH=0` disables).
 /// Part of the translation: the shader cache keys on it.
 pub(crate) fn on() -> bool {
     #[cfg(test)]
@@ -33,7 +33,7 @@ pub(crate) fn on() -> bool {
         return on;
     }
     static ASKED: crate::emit::NvidiaSwitch = std::sync::OnceLock::new();
-    crate::emit::nvidia_switch(&ASKED, "CLANCY_LDS_BATCH")
+    crate::emit::nvidia_switch(&ASKED, "VODKA_LDS_BATCH")
 }
 
 #[cfg(test)]

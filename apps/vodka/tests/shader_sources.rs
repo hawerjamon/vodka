@@ -64,17 +64,17 @@ fn no_replacement_keeps_a_function_out_of_line() {
 }
 
 /// The lines of `source`'s code (comments out) that the preprocessor keeps with
-/// `CLANCY_WAVE_ANY` defined (`any`) or not, by the `#ifdef`/`#ifndef CLANCY_WAVE_ANY`
+/// `VODKA_WAVE_ANY` defined (`any`) or not, by the `#ifdef`/`#ifndef VODKA_WAVE_ANY`
 /// blocks; other conditionals are kept whole.
 fn wave_form(source: &str, any: bool) -> Vec<String> {
     let mut kept = Vec::new();
-    // Per open conditional: whether it is one of CLANCY_WAVE_ANY's, and whether its branch is live.
+    // Per open conditional: whether it is one of VODKA_WAVE_ANY's, and whether its branch is live.
     let mut open: Vec<(bool, bool)> = Vec::new();
     for line in without_comments(source).lines() {
         let t = line.trim();
         let live = open.iter().all(|&(_, live)| live);
         if let Some(rest) = t.strip_prefix("#ifdef").or_else(|| t.strip_prefix("#ifndef")) {
-            let ours = rest.trim() == "CLANCY_WAVE_ANY";
+            let ours = rest.trim() == "VODKA_WAVE_ANY";
             let wanted = if t.starts_with("#ifdef") { any } else { !any };
             open.push((ours, !ours || wanted));
             if !ours && live {
@@ -128,9 +128,9 @@ fn the_any_width_forms_have_no_wave_size() {
 
 #[test]
 fn the_two_wave_forms_are_told_apart() {
-    let source = "a\n#ifdef CLANCY_WAVE_ANY\nb // WaveSize\n#else\nc\n#endif\n#ifndef CLANCY_WAVE_ANY\n[WaveSize(32)]\n#endif\n#ifdef X\nd\n#endif\ne\n";
+    let source = "a\n#ifdef VODKA_WAVE_ANY\nb // WaveSize\n#else\nc\n#endif\n#ifndef VODKA_WAVE_ANY\n[WaveSize(32)]\n#endif\n#ifdef X\nd\n#endif\ne\n";
     assert!(shader_sources::uses_wave_any(source));
-    assert!(!shader_sources::uses_wave_any("#ifdef CLANCY_WAVE_ANYTHING\n#endif\n"));
+    assert!(!shader_sources::uses_wave_any("#ifdef VODKA_WAVE_ANYTHING\n#endif\n"));
     assert_eq!(wave_form(source, true), ["a", "b", "#ifdef X", "d", "#endif", "e"]);
     assert_eq!(wave_form(source, false), ["a", "c", "[WaveSize(32)]", "#ifdef X", "d", "#endif", "e"]);
 }

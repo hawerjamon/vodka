@@ -371,11 +371,11 @@ mod tests {
     /// sizes, painted by the code the game paints them with: the menu with a row picked and
     /// another under the pointer, with a list of values open, with the reset question, in a
     /// larger text, and the progress loading and compiling. Written as PNG files into the folder
-    /// `CLANCY_OVERLAY_PREVIEW` names (nothing is written without it).
+    /// `VODKA_OVERLAY_PREVIEW` names (nothing is written without it).
     #[test]
-    #[ignore = "writes pictures to look at: CLANCY_OVERLAY_PREVIEW=<folder> cargo test -p vodka-gpu overlay_cards_preview -- --ignored"]
+    #[ignore = "writes pictures to look at: VODKA_OVERLAY_PREVIEW=<folder> cargo test -p vodka-gpu overlay_cards_preview -- --ignored"]
     fn overlay_cards_preview() {
-        let Some(dir) = std::env::var_os("CLANCY_OVERLAY_PREVIEW") else {
+        let Some(dir) = std::env::var_os("VODKA_OVERLAY_PREVIEW") else {
             return;
         };
         let dir = std::path::PathBuf::from(dir);
@@ -430,12 +430,12 @@ mod tests {
     /// with: each warning alone, and the card memory's under the pipelines' progress, in English
     /// and Brazilian Portuguese (and German and Chinese, the longest and the other letters), at
     /// 1280x720 and 1920x1080 (and 3840x2160 in English). Written as PNG files into the folder
-    /// `CLANCY_WARNINGS_PREVIEW` names (nothing is written without it); the time to paint a card
+    /// `VODKA_WARNINGS_PREVIEW` names (nothing is written without it); the time to paint a card
     /// printed (`--nocapture`).
     #[test]
-    #[ignore = "writes pictures to look at: CLANCY_WARNINGS_PREVIEW=<folder> cargo test --release -p vodka-gpu warnings_preview -- --ignored --nocapture"]
+    #[ignore = "writes pictures to look at: VODKA_WARNINGS_PREVIEW=<folder> cargo test --release -p vodka-gpu warnings_preview -- --ignored --nocapture"]
     fn warnings_preview() {
-        let Some(dir) = std::env::var_os("CLANCY_WARNINGS_PREVIEW") else {
+        let Some(dir) = std::env::var_os("VODKA_WARNINGS_PREVIEW") else {
             return;
         };
         let dir = std::path::PathBuf::from(dir);
@@ -539,10 +539,10 @@ mod tests {
     }
 
     /// The panel over a grey picture, at several screens' sizes, written where
-    /// `CLANCY_PANEL_PICTURES` says (nothing is written without it).
+    /// `VODKA_PANEL_PICTURES` says (nothing is written without it).
     #[test]
     fn pictures() {
-        let Some(dir) = std::env::var_os("CLANCY_PANEL_PICTURES") else {
+        let Some(dir) = std::env::var_os("VODKA_PANEL_PICTURES") else {
             return;
         };
         for (w, h) in [

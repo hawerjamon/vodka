@@ -1,5 +1,5 @@
 //! Job workers woken when the title's main thread waits for its work, build
-//! 1.0.2.1 only (`CLANCY_JOIN_WAKE`: `0` or `off`, the default; `1` or `on`;
+//! 1.0.2.1 only (`VODKA_JOIN_WAKE`: `0` or `off`, the default; `1` or `on`;
 //! `all`).
 //!
 //! The title's job system has pools of worker threads (four pool objects of
@@ -88,7 +88,7 @@ const DESCRIPTOR_WAIT_CALL_BYTES: [u8; 5] = [0xE8, 0x8B, 0x8E, 0xB9, 0xFF];
 const WAIT_THUNK: usize = 0x17_84D0;
 const WAIT_THUNK_BYTES: [u8; 12] = [0xBA, 0xFF, 0xFF, 0xFF, 0xFF, 0x48, 0xFF, 0x25, 0x44, 0xB6, 0x61, 0x06];
 
-/// What `CLANCY_JOIN_WAKE` asks.
+/// What `VODKA_JOIN_WAKE` asks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Mode {
     /// As many as are busy plus queued jobs, and the overflow pool.
@@ -263,17 +263,17 @@ unsafe extern "system" fn descriptor_wait(handle: usize) -> u32 {
     unsafe { wait(handle) }
 }
 
-/// Places the join wake if `CLANCY_JOIN_WAKE` asks for it and the image at
+/// Places the join wake if `VODKA_JOIN_WAKE` asks for it and the image at
 /// `base` is build 1.0.2.1 with every site as expected.
 ///
 /// # Safety
 /// `base` is the mapped title image and no title code runs yet.
 pub unsafe fn install(blake3_hex: &str, base: usize) {
-    let Some(mode) = mode_of(vodka_core::switch::word("CLANCY_JOIN_WAKE", &["0", "off", "1", "on", "all"])) else {
+    let Some(mode) = mode_of(vodka_core::switch::word("VODKA_JOIN_WAKE", &["0", "off", "1", "on", "all"])) else {
         return;
     };
     if !blake3_hex.eq_ignore_ascii_case(BUILD) {
-        tracing::warn!("join wake: not this build; CLANCY_JOIN_WAKE does nothing");
+        tracing::warn!("join wake: not this build; VODKA_JOIN_WAKE does nothing");
         return;
     }
     let sites: [(&str, usize, &[u8]); 10] = [
@@ -310,7 +310,7 @@ pub unsafe fn install(blake3_hex: &str, base: usize) {
     }
     MODE.store(if mode == Mode::All { 2 } else { 1 }, Relaxed);
     tracing::info!(
-        "join wake: the main thread's task graph joins{} wake the job workers for the queued work ({mode:?}, CLANCY_JOIN_WAKE)",
+        "join wake: the main thread's task graph joins{} wake the job workers for the queued work ({mode:?}, VODKA_JOIN_WAKE)",
         if DESCRIPTOR.load(Relaxed) { " and descriptor waits" } else { "" }
     );
 }

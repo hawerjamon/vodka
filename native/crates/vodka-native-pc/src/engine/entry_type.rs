@@ -38,7 +38,7 @@
 //! write outside the array. For that call the null goes back as it came and
 //! the title stops where it did, with the same line in `crashes.log`.
 //!
-//! `CLANCY_ENTRY_TYPE_GUARD=0` leaves the title's code as it is.
+//! `VODKA_ENTRY_TYPE_GUARD=0` leaves the title's code as it is.
 //!
 //! From VODKA (`apps/vodka/src/entry_type.rs`, GPL-3.0-or-later); see `NOTICE.md`.
 
@@ -47,7 +47,7 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
 /// BLAKE3 of build 1.0.2.1's image, the only build the offsets below describe.
 const RETAIL_BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
-const SWITCH: &str = "CLANCY_ENTRY_TYPE_GUARD";
+const SWITCH: &str = "VODKA_ENTRY_TYPE_GUARD";
 
 /// `call 0x28CD220`, the third table's lookup, and the getter's end behind
 /// it: `mov al, [rax+0Eh]; movzx eax, al`.
@@ -241,7 +241,7 @@ mod tests {
     /// it read address 0xe, and gives "no type" with the hook. Its module
     /// lookup then gives null.
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_titles_getter_gives_no_type_for_empty_tables() {
         let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
         let base = crate::engine::title_exe::mapped();

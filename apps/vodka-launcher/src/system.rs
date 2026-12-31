@@ -321,9 +321,9 @@ pub fn amd(gpu: &str) -> bool {
     g.contains("AMD") || g.contains("RADEON")
 }
 
-/// An NVIDIA card in this PC (`CLANCY_LAUNCHER_NVIDIA=1` says yes, for testing).
+/// An NVIDIA card in this PC (`VODKA_LAUNCHER_NVIDIA=1` says yes, for testing).
 pub fn has_nvidia() -> bool {
-    std::env::var("CLANCY_LAUNCHER_NVIDIA").is_ok_and(|v| v.trim() == "1")
+    std::env::var("VODKA_LAUNCHER_NVIDIA").is_ok_and(|v| v.trim() == "1")
         || adapters().iter().any(|(n, p, _)| n.to_ascii_uppercase().contains("NVIDIA") || p.to_ascii_uppercase().contains("NVIDIA"))
 }
 
@@ -374,7 +374,7 @@ pub fn monitor_resolution_of(all: &[Display], monitor: &str) -> Option<String> {
     fits_output(w, h).then(|| format!("{w}x{h}"))
 }
 
-/// A monitor of the desktop: Windows' device name (`\\.\DISPLAY2`, what `CLANCY_MONITOR` takes),
+/// A monitor of the desktop: Windows' device name (`\\.\DISPLAY2`, what `VODKA_MONITOR` takes),
 /// the monitor's own name, its current mode, and whether it is the primary.
 #[derive(Clone, Debug)]
 pub struct Display {
@@ -475,7 +475,7 @@ pub fn displays() -> Vec<Display> {
     out
 }
 
-/// Whether the layer takes `w` x `h` as an output size (`CLANCY_RESOLUTION`).
+/// Whether the layer takes `w` x `h` as an output size (`VODKA_RESOLUTION`).
 pub fn fits_output(w: u32, h: u32) -> bool {
     (1280..=7680).contains(&w) && (720..=4320).contains(&h) && w.is_multiple_of(2) && h.is_multiple_of(2)
 }

@@ -1,6 +1,6 @@
 //! A thread that puts an entry into one of the title's queues and waits for
 //! the thread ahead of it gives up its core while it waits
-//! (`CLANCY_QUEUE_PUT_YIELD`, on by default since 2.0, `0` off; build 1.0.2.1).
+//! (`VODKA_QUEUE_PUT_YIELD`, on by default since 2.0, `0` off; build 1.0.2.1).
 //!
 //! The title's put (title+0x2425D0, `(queue, entry)`) takes a place with one
 //! counter (`queue+0x12`), writes the entry there (which may run the entry's
@@ -33,7 +33,7 @@ use windows_sys::Win32::System::Threading::{WaitOnAddress, WakeByAddressAll};
 
 /// BLAKE3 of build 1.0.2.1's image, the only build the offsets below describe.
 const RETAIL_BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
-const SWITCH: &str = "CLANCY_QUEUE_PUT_YIELD";
+const SWITCH: &str = "VODKA_QUEUE_PUT_YIELD";
 
 /// The put's entry (`push r14; push rsi; push rdi; push rbp; push rbx; sub
 /// rsp, 20h`), compared to know the function.
@@ -352,7 +352,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_bytes_are_the_builds() {
         let base = crate::title_exe::mapped();
         // SAFETY: bytes of the copy.

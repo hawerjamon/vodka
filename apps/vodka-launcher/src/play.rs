@@ -113,7 +113,7 @@ pub fn resolution_of(choice: &str, monitor: &str) -> Option<String> {
     }
 }
 
-/// `CLANCY_RESOLUTION` for a size the game's own list does not have (the monitor's own,
+/// `VODKA_RESOLUTION` for a size the game's own list does not have (the monitor's own,
 /// 2560x1600 or 5120x2160): the layer takes any even size in its bounds.
 pub fn resolution_variable(choice: &str, monitor: &str) -> Option<String> {
     resolution_of(choice, monitor).filter(|r| !RES_SIZES.contains(&r.as_str()))
@@ -644,7 +644,7 @@ pub fn backup_saves(data: &Path, backups: &Path, stamp: &str) -> std::io::Result
 
 /// The weather fix: its choice, here and in `settings.ini`, and the variable that wins over it.
 const WEATHER: &str = "weather_fix";
-const WEATHER_VAR: &str = "CLANCY_WEATHER_FIX";
+const WEATHER_VAR: &str = "VODKA_WEATHER_FIX";
 
 /// What the launcher did about the weather fix in a title's data folder, kept there (an older launcher
 /// and F10 leave it alone): turned on once, and where the saves of before it were copied (`none`: there
@@ -1161,75 +1161,75 @@ fn environment_for(s: &Settings, layer: &Layer, files_written: bool, stamp: &str
         e.push((k.to_owned(), v));
     };
     let bin = &layer.bin;
-    set(&mut e, "CLANCY_GAME_DIR", s.get("game_dir").trim().to_owned());
-    set(&mut e, "CLANCY_DATA_DIR", layer.data.display().to_string());
-    set(&mut e, "CLANCY_CACHE_DIR", crate::paths::cache_dir(&layer.home, s.get("cache_dir")).display().to_string());
+    set(&mut e, "VODKA_GAME_DIR", s.get("game_dir").trim().to_owned());
+    set(&mut e, "VODKA_DATA_DIR", layer.data.display().to_string());
+    set(&mut e, "VODKA_CACHE_DIR", crate::paths::cache_dir(&layer.home, s.get("cache_dir")).display().to_string());
     if let Some(r) = &layer.replace {
-        set(&mut e, "CLANCY_SHADER_REPLACE", r.display().to_string());
+        set(&mut e, "VODKA_SHADER_REPLACE", r.display().to_string());
     }
     if s.on("skip_intro") {
-        set(&mut e, "CLANCY_SKIP_INTRO", "1".into());
+        set(&mut e, "VODKA_SKIP_INTRO", "1".into());
     }
     if s.get("window_mode") == "fullscreen" {
-        set(&mut e, "CLANCY_DISPLAY_MODE", "fullscreen".into());
+        set(&mut e, "VODKA_DISPLAY_MODE", "fullscreen".into());
     }
     if s.on("screen_size") {
-        set(&mut e, "CLANCY_DISPLAY_SIZE", "host".into());
+        set(&mut e, "VODKA_DISPLAY_SIZE", "host".into());
     }
     if has_dlss(Some(layer)) {
-        set(&mut e, "CLANCY_DLSS_PATH", bin.join("dlss").display().to_string());
+        set(&mut e, "VODKA_DLSS_PATH", bin.join("dlss").display().to_string());
     }
     // Intel's frame generation is asked for in the file (`frame_generator = xess`, 2.0); its
     // libraries' folder is given all the same (vodka.exe looks in `bin\xess` by itself).
-    // `CLANCY_XESS_FG` is not passed: it would win over the file, and F10 could not change it.
+    // `VODKA_XESS_FG` is not passed: it would win over the file, and F10 could not change it.
     // Intel's library's folder, for its frame generation or its upscaler (`upscaler = xess` in the
-    // file, or `CLANCY_UPSCALER` below where there is no file).
+    // file, or `VODKA_UPSCALER` below where there is no file).
     let xess_up = mode_of(s.get("upscaler"), "xess ").is_some() && has_xess_sr(Some(layer));
     if (xess_factor(s.get("frame_generation")).is_some() && has_xess(Some(layer))) || xess_up {
-        set(&mut e, "CLANCY_XESS_PATH", bin.join("xess").display().to_string());
+        set(&mut e, "VODKA_XESS_PATH", bin.join("xess").display().to_string());
     }
     if let Some(size) = resolution_variable(s.get("resolution"), s.get("monitor")) {
-        set(&mut e, "CLANCY_RESOLUTION", size);
+        set(&mut e, "VODKA_RESOLUTION", size);
     }
     // The monitor the game is shown on, where it is not the primary (`vodka_gpu` `monitor`).
     if s.get("monitor") != "primary" && !s.get("monitor").is_empty() {
-        set(&mut e, "CLANCY_MONITOR", s.get("monitor").into());
+        set(&mut e, "VODKA_MONITOR", s.get("monitor").into());
     }
     if has_fsr(Some(layer)) {
-        set(&mut e, "CLANCY_FSR_PATH", bin.join("fsr").display().to_string());
+        set(&mut e, "VODKA_FSR_PATH", bin.join("fsr").display().to_string());
         if s.get("fsr_version") == "3.1" {
-            set(&mut e, "CLANCY_FSR_VERSION", "3".into());
+            set(&mut e, "VODKA_FSR_VERSION", "3".into());
         }
     }
     // Off by default in the layer, asked for on the Graphics page: a 16x anisotropy floor for the
     // game's anisotropic samplers, and texture distance 1.5 (the layer gives it only on AMD cards
     // of 11 GB or more).
     if s.on("anisotropy") {
-        set(&mut e, "CLANCY_ANISOTROPY", "16".into());
+        set(&mut e, "VODKA_ANISOTROPY", "16".into());
     }
     if s.on("amd_texture_distance") {
-        set(&mut e, "CLANCY_AMD_TEXTURE_DISTANCE", "1".into());
+        set(&mut e, "VODKA_AMD_TEXTURE_DISTANCE", "1".into());
     }
     if !files_written {
         // No title id to find the game's files by: the choices as variables.
         let (file, menu) = menu_choices(s, Some(layer));
         let names = [
-            ("language", "CLANCY_LANGUAGE"),
-            ("resolution", "CLANCY_RESOLUTION"),
-            ("upscaler", "CLANCY_UPSCALER"),
-            ("frame_rate", "CLANCY_FRAME_RATE"),
-            ("output", "CLANCY_HDR"),
-            ("upscaler_sharpening", "CLANCY_SHARPENING"),
-            ("exposure", "CLANCY_EXPOSURE"),
-            ("frame_generation", "CLANCY_FRAME_GENERATION"),
-            ("frame_generator", "CLANCY_FRAME_GENERATOR"),
-            ("texture_detail", "CLANCY_TEXTURE_DETAIL"),
-            ("first_person", "CLANCY_FIRST_PERSON"),
-            ("display_mode", "CLANCY_DISPLAY_MODE"),
-            ("prompts", "CLANCY_PROMPTS"),
-            ("controls", "CLANCY_CONTROLS"),
-            ("ds_triggers", "CLANCY_DS_TRIGGERS"),
-            ("perf_overlay", "CLANCY_PERF_OVERLAY"),
+            ("language", "VODKA_LANGUAGE"),
+            ("resolution", "VODKA_RESOLUTION"),
+            ("upscaler", "VODKA_UPSCALER"),
+            ("frame_rate", "VODKA_FRAME_RATE"),
+            ("output", "VODKA_HDR"),
+            ("upscaler_sharpening", "VODKA_SHARPENING"),
+            ("exposure", "VODKA_EXPOSURE"),
+            ("frame_generation", "VODKA_FRAME_GENERATION"),
+            ("frame_generator", "VODKA_FRAME_GENERATOR"),
+            ("texture_detail", "VODKA_TEXTURE_DETAIL"),
+            ("first_person", "VODKA_FIRST_PERSON"),
+            ("display_mode", "VODKA_DISPLAY_MODE"),
+            ("prompts", "VODKA_PROMPTS"),
+            ("controls", "VODKA_CONTROLS"),
+            ("ds_triggers", "VODKA_DS_TRIGGERS"),
+            ("perf_overlay", "VODKA_PERF_OVERLAY"),
         ];
         for (k, v) in file.iter().chain(menu.iter()) {
             if *k == "upscaler_mode" {
@@ -1242,7 +1242,7 @@ fn environment_for(s: &Settings, layer: &Layer, files_written: bool, stamp: &str
                     "ultra performance" => "0.333",
                     _ => continue,
                 };
-                set(&mut e, "CLANCY_UPSCALER_SCALE", scale.into());
+                set(&mut e, "VODKA_UPSCALER_SCALE", scale.into());
                 continue;
             }
             if v != "default"
@@ -1254,14 +1254,14 @@ fn environment_for(s: &Settings, layer: &Layer, files_written: bool, stamp: &str
     }
     // With the game's files written, the mouse is in controls.ini ([`controls_choices`]).
     if !files_written && s.get("mouse_sens") != "1.0" {
-        set(&mut e, "CLANCY_MOUSE_SENS", s.get("mouse_sens").into());
+        set(&mut e, "VODKA_MOUSE_SENS", s.get("mouse_sens").into());
     }
     if !files_written && s.on("invert_y") {
-        set(&mut e, "CLANCY_MOUSE_INVERT_Y", "1".into());
+        set(&mut e, "VODKA_MOUSE_INVERT_Y", "1".into());
     }
     match s.get("audio_lock") {
-        "on" => set(&mut e, "CLANCY_AUDIO_LOCK", "1".into()),
-        "off" => set(&mut e, "CLANCY_AUDIO_LOCK", "0".into()),
+        "on" => set(&mut e, "VODKA_AUDIO_LOCK", "1".into()),
+        "off" => set(&mut e, "VODKA_AUDIO_LOCK", "0".into()),
         _ => {}
     }
     // The weather fix is in settings.ini, where F10 changes it too (the variable would win over both).
@@ -1272,17 +1272,17 @@ fn environment_for(s: &Settings, layer: &Layer, files_written: bool, stamp: &str
     // Opacity micromaps: on by default where the card has ray tracing tier 1.2 (the layer checks
     // it and leaves them off below it); the switch turned off asks them off.
     if !s.on("rt_omm") {
-        set(&mut e, "CLANCY_RT_OMM", "0".into());
+        set(&mut e, "VODKA_RT_OMM", "0".into());
     }
     // A cap between the menu's steps (45, 50, 75...): the variable takes any whole number.
     let rate = frame_rate(s.get("frame_rate"));
     if !RATE_STEPS.contains(&rate) {
-        set(&mut e, "CLANCY_FRAME_RATE", rate.to_string());
+        set(&mut e, "VODKA_FRAME_RATE", rate.to_string());
     }
     // Nintendo and other pads through SDL3 (its own folder, so that it is read only when asked
     // for: with it the DualSense's trigger effects and light bar are not sent).
     if s.on("sdl_pads") && has_sdl(Some(layer)) {
-        set(&mut e, "CLANCY_SDL_PATH", bin.join("sdl").display().to_string());
+        set(&mut e, "VODKA_SDL_PATH", bin.join("sdl").display().to_string());
     }
     // An older DLSS upscaler, picked on the Graphics page and fetched: NGX's folder is its own
     // (the newest frame generation is beside it). The convolutional model (3.x) has no preset M:
@@ -1291,47 +1291,47 @@ fn environment_for(s: &Settings, layer: &Layer, files_written: bool, stamp: &str
     if version != "newest"
         && let Some(dir) = dlss_older_dir(Some(layer), version)
     {
-        set(&mut e, "CLANCY_DLSS_PATH", dir.display().to_string());
+        set(&mut e, "VODKA_DLSS_PATH", dir.display().to_string());
         if version.starts_with("3.") {
-            set(&mut e, "CLANCY_DLSS_PRESET", "0".into());
+            set(&mut e, "VODKA_DLSS_PRESET", "0".into());
         }
     }
     // Native keyboard and mouse controls in the game's folder: they answer the keys, so the
     // layer's own keyboard and mouse to controller mapping is off (the pads stay).
     if native_keys_active(s) {
-        set(&mut e, "CLANCY_CONTROLS", "pad".into());
+        set(&mut e, "VODKA_CONTROLS", "pad".into());
     }
     // Frame pacing: on, the layer's own (adaptive, its default since 2.0: nothing to say); off, the
     // frame-rate cap's clock alone.
     if !s.on("frame_pacing") {
-        set(&mut e, "CLANCY_PACING", "off".into());
+        set(&mut e, "VODKA_PACING", "off".into());
     }
     if s.on("metrics") {
-        set(&mut e, "CLANCY_METRICS", layer.home.join("logs").join(format!("metrics-{stamp}.csv")).display().to_string());
+        set(&mut e, "VODKA_METRICS", layer.home.join("logs").join(format!("metrics-{stamp}.csv")).display().to_string());
     }
     if s.on("pipelines_all") {
-        set(&mut e, "CLANCY_PIPELINES_ALL", "1".into());
+        set(&mut e, "VODKA_PIPELINES_ALL", "1".into());
     }
     // The process above the desktop's other programs, and its presenting thread in Windows'
     // Games task (Advanced). The Games task is the layer's own default (2.0): on, nothing is said;
     // off is said (`0`), else its default would hold.
     if s.on("priority") {
-        set(&mut e, "CLANCY_PRIORITY", "above_normal".into());
+        set(&mut e, "VODKA_PRIORITY", "above_normal".into());
     }
     if !s.on("mmcss") {
-        set(&mut e, "CLANCY_MMCSS", "0".into());
+        set(&mut e, "VODKA_MMCSS", "0".into());
     }
     if s.get("pipeline_wait") != "off" {
-        set(&mut e, "CLANCY_PIPELINE_WAIT_MS", s.get("pipeline_wait").into());
+        set(&mut e, "VODKA_PIPELINE_WAIT_MS", s.get("pipeline_wait").into());
     }
     // The most threads that compile shaders (Advanced), in the game and in Prepare shaders alike;
     // 0 leaves the layer's own count.
     if let Some(n) = shader_threads(s.get("shader_threads")) {
-        set(&mut e, "CLANCY_SHADER_THREADS", n.to_string());
+        set(&mut e, "VODKA_SHADER_THREADS", n.to_string());
     }
     // The Mods page's switch: no mod of the mods folders loaded (`vodka.exe`'s `load_mods`).
     if !s.on("mods") {
-        set(&mut e, "CLANCY_NO_MODS", "1".into());
+        set(&mut e, "VODKA_NO_MODS", "1".into());
     }
     let mut store_owned: Vec<String> = Vec::new();
     if s.on("store_ultimate") {
@@ -1346,13 +1346,13 @@ fn environment_for(s: &Settings, layer: &Layer, files_written: bool, stamp: &str
         }
     }
     if !store_owned.is_empty() {
-        set(&mut e, "CLANCY_OWNED", store_owned.join(","));
+        set(&mut e, "VODKA_OWNED", store_owned.join(","));
     }
     for piece in s.get("extra").split(';') {
         let Some((name, value)) = piece.split_once('=') else { continue };
         let name = name.trim();
         let ok = name.len() > 7
-            && name[..7].eq_ignore_ascii_case("CLANCY_")
+            && name[..7].eq_ignore_ascii_case("VODKA_")
             && name[7..].bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
         if ok {
             set(&mut e, &name.to_ascii_uppercase(), value.trim().to_owned());
@@ -1366,11 +1366,11 @@ fn environment_for(s: &Settings, layer: &Layer, files_written: bool, stamp: &str
     e
 }
 
-/// The DLSS INT8 package's variables put in `e`. With its frame generation `CLANCY_FG_BACKEND` is
+/// The DLSS INT8 package's variables put in `e`. With its frame generation `VODKA_FG_BACKEND` is
 /// left out (one of `extra` too): `vodka.exe` then picks Streamline for it, which it goes through.
 fn with_int8(e: &mut Vec<(String, String)>, int8: Vec<(String, String)>) {
     if crate::dlssint8::makes_frames(&int8) {
-        e.retain(|(n, _)| !n.eq_ignore_ascii_case("CLANCY_FG_BACKEND"));
+        e.retain(|(n, _)| !n.eq_ignore_ascii_case("VODKA_FG_BACKEND"));
     }
     for (k, v) in int8 {
         e.retain(|(n, _)| !n.eq_ignore_ascii_case(&k));
@@ -1385,20 +1385,20 @@ pub fn shader_threads(value: &str) -> Option<u32> {
 
 /// The environment of the game's start ([`environment`]) for a command `vodka.exe` runs for the
 /// launcher (the keys' catalogue and their writes, what it can do): it finds the game's files as
-/// the game does (`CLANCY_GAME_DIR`, `CLANCY_DATA_DIR`). What is only for a running game is left
+/// the game does (`VODKA_GAME_DIR`, `VODKA_DATA_DIR`). What is only for a running game is left
 /// out: the metrics file (a command must not start one), the process priority and the Games task.
 pub fn helper_environment(s: &Settings, layer: &Layer) -> Vec<(String, String)> {
-    const GAME_ONLY: [&str; 3] = ["CLANCY_METRICS", "CLANCY_PRIORITY", "CLANCY_MMCSS"];
+    const GAME_ONLY: [&str; 3] = ["VODKA_METRICS", "VODKA_PRIORITY", "VODKA_MMCSS"];
     let mut e = environment_for(s, layer, crate::paths::title_id(s.get("game_dir")).is_some(), &crate::paths::stamp_now(), None);
     e.retain(|(k, _)| !GAME_ONLY.iter().any(|g| k.eq_ignore_ascii_case(g)));
     e
 }
 
-/// `cmd` with the environment `env`, as the game gets it: the launcher's own `CLANCY_*` variables
+/// `cmd` with the environment `env`, as the game gets it: the launcher's own `VODKA_*` variables
 /// are not passed on, only those of `env`.
 pub fn with_environment(cmd: &mut std::process::Command, env: &[(String, String)]) {
     for (k, _) in std::env::vars_os() {
-        if k.to_string_lossy().to_ascii_uppercase().starts_with("CLANCY_") {
+        if k.to_string_lossy().to_ascii_uppercase().starts_with("VODKA_") {
             cmd.env_remove(&k);
         }
     }
@@ -1477,7 +1477,7 @@ pub fn benchmark(s: &Settings, layer: &Layer, int8: &crate::dlssint8::Gate, benc
     launch(s, layer, Run::Bench(bench), int8).map(|(_, child)| child)
 }
 
-/// Starts the game only to make its shaders (`CLANCY_PRELOAD=1`): it makes every pipeline the
+/// Starts the game only to make its shaders (`VODKA_PRELOAD=1`): it makes every pipeline the
 /// list of earlier games names, writes them to the shader cache and leaves before any input, so
 /// that the next game is not held compiling them (after a driver update, say). Its output goes
 /// to `logs\prepare.log` and `logs\prepare-out.log`, the last game's logs kept. `minimized`: a
@@ -1494,12 +1494,12 @@ fn without_weather(env: &mut Vec<(String, String)>) {
     env.push((WEATHER_VAR.to_owned(), "0".to_owned()));
 }
 
-/// The game's environment `env` made a preparation's: `CLANCY_PRELOAD=1`, and the window minimised
+/// The game's environment `env` made a preparation's: `VODKA_PRELOAD=1`, and the window minimised
 /// where asked for (never passed otherwise).
 fn preload_environment(env: &mut Vec<(String, String)>, minimized: bool) {
     let (window, value) = crate::preload::WINDOW_VAR;
-    env.retain(|(k, _)| k != "CLANCY_PRELOAD" && k != window);
-    env.push(("CLANCY_PRELOAD".to_owned(), "1".to_owned()));
+    env.retain(|(k, _)| k != "VODKA_PRELOAD" && k != window);
+    env.push(("VODKA_PRELOAD".to_owned(), "1".to_owned()));
     // It plays nothing: nothing of it may reach a save.
     without_weather(env);
     if minimized {
@@ -1513,8 +1513,8 @@ fn run_environment(s: &Settings, layer: &Layer, preparing: Option<bool>, stamp: 
     let mut env = environment_for(s, layer, title_data(s, layer).is_some(), stamp, Some(int8));
     // An old settings file may have the option on, and a game be started before the PC was looked at,
     // which puts it off (a value among the player's own variables stays).
-    if s.on("pipelines_all") && !s.get("extra").contains("CLANCY_PIPELINES_ALL") && crate::system::holds_few_pipelines_now() {
-        env.retain(|(name, _)| name != "CLANCY_PIPELINES_ALL");
+    if s.on("pipelines_all") && !s.get("extra").contains("VODKA_PIPELINES_ALL") && crate::system::holds_few_pipelines_now() {
+        env.retain(|(name, _)| name != "VODKA_PIPELINES_ALL");
     }
     if weather_withheld(s, layer) {
         without_weather(&mut env);
@@ -1643,7 +1643,7 @@ fn launch(s: &Settings, layer: &Layer, run: Run, int8: &crate::dlssint8::Gate) -
         }
     }
     cmd.current_dir(home).stderr(err).creation_flags(CREATE_NO_WINDOW);
-    // The launcher's own CLANCY_* variables are not passed on: only what it sets.
+    // The launcher's own VODKA_* variables are not passed on: only what it sets.
     with_environment(&mut cmd, &env);
     let child = cmd.spawn()?;
     Ok((unwritten, child))
@@ -1655,14 +1655,14 @@ mod tests {
 
     #[test]
     fn a_preparation_asks_for_its_window_minimised_only_where_told() {
-        let base = vec![("CLANCY_GAME_DIR".to_owned(), "D:\\g".to_owned()), ("CLANCY_PRELOAD_WINDOW".to_owned(), "hidden".to_owned())];
+        let base = vec![("VODKA_GAME_DIR".to_owned(), "D:\\g".to_owned()), ("VODKA_PRELOAD_WINDOW".to_owned(), "hidden".to_owned())];
         let mut env = base.clone();
         preload_environment(&mut env, true);
-        assert_eq!(&env[1..], [("CLANCY_PRELOAD".to_owned(), "1".to_owned()), ("CLANCY_WEATHER_FIX".to_owned(), "0".to_owned()), ("CLANCY_PRELOAD_WINDOW".to_owned(), "minimized".to_owned())]);
+        assert_eq!(&env[1..], [("VODKA_PRELOAD".to_owned(), "1".to_owned()), ("VODKA_WEATHER_FIX".to_owned(), "0".to_owned()), ("VODKA_PRELOAD_WINDOW".to_owned(), "minimized".to_owned())]);
         let mut env = base;
         preload_environment(&mut env, false);
-        assert!(env.iter().any(|(k, v)| k == "CLANCY_PRELOAD" && v == "1"));
-        assert!(!env.iter().any(|(k, _)| k == "CLANCY_PRELOAD_WINDOW"), "an older vodka.exe is not told");
+        assert!(env.iter().any(|(k, v)| k == "VODKA_PRELOAD" && v == "1"));
+        assert!(!env.iter().any(|(k, _)| k == "VODKA_PRELOAD_WINDOW"), "an older vodka.exe is not told");
     }
 
     #[test]
@@ -1839,25 +1839,25 @@ mod tests {
         // The newest: `bin\dlss`.
         let newest = Some(layer.bin.join("dlss").display().to_string());
         let e = environment(&s, &layer, true, "20260101-000000");
-        assert_eq!(get(&e, "CLANCY_DLSS_PATH"), newest);
+        assert_eq!(get(&e, "VODKA_DLSS_PATH"), newest);
         // An older one picked but not fetched: still the newest.
         s.set("dlss_version", "3.7.20");
-        assert_eq!(get(&environment(&s, &layer, true, "20260101-000000"), "CLANCY_DLSS_PATH"), newest);
+        assert_eq!(get(&environment(&s, &layer, true, "20260101-000000"), "VODKA_DLSS_PATH"), newest);
         // Fetched: its folder, and NGX's default preset for the convolutional model.
         let dir = layer.bin.join("dlss-3.7.20");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("nvngx_dlss.dll"), b"x").unwrap();
         let e = environment(&s, &layer, true, "20260101-000000");
-        assert_eq!(get(&e, "CLANCY_DLSS_PATH"), Some(dir.display().to_string()));
-        assert_eq!(get(&e, "CLANCY_DLSS_PRESET").as_deref(), Some("0"));
+        assert_eq!(get(&e, "VODKA_DLSS_PATH"), Some(dir.display().to_string()));
+        assert_eq!(get(&e, "VODKA_DLSS_PRESET").as_deref(), Some("0"));
         // 310.5.3 has preset M: only the folder.
         let dir = layer.bin.join("dlss-310.5.3");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("nvngx_dlss.dll"), b"x").unwrap();
         s.set("dlss_version", "310.5.3");
         let e = environment(&s, &layer, true, "20260101-000000");
-        assert_eq!(get(&e, "CLANCY_DLSS_PATH"), Some(dir.display().to_string()));
-        assert_eq!(get(&e, "CLANCY_DLSS_PRESET"), None);
+        assert_eq!(get(&e, "VODKA_DLSS_PATH"), Some(dir.display().to_string()));
+        assert_eq!(get(&e, "VODKA_DLSS_PRESET"), None);
         let _ = std::fs::remove_dir_all(&d);
     }
 
@@ -2126,7 +2126,7 @@ mod tests {
         assert_eq!((get(&file, "upscaler"), get(&file, "upscaler_mode")), (Some("off".into()), None));
         let _ = std::fs::remove_dir_all(&gtx);
         let e = environment(&s, &layer, true, "20260101-000000");
-        assert!(!e.iter().any(|(n, _)| n == "CLANCY_XESS_PATH"));
+        assert!(!e.iter().any(|(n, _)| n == "VODKA_XESS_PATH"));
         // Here: XeSS in the file on any card, with its sharpening and frame generation, and its folder.
         let xess = d.join("bin").join("xess");
         std::fs::create_dir_all(&xess).unwrap();
@@ -2138,11 +2138,11 @@ mod tests {
         }
         let e = environment(&s, &layer, true, "20260101-000000");
         let var = |k: &str| e.iter().find(|(n, _)| n == k).map(|(_, v)| v.clone());
-        assert_eq!(var("CLANCY_XESS_PATH"), Some(xess.display().to_string()));
-        assert_eq!(var("CLANCY_XESS_FG"), None);
+        assert_eq!(var("VODKA_XESS_PATH"), Some(xess.display().to_string()));
+        assert_eq!(var("VODKA_XESS_FG"), None);
         // No title id to write the file by: the choice goes by variable.
         let e = environment(&s, &layer, false, "20260101-000000");
-        assert!(e.iter().any(|(n, v)| n == "CLANCY_UPSCALER" && v == "xess"), "{e:?}");
+        assert!(e.iter().any(|(n, v)| n == "VODKA_UPSCALER" && v == "xess"), "{e:?}");
         // The report names it, with the version the log says.
         let log = "INFO vodka_gpu::xess: XeSS: a context made version=\"2.0.2\" quality=\"balanced\" render=1488x840 takes=1x1 to 2x2 output=2560x1440 flags=0x2\n";
         assert_eq!(stack_of(&s, Some(&layer), false, log).upscaler, "XeSS 2.0.2 balanced");
@@ -2192,7 +2192,7 @@ mod tests {
         let (file, _) = menu_choices_on(&s, Some(&layer), false);
         assert_eq!((get(&file, "frame_generation"), get(&file, "frame_generator")), (Some("off".into()), None));
         let e = environment(&s, &layer, true, "20260101-000000");
-        assert!(!e.iter().any(|(n, _)| n == "CLANCY_XESS_FG" || n == "CLANCY_XESS_PATH"));
+        assert!(!e.iter().any(|(n, _)| n == "VODKA_XESS_FG" || n == "VODKA_XESS_PATH"));
         // Got: the file's generator and its 3x (two frames made to each of the title's), its folder,
         // and never the variable that would hold F10.
         let xess = d.join("bin").join("xess");
@@ -2203,8 +2203,8 @@ mod tests {
         assert_eq!((get(&file, "frame_generator"), get(&file, "frame_generation")), (Some("xess".into()), Some("3x".into())));
         let e = environment(&s, &layer, true, "20260101-000000");
         let var = |k: &str| e.iter().find(|(n, _)| n == k).map(|(_, v)| v.as_str());
-        assert_eq!(var("CLANCY_XESS_FG"), None);
-        assert_eq!(var("CLANCY_XESS_PATH"), Some(xess.display().to_string().as_str()));
+        assert_eq!(var("VODKA_XESS_FG"), None);
+        assert_eq!(var("VODKA_XESS_PATH"), Some(xess.display().to_string().as_str()));
         // F10's XeSS comes back to the launcher.
         let before = written_text("", [(&vec![("frame_generator", "fsr".to_owned()), ("frame_generation", "2x".to_owned())], true), (&Vec::new(), true), (&Vec::new(), true)]);
         let back = f10_changes(&before, "frame_generator = xess\nframe_generation = 4x\n", "", "", false);
@@ -2264,7 +2264,7 @@ mod tests {
         let d = scratch("weather");
         let layer = layer_in(&d, false, false);
         let mut s = Settings::default();
-        let var = |e: &[(String, String)]| e.iter().find(|(n, _)| n == "CLANCY_WEATHER_FIX").map(|(_, v)| v.clone());
+        let var = |e: &[(String, String)]| e.iter().find(|(n, _)| n == "VODKA_WEATHER_FIX").map(|(_, v)| v.clone());
         for choice in ["on", "off"] {
             s.set("weather_fix", choice);
             let (file, _) = menu_choices(&s, Some(&layer));
@@ -2272,7 +2272,7 @@ mod tests {
             assert_eq!(var(&environment(&s, &layer, true, "1")), None, "settings.ini says it");
             assert_eq!(var(&environment(&s, &layer, false, "1")).as_deref(), Some("0"), "no id: its saves are not known");
         }
-        let mut env = vec![("CLANCY_WEATHER_FIX".to_owned(), "1".to_owned())];
+        let mut env = vec![("VODKA_WEATHER_FIX".to_owned(), "1".to_owned())];
         preload_environment(&mut env, false);
         assert_eq!(var(&env).as_deref(), Some("0"), "a preparation never has it");
         // Written on; F10 turned it off: not written again, and the launcher takes it.
@@ -2306,7 +2306,7 @@ mod tests {
         let mut s = Settings::default();
         s.set("game_dir", game.display().to_string());
         let gate = crate::dlssint8::Gate::default();
-        let var = |s: &Settings, preparing| run_environment(s, &layer, preparing, "1", &gate).into_iter().filter(|(n, _)| n == "CLANCY_WEATHER_FIX").map(|(_, v)| v).collect::<Vec<_>>();
+        let var = |s: &Settings, preparing| run_environment(s, &layer, preparing, "1", &gate).into_iter().filter(|(n, _)| n == "VODKA_WEATHER_FIX").map(|(_, v)| v).collect::<Vec<_>>();
         assert_eq!(var(&s, None), ["0"], "no title id");
         std::fs::write(game.join("MicrosoftGame.config"), "<Game><TitleId>7952987A</TitleId></Game>").unwrap();
         // The page's choice, the file as the game will read it, the copy made: told off or not.
@@ -2426,11 +2426,11 @@ mod tests {
         let mut s = Settings::default();
         assert!(s.on("frame_pacing"));
         let var = |s: &Settings, k: &str| environment(s, &layer, true, "20260101-000000").into_iter().find(|(n, _)| n == k).map(|(_, v)| v);
-        assert_eq!(var(&s, "CLANCY_PACING"), None);
-        assert_eq!(var(&s, "CLANCY_EVEN_PACING"), None);
+        assert_eq!(var(&s, "VODKA_PACING"), None);
+        assert_eq!(var(&s, "VODKA_EVEN_PACING"), None);
         s.set("frame_pacing", "off");
-        assert_eq!(var(&s, "CLANCY_PACING").as_deref(), Some("off"));
-        assert_eq!(var(&s, "CLANCY_EVEN_PACING"), None);
+        assert_eq!(var(&s, "VODKA_PACING").as_deref(), Some("off"));
+        assert_eq!(var(&s, "VODKA_EVEN_PACING"), None);
         let _ = std::fs::remove_dir_all(&d);
     }
 
@@ -2767,14 +2767,14 @@ mod tests {
         let mut s = Settings::default();
         assert_eq!((s.get("anisotropy"), s.get("amd_texture_distance")), ("off", "off"));
         let e = environment(&s, &layer_in(&d, false, false), true, "20260101-000000");
-        assert!(!e.iter().any(|(n, _)| n == "CLANCY_ANISOTROPY" || n == "CLANCY_AMD_TEXTURE_DISTANCE"));
+        assert!(!e.iter().any(|(n, _)| n == "VODKA_ANISOTROPY" || n == "VODKA_AMD_TEXTURE_DISTANCE"));
         s.set("anisotropy", "on");
         let e = environment(&s, &layer_in(&d, false, false), true, "20260101-000000");
-        assert!(e.iter().any(|(n, v)| n == "CLANCY_ANISOTROPY" && v == "16"));
-        assert!(!e.iter().any(|(n, _)| n == "CLANCY_AMD_TEXTURE_DISTANCE"));
+        assert!(e.iter().any(|(n, v)| n == "VODKA_ANISOTROPY" && v == "16"));
+        assert!(!e.iter().any(|(n, _)| n == "VODKA_AMD_TEXTURE_DISTANCE"));
         s.set("amd_texture_distance", "on");
         let e = environment(&s, &layer_in(&d, false, false), true, "20260101-000000");
-        assert!(e.iter().any(|(n, v)| n == "CLANCY_AMD_TEXTURE_DISTANCE" && v == "1"));
+        assert!(e.iter().any(|(n, v)| n == "VODKA_AMD_TEXTURE_DISTANCE" && v == "1"));
         let _ = std::fs::remove_dir_all(&d);
     }
 
@@ -2786,17 +2786,17 @@ mod tests {
         let mut s = Settings::default();
         assert!(s.on("mmcss"), "on by default, as the layer's");
         let e = environment(&s, &layer_in(&d, false, false), true, "20260101-000000");
-        assert!(!e.iter().any(|(n, _)| n == "CLANCY_MMCSS"), "on: the layer's own, nothing said");
+        assert!(!e.iter().any(|(n, _)| n == "VODKA_MMCSS"), "on: the layer's own, nothing said");
         s.set("priority", "off");
         s.set("mmcss", "off");
         let e = environment(&s, &layer_in(&d, false, false), true, "20260101-000000");
-        assert!(!e.iter().any(|(n, _)| n == "CLANCY_PRIORITY"));
-        assert!(e.iter().any(|(n, v)| n == "CLANCY_MMCSS" && v == "0"), "off: said, {e:?}");
+        assert!(!e.iter().any(|(n, _)| n == "VODKA_PRIORITY"));
+        assert!(e.iter().any(|(n, v)| n == "VODKA_MMCSS" && v == "0"), "off: said, {e:?}");
         s.set("priority", "on");
         s.set("mmcss", "on");
         let e = environment(&s, &layer_in(&d, false, false), true, "20260101-000000");
-        assert!(e.iter().any(|(n, v)| n == "CLANCY_PRIORITY" && v == "above_normal"));
-        assert!(!e.iter().any(|(n, _)| n == "CLANCY_MMCSS"));
+        assert!(e.iter().any(|(n, v)| n == "VODKA_PRIORITY" && v == "above_normal"));
+        assert!(!e.iter().any(|(n, _)| n == "VODKA_MMCSS"));
         let _ = std::fs::remove_dir_all(&d);
     }
 
@@ -2805,10 +2805,10 @@ mod tests {
         let d = scratch("mods");
         let mut s = Settings::default();
         let e = environment(&s, &layer_in(&d, false, false), true, "20260101-000000");
-        assert!(!e.iter().any(|(n, _)| n == "CLANCY_NO_MODS"));
+        assert!(!e.iter().any(|(n, _)| n == "VODKA_NO_MODS"));
         s.set("mods", "off");
         let e = environment(&s, &layer_in(&d, false, false), true, "20260101-000000");
-        assert!(e.iter().any(|(n, v)| n == "CLANCY_NO_MODS" && v == "1"));
+        assert!(e.iter().any(|(n, v)| n == "VODKA_NO_MODS" && v == "1"));
         let _ = std::fs::remove_dir_all(&d);
     }
 
@@ -2818,7 +2818,7 @@ mod tests {
     fn the_shader_threads_are_passed_only_when_not_automatic() {
         let d = scratch("shader-threads");
         let layer = layer_in(&d, false, false);
-        let threads = |s: &Settings| environment(s, &layer, true, "20260101-000000").into_iter().find(|(n, _)| n == "CLANCY_SHADER_THREADS").map(|(_, v)| v);
+        let threads = |s: &Settings| environment(s, &layer, true, "20260101-000000").into_iter().find(|(n, _)| n == "VODKA_SHADER_THREADS").map(|(_, v)| v);
         let mut s = Settings::default();
         assert_eq!(s.get("shader_threads"), "0");
         assert_eq!(threads(&s), None);
@@ -2833,59 +2833,59 @@ mod tests {
         }
         // The commands the launcher asks of vodka.exe get the same environment.
         s.set("shader_threads", "6");
-        assert!(helper_environment(&s, &layer).iter().any(|(n, v)| n == "CLANCY_SHADER_THREADS" && v == "6"));
+        assert!(helper_environment(&s, &layer).iter().any(|(n, v)| n == "VODKA_SHADER_THREADS" && v == "6"));
         // But not what only a running game takes: the metrics file, the priority, the Games task
         // (said when turned off).
         s.set("metrics", "on");
         s.set("priority", "on");
         s.set("mmcss", "off");
-        s.set("extra", "CLANCY_METRICS=x.csv");
+        s.set("extra", "VODKA_METRICS=x.csv");
         let game = environment(&s, &layer, true, "20260101-000000");
-        assert!(["CLANCY_METRICS", "CLANCY_PRIORITY", "CLANCY_MMCSS"].iter().all(|k| game.iter().any(|(n, _)| n == k)));
+        assert!(["VODKA_METRICS", "VODKA_PRIORITY", "VODKA_MMCSS"].iter().all(|k| game.iter().any(|(n, _)| n == k)));
         let helper = helper_environment(&s, &layer);
-        assert!(!helper.iter().any(|(n, _)| ["CLANCY_METRICS", "CLANCY_PRIORITY", "CLANCY_MMCSS"].contains(&n.as_str())), "{helper:?}");
-        assert!(helper.iter().any(|(n, _)| n == "CLANCY_DATA_DIR"));
+        assert!(!helper.iter().any(|(n, _)| ["VODKA_METRICS", "VODKA_PRIORITY", "VODKA_MMCSS"].contains(&n.as_str())), "{helper:?}");
+        assert!(helper.iter().any(|(n, _)| n == "VODKA_DATA_DIR"));
         let _ = std::fs::remove_dir_all(&d);
     }
 
     /// DLSS INT8's variables go in as `dlssint8::variables` gives them; with its frame generation no
-    /// `CLANCY_FG_BACKEND` is passed, whoever asked for one. Without a card known (no hardware read
+    /// `VODKA_FG_BACKEND` is passed, whoever asked for one. Without a card known (no hardware read
     /// yet, a command for the launcher) none is passed at all.
     #[test]
     fn dlss_int8_frame_generation_leaves_the_backend_to_vodka() {
         let pair = |k: &str, v: &str| (k.to_owned(), v.to_owned());
         let with = |fg: &str| {
-            let mut e = vec![pair("CLANCY_GAME_DIR", "D:\\G"), pair("vodka_fg_backend", "ngx")];
-            with_int8(&mut e, vec![pair("CLANCY_DLSS_INT8", "auto-performance"), pair("CLANCY_DLSS_INT8_DIR", "C:\\C\\bin\\dlss-int8"), pair("CLANCY_DLSS_INT8_FG", fg)]);
+            let mut e = vec![pair("VODKA_GAME_DIR", "D:\\G"), pair("vodka_fg_backend", "ngx")];
+            with_int8(&mut e, vec![pair("VODKA_DLSS_INT8", "auto-performance"), pair("VODKA_DLSS_INT8_DIR", "C:\\C\\bin\\dlss-int8"), pair("VODKA_DLSS_INT8_FG", fg)]);
             e
         };
         let on = with("1");
-        assert!(!on.iter().any(|(n, _)| n.eq_ignore_ascii_case("CLANCY_FG_BACKEND")), "{on:?}");
-        assert!(on.iter().any(|(n, v)| n == "CLANCY_DLSS_INT8_FG" && v == "1"));
+        assert!(!on.iter().any(|(n, _)| n.eq_ignore_ascii_case("VODKA_FG_BACKEND")), "{on:?}");
+        assert!(on.iter().any(|(n, v)| n == "VODKA_DLSS_INT8_FG" && v == "1"));
         let off = with("0");
         assert!(off.iter().any(|(n, v)| n == "vodka_fg_backend" && v == "ngx"), "{off:?}");
-        let mut e = vec![pair("CLANCY_FG_BACKEND", "streamline")];
+        let mut e = vec![pair("VODKA_FG_BACKEND", "streamline")];
         with_int8(&mut e, Vec::new());
-        assert_eq!(e, [pair("CLANCY_FG_BACKEND", "streamline")], "nothing asked: nothing changed");
+        assert_eq!(e, [pair("VODKA_FG_BACKEND", "streamline")], "nothing asked: nothing changed");
         let d = scratch("int8-env");
         let layer = layer_in(&d, false, false);
         let mut s = Settings::default();
         s.set("dlss_int8", "on");
         s.set("dlss_int8_fg", "on");
-        s.set("extra", "CLANCY_FG_BACKEND=ngx");
+        s.set("extra", "VODKA_FG_BACKEND=ngx");
         for e in [environment(&s, &layer, true, "20260101-000000"), helper_environment(&s, &layer)] {
-            assert!(!e.iter().any(|(n, _)| n.starts_with("CLANCY_DLSS_INT8")), "{e:?}");
+            assert!(!e.iter().any(|(n, _)| n.starts_with("VODKA_DLSS_INT8")), "{e:?}");
         }
         // The game's start, with what the window knows: the card, vodka.exe's word, the files.
         let gate = crate::dlssint8::Gate { gpu: Some("NVIDIA GeForce RTX 3080".into()), cap: true, checked: true };
         let game = environment_for(&s, &layer, true, "20260101-000000", Some(&gate));
         let get = |k: &str| game.iter().find(|(n, _)| n.eq_ignore_ascii_case(k)).map(|(_, v)| v.as_str());
-        assert_eq!((get("CLANCY_DLSS_INT8"), get("CLANCY_DLSS_INT8_FG"), get("CLANCY_FG_BACKEND")), (Some("auto-performance"), Some("1"), None));
-        assert_eq!(get("CLANCY_DLSS_INT8_DIR"), Some(layer.bin.join("dlss-int8").display().to_string().as_str()));
+        assert_eq!((get("VODKA_DLSS_INT8"), get("VODKA_DLSS_INT8_FG"), get("VODKA_FG_BACKEND")), (Some("auto-performance"), Some("1"), None));
+        assert_eq!(get("VODKA_DLSS_INT8_DIR"), Some(layer.bin.join("dlss-int8").display().to_string().as_str()));
         for other in [crate::dlssint8::Gate { cap: false, ..gate.clone() }, crate::dlssint8::Gate { checked: false, ..gate.clone() }, crate::dlssint8::Gate { gpu: None, ..gate.clone() }] {
             let e = environment_for(&s, &layer, true, "20260101-000000", Some(&other));
-            assert!(!e.iter().any(|(n, _)| n.starts_with("CLANCY_DLSS_INT8")), "{other:?}");
-            assert!(e.iter().any(|(n, v)| n == "CLANCY_FG_BACKEND" && v == "ngx"), "the player's own stays without the package");
+            assert!(!e.iter().any(|(n, _)| n.starts_with("VODKA_DLSS_INT8")), "{other:?}");
+            assert!(e.iter().any(|(n, v)| n == "VODKA_FG_BACKEND" && v == "ngx"), "the player's own stays without the package");
         }
         let _ = std::fs::remove_dir_all(&d);
     }
@@ -2896,14 +2896,14 @@ mod tests {
         let mut s = Settings::default();
         s.set("game_dir", "D:\\G");
         s.set("audio_lock", "off");
-        s.set("extra", "vodka_audio_lock=1; CLANCY_X = y ;bad=1; CLANCY_=z");
+        s.set("extra", "vodka_audio_lock=1; VODKA_X = y ;bad=1; VODKA_=z");
         let e = environment(&s, &layer_in(&d, false, false), true, "20260101-000000");
         let get = |k: &str| e.iter().find(|(n, _)| n == k).map(|(_, v)| v.as_str());
-        assert_eq!(get("CLANCY_GAME_DIR"), Some("D:\\G"));
-        assert_eq!(get("CLANCY_AUDIO_LOCK"), Some("1"));
-        assert_eq!(get("CLANCY_X"), Some("y"));
-        assert_eq!(e.iter().filter(|(n, _)| n.eq_ignore_ascii_case("CLANCY_AUDIO_LOCK")).count(), 1);
-        assert!(get("BAD").is_none() && get("CLANCY_").is_none());
+        assert_eq!(get("VODKA_GAME_DIR"), Some("D:\\G"));
+        assert_eq!(get("VODKA_AUDIO_LOCK"), Some("1"));
+        assert_eq!(get("VODKA_X"), Some("y"));
+        assert_eq!(e.iter().filter(|(n, _)| n.eq_ignore_ascii_case("VODKA_AUDIO_LOCK")).count(), 1);
+        assert!(get("BAD").is_none() && get("VODKA_").is_none());
         let a = arguments(&s);
         assert_eq!(a[0], "run");
         assert_eq!(a[3..5], ["--console".to_owned(), "series-x".to_owned()]);
@@ -2917,11 +2917,11 @@ mod tests {
         let owned_env = |s: &Settings| {
             environment(s, &layer, true, "20260101-000000")
                 .into_iter()
-                .find(|(n, _)| n == "CLANCY_OWNED")
+                .find(|(n, _)| n == "VODKA_OWNED")
                 .map(|(_, v)| v)
         };
 
-        // Unchecked toggles (on by default since 2.0) + empty text field: CLANCY_OWNED is not set.
+        // Unchecked toggles (on by default since 2.0) + empty text field: VODKA_OWNED is not set.
         let mut s = Settings::default();
         s.set("store_ultimate", "off");
         s.set("store_vice_city", "off");

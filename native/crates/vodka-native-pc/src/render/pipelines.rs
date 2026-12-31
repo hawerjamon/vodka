@@ -202,9 +202,9 @@ pub(crate) fn kept_with(memory: u64) -> usize {
     }
 }
 
-/// As many as stay on this one (`CLANCY_NATIVE_PIPELINES_KEPT`: so many instead).
+/// As many as stay on this one (`VODKA_NATIVE_PIPELINES_KEPT`: so many instead).
 pub(crate) fn kept_here() -> usize {
-    let told = std::env::var("CLANCY_NATIVE_PIPELINES_KEPT").ok().and_then(|n| n.trim().parse().ok());
+    let told = std::env::var("VODKA_NATIVE_PIPELINES_KEPT").ok().and_then(|n| n.trim().parse().ok());
     if let Some(told) = told.filter(|n: &usize| (256..=65536).contains(n)) {
         return told;
     }
@@ -1066,20 +1066,20 @@ const GLASS: u64 = 0xcad3_ecfd_cdcf_2a7d;
 /// programs draw the lens itself, which stays.
 const LAMP_LENS: u64 = 0x3f1c_61d9_54b4_6f31;
 /// `0` keeps [`LAMP_LENS`].
-const SKIPS_LENS: &str = "CLANCY_AMD_SKIP_LENS_PREPASS";
+const SKIPS_LENS: &str = "VODKA_AMD_SKIP_LENS_PREPASS";
 
 /// The breakable-glass pass that hangs NVIDIA RTX 50 (Blackwell) cards (`0x887A0006`) on car crashes and shattered glass.
-/// Left out on Blackwell by default; `CLANCY_RTX50_SKIP_GLASS=0` keeps it.
+/// Left out on Blackwell by default; `VODKA_RTX50_SKIP_GLASS=0` keeps it.
 const BLACKWELL_GLASS: u64 = 0xaad4_4729_dfb5_ab59;
 /// `0` keeps [`BLACKWELL_GLASS`].
-const SKIPS_BLACKWELL_GLASS: &str = "CLANCY_RTX50_SKIP_GLASS";
+const SKIPS_BLACKWELL_GLASS: &str = "VODKA_RTX50_SKIP_GLASS";
 
 /// Whether a skipped pass is kept all the same, by what its environment variable says.
 fn keeps_lens(asked: Option<&str>) -> bool {
     asked.is_some_and(|v| ["0", "off", "false", "no"].iter().any(|no| v.trim().eq_ignore_ascii_case(no)))
 }
 
-/// `CLANCY_SKIP_SHADERS=<hex,hex,...>`: pipelines using any of these shader hashes (VS, MS, PS, or CS) are left out, for isolating driver hangs.
+/// `VODKA_SKIP_SHADERS=<hex,hex,...>`: pipelines using any of these shader hashes (VS, MS, PS, or CS) are left out, for isolating driver hangs.
 fn parse_skip_shaders(text: &str) -> Box<[u64]> {
     let mut hashes: Vec<u64> = text
         .split([',', ';', ' ', '\t'])
@@ -1095,10 +1095,10 @@ fn parse_skip_shaders(text: &str) -> Box<[u64]> {
 fn skipped_by_user(hash: u64) -> bool {
     static SKIPPED: OnceLock<Box<[u64]>> = OnceLock::new();
     let list = SKIPPED.get_or_init(|| {
-        let hashes = std::env::var("CLANCY_SKIP_SHADERS").map(|v| parse_skip_shaders(&v)).unwrap_or_default();
+        let hashes = std::env::var("VODKA_SKIP_SHADERS").map(|v| parse_skip_shaders(&v)).unwrap_or_default();
         if !hashes.is_empty() {
             let names: Vec<String> = hashes.iter().map(|h| format!("{h:016x}")).collect();
-            tracing::info!("PC renderer: leaving out pipelines using shaders from CLANCY_SKIP_SHADERS: {}", names.join(", "));
+            tracing::info!("PC renderer: leaving out pipelines using shaders from VODKA_SKIP_SHADERS: {}", names.join(", "));
         }
         hashes
     });
@@ -1118,11 +1118,11 @@ fn left_out(hash: u64, card: Option<Radeon>, blackwell: bool) -> bool {
 }
 
 /// Whether `p` is drawn without the conservative rasterization the engine asks for: a pipeline with a mesh program on an RX 7000 under
-/// Windows (`CLANCY_MESH_PLAIN_RASTER=0`: with it, `1`: without it on any card). AMD's driver was seen to hang with it there: games on an RX 7900 XT
+/// Windows (`VODKA_MESH_PLAIN_RASTER=0`: with it, `1`: without it on any card). AMD's driver was seen to hang with it there: games on an RX 7900 XT
 /// ended after minutes. A wire far away is a little thinner without. (Origin: NOTICE.md.)
 fn plain_raster(p: &Pipeline) -> bool {
     static SWITCH: OnceLock<Option<bool>> = OnceLock::new();
-    let asked = *SWITCH.get_or_init(|| match std::env::var("CLANCY_MESH_PLAIN_RASTER").ok()?.trim() {
+    let asked = *SWITCH.get_or_init(|| match std::env::var("VODKA_MESH_PLAIN_RASTER").ok()?.trim() {
         "0" | "off" => Some(false),
         "1" | "on" => Some(true),
         _ => None,
@@ -2874,7 +2874,7 @@ pub(crate) mod tests {
     }
 
     fn watched() -> bool {
-        std::env::var_os("CLANCY_NATIVE_D3D_DEBUG").is_some()
+        std::env::var_os("VODKA_NATIVE_D3D_DEBUG").is_some()
     }
 
     /// Makes `these` on eight threads and adds how it went.
@@ -2907,7 +2907,7 @@ pub(crate) mod tests {
         }
     }
 
-    /// The device a run is on: the card, or Windows' own in software (`CLANCY_NATIVE_WARP`, 1 or 0, against what the run takes by itself).
+    /// The device a run is on: the card, or Windows' own in software (`VODKA_NATIVE_WARP`, 1 or 0, against what the run takes by itself).
     ///
     /// What makes a pipeline right or wrong (its root signature, its programs, how they fit, its state) D3D12 checks by itself before the
     /// driver sees it, so the software device tells it as well, in a twentieth of the time. And it leaves nothing on the disk: the driver
@@ -2916,7 +2916,7 @@ pub(crate) mod tests {
     fn chosen_device(software: bool) -> ID3D12Device {
         // (Also for the software device: it turns the debug layer on where that is asked for.)
         let device = device().expect("a D3D12 device");
-        let software = std::env::var("CLANCY_NATIVE_WARP").map_or(software, |v| v != "0");
+        let software = std::env::var("VODKA_NATIVE_WARP").map_or(software, |v| v != "0");
         let device = if software { software_device() } else { device };
         // SAFETY: plain questions.
         let on = unsafe { factory().EnumAdapterByLuid::<IDXGIAdapter1>(device.GetAdapterLuid()).unwrap().GetDesc1().unwrap() };
@@ -3025,7 +3025,7 @@ pub(crate) mod tests {
 
     /// Every program of the pack that traces rays, on the card (the software device traces none).
     #[test]
-    #[ignore = "needs a pack with programs that trace rays (`CLANCY_NATIVE_TEST_PACK`)"]
+    #[ignore = "needs a pack with programs that trace rays (`VODKA_NATIVE_TEST_PACK`)"]
     fn the_programs_that_trace_rays_are_made() {
         let device = chosen_device(false);
         let pack = Arc::new(Pack::open(&real()).unwrap());
@@ -3041,7 +3041,7 @@ pub(crate) mod tests {
 
     /// The programs the pack has in a plain form too, in both forms on the card: the second has to fit what the first one binds.
     #[test]
-    #[ignore = "needs a pack with plain forms (`CLANCY_NATIVE_TEST_PACK`)"]
+    #[ignore = "needs a pack with plain forms (`VODKA_NATIVE_TEST_PACK`)"]
     fn the_plain_forms_are_made() {
         let device = chosen_device(false);
         let pack = Arc::new(Pack::open(&real()).unwrap());
@@ -3063,13 +3063,13 @@ pub(crate) mod tests {
         assert!(!these.is_empty() && wrong.is_empty(), "{wrong:?}");
     }
 
-    /// (d) All of the game's pipelines, on the software device. `CLANCY_NATIVE_PART=2/10`: the second tenth; `CLANCY_NATIVE_QUAD=1`: with the quad
-    /// mask; `CLANCY_NATIVE_KIND=compute`: those of kinds that begin so; `CLANCY_NATIVE_EACH=programs`: one of each set of programs, `=states`: one of
+    /// (d) All of the game's pipelines, on the software device. `VODKA_NATIVE_PART=2/10`: the second tenth; `VODKA_NATIVE_QUAD=1`: with the quad
+    /// mask; `VODKA_NATIVE_KIND=compute`: those of kinds that begin so; `VODKA_NATIVE_EACH=programs`: one of each set of programs, `=states`: one of
     /// each graphics state with each set of targets a pixel program writes.
     ///
     /// The software device is not for everything. For some programs it needs half a minute and seven gigabytes, most of those mesh programs, and
     /// it goes on with its work behind the pipelines' making, so that a long run fills the memory: run it in parts. For the mesh programs the
-    /// card is the better one (`CLANCY_NATIVE_WARP=0`), first each set of programs and then each state: what D3D12 looks at is how the programs fit
+    /// card is the better one (`VODKA_NATIVE_WARP=0`), first each set of programs and then each state: what D3D12 looks at is how the programs fit
     /// their signature and each other, the state in itself, and the state against what the pixel program writes. (The driver keeps some
     /// 130 KB on the disk for each new set of programs.)
     #[test]
@@ -3078,8 +3078,8 @@ pub(crate) mod tests {
         // (So many at a time: a state takes memory for as long as it is kept.)
         const AT_A_TIME: usize = 500;
         let asked = |name: &str| std::env::var(name).unwrap_or_default();
-        let (quad, wanted, each) = (!asked("CLANCY_NATIVE_QUAD").is_empty(), asked("CLANCY_NATIVE_KIND"), asked("CLANCY_NATIVE_EACH"));
-        let (part, of) = asked("CLANCY_NATIVE_PART").split_once('/').map_or((1, 1), |(a, b)| (a.parse::<usize>().unwrap(), b.parse::<usize>().unwrap()));
+        let (quad, wanted, each) = (!asked("VODKA_NATIVE_QUAD").is_empty(), asked("VODKA_NATIVE_KIND"), asked("VODKA_NATIVE_EACH"));
+        let (part, of) = asked("VODKA_NATIVE_PART").split_once('/').map_or((1, 1), |(a, b)| (a.parse::<usize>().unwrap(), b.parse::<usize>().unwrap()));
         let device = chosen_device(true);
         let pack = Arc::new(Pack::open(&real()).unwrap());
         let all = created::pipelines(&created::real()).unwrap();

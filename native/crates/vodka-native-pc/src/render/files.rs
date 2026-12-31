@@ -68,10 +68,10 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// Tests: the card is through with a texture so long after its first bytes at the soonest (`CLANCY_NATIVE_RENDER_LATE_FILES`, milliseconds).
+/// Tests: the card is through with a texture so long after its first bytes at the soonest (`VODKA_NATIVE_RENDER_LATE_FILES`, milliseconds).
 fn late_files() -> Duration {
     static LATE: OnceLock<Duration> = OnceLock::new();
-    *LATE.get_or_init(|| Duration::from_millis(std::env::var("CLANCY_NATIVE_RENDER_LATE_FILES").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(0)))
+    *LATE.get_or_init(|| Duration::from_millis(std::env::var("VODKA_NATIVE_RENDER_LATE_FILES").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(0)))
 }
 
 /// A texture of the files as a view shows it.

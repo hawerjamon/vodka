@@ -457,12 +457,12 @@ mod tests {
         assert!(read_zip(&zip(&e)).unwrap_err().contains("outside the archive"));
     }
 
-    /// A real scene's zip (`CLANCY_TEST_SCENE`): read, checked, and its story save and Player
+    /// A real scene's zip (`VODKA_TEST_SCENE`): read, checked, and its story save and Player
     /// alone taken.
     #[test]
-    #[ignore = "needs a scene's zip (CLANCY_TEST_SCENE)"]
+    #[ignore = "needs a scene's zip (VODKA_TEST_SCENE)"]
     fn a_real_scene_reads() {
-        let path = PathBuf::from(std::env::var_os("CLANCY_TEST_SCENE").expect("CLANCY_TEST_SCENE"));
+        let path = PathBuf::from(std::env::var_os("VODKA_TEST_SCENE").expect("VODKA_TEST_SCENE"));
         let scene = read(&path, ID).unwrap();
         println!("{} {} files {} bytes", scene.place(), scene.files.len(), scene.bytes());
         assert_eq!(scene.sha256, crate::header::sha256(&std::fs::read(&path).unwrap()));

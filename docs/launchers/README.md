@@ -2,7 +2,7 @@
 
 Ready-to-use, pure-ASCII `.bat` launchers for the root of a VODKA runtime folder (next to `bin\`, `controls.ini`, `cache\`, and `data\`).
 
-Each launcher pairs the right input mode (`CLANCY_CONTROLS`) with matching on-screen button prompts (`CLANCY_PROMPTS`) and writes timestamped logs under `logs\`. When the game ends with a code other than `0`, the play launchers run `bin\vodka.exe zip-logs` and print the path of the zip to attach to a report. The console window of each play launcher is titled `VODKA - Series S/X (...)`; folder, file and `CLANCY_*` variable names are unchanged.
+Each launcher pairs the right input mode (`VODKA_CONTROLS`) with matching on-screen button prompts (`VODKA_PROMPTS`) and writes timestamped logs under `logs\`. When the game ends with a code other than `0`, the play launchers run `bin\vodka.exe zip-logs` and print the path of the zip to attach to a report. The console window of each play launcher is titled `VODKA - Series S/X (...)`; folder, file and `VODKA_*` variable names are unchanged.
 
 ## Quick Usage
 
@@ -16,27 +16,27 @@ Copy the `.bat` files from this folder into the root of your `VODKA\` folder, th
 
 | Launcher | Profile | Input Mode | On-Screen Prompts | Notes |
 |---|---|---|---|---|
-| `3-Play-SeriesS-KBM.bat` / `3-Play-SeriesX-KBM.bat` | Series S / X | `CLANCY_CONTROLS=mnk` | PC key caps (`CLANCY_PROMPTS=keys`) | Direct 1:1 mouse (`CLANCY_MOUSE_CAMERA=direct`), `CLANCY_KEYBOARD_DRIVING=1`, `CLANCY_VEHICLE_AUTO_CENTER=0`, uses `controls.ini` |
-| `4-Play-SeriesS-Gamepad-Xbox.bat` / `4-Play-SeriesX-Gamepad-Xbox.bat` | Series S / X | `CLANCY_CONTROLS=pad` | Xbox (`A/B/X/Y`, `CLANCY_PROMPTS=xbox`) | Pure gamepad mode, mouse cursor stays free |
-| `5-Play-SeriesS-Gamepad-PS.bat` / `5-Play-SeriesX-Gamepad-PS.bat` | Series S / X | `CLANCY_CONTROLS=pad` | PlayStation (`CLANCY_PROMPTS=playstation`) | Native DualSense / DualShock 4 over USB & Bluetooth (no DS4Windows needed) + `CLANCY_DS_TRIGGERS=1` adaptive triggers |
+| `3-Play-SeriesS-KBM.bat` / `3-Play-SeriesX-KBM.bat` | Series S / X | `VODKA_CONTROLS=mnk` | PC key caps (`VODKA_PROMPTS=keys`) | Direct 1:1 mouse (`VODKA_MOUSE_CAMERA=direct`), `VODKA_KEYBOARD_DRIVING=1`, `VODKA_VEHICLE_AUTO_CENTER=0`, uses `controls.ini` |
+| `4-Play-SeriesS-Gamepad-Xbox.bat` / `4-Play-SeriesX-Gamepad-Xbox.bat` | Series S / X | `VODKA_CONTROLS=pad` | Xbox (`A/B/X/Y`, `VODKA_PROMPTS=xbox`) | Pure gamepad mode, mouse cursor stays free |
+| `5-Play-SeriesS-Gamepad-PS.bat` / `5-Play-SeriesX-Gamepad-PS.bat` | Series S / X | `VODKA_CONTROLS=pad` | PlayStation (`VODKA_PROMPTS=playstation`) | Native DualSense / DualShock 4 over USB & Bluetooth (no DS4Windows needed) + `VODKA_DS_TRIGGERS=1` adaptive triggers |
 
 ## Optional: External MFG Unlocker (RTX 20/30)
 
-RTX 40 (Ada) and RTX 50 (Blackwell) GPUs use `vodka`'s built-in MFG unlocker (`CLANCY_MFG_UNLOCKER=1` or `F10` -> **MFG Unlocker**) without any external DLL.
+RTX 40 (Ada) and RTX 50 (Blackwell) GPUs use `vodka`'s built-in MFG unlocker (`VODKA_MFG_UNLOCKER=1` or `F10` -> **MFG Unlocker**) without any external DLL.
 
 If you use a third-party `MFGUnlocker.dll` or `winmm.dll` (for example on RTX 20/30 alongside NVIDIA Streamline DLLs in `bin\streamline\`):
 
-1. **Auto-discovery (recommended):** Place `MFGUnlocker.dll` or `winmm.dll` in `VODKA\mfg\`, `VODKA\bin\mfg\`, or `%LOCALAPPDATA%\vodka\mfg-unlocker\`, and enable `CLANCY_MFG_UNLOCKER=1` (or `F10` -> **MFG Unlocker**).
-2. **Custom folder via `CLANCY_MFG_UNLOCKER_DLL`:** If you place the DLL at `VODKA\bin\mfg-unlocker\MFGUnlocker.dll`, use a launcher-relative path rather than a hardcoded drive letter:
+1. **Auto-discovery (recommended):** Place `MFGUnlocker.dll` or `winmm.dll` in `VODKA\mfg\`, `VODKA\bin\mfg\`, or `%LOCALAPPDATA%\vodka\mfg-unlocker\`, and enable `VODKA_MFG_UNLOCKER=1` (or `F10` -> **MFG Unlocker**).
+2. **Custom folder via `VODKA_MFG_UNLOCKER_DLL`:** If you place the DLL at `VODKA\bin\mfg-unlocker\MFGUnlocker.dll`, use a launcher-relative path rather than a hardcoded drive letter:
    - In `bin\launch.ps1`:
      ```powershell
-     $env:CLANCY_MFG_UNLOCKER = '1'
-     $env:CLANCY_MFG_UNLOCKER_DLL = Join-Path $bin 'mfg-unlocker\MFGUnlocker.dll'
+     $env:VODKA_MFG_UNLOCKER = '1'
+     $env:VODKA_MFG_UNLOCKER_DLL = Join-Path $bin 'mfg-unlocker\MFGUnlocker.dll'
      ```
-   - In any `.bat` launcher from this folder (before `pushd "%CLANCY_ROOT%"`):
+   - In any `.bat` launcher from this folder (before `pushd "%VODKA_ROOT%"`):
      ```bat
-     set "CLANCY_MFG_UNLOCKER=1"
-     set "CLANCY_MFG_UNLOCKER_DLL=%CLANCY_ROOT%\bin\mfg-unlocker\MFGUnlocker.dll"
+     set "VODKA_MFG_UNLOCKER=1"
+     set "VODKA_MFG_UNLOCKER_DLL=%VODKA_ROOT%\bin\mfg-unlocker\MFGUnlocker.dll"
      ```
 
 > [!NOTE]

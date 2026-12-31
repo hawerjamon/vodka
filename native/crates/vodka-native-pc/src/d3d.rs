@@ -18,10 +18,10 @@ pub(crate) mod tests {
     use super::err;
 
     fn debugged() -> bool {
-        std::env::var_os("CLANCY_NATIVE_D3D_DEBUG").is_some()
+        std::env::var_os("VODKA_NATIVE_D3D_DEBUG").is_some()
     }
 
-    /// A device (the process has one for all tests); `None` on a PC without. With `CLANCY_NATIVE_D3D_DEBUG=1` the debug layer watches it ([`complaints`]):
+    /// A device (the process has one for all tests); `None` on a PC without. With `VODKA_NATIVE_D3D_DEBUG=1` the debug layer watches it ([`complaints`]):
     /// run the tests on one thread then, or one hears what another did.
     pub(crate) fn device() -> Option<ID3D12Device> {
         static DEBUG: std::sync::Once = std::sync::Once::new();

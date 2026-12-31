@@ -18,13 +18,13 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 use vodka_tracy::Zone;
 
-/// Time a submission's stages in any build (`CLANCY_SUBMIT_TIMES=1`): each
+/// Time a submission's stages in any build (`VODKA_SUBMIT_TIMES=1`): each
 /// stage's wall time on the submitting thread, summed, said in the log every
 /// [`TIMES_EVERY`] submissions as an average a submission. Off, one load of a
 /// flag a stage change.
 fn timing() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var("CLANCY_SUBMIT_TIMES").is_ok_and(|v| v.trim() == "1"))
+    *ON.get_or_init(|| std::env::var("VODKA_SUBMIT_TIMES").is_ok_and(|v| v.trim() == "1"))
 }
 
 const PLACES: usize = Place::FrameWait as usize + 1;
@@ -54,7 +54,7 @@ fn submission_timed() {
         .collect::<Vec<_>>()
         .join(", ");
     tracing::info!(
-        "submission stages (CLANCY_SUBMIT_TIMES), average of {TIMES_EVERY} submissions: {:.0} us in all; {parts}",
+        "submission stages (VODKA_SUBMIT_TIMES), average of {TIMES_EVERY} submissions: {:.0} us in all; {parts}",
         all as f64 / TIMES_EVERY as f64
     );
 }

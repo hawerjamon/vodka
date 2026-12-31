@@ -221,7 +221,7 @@ From the game's files alone: 25,985 different containers, of which 25,728 are pr
 * 257 containers are not made. None of them is in the ready pack or in a pipeline of the list: most are of stages the renderer does not have or hold no
   program; some are ray programs that read the game's memory by address and of which there is no version of ours.
 * The renderer's reader reads all of them, every register they declare is in their root signatures, and nothing is in those that no program declares.
-  All 99,168 pipelines of the list get a signature (`CLANCY_NATIVE_TEST_PACK`, `CLANCY_NATIVE_TEST_LIST` and the ignored tests of `vodka-native-pc`).
+  All 99,168 pipelines of the list get a signature (`VODKA_NATIVE_TEST_PACK`, `VODKA_NATIVE_TEST_LIST` and the ignored tests of `vodka-native-pc`).
 * Windows' software device makes the pipelines of all 2,454 sets with a vertex program. It refuses 1,310 of 2,682 compute programs, and as many (1,311)
   of the ready pack: it has no waves of 32 and traces no rays.
 
@@ -231,7 +231,7 @@ Counted in the disassembly of 60 programs of each kind, chosen at random, ready 
 3,292 and 4,919 instructions, other pixel programs 2,367 and 3,403, mesh 1,954 and 2,580, vertex 610 and 766, compute without our own HLSL 5,472 and
 8,666. What a g-buffer program had more:
 
-* the console's rule that 0 times anything is 0, as two compares, an `or` and a select: 198 products against 0.3. `CLANCY_CLASS_CONE` takes it off
+* the console's rule that 0 times anything is 0, as two compares, an `or` and a select: 198 products against 0.3. `VODKA_CLASS_CONE` takes it off
   where no test of a float's class reads the product. It was off by default. Version 2 has it on for NVIDIA (`emit::set_lean`);
 * the bound of a raw read's address, four instructions for each of some 95 reads: from version 2 on the reads of one view share it, with two each
   (`share_address_bounds`: the same address as long as a view begins less than 2 GiB early, which the short addresses here see to);

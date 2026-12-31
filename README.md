@@ -19,7 +19,7 @@
 
 ## 它是什么
 
-VODKA（原 Clancy）是**在 Windows 上原生运行 Xbox Series（GDK）标题的兼容层**：
+VODKA（原 VODKA）是**在 Windows 上原生运行 Xbox Series（GDK）标题的兼容层**：
 
 - **原生执行**：标题自带 x86-64 代码直接在 CPU 跑
 - **系统调用转接**：由兼容层应答

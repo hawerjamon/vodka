@@ -4,7 +4,7 @@ HLSL of our own for title programs whose translation is the wrong shape: written
 the translation (below, "From a translation"). Each file here,
 `<hash>.<stage>.hlsl`, compiles to `target/shader-replace/<hash>.<stage>.dxil`; every run uses the compiled
 container in place of the translator's code for that program. The layer finds that folder from its executable's
-place (or `shader-replace` beside it, a distribution's), and `CLANCY_SHADER_REPLACE=<folder, as a Windows path>`
+place (or `shader-replace` beside it, a distribution's), and `VODKA_SHADER_REPLACE=<folder, as a Windows path>`
 names another. The mechanism, the folder's lookup and what it checks: `crates/vodka-gpu/src/shader_replace.rs`.
 
 - `<hash>`: the program's 16 lower-case hex digits as the layer's log prints them (`hash=` in "first bind",
@@ -30,7 +30,7 @@ the descriptor heap layout.
 
 ## Ray query hits
 
-Read a committed hit's instance, geometry, primitive, triangle face or barycentrics only inside `[branch] if (<the query's CommittedStatus() == COMMITTED_TRIANGLE_HIT>)`, with the miss's value (zero, or what the program had at the walk's start) set before it: D3D12 leaves those reads undefined on a miss, and a card may remove the device on one. `CommittedStatus()` and `CommittedRayT()` are defined on a miss; candidate reads only after a `Proceed()` that returned true (`apps/vodka/tests/shader_sources.rs` checks every source for a hit read with no hit test around it). `shaders/replace-unguarded` keeps the sources from before thirteen replacements were guarded so, for `CLANCY_RT_HIT_GUARD=0` (its README).
+Read a committed hit's instance, geometry, primitive, triangle face or barycentrics only inside `[branch] if (<the query's CommittedStatus() == COMMITTED_TRIANGLE_HIT>)`, with the miss's value (zero, or what the program had at the walk's start) set before it: D3D12 leaves those reads undefined on a miss, and a card may remove the device on one. `CommittedStatus()` and `CommittedRayT()` are defined on a miss; candidate reads only after a `Proceed()` that returned true (`apps/vodka/tests/shader_sources.rs` checks every source for a hit read with no hit test around it). `shaders/replace-unguarded` keeps the sources from before thirteen replacements were guarded so, for `VODKA_RT_HIT_GUARD=0` (its README).
 
 ## The one rule: you replace the code, not the interface
 
@@ -57,9 +57,9 @@ s0..s-1 space0
 ```
 
 To see it before writing anything, put the translator's own output for the program in a folder of its own under the
-replacement's name (it is saved by `CLANCY_SHADER_SAVE=<dir>` as `<hash>.<stage>.dxil`) and translate the
+replacement's name (it is saved by `VODKA_SHADER_SAVE=<dir>` as `<hash>.<stage>.dxil`) and translate the
 program's console container offline
-with that folder named: `CLANCY_SHADER_REPLACE=<folder> vodka translate <hash>.<stage>.cdxil
+with that folder named: `VODKA_SHADER_REPLACE=<folder> vodka translate <hash>.<stage>.cdxil
 --pipelines --list`. The translated program's DXIL, disassembled, shows how it
 reads each binding.
 
@@ -166,16 +166,16 @@ samplers from the console's sampler words. One the translation uses for comparis
   (`[numthreads]` of the translated program) unless the program is written to do one console group's work
   with another. Host waves are 32 lanes on this card; `[WaveSize(64)]` needs a host that supports it.
   A program held to a width by `[WaveSize(32)]` may also have a form for host waves of any width, between
-  `#ifdef CLANCY_WAVE_ANY` / `#ifndef CLANCY_WAVE_ANY` lines: the build compiles it, with `CLANCY_WAVE_ANY`
+  `#ifdef VODKA_WAVE_ANY` / `#ifndef VODKA_WAVE_ANY` lines: the build compiles it, with `VODKA_WAVE_ANY`
   defined, into `wave-any/` (and `wave-any/heap-2097152/`), and the layer takes it on an Intel card
-  (`CLANCY_ARC_WAVE_ANY`), whose compiler held to 32 lanes can spill a large program's registers. That form
+  (`VODKA_ARC_WAVE_ANY`), whose compiler held to 32 lanes can spill a large program's registers. That form
   has no `[WaveSize]` and computes the same values at any width the driver picks (8 to 64 lanes:
   `WaveGetLaneCount()`); the form without the define must stay the same program.
   A program that stores or reads the ray-traced local shadows' atlas does so through
   `shadow_atlas.hlsli` (`ATLAS_PACK`, `ATLAS_VALUE`, `ATLAS_CLASS`: the host's byte layout, which the tiled
-  lighting reads as a visibility); the build compiles it again with `CLANCY_ATLAS_CONSOLE` defined, the
+  lighting reads as a visibility); the build compiles it again with `VODKA_ATLAS_CONSOLE` defined, the
   console's layout, into `atlas-console/` (and `atlas-console/heap-2097152/`), which the layer takes with
-  `CLANCY_SHADOW_ATLAS=0`, when the atlas' two translated writers keep the console's code too.
+  `VODKA_SHADOW_ATLAS=0`, when the atlas' two translated writers keep the console's code too.
 - **Vertex, pixel, mesh.** The signatures must be the translated program's: the same semantics, indices,
   registers, masks and component types (the input layout and the other stage are the title's and the
   translator's). Pixel outputs are plain 32-bit values. A mesh program keeps the console's lanes per group,

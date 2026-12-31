@@ -1,9 +1,9 @@
 //! The PostFX effects left out on request (F1 > Screen effects), each off
-//! without its switch: the composite's vignette (`CLANCY_NO_VIGNETTE=1`),
-//! its whole-screen overlay (`CLANCY_NO_SCREEN_OVERLAY=1`), the screen
-//! gradient behind the dark edges (`CLANCY_NO_SCREEN_GRADIENT=1`), depth
-//! of field (`CLANCY_NO_DOF=1`: the circle of confusion each depth of field
-//! program works out is made 0) and heat haze (`CLANCY_NO_HEAT_HAZE=1`: the
+//! without its switch: the composite's vignette (`VODKA_NO_VIGNETTE=1`),
+//! its whole-screen overlay (`VODKA_NO_SCREEN_OVERLAY=1`), the screen
+//! gradient behind the dark edges (`VODKA_NO_SCREEN_GRADIENT=1`), depth
+//! of field (`VODKA_NO_DOF=1`: the circle of confusion each depth of field
+//! program works out is made 0) and heat haze (`VODKA_NO_HEAT_HAZE=1`: the
 //! programs that shimmer the picture take their own no-haze path). VODKA's,
 //! from its translator; the vignette and overlay after a player's custom
 //! build, the gradient after a contributor's PS5 patch ("No Dark Edges"),
@@ -25,7 +25,7 @@ use crate::native::{HwStage, NativeProgram};
 
 fn strength() -> Option<u8> {
     static SETTING: OnceLock<Option<u8>> = OnceLock::new();
-    *SETTING.get_or_init(|| std::env::var("CLANCY_DARKENING_STRENGTH").ok()?.parse().ok()
+    *SETTING.get_or_init(|| std::env::var("VODKA_DARKENING_STRENGTH").ok()?.parse().ok()
         .filter(|v| matches!(v, 0 | 25 | 50 | 75 | 100)))
 }
 
@@ -62,26 +62,26 @@ pub fn with_postfx_strips<R>(strips: Strips, f: impl FnOnce() -> R) -> R {
     out
 }
 
-/// The effects the switches ask to leave out (`CLANCY_NO_VIGNETTE`,
-/// `CLANCY_NO_SCREEN_OVERLAY`, `CLANCY_NO_SCREEN_GRADIENT`, `CLANCY_NO_DOF`,
-/// `CLANCY_NO_HEAT_HAZE`: `1` leaves the effect out), read once.
+/// The effects the switches ask to leave out (`VODKA_NO_VIGNETTE`,
+/// `VODKA_NO_SCREEN_OVERLAY`, `VODKA_NO_SCREEN_GRADIENT`, `VODKA_NO_DOF`,
+/// `VODKA_NO_HEAT_HAZE`: `1` leaves the effect out), read once.
 pub fn postfx_asked() -> Strips {
     static ASKED: OnceLock<Strips> = OnceLock::new();
     *ASKED.get_or_init(|| {
         let on = |name: &str| std::env::var_os(name).is_some_and(|v| v == "1");
         Strips {
-            vignette: on("CLANCY_NO_VIGNETTE"),
-            overlay: strength().map_or_else(|| on("CLANCY_NO_SCREEN_OVERLAY"), |s| s < 100),
-            gradient: strength().map_or_else(|| on("CLANCY_NO_SCREEN_GRADIENT"), |s| s < 100),
-            dof: on("CLANCY_NO_DOF"),
-            heat_haze: on("CLANCY_NO_HEAT_HAZE"),
+            vignette: on("VODKA_NO_VIGNETTE"),
+            overlay: strength().map_or_else(|| on("VODKA_NO_SCREEN_OVERLAY"), |s| s < 100),
+            gradient: strength().map_or_else(|| on("VODKA_NO_SCREEN_GRADIENT"), |s| s < 100),
+            dof: on("VODKA_NO_DOF"),
+            heat_haze: on("VODKA_NO_HEAT_HAZE"),
         }
     })
 }
 
 /// The F1 screen effects a hand-written replacement leaves out, packed in
 /// [`crate::emit::USER_POSTFX_STRIPS`]: bit 0 the screen gradient, bit 1 the
-/// screen overlay, bit 2 the vignette. With `CLANCY_DARKENING_STRENGTH` set
+/// screen overlay, bit 2 the vignette. With `VODKA_DARKENING_STRENGTH` set
 /// (`scaled`: its percent) the gradient and the overlay are scaled during
 /// lowering instead: their bits stay clear and bits 3..10 hold the percent
 /// plus one, so the replacement scales them by the same amount. Without it
@@ -115,13 +115,13 @@ pub fn postfx_strip_flags() -> u32 {
 /// exposure up by the console's colour (gradient kept) and only the drawn colour loses it.
 const GUIDE_CONSOLE: u32 = 1 << 11;
 
-/// On unless `CLANCY_POSTFX_GUIDE=0` (2026-12-16): with F1's screen gradient or overlay
+/// On unless `VODKA_POSTFX_GUIDE=0` (2026-12-16): with F1's screen gradient or overlay
 /// off or scaled, the local-exposure grid is built as on the console and the composite's
 /// lookup keeps the console's gradient; only the drawn colour changes. With both left out of
 /// the grid and the lookup (the previous release) players still saw grid-sized blocks in the sky and
 /// on trunks against the sun, gone at 100% with both on.
 pub fn guide_console() -> bool {
-    std::env::var_os("CLANCY_POSTFX_GUIDE").is_none_or(|v| v != "0")
+    std::env::var_os("VODKA_POSTFX_GUIDE").is_none_or(|v| v != "0")
 }
 
 /// The rules digest of a program translated without some of its effects
@@ -179,7 +179,7 @@ fn vignette_branch(native: &NativeProgram) -> Option<(usize, u32)> {
     })
 }
 
-/// The PostFX composite's screen overlay (`CLANCY_NO_SCREEN_OVERLAY=1`): in
+/// The PostFX composite's screen overlay (`VODKA_NO_SCREEN_OVERLAY=1`): in
 /// the composite `97148495`, after the night tint, a whole-screen texture is
 /// sampled at the pixel's place (its window from the constants at 1168,
 /// 0x490) and blended over the colour by the weight at 1164 (0x48c), whose
@@ -220,7 +220,7 @@ fn find_postfx_overlay_branch(native: &NativeProgram) -> Option<(usize, u32)> {
     None
 }
 
-/// The PostFX composite's screen gradient (`CLANCY_NO_SCREEN_GRADIENT=1`,
+/// The PostFX composite's screen gradient (`VODKA_NO_SCREEN_GRADIENT=1`,
 /// the timecycle's `postfx_grad_*`: at night its top is multiplied by 0.1
 /// and its bottom by 0.3, with a part the card works out from the picture;
 /// the "dark edges" a PS5 patch takes away). In
@@ -333,7 +333,7 @@ fn gradient_muls_on(native: &NativeProgram, insns: &[gfx10::Instruction], v: u32
 /// (blocks in the sky), and leaving it in showed blocks at treetops. Both go now
 /// with the composites' so the brightness the composite looks up is the one the
 /// grid was built from (the old grid translation stays available with
-/// `CLANCY_POSTFX_GRID=0` for A/B). Taken out, it is: three
+/// `VODKA_POSTFX_GRID=0` for A/B). Taken out, it is: three
 /// `v_mul_legacy_f32 a = g * c` (`c` last written by an image sample, `g` by
 /// a one-word `v_fmac_f32` lerp on one register) and three `a' = a * h` (`a`
 /// one of those products, `h` a lerp on another register) in the program,
@@ -403,7 +403,7 @@ fn find_grid_gradient_muls(native: &NativeProgram) -> Option<[(usize, u32); 6]> 
     Some(out)
 }
 
-/// The local-exposure grid's copy of the screen overlay (`CLANCY_NO_SCREEN_OVERLAY=1`):
+/// The local-exposure grid's copy of the screen overlay (`VODKA_NO_SCREEN_OVERLAY=1`):
 /// right after its gradient multiplies ([`find_grid_gradient_muls`]) the grid `fd055897`
 /// blends the same whole-screen texture over the colour as the composite does (its
 /// weight with the same radial falloff, an `image_sample_lz`, three `v_fmac_f32`
@@ -523,7 +523,7 @@ fn gradient_muls(native: &NativeProgram) -> Option<[(usize, u32); 6]> {
     find_postfx_gradient_muls(native).or_else(|| find_grid_gradient_muls(native))
 }
 
-/// Depth of field (`CLANCY_NO_DOF=1`): the programs that need a pixel's
+/// Depth of field (`VODKA_NO_DOF=1`): the programs that need a pixel's
 /// circle of confusion work it out inline and end with a clamp to 23 pixels,
 /// `v_med3_f32 coc, x, low, 23.0`, `low` being -23.0 (`s_mov_b32 low, -23.0`
 /// earlier) or, where one side only is wanted, 0. Each such clamp becomes
@@ -563,7 +563,7 @@ fn dof_clamps(native: &NativeProgram) -> Vec<(usize, u32)> {
     out
 }
 
-/// Heat haze (`CLANCY_NO_HEAT_HAZE=1`) in the early composites that shimmer
+/// Heat haze (`VODKA_NO_HEAT_HAZE=1`) in the early composites that shimmer
 /// the picture (`PS_EarlyComposite_HeatHaze_*`: simple, double and their
 /// downsampling forms). Each tests the haze's strength (the two dwords at
 /// 0x118 of its constants), puts the undistorted place of the pixel into the
@@ -608,7 +608,7 @@ fn early_composite_haze_branch(native: &NativeProgram) -> Option<(usize, u32)> {
     })
 }
 
-/// Heat haze (`CLANCY_NO_HEAT_HAZE=1`) in the scattering programs that
+/// Heat haze (`VODKA_NO_HEAT_HAZE=1`) in the scattering programs that
 /// shimmer the sky (`CS_ApplyDiffusionInScattering_HeatHaze` and its
 /// indirect form). Their lanes split into a no-haze `if` (`v_mov_b32 v<h>,
 /// 0` ; `s_waitcnt`) and a haze `else` (`s_andn2_b64 exec, s[save], exec` ;
@@ -712,10 +712,10 @@ pub fn postfx_strips_for(container: &[u8], asked: Strips) -> Strips {
     // The grid loses what the composites lose (its copies of the gradient and the overlay),
     // so the brightness the composite looks it up by is the one it was built from. Without
     // this, turning off F1's dark screen edges and screen overlay leaves square grid-sized
-    // blocks in the sky around treetops and birds. `CLANCY_POSTFX_GRID=0` keeps the old
+    // blocks in the sky around treetops and birds. `VODKA_POSTFX_GRID=0` keeps the old
     // grid translation for A/B.
     let grid_on =
-        strength().is_some() || std::env::var_os("CLANCY_POSTFX_GRID").is_none_or(|v| v != "0");
+        strength().is_some() || std::env::var_os("VODKA_POSTFX_GRID").is_none_or(|v| v != "0");
     let grid = (asked.gradient || asked.overlay)
         && grid_on
         && !guide_console()
@@ -1060,11 +1060,11 @@ mod tests {
         assert!(patches(&padded(HwStage::Cs, &words, 0x15e), HEAT_HAZE).is_empty());
     }
 
-    /// `CLANCY_POSTFX_SAVED=<folder>` (a run's `CLANCY_SHADER_SAVE`): every
+    /// `VODKA_POSTFX_SAVED=<folder>` (a run's `VODKA_SHADER_SAVE`): every
     /// composite there that loses its vignette loses its gradient too.
     #[test]
     fn saved_composites_lose_their_gradient() {
-        let Some(dir) = std::env::var_os("CLANCY_POSTFX_SAVED") else { return };
+        let Some(dir) = std::env::var_os("VODKA_POSTFX_SAVED") else { return };
         // (with the guide, on by default, translated composites keep their gradient: #1140)
         if guide_console() {
             return;
@@ -1090,9 +1090,9 @@ mod tests {
     /// gradient's six multiplies and the branch over its overlay blend.
     #[test]
     fn the_saved_grid_loses_its_gradient_and_overlay() {
-        let Some(dir) = std::env::var_os("CLANCY_POSTFX_SAVED") else { return };
-        // (`CLANCY_POSTFX_GRID=0` keeps the old grid translation; default strips it)
-        if std::env::var_os("CLANCY_POSTFX_GRID").is_some_and(|v| v == "0") || guide_console() {
+        let Some(dir) = std::env::var_os("VODKA_POSTFX_SAVED") else { return };
+        // (`VODKA_POSTFX_GRID=0` keeps the old grid translation; default strips it)
+        if std::env::var_os("VODKA_POSTFX_GRID").is_some_and(|v| v == "0") || guide_console() {
             return;
         }
         let bytes = std::fs::read(std::path::Path::new(&dir).join("fd46520032208bed.compute.cdxil")).unwrap();

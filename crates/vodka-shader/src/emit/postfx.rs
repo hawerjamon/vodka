@@ -1,8 +1,8 @@
 //! Screen effects left out at the player's request, each kept unless its switch asks: the
-//! composite's vignette (`CLANCY_NO_VIGNETTE`), the screen gradient behind the dark screen edges
-//! (`CLANCY_NO_EDGE_DARKEN`; in the composite and in the local-exposure grid's copy of it
-//! together), depth of field (`CLANCY_NO_DOF`: the circle of confusion each depth of field
-//! program works out is made 0) and heat haze (`CLANCY_NO_HEAT_HAZE`: the built-in
+//! composite's vignette (`VODKA_NO_VIGNETTE`), the screen gradient behind the dark screen edges
+//! (`VODKA_NO_EDGE_DARKEN`; in the composite and in the local-exposure grid's copy of it
+//! together), depth of field (`VODKA_NO_DOF`: the circle of confusion each depth of field
+//! program works out is made 0) and heat haze (`VODKA_NO_HEAT_HAZE`: the built-in
 //! zero-heat-haze skip path in `PS_EarlyComposite_HeatHaze_*` and
 //! `CS_*ApplyDiffusionInScattering_HeatHaze`, atmospheric in-scattering kept). Ported code: see
 //! NOTICE.
@@ -40,8 +40,8 @@ thread_local! {
     static STRIPS: std::cell::Cell<Option<Strips>> = const { std::cell::Cell::new(None) };
 }
 
-/// The strips the switches ask for (`CLANCY_NO_VIGNETTE`, `CLANCY_NO_EDGE_DARKEN`,
-/// `CLANCY_NO_DOF`, `CLANCY_NO_HEAT_HAZE`: each `1`, `on` or `true`, any case; read once), or a
+/// The strips the switches ask for (`VODKA_NO_VIGNETTE`, `VODKA_NO_EDGE_DARKEN`,
+/// `VODKA_NO_DOF`, `VODKA_NO_HEAT_HAZE`: each `1`, `on` or `true`, any case; read once), or a
 /// test's on its thread ([`with_postfx_strips`]).
 pub fn asked() -> Strips {
     if let Some(strips) = STRIPS.get() {
@@ -51,10 +51,10 @@ pub fn asked() -> Strips {
     *ASKED.get_or_init(|| {
         let on = |name: &str| switch_on(std::env::var(name).ok().as_deref());
         Strips {
-            vignette: on("CLANCY_NO_VIGNETTE"),
-            gradient: on("CLANCY_NO_EDGE_DARKEN"),
-            dof: on("CLANCY_NO_DOF"),
-            heat_haze: on("CLANCY_NO_HEAT_HAZE"),
+            vignette: on("VODKA_NO_VIGNETTE"),
+            gradient: on("VODKA_NO_EDGE_DARKEN"),
+            dof: on("VODKA_NO_DOF"),
+            heat_haze: on("VODKA_NO_HEAT_HAZE"),
         }
     })
 }
@@ -124,7 +124,7 @@ fn vignette_branch(native: &NativeProgram) -> Option<(usize, u32)> {
     })
 }
 
-/// The PostFX composite's screen gradient (the dark screen edges, `CLANCY_NO_EDGE_DARKEN`,
+/// The PostFX composite's screen gradient (the dark screen edges, `VODKA_NO_EDGE_DARKEN`,
 /// the timecycle's `postfx_grad_*`: at night its top is multiplied by 0.1
 /// and its bottom by 0.3, with a part the card works out from the picture;
 /// the "dark edges" a patch of another build takes away). In
@@ -330,7 +330,7 @@ fn gradient_muls(native: &NativeProgram) -> Option<[(usize, u32); 6]> {
     find_postfx_gradient_muls(native).or_else(|| find_grid_gradient_muls(native))
 }
 
-/// Depth of field (`CLANCY_NO_DOF`): the programs that need a pixel's
+/// Depth of field (`VODKA_NO_DOF`): the programs that need a pixel's
 /// circle of confusion work it out inline and end with a clamp to 23 pixels,
 /// `v_med3_f32 coc, x, low, 23.0`, `low` being -23.0 (`s_mov_b32 low, -23.0`
 /// earlier) or, where one side only is wanted, 0. Each such clamp becomes
@@ -370,7 +370,7 @@ fn dof_clamps(native: &NativeProgram) -> Vec<(usize, u32)> {
     out
 }
 
-/// Heat haze (`CLANCY_NO_HEAT_HAZE`) in `PS_EarlyComposite_HeatHaze_*`: the
+/// Heat haze (`VODKA_NO_HEAT_HAZE`) in `PS_EarlyComposite_HeatHaze_*`: the
 /// four early-composite variants (`Simple`, `Double`, and their `Downsample`
 /// counterparts) test the heat-haze intensity constants at CB offset `0x118`,
 /// preload the undistorted `(uv.x, uv.y)` into the export VGPRs, and guard
@@ -421,7 +421,7 @@ fn early_composite_heat_haze_branch(native: &NativeProgram) -> Option<(usize, u3
     })
 }
 
-/// Heat haze (`CLANCY_NO_HEAT_HAZE`) in `CS_ApplyDiffusionInScattering_HeatHaze`
+/// Heat haze (`VODKA_NO_HEAT_HAZE`) in `CS_ApplyDiffusionInScattering_HeatHaze`
 /// and `CS_IndirectApplyDiffusionInScattering_HeatHaze`: both compute shaders
 /// split lanes into a "no heat haze" `if` branch (`v_mov_b32 v<h>, 0;
 /// s_waitcnt vmcnt(0)`) and a heat-haze `else` branch (`s_andn2_b64 exec,

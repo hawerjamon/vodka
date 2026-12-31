@@ -2,12 +2,12 @@
 //!
 //! The scan at `+0x50E7220` calls a getter (`+0x50E7610`, `lea rax, [rcx+0x70]; ret`) with the slot's pointer and reads what it gives. With no
 //! object in the slot that is a read of address 0x70. The call (`+0x50E7329`) gets bounds nothing lies in then, so the scan takes the slot for one
-//! that is out of view. `CLANCY_EMPTY_INTERIOR_GUARD=0` leaves the title's code as it is.
+//! that is out of view. `VODKA_EMPTY_INTERIOR_GUARD=0` leaves the title's code as it is.
 //!
 //! From VODKA (`apps/vodka/src/hooks.rs`, `bounds_of`, GPL-3.0-or-later).
 
 const RETAIL_BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
-const SWITCH: &str = "CLANCY_EMPTY_INTERIOR_GUARD";
+const SWITCH: &str = "VODKA_EMPTY_INTERIOR_GUARD";
 const CALL: usize = 0x50E_7329;
 const CALL_BYTES: [u8; 5] = [0xE8, 0xE2, 0x02, 0x00, 0x00];
 const GETTER: usize = 0x50E_7610;

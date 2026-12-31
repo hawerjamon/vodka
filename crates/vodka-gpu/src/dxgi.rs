@@ -221,8 +221,8 @@ const _: () = assert!(size_of::<Mode>() == 32);
 
 /// The size of the display the console reports (a console reports the
 /// television it is plugged into: a Series X on a 1080p set lists a 1080p
-/// mode): 3840x2160, or with `CLANCY_DISPLAY_SIZE=host` the host's primary
-/// display mode, or `CLANCY_DISPLAY_SIZE=<w>x<h>` ([`asked_display_size`]:
+/// mode): 3840x2160, or with `VODKA_DISPLAY_SIZE=host` the host's primary
+/// display mode, or `VODKA_DISPLAY_SIZE=<w>x<h>` ([`asked_display_size`]:
 /// the window's back buffer is then made at it). Without it the back buffer
 /// is as large as the largest plane, and the title's interface plane is
 /// 3840x2160 whatever it is told: on a 2560x1440 display a 2560x1440
@@ -230,7 +230,7 @@ const _: () = assert!(size_of::<Mode>() == 32);
 fn display_size() -> (u32, u32) {
     static SIZE: std::sync::OnceLock<(u32, u32)> = std::sync::OnceLock::new();
     *SIZE.get_or_init(|| {
-        let asked = std::env::var("CLANCY_DISPLAY_SIZE").ok();
+        let asked = std::env::var("VODKA_DISPLAY_SIZE").ok();
         let size = match asked.as_deref().map(str::trim) {
             Some("host") => host_display_size(),
             Some(text) => text
@@ -245,18 +245,18 @@ fn display_size() -> (u32, u32) {
     })
 }
 
-/// The size `CLANCY_DISPLAY_SIZE` asks for, if it is set: the window's back
+/// The size `VODKA_DISPLAY_SIZE` asks for, if it is set: the window's back
 /// buffer is then made at it, and every plane is drawn into it stretched
 /// (the title's interface plane is 3840x2160 whatever the display).
 pub(crate) fn asked_display_size() -> Option<(u32, u32)> {
-    std::env::var_os("CLANCY_DISPLAY_SIZE").map(|_| display_size())
+    std::env::var_os("VODKA_DISPLAY_SIZE").map(|_| display_size())
 }
 
 /// The primary display's current mode in pixels (not scaled by the
 /// desktop's DPI setting), if the system says it.
 fn host_display_size() -> Option<(u32, u32)> {
     use windows::Win32::Graphics::Gdi::{DEVMODEW, ENUM_CURRENT_SETTINGS, EnumDisplaySettingsW};
-    // The monitor the game is shown on, where `CLANCY_MONITOR` names another than the primary.
+    // The monitor the game is shown on, where `VODKA_MONITOR` names another than the primary.
     if let Some(size) = crate::monitor::chosen_mode() {
         return Some(size);
     }
@@ -271,7 +271,7 @@ fn host_display_size() -> Option<(u32, u32)> {
 
 /// The console's mode list: one mode at 60 Hz: the native output mode
 /// selected at the start, else the display size ([`display_size`]: 3840x2160
-/// unless `CLANCY_DISPLAY_SIZE` names another).
+/// unless `VODKA_DISPLAY_SIZE` names another).
 extern "system" fn modes(
     _: This,
     _format: u32,

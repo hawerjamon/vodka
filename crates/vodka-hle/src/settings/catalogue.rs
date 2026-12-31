@@ -284,7 +284,7 @@ mod tests {
         ] {
             assert!(values.contains(&(kept, shown)), "{kept} {shown}");
         }
-        // Each value is what CLANCY_PROMPTS takes.
+        // Each value is what VODKA_PROMPTS takes.
         for kept in kept {
             assert_eq!(vodka_game::prompts::prompts_value(kept), Some(kept));
         }

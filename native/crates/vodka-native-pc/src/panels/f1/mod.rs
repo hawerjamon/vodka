@@ -150,7 +150,7 @@ pub(crate) fn load(path: PathBuf) {
     crate::trainer::rows::pad_hotkeys(look::has_pad_hotkey);
     base::begin::rows(&path);
     // The console it is counts from the start on.
-    let outside = std::env::var_os("CLANCY_CONSOLE").is_some_and(|which| !which.is_empty()) && !by_menu("CLANCY_CONSOLE");
+    let outside = std::env::var_os("VODKA_CONSOLE").is_some_and(|which| !which.is_empty()) && !by_menu("VODKA_CONSOLE");
     CONSOLE_FROM_COMMAND_LINE.store(outside, Ordering::Relaxed);
     if !outside {
         let kept = menu_value(&path, "console");
@@ -160,8 +160,8 @@ pub(crate) fn load(path: PathBuf) {
         }
         if let Some(console) = console_of(kept, memory) {
             // SAFETY: Windows has a lock of its own for these.
-            unsafe { std::env::set_var("CLANCY_CONSOLE", console) };
-            set_by_menu("CLANCY_CONSOLE");
+            unsafe { std::env::set_var("VODKA_CONSOLE", console) };
+            set_by_menu("VODKA_CONSOLE");
         }
     }
     let text = read_text(&path).unwrap_or_default();

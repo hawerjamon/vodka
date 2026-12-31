@@ -74,7 +74,7 @@ mod place {
 }
 
 /// The log's many lines, put together at the end of a frame every so many. All of them in one frame made that one late, every few seconds, so each
-/// frame puts one part of them together. (`CLANCY_NATIVE_REPORT_SPREAD=0`: all at once.)
+/// frame puts one part of them together. (`VODKA_NATIVE_REPORT_SPREAD=0`: all at once.)
 #[derive(Default)]
 pub(super) struct Report {
     /// The parts that are still to come.
@@ -1348,7 +1348,7 @@ pub(super) unsafe fn install(base: usize, r: Arc<Renderer>, lists: Arc<Submissio
     }
     let moved = |address, len| listening("a buffer's views", |s| s.r.views.moved(address, len));
     let buffers = Buffers::new(r.space.clone(), Box::new(|record| listening("constants' record", |s| s.view(record, 0))), Box::new(moved));
-    let state = State { base, r, lists, screen, device, buffers, pool: Pool::default(), left: Left::new(base), given_back: GivenBack::new(base + rva::VIEW_POOL), stock: Stock::new(base), turns: Turns::new(base), contexts: RwLock::default(), frame_end: FrameEnd::new(), unsaid: Mutex::default(), sheets: Mutex::default(), beds: Mutex::default(), panics: AtomicU64::new(0), report: Report::default(), spreads: super::stays_on("CLANCY_NATIVE_REPORT_SPREAD") };
+    let state = State { base, r, lists, screen, device, buffers, pool: Pool::default(), left: Left::new(base), given_back: GivenBack::new(base + rva::VIEW_POOL), stock: Stock::new(base), turns: Turns::new(base), contexts: RwLock::default(), frame_end: FrameEnd::new(), unsaid: Mutex::default(), sheets: Mutex::default(), beds: Mutex::default(), panics: AtomicU64::new(0), report: Report::default(), spreads: super::stays_on("VODKA_NATIVE_REPORT_SPREAD") };
     if STATE.set(state).is_err() {
         return Err("the PC renderer is installed already".into());
     }

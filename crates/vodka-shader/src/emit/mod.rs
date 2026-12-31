@@ -191,7 +191,7 @@ pub const DEFAULT_LOOP_LIMIT: u32 = lower::LOOP_LIMIT;
 /// The iteration count after which a translated loop is left, per lane and
 /// per entry into the loop: [`DEFAULT_LOOP_LIMIT`].
 ///
-/// With the `diagnostics` feature, `CLANCY_SHADER_LOOP_LIMIT` (decimal or
+/// With the `diagnostics` feature, `VODKA_SHADER_LOOP_LIMIT` (decimal or
 /// `0x` hex, at least 1) sets it instead. A loop that hits the limit in
 /// every lane of a full-screen pass still runs for seconds (2^20 times a
 /// 4K screen is about 10^13 iterations); a much lower limit shows whether
@@ -201,7 +201,7 @@ pub fn loop_limit() -> u32 {
     static LIMIT: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
     *LIMIT.get_or_init(|| {
         if cfg!(feature = "diagnostics") {
-            parse_loop_limit(std::env::var("CLANCY_SHADER_LOOP_LIMIT").ok().as_deref())
+            parse_loop_limit(std::env::var("VODKA_SHADER_LOOP_LIMIT").ok().as_deref())
         } else {
             lower::LOOP_LIMIT
         }
@@ -209,7 +209,7 @@ pub fn loop_limit() -> u32 {
 }
 
 /// Whether a lane stopped by the iteration limit ([`loop_limit`]) says so:
-/// with the `diagnostics` feature and `CLANCY_LOOP_REPORT` set (not `0`),
+/// with the `diagnostics` feature and `VODKA_LOOP_REPORT` set (not `0`),
 /// the back edge that stops it stores the program's hash and the loop
 /// header's console offset into the host's report buffer
 /// ([`loop_report_slot`], `shader::Shader::report_loop`), and the host says
@@ -223,7 +223,7 @@ pub fn loop_limit() -> u32 {
 pub fn loop_report() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        cfg!(feature = "diagnostics") && loop_report_enabled(std::env::var_os("CLANCY_LOOP_REPORT").as_deref())
+        cfg!(feature = "diagnostics") && loop_report_enabled(std::env::var_os("VODKA_LOOP_REPORT").as_deref())
     })
 }
 
@@ -258,7 +258,7 @@ fn windows_switch(name: &str) -> bool {
     }
 }
 
-/// `CLANCY_LOOP_EXIT`: a loop whose back edge is a block of its own (a latch reached from one
+/// `VODKA_LOOP_EXIT`: a loop whose back edge is a block of its own (a latch reached from one
 /// branch whose other side leaves the loop) meets its iteration limit ([`loop_limit`]) in that
 /// branch and leaves through the loop's own exit, as a loop whose branch goes straight back
 /// already does, instead of returning from the program at the latch. That return inside each
@@ -274,10 +274,10 @@ pub fn loop_exit() -> bool {
         return on;
     }
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| windows_switch("CLANCY_LOOP_EXIT"))
+    *ON.get_or_init(|| windows_switch("VODKA_LOOP_EXIT"))
 }
 
-/// `CLANCY_LOOP_STUCK`: with [`loop_exit`], a lane that a loop of that kind stops at its limit
+/// `VODKA_LOOP_STUCK`: with [`loop_exit`], a lane that a loop of that kind stops at its limit
 /// marks itself in a variable of its own (an internal global, HLSL's `static`), and from then on
 /// every loop of that kind it runs leaves at its next latch. Without it a stuck inner loop goes
 /// on after its limit, the loop around it enters it again with its count back at 0, and it runs
@@ -296,7 +296,7 @@ pub fn loop_stuck() -> bool {
         return on;
     }
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| switch_said_on(std::env::var("CLANCY_LOOP_STUCK").ok().as_deref()))
+    *ON.get_or_init(|| switch_said_on(std::env::var("VODKA_LOOP_STUCK").ok().as_deref()))
 }
 
 #[cfg(test)]
@@ -314,11 +314,11 @@ fn loop_stuck_is_off_unless_said_on() {
     for off in [None, Some("0"), Some("off"), Some(""), Some("maybe")] {
         assert!(!switch_said_on(off), "{off:?}");
     }
-    assert!(crate::LATER_SWITCHES.contains(&"CLANCY_LOOP_STUCK"));
-    assert!(!crate::SWITCHES.contains(&"CLANCY_LOOP_STUCK"));
+    assert!(crate::LATER_SWITCHES.contains(&"VODKA_LOOP_STUCK"));
+    assert!(!crate::SWITCHES.contains(&"VODKA_LOOP_STUCK"));
 }
 
-/// `CLANCY_JOIN_EDGES`: empty edge blocks are left out of the module
+/// `VODKA_JOIN_EDGES`: empty edge blocks are left out of the module
 /// ([`bitcode::Module::skip_empty_edges`]), so that a loop whose exits all lead to one join
 /// has one exit block, as DXC's code has, not one empty block per exit, which the AMD
 /// compiler joined behind per-lane flags (CS 8cb27ccf 144 -> 72 VGPRs, 57724872 96 -> 45).
@@ -328,12 +328,12 @@ fn loop_stuck_is_off_unless_said_on() {
 /// takes it). Ported from cool_fox 1e316adbe.
 pub fn join_edges() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| windows_switch("CLANCY_JOIN_EDGES"))
+    *ON.get_or_init(|| windows_switch("VODKA_JOIN_EDGES"))
 }
 
-/// Whether `CLANCY_LOOP_REPORT`'s value `value` enables the report: any set
+/// Whether `VODKA_LOOP_REPORT`'s value `value` enables the report: any set
 /// value other than `0` (the documented literal) once its surrounding
-/// whitespace is gone -- which cmd keeps, so `set CLANCY_LOOP_REPORT=0 && ...`
+/// whitespace is gone -- which cmd keeps, so `set VODKA_LOOP_REPORT=0 && ...`
 /// stores `"0 "` and must still disable. A value that is not text is not
 /// the literal `0` either, so it enables, as any other set value does;
 /// unset does not.
@@ -345,7 +345,7 @@ fn loop_report_enabled(value: Option<&std::ffi::OsStr>) -> bool {
 /// written (`bitcode::opt`): a set of that module's pass bits. Every pass
 /// is exact, so the switch is for telling a translator fault from a
 /// clean-up fault, and for measuring what the clean-up is worth.
-/// `CLANCY_SHADER_OPT`:
+/// `VODKA_SHADER_OPT`:
 /// - unset: every pass.
 /// - `0`: none (the module as the lowering made it).
 /// - a number (decimal or `0x` hex): those passes; 1 dead code, 2 constants
@@ -360,11 +360,11 @@ fn loop_report_enabled(value: Option<&std::ffi::OsStr>) -> bool {
 /// does).
 pub fn shader_opt() -> u32 {
     static PASSES: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
-    *PASSES.get_or_init(|| parse_shader_opt(std::env::var("CLANCY_SHADER_OPT").ok().as_deref()))
+    *PASSES.get_or_init(|| parse_shader_opt(std::env::var("VODKA_SHADER_OPT").ok().as_deref()))
 }
 
 /// The further clean-up passes, each turned on by its own switch
-/// (`CLANCY_SHADER_<NAME>=1`, [`SHADER_EXTRA_SWITCHES`]); unset, only those of
+/// (`VODKA_SHADER_<NAME>=1`, [`SHADER_EXTRA_SWITCHES`]); unset, only those of
 /// [`SHADER_EXTRA_ON_BY_DEFAULT`] run. A set of `bitcode::opt` pass bits
 /// outside [`bitcode::opt::ALL`]. They run after the passes of [`shader_opt`]
 /// and only where those run. Each is exact, as those are; the others are off
@@ -388,7 +388,7 @@ pub fn shader_extra() -> u32 {
 }
 
 /// The further passes on with their switch unset: none. The loop-invariant
-/// code motion (`CLANCY_SHADER_LICM`) is off by default in 2.0: a directional
+/// code motion (`VODKA_SHADER_LICM`) is off by default in 2.0: a directional
 /// shadow regression (shadows move with the camera) is under investigation;
 /// `=1` turns it on.
 pub const SHADER_EXTRA_ON_BY_DEFAULT: &[&str] = &[];
@@ -411,16 +411,16 @@ thread_local! {
 
 /// The switches of [`shader_extra`] and the pass each turns on.
 pub const SHADER_EXTRA_SWITCHES: &[(&str, u32)] = &[
-    ("CLANCY_SHADER_BARRIER_DEDUP", bitcode::opt::BARRIERS),
-    ("CLANCY_SHADER_DOM_LOADS", bitcode::opt::DOM_LOADS),
-    ("CLANCY_SHADER_MEM_FENCE", bitcode::opt::MEMFENCE),
-    ("CLANCY_SHADER_RANGES", bitcode::opt::RANGES),
-    ("CLANCY_SHADER_LICM", bitcode::opt::LICM),
-    ("CLANCY_SHADER_GUARDED", bitcode::opt::GUARDED),
-    ("CLANCY_SHADER_HOIST", bitcode::opt::HOIST),
-    ("CLANCY_SHADER_WAVE_UNIFORM", bitcode::opt::WAVE_UNIFORM),
-    ("CLANCY_SHADER_LEGACY_MUL", bitcode::opt::LEGACY_MUL),
-    ("CLANCY_SHADER_BOUNDED_LOOPS", bitcode::opt::BOUNDED_LOOPS),
+    ("VODKA_SHADER_BARRIER_DEDUP", bitcode::opt::BARRIERS),
+    ("VODKA_SHADER_DOM_LOADS", bitcode::opt::DOM_LOADS),
+    ("VODKA_SHADER_MEM_FENCE", bitcode::opt::MEMFENCE),
+    ("VODKA_SHADER_RANGES", bitcode::opt::RANGES),
+    ("VODKA_SHADER_LICM", bitcode::opt::LICM),
+    ("VODKA_SHADER_GUARDED", bitcode::opt::GUARDED),
+    ("VODKA_SHADER_HOIST", bitcode::opt::HOIST),
+    ("VODKA_SHADER_WAVE_UNIFORM", bitcode::opt::WAVE_UNIFORM),
+    ("VODKA_SHADER_LEGACY_MUL", bitcode::opt::LEGACY_MUL),
+    ("VODKA_SHADER_BOUNDED_LOOPS", bitcode::opt::BOUNDED_LOOPS),
 ];
 
 /// Whether a switch's value turns it on: `1`, `on`, `true` or `yes` (any case,
@@ -451,13 +451,13 @@ fn the_further_passes_are_each_their_own_later_switch_and_off_by_default_but_lic
     assert!(SHADER_EXTRA_ON_BY_DEFAULT.is_empty());
 }
 
-/// `CLANCY_SHADER_LOWER_OPT`: shader lowering optimizations (on by default on NVIDIA hosts
+/// `VODKA_SHADER_LOWER_OPT`: shader lowering optimizations (on by default on NVIDIA hosts
 /// only, [`nvidia_switch`]): double-buffered Wave64 exchange halving group barriers on Wave32 hosts,
 /// constant-index uniform heap handle hoisting to `entry`, `v_mbcnt_lo/hi` constant-mask
 /// fusion, and single-wave `console_thread` shortcut. Keyed into `emit::key::host_settings`.
 pub fn lower_opt() -> bool {
     static ASKED: NvidiaSwitch = std::sync::OnceLock::new();
-    nvidia_switch(&ASKED, "CLANCY_SHADER_LOWER_OPT")
+    nvidia_switch(&ASKED, "VODKA_SHADER_LOWER_OPT")
 }
 
 /// A translator switch read once from the environment ([`nvidia_switch`]).
@@ -481,7 +481,7 @@ pub(crate) fn switch_asked(asked: &'static NvidiaSwitch, name: &str) -> Option<b
     })
 }
 
-/// `CLANCY_TABLE_CBV`: whether the programs of `by_hash::TABLE_CBV` read their view tables'
+/// `VODKA_TABLE_CBV`: whether the programs of `by_hash::TABLE_CBV` read their view tables'
 /// slots through a constant buffer of the stage's lists. NVIDIA hosts only; there on by default
 /// since 2.0, off with `0`, `off`, `false` or `no`. Not among the switches of
 /// [`crate::LATER_SWITCHES`]: it is in the key of those programs alone ([`rules_for`]).
@@ -491,7 +491,7 @@ pub fn table_cbv() -> bool {
         return on;
     }
     static ASKED: NvidiaSwitch = std::sync::OnceLock::new();
-    lower::host_nvidia() && switch_asked(&ASKED, "CLANCY_TABLE_CBV") != Some(false)
+    lower::host_nvidia() && switch_asked(&ASKED, "VODKA_TABLE_CBV") != Some(false)
 }
 
 #[cfg(test)]
@@ -501,11 +501,11 @@ thread_local! {
 
 /// Whether pixel-shader discard calls are deferred to a unified exit block.
 /// This is an opt-in workaround for an AMD RDNA 2 DXIL compiler miscompile;
-/// it leaves translations unchanged unless CLANCY_DEFER_DISCARDS=1.
+/// it leaves translations unchanged unless VODKA_DEFER_DISCARDS=1.
 pub fn defer_pixel_discards() -> bool {
     static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ENABLED.get_or_init(|| {
-        std::env::var("CLANCY_DEFER_DISCARDS").is_ok_and(|value| {
+        std::env::var("VODKA_DEFER_DISCARDS").is_ok_and(|value| {
             matches!(
                 value.trim().to_ascii_lowercase().as_str(),
                 "1" | "true" | "on"
@@ -514,7 +514,7 @@ pub fn defer_pixel_discards() -> bool {
     })
 }
 
-/// `CLANCY_SHADER_OPT`'s value; every pass when it is unset or
+/// `VODKA_SHADER_OPT`'s value; every pass when it is unset or
 /// unreadable.
 fn parse_shader_opt(value: Option<&str>) -> u32 {
     let parsed = value
@@ -526,7 +526,7 @@ fn parse_shader_opt(value: Option<&str>) -> u32 {
     parsed.map_or(bitcode::opt::ALL, |n| n & bitcode::opt::ALL)
 }
 
-/// `CLANCY_SHADER_LOOP_LIMIT`'s value; the default when it is unset,
+/// `VODKA_SHADER_LOOP_LIMIT`'s value; the default when it is unset,
 /// unreadable or 0.
 fn parse_loop_limit(value: Option<&str>) -> u32 {
     let parsed = value
@@ -647,7 +647,7 @@ pub struct UserData {
 /// Translates the vertex, pixel, compute or mesh program of a console
 /// shader container.
 pub fn translate(container: &[u8]) -> Result<HostShader, ShaderError> {
-    // `CLANCY_WAVE32_PROGRAMS`: the programs it names translated with the forms for 32 lanes on a
+    // `VODKA_WAVE32_PROGRAMS`: the programs it names translated with the forms for 32 lanes on a
     // host of 64-lane waves, as on a host whose waves have 32 (NVIDIA), to find which program's
     // 32-lane form a fault seen there comes from.
     if lower::host_runs_wave64() && !host_uses_wave32() && wave32_named(container) {
@@ -664,13 +664,13 @@ pub fn translate(container: &[u8]) -> Result<HostShader, ShaderError> {
     first
 }
 
-/// The programs `CLANCY_WAVE32_PROGRAMS` names: 16 hex digits each, split by commas or spaces, or
+/// The programs `VODKA_WAVE32_PROGRAMS` names: 16 hex digits each, split by commas or spaces, or
 /// `@<file>` for a file of them (a new file for each new list: the caches key the value, not
 /// the file's contents). Empty or unset: none.
 fn wave32_named(container: &[u8]) -> bool {
     static NAMED: std::sync::OnceLock<Vec<u64>> = std::sync::OnceLock::new();
     let named = NAMED.get_or_init(|| {
-        let value = std::env::var("CLANCY_WAVE32_PROGRAMS").unwrap_or_default();
+        let value = std::env::var("VODKA_WAVE32_PROGRAMS").unwrap_or_default();
         let text = match value.trim().strip_prefix('@') {
             Some(path) => std::fs::read_to_string(path).unwrap_or_default(),
             None => value,
@@ -694,10 +694,10 @@ fn wave32_programs_are_sixteen_hex_digits_by_commas_or_spaces() {
     assert_eq!(parse_named("12345 zz 191ecaed66eea3bz"), Vec::<u64>::new());
 }
 
-/// `CLANCY_NATIVE_F16`: SM 6.6 native `half` lowering for scalar (`v_add_f16`,
+/// `VODKA_NATIVE_F16`: SM 6.6 native `half` lowering for scalar (`v_add_f16`,
 /// `v_sub_f16`, `v_subrev_f16`, `v_mul_f16`, `v_fma_f16`, `v_fmac_f16`,
 /// `v_cvt_f16_f32`, `v_cvt_f32_f16`, `v_cmp_*_f16`) and packed (`v_pk_*_f16`)
-/// 16-bit float ops. Default ON on NVIDIA (`CLANCY_NATIVE_F16=0` disables; `=1` forces on).
+/// 16-bit float ops. Default ON on NVIDIA (`VODKA_NATIVE_F16=0` disables; `=1` forces on).
 ///
 /// An AMD host has it off by default, and with `=1` only once the card gave, in [`f16_check`],
 /// the bits of the 32-bit forms ([`set_host_half_checked`]).
@@ -726,13 +726,13 @@ pub enum NativeF16 {
     Checked,
 }
 
-/// What `CLANCY_NATIVE_F16` asks for, if it is set.
+/// What `VODKA_NATIVE_F16` asks for, if it is set.
 fn native_f16_asked() -> Option<bool> {
     static ASKED: NvidiaSwitch = std::sync::OnceLock::new();
-    switch_asked(&ASKED, "CLANCY_NATIVE_F16")
+    switch_asked(&ASKED, "VODKA_NATIVE_F16")
 }
 
-/// Whether this host runs [`f16_check`] at its start: an AMD one with `CLANCY_NATIVE_F16` asked
+/// Whether this host runs [`f16_check`] at its start: an AMD one with `VODKA_NATIVE_F16` asked
 /// on (`1`). Without the switch, set off, or on any other card, never: no start pays for it.
 /// Asked after the host is told ([`set_host_amd`]).
 pub fn half_check_wanted() -> bool {
@@ -760,7 +760,7 @@ fn with_native_f16<R>(form: NativeF16, f: impl FnOnce() -> R) -> R {
     crate::setting::with(&NATIVE_F16_AS, Some(form), f)
 }
 
-/// `CLANCY_NATIVE_BIT_OPS`: SM 6.6 native DXIL bit/minmax/mul_hi intrinsics
+/// `VODKA_NATIVE_BIT_OPS`: SM 6.6 native DXIL bit/minmax/mul_hi intrinsics
 /// (`Ubfe`/`Ibfe`, `Msad`, `IMax`/`IMin`/`UMax`/`UMin`, `mul_hi` without `i64`).
 /// On by default on NVIDIA hosts only ([`nvidia_switch`]).
 pub fn native_bit_ops() -> bool {
@@ -769,7 +769,7 @@ pub fn native_bit_ops() -> bool {
         return on;
     }
     static ASKED: NvidiaSwitch = std::sync::OnceLock::new();
-    nvidia_switch(&ASKED, "CLANCY_NATIVE_BIT_OPS")
+    nvidia_switch(&ASKED, "VODKA_NATIVE_BIT_OPS")
 }
 
 #[cfg(test)]
@@ -777,7 +777,7 @@ thread_local! {
     pub(super) static TEST_NATIVE_BIT_OPS: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
 }
 
-/// `CLANCY_QUAD_SWIZZLE`: lift quad-local `ds_swizzle_b32` modes in 1D compute
+/// `VODKA_QUAD_SWIZZLE`: lift quad-local `ds_swizzle_b32` modes in 1D compute
 /// and mesh shaders directly to SM 6.6 `QuadOp` / `QuadReadLaneAt` (`quad_read`).
 /// On by default on NVIDIA hosts only ([`nvidia_switch`]).
 pub fn quad_swizzle() -> bool {
@@ -786,7 +786,7 @@ pub fn quad_swizzle() -> bool {
         return on;
     }
     static ASKED: NvidiaSwitch = std::sync::OnceLock::new();
-    nvidia_switch(&ASKED, "CLANCY_QUAD_SWIZZLE")
+    nvidia_switch(&ASKED, "VODKA_QUAD_SWIZZLE")
 }
 
 #[cfg(test)]
@@ -794,19 +794,19 @@ thread_local! {
     pub(super) static TEST_QUAD_SWIZZLE: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
 }
 
-/// `CLANCY_LDS_BATCH` (on by default on NVIDIA hosts only): coalesce consecutive one-half
+/// `VODKA_LDS_BATCH` (on by default on NVIDIA hosts only): coalesce consecutive one-half
 /// LDS accesses into one host-wave meeting.
 pub fn lds_batch() -> bool {
     lower::lds_batch::on()
 }
 
-/// `CLANCY_UNIFORM_LOADS` (on by default on NVIDIA hosts only): treat unaliased buffer loads
+/// `VODKA_UNIFORM_LOADS` (on by default on NVIDIA hosts only): treat unaliased buffer loads
 /// from wave-uniform addresses as lane-uniform to skip two-wave LDS exchange.
 pub fn uniform_loads() -> bool {
     lower::uniform_loads_on()
 }
 
-/// `CLANCY_WIDE_LOADS` (on by default on NVIDIA hosts only, [`nvidia_switch`]): a raw buffer
+/// `VODKA_WIDE_LOADS` (on by default on NVIDIA hosts only, [`nvidia_switch`]): a raw buffer
 /// read of several dwords at an unshifted address is one `rawBufferLoad` of up to four dwords
 /// in place of one per dword.
 pub fn wide_loads() -> bool {
@@ -815,7 +815,7 @@ pub fn wide_loads() -> bool {
         return on;
     }
     static ASKED: NvidiaSwitch = std::sync::OnceLock::new();
-    nvidia_switch(&ASKED, "CLANCY_WIDE_LOADS")
+    nvidia_switch(&ASKED, "VODKA_WIDE_LOADS")
 }
 
 #[cfg(test)]
@@ -823,7 +823,7 @@ thread_local! {
     pub(super) static TEST_WIDE_LOADS: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
 }
 
-/// `CLANCY_NVIDIA_FORMS` (on by default on NVIDIA hosts only, [`nvidia_switch`]): the forms of
+/// `VODKA_NVIDIA_FORMS` (on by default on NVIDIA hosts only, [`nvidia_switch`]): the forms of
 /// console wave64 programs on 32-lane hosts that went with the NVIDIA lowering: lane pairs
 /// kept where a split wave would meet in a loop or race on LDS counters, a constant lane read
 /// or write across the two halves refused in a half-wave, divergent scalars (waterfall reads)
@@ -837,7 +837,7 @@ pub fn nvidia_forms() -> bool {
         return on;
     }
     static ASKED: NvidiaSwitch = std::sync::OnceLock::new();
-    nvidia_switch(&ASKED, "CLANCY_NVIDIA_FORMS")
+    nvidia_switch(&ASKED, "VODKA_NVIDIA_FORMS")
 }
 
 #[cfg(test)]
@@ -1007,7 +1007,7 @@ pub fn differs_by_diagnostics(container: &[u8]) -> bool {
     sites::counted() && Container::parse(container).is_ok_and(|c| sites::has_bodies(by_hash::hash(&c)))
 }
 
-/// What `CLANCY_NO_LIVE_QUADS` says of the pixel programs whose killed lanes go on with their
+/// What `VODKA_NO_LIVE_QUADS` says of the pixel programs whose killed lanes go on with their
 /// quad ([`structure::live_quad_sources`]): which of them are translated with those lanes
 /// leaving at the kill instead ([`structure::without_live_quads`]).
 ///
@@ -1024,7 +1024,7 @@ pub fn differs_by_diagnostics(container: &[u8]) -> bool {
 /// a killed lane is no quad partner past the kill, so derivatives at the edge of an
 /// alpha-tested surface can differ.
 /// The pixel programs an AMD host translates with their killed lanes leaving at the kill
-/// when `CLANCY_NO_LIVE_QUADS` is not set: those device-removed reports name (two from
+/// when `VODKA_NO_LIVE_QUADS` is not set: those device-removed reports name (two from
 /// vodka's issue 353, one from vodka-amd's issue 119 on an RX 6600; two each learned on two
 /// players' PCs in 4.5.1: 35dff73759428365 on RX 9000 in vodka-amd issues 476 and 479,
 /// b37565055f2f7d3b on RX 7000 in vodka-amd issues 493 and 526), in order. Every such
@@ -1051,7 +1051,7 @@ enum NoLiveQuads {
     Named(Vec<u64>),
 }
 
-/// The words for every program and for none, as `CLANCY_NO_LIVE_QUADS` takes them (case aside).
+/// The words for every program and for none, as `VODKA_NO_LIVE_QUADS` takes them (case aside).
 const NO_LIVE_QUADS_ALL: [&str; 5] = ["1", "on", "all", "true", "yes"];
 const NO_LIVE_QUADS_NONE: [&str; 5] = ["0", "off", "none", "false", "no"];
 
@@ -1060,7 +1060,7 @@ fn parse_no_live_quads(value: Option<&str>) -> NoLiveQuads {
     read_no_live_quads(value).0
 }
 
-/// [`NoLiveQuads`] of a `CLANCY_NO_LIVE_QUADS` value, and the entries of a list that are no
+/// [`NoLiveQuads`] of a `VODKA_NO_LIVE_QUADS` value, and the entries of a list that are no
 /// program hash and no word for every program, as written (for the log, [`no_live_quads_unread`]).
 fn read_no_live_quads(value: Option<&str>) -> (NoLiveQuads, Vec<String>) {
     let v = value.map(str::trim).unwrap_or_default();
@@ -1144,20 +1144,20 @@ fn hashes_key(hashes: &[u64]) -> String {
 
 fn no_live_quads_read() -> &'static (NoLiveQuads, Vec<String>) {
     static ASKED: std::sync::OnceLock<(NoLiveQuads, Vec<String>)> = std::sync::OnceLock::new();
-    ASKED.get_or_init(|| read_no_live_quads(std::env::var("CLANCY_NO_LIVE_QUADS").ok().as_deref()))
+    ASKED.get_or_init(|| read_no_live_quads(std::env::var("VODKA_NO_LIVE_QUADS").ok().as_deref()))
 }
 
 fn no_live_quads() -> &'static NoLiveQuads {
     &no_live_quads_read().0
 }
 
-/// The entries of `CLANCY_NO_LIVE_QUADS` that were not read (no program hash, no word for every
+/// The entries of `VODKA_NO_LIVE_QUADS` that were not read (no program hash, no word for every
 /// program), as written: for the log, which this crate does not write.
 pub fn no_live_quads_unread() -> &'static [String] {
     &no_live_quads_read().1
 }
 
-/// `CLANCY_NO_LIVE_QUADS` as it comes out on this host ([`NoLiveQuads`]), for the translation
+/// `VODKA_NO_LIVE_QUADS` as it comes out on this host ([`NoLiveQuads`]), for the translation
 /// cache's key and the log: `all`, a list of hashes, or nothing. The host's vendor is read
 /// at each call (`set_host_amd`, when the host device is made), not kept.
 pub fn no_live_quads_key() -> Option<String> {
@@ -1168,13 +1168,13 @@ pub fn no_live_quads_key() -> Option<String> {
 /// device losses it avoids were AMD's Windows driver's (`amdxc64`); under Wine the programs go
 /// to vkd3d-proton and RADV/ACO, which run the first form, and the other form there gives the
 /// quad partners of killed lanes undefined derivatives (rainbow glass and lamps on an RX 9070 XT
-/// under Proton). As `CLANCY_LOOP_EXIT` and `CLANCY_JOIN_EDGES`, measured on Windows only.
+/// under Proton). As `VODKA_LOOP_EXIT` and `VODKA_JOIN_EDGES`, measured on Windows only.
 fn live_quads_host() -> bool {
     lower::host_is_amd() && !on_wine()
 }
 
 /// [`translate`] with every pixel program's killed lanes leaving at the kill, whatever
-/// `CLANCY_NO_LIVE_QUADS` says: the form [`NoLiveQuads`] picks, for tools and tests.
+/// `VODKA_NO_LIVE_QUADS` says: the form [`NoLiveQuads`] picks, for tools and tests.
 pub fn translate_leaving_at_kills(container: &[u8]) -> Result<HostShader, ShaderError> {
     let c = Container::parse(container)?;
     let native = translated_program(&c)?;
@@ -1186,7 +1186,7 @@ pub fn translate_leaving_at_kills(container: &[u8]) -> Result<HostShader, Shader
 /// [`translate`] of the program built. A pixel program whose killed lanes go on with their
 /// quad ([`structure::live_quad_sources`]) and does not translate so is translated with them
 /// leaving at the kill ([`structure::without_live_quads`]), as before they went on; so is
-/// one `CLANCY_NO_LIVE_QUADS` takes ([`NoLiveQuads`]), without the first form being tried.
+/// one `VODKA_NO_LIVE_QUADS` takes ([`NoLiveQuads`]), without the first form being tried.
 fn translate_built(c: &Container, native: &NativeProgram, p: &ir::Program) -> Result<HostShader, ShaderError> {
     FELL_BACK.with(|f| f.set(None));
     if native.stage != HwStage::Ps {
@@ -1196,7 +1196,7 @@ fn translate_built(c: &Container, native: &NativeProgram, p: &ir::Program) -> Re
     if no_live_quads().takes(live_quads_host(), by_hash::hash(c)) && !structure::live_quad_sources(p).is_empty() {
         return structure::without_live_quads(|| translate_structured(c, native, p));
     }
-    // A program `CLANCY_AMD_KILLS_GO_ON` names on an AMD host: every lane goes on past the
+    // A program `VODKA_AMD_KILLS_GO_ON` names on an AMD host: every lane goes on past the
     // kills ([`lower::with_kills_going_on`]); as with the first form, one that does not
     // translate so has its killed lanes leave at the kill.
     if kills_go_on_asked(c) && !structure::live_quad_sources(p).is_empty() {
@@ -1217,7 +1217,7 @@ fn translate_built(c: &Container, native: &NativeProgram, p: &ir::Program) -> Re
     }
 }
 
-/// Whether `CLANCY_AMD_KILLS_GO_ON` names the program of `c` on this host: [`translate`] has
+/// Whether `VODKA_AMD_KILLS_GO_ON` names the program of `c` on this host: [`translate`] has
 /// every lane of its pixel program go on past the kills (for tools that emit programs
 /// themselves, with [`with_kills_going_on`]).
 pub fn kills_go_on_asked(c: &Container) -> bool {
@@ -1975,12 +1975,12 @@ fn widen_with(
 
 /// The bits of a corner's vertex index in a mesh primitive export. The hardware's export
 /// gives each corner ten bits: a 9-bit index and above it the corner's edge flag (bits 9,
-/// 19 and 29), which is no part of the index. `CLANCY_MESH_EDGE_FLAGS=1` reads it so;
+/// 19 and 29), which is no part of the index. `VODKA_MESH_EDGE_FLAGS=1` reads it so;
 /// without it all ten bits are taken as the index, and a primitive with an edge flag set
 /// names a vertex past the declared count and is culled.
 fn corner_index_mask() -> u32 {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    if *ON.get_or_init(|| std::env::var_os("CLANCY_MESH_EDGE_FLAGS").is_some_and(|v| v == "1")) {
+    if *ON.get_or_init(|| std::env::var_os("VODKA_MESH_EDGE_FLAGS").is_some_and(|v| v == "1")) {
         0x1FF
     } else {
         0x3FF
@@ -3016,7 +3016,7 @@ mod tests {
     #[test]
     fn loop_report_is_disabled_only_by_trimmed_zero() {
         // Unset, and the literal `0` -- with the trailing space cmd keeps
-        // (`set CLANCY_LOOP_REPORT=0 && ...` stores `"0 "`) gone -- disable.
+        // (`set VODKA_LOOP_REPORT=0 && ...` stores `"0 "`) gone -- disable.
         assert!(!loop_report_enabled(None), "unset");
         for value in ["0", "0 ", " 0", " 0\r"] {
             assert!(!enabled(value), "{value:?} should disable the loop report");

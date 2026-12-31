@@ -256,7 +256,7 @@ fn staging_mb(value: Option<&str>) -> Option<u64> {
 fn staging_override() -> Option<u64> {
     static BYTES: OnceLock<Option<u64>> = OnceLock::new();
     *BYTES.get_or_init(|| {
-        let value = std::env::var("CLANCY_DSTORAGE_STAGING_MB")
+        let value = std::env::var("VODKA_DSTORAGE_STAGING_MB")
             .or_else(|_| std::env::var("DARNER_DSTORAGE_STAGING_MB"))
             .ok();
         staging_mb(value.as_deref()).map(|mb| mb << 20)
@@ -384,11 +384,11 @@ fn path_of(file: &std::fs::File) -> Option<std::path::PathBuf> {
 }
 
 /// Whether reads of one file may run side by side, each worker through a handle of its own, on
-/// a drive that does not seek (`CLANCY_DSTORAGE_SIDE_BY_SIDE`, on unless `0`: off, every read
+/// a drive that does not seek (`VODKA_DSTORAGE_SIDE_BY_SIDE`, on unless `0`: off, every read
 /// goes through the file's one handle, one at a time, as before).
 fn side_by_side_reads() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("CLANCY_DSTORAGE_SIDE_BY_SIDE").map_or(true, |v| v.trim() != "0"))
+    *ON.get_or_init(|| std::env::var("VODKA_DSTORAGE_SIDE_BY_SIDE").map_or(true, |v| v.trim() != "0"))
 }
 
 impl File {
@@ -678,11 +678,11 @@ struct Lanes {
     /// started one since.
     held_since: Option<Instant>,
     /// The real-time class in the order of its Submits
-    /// (`CLANCY_DSTORAGE_IN_ORDER`, [`Lanes::polled`]), and the starts out of
+    /// (`VODKA_DSTORAGE_IN_ORDER`, [`Lanes::polled`]), and the starts out of
     /// that order in a row.
     in_order: bool,
     ahead_of_order: usize,
-    /// The least bytes to a status entry go first (`CLANCY_DSTORAGE_URGENT`,
+    /// The least bytes to a status entry go first (`VODKA_DSTORAGE_URGENT`,
     /// [`catchup`]), and the reads started so in each class: each class's
     /// every [`catchup::OLDEST_EVERY`]th takes its oldest read.
     urgent: bool,
@@ -750,7 +750,7 @@ fn total_ram_gib() -> Option<u64> {
 
 /// Physical-RAM worker tiers matching `vodka_gpu::pipeline::make::memory_cap`.
 ///
-/// Unset `CLANCY_DSTORAGE_WORKERS` shares system RAM with concurrent host
+/// Unset `VODKA_DSTORAGE_WORKERS` shares system RAM with concurrent host
 /// D3D12 pipeline compilation (~400–600 MiB working set per compile worker,
 /// capped by the same tiers) and DirectStorage staging ([`staging_floor`],
 /// plus per-worker decode allocations and thread stacks). Bounding
@@ -759,7 +759,7 @@ fn total_ram_gib() -> Option<u64> {
 /// `GlobalMemoryStatusEx` rounds `ullTotalPhys >> 30` down, so 16/24/32/64 GiB
 /// hosts typically report 15/23/31/63 GiB) prevents thread/allocator pressure
 /// on high-core-count, 16–32 GiB PCs while workers run (by default,
-/// [`worker_priority`]) at `THREAD_PRIORITY_BELOW_NORMAL`. Explicit `CLANCY_DSTORAGE_WORKERS` /
+/// [`worker_priority`]) at `THREAD_PRIORITY_BELOW_NORMAL`. Explicit `VODKA_DSTORAGE_WORKERS` /
 /// `DARNER_DSTORAGE_WORKERS` stays uncapped by RAM (`clamp(1, 64)`).
 fn memory_cap(ram_gib: Option<u64>) -> usize {
     match ram_gib {
@@ -772,7 +772,7 @@ fn memory_cap(ram_gib: Option<u64>) -> usize {
     }
 }
 
-/// Unset `CLANCY_DSTORAGE_WORKERS` on a small processor (12 logical
+/// Unset `VODKA_DSTORAGE_WORKERS` on a small processor (12 logical
 /// processors or fewer, `vodka_core::processors`) starts this many workers
 /// at most: as many as the processors (12 on a 12-thread PC with 32 GiB)
 /// took turns with the title's threads, below normal or not, for little
@@ -791,7 +791,7 @@ const ROOMY_SMALL_WORKERS: usize = 6;
 /// (rounded down).
 const ROOMY_RAM_GIB: u64 = 23;
 
-/// Unset `CLANCY_DSTORAGE_WORKERS`'s workers for `parallelism` processors the
+/// Unset `VODKA_DSTORAGE_WORKERS`'s workers for `parallelism` processors the
 /// process may run on: one for each, up to [`memory_cap`], and to
 /// [`SMALL_WORKERS`] on a small processor, but there never under
 /// [`ROOMY_SMALL_WORKERS`] (or [`memory_cap`]'s, where less) with
@@ -849,7 +849,7 @@ fn scheduler() -> Option<&'static Scheduler> {
         worker_priority();
         let parallelism = vodka_core::processors::usable();
         let default_workers = dstorage_workers_for(total_ram_gib(), parallelism);
-        let workers = std::env::var("CLANCY_DSTORAGE_WORKERS")
+        let workers = std::env::var("VODKA_DSTORAGE_WORKERS")
             .or_else(|_| std::env::var("DARNER_DSTORAGE_WORKERS"))
             .ok()
             .and_then(|s| s.trim().parse::<usize>().ok())
@@ -924,7 +924,7 @@ fn depth_now() -> (usize, usize) {
         .fold((0, 0), |(w, r), l| (w + l.reads.len(), r + l.running.len()))
 }
 
-/// The workers' thread priority (`CLANCY_DSTORAGE_PRIORITY`). Never above
+/// The workers' thread priority (`VODKA_DSTORAGE_PRIORITY`). Never above
 /// normal: the title's threads keep theirs over the reads.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum WorkerPriority {
@@ -941,13 +941,13 @@ enum WorkerPriority {
     Normal,
 }
 
-/// [`WorkerPriority`] by `CLANCY_DSTORAGE_PRIORITY`, read once and logged.
+/// [`WorkerPriority`] by `VODKA_DSTORAGE_PRIORITY`, read once and logged.
 fn worker_priority() -> WorkerPriority {
     static PRIORITY: OnceLock<WorkerPriority> = OnceLock::new();
     *PRIORITY.get_or_init(|| {
         let small = vodka_core::processors::small();
-        let priority = worker_priority_for(std::env::var_os("CLANCY_DSTORAGE_PRIORITY").as_deref(), small);
-        tracing::info!(?priority, small, "dstorage: workers' thread priority (CLANCY_DSTORAGE_PRIORITY)");
+        let priority = worker_priority_for(std::env::var_os("VODKA_DSTORAGE_PRIORITY").as_deref(), small);
+        tracing::info!(?priority, small, "dstorage: workers' thread priority (VODKA_DSTORAGE_PRIORITY)");
         priority
     })
 }
@@ -960,7 +960,7 @@ fn worker_priority() -> WorkerPriority {
 /// below normal in its computing on a larger one.
 fn worker_priority_for(value: Option<&std::ffi::OsStr>, small: bool) -> WorkerPriority {
     const WORDS: [&str; 5] = ["normal", "0", "below", "-1", "computing"];
-    match vodka_core::switch::word_in("CLANCY_DSTORAGE_PRIORITY", value, &WORDS) {
+    match vodka_core::switch::word_in("VODKA_DSTORAGE_PRIORITY", value, &WORDS) {
         Some(w) if WORDS[..2].contains(&w) => WorkerPriority::Normal,
         Some("computing") => WorkerPriority::Computing,
         Some(_) => WorkerPriority::Below,
@@ -2012,15 +2012,15 @@ fn bcpack_tables() -> Result<&'static Tables, HRESULT> {
     }
 }
 
-/// `CLANCY_FAST_BCPACK=1`: BCPack by the faster decoder
+/// `VODKA_FAST_BCPACK=1`: BCPack by the faster decoder
 /// (`vodka_formats::bcpack_fast`), into the same bytes; a stream it refuses
 /// goes to vodka's own. Off by default; `None` without it.
 fn fast_bcpack() -> Option<&'static bcpack_fast::Fast> {
     static FAST: OnceLock<Option<bcpack_fast::Fast>> = OnceLock::new();
     FAST.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_FAST_BCPACK");
+        let on = vodka_core::switch::on("VODKA_FAST_BCPACK");
         let fast = on.then(bcpack_fast::Fast::builtin).flatten();
-        tracing::info!(on, taken = fast.is_some(), "dstorage: BCPack by the faster decoder (CLANCY_FAST_BCPACK)");
+        tracing::info!(on, taken = fast.is_some(), "dstorage: BCPack by the faster decoder (VODKA_FAST_BCPACK)");
         fast
     })
     .as_ref()
@@ -2297,9 +2297,9 @@ impl Drop for FileReadPermit<'_> {
 fn file_read_limit() -> Option<&'static FileReadLimit> {
     static LIMIT: OnceLock<Option<FileReadLimit>> = OnceLock::new();
     LIMIT.get_or_init(|| {
-        let value = std::env::var("CLANCY_DSTORAGE_FILE_READS").ok()?;
+        let value = std::env::var("VODKA_DSTORAGE_FILE_READS").ok()?;
         let Ok(reads @ 1..=64) = value.trim().parse::<usize>() else {
-            tracing::warn!(%value, "dstorage: CLANCY_DSTORAGE_FILE_READS must be between 1 and 64");
+            tracing::warn!(%value, "dstorage: VODKA_DSTORAGE_FILE_READS must be between 1 and 64");
             return None;
         };
         tracing::info!(reads, "dstorage: concurrent archive reads limited");
@@ -2939,7 +2939,7 @@ mod queue_tests {
     fn late_requests_raise_the_workers_and_let_them_down_after() {
         for (key, value) in [("WORKERS", "3"), ("PRIORITY", "below"), ("LATE_BOOST", "1"), ("URGENT", "1"), ("HELPERS", "2")] {
             // SAFETY: run alone, before any thread of the pool reads it.
-            unsafe { std::env::set_var(format!("CLANCY_DSTORAGE_{key}"), value) };
+            unsafe { std::env::set_var(format!("VODKA_DSTORAGE_{key}"), value) };
         }
         let data: Vec<u8> = (0..4u32 << 20).map(|i| (i.wrapping_mul(2_654_435_761) >> 13) as u8 & 0x3f).collect();
         let mut c = libdeflater::Compressor::new(libdeflater::CompressionLvl::default());

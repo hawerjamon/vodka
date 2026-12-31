@@ -1021,7 +1021,7 @@ pub(super) mod gpu {
         }
     }
 
-    /// `CLANCY_SMEM_VEC`: multi-dword `s_buffer_load_dwordx8` on an SRV emits 2 vectorized
+    /// `VODKA_SMEM_VEC`: multi-dword `s_buffer_load_dwordx8` on an SRV emits 2 vectorized
     /// `rawBufferLoad`s instead of 8 scalar ones, and gives the exact same 8 dwords as the scalar
     /// path on both the hardware GPU and WARP across aligned, unaligned, boundary-straddling and
     /// out-of-bounds byte offsets.
@@ -1320,7 +1320,7 @@ pub(super) mod gpu {
             }
         }
 
-        /// The host float bits alone: `CLANCY_FAST_FP` (on by default) takes the place of
+        /// The host float bits alone: `VODKA_FAST_FP` (on by default) takes the place of
         /// each of these lowerings, so it is off here.
         fn with_float_bits<R>(bits: u32, f: impl FnOnce() -> R) -> R {
             let prev = crate::emit::lower::set_test_host_float_bits(Some(bits));
@@ -1640,7 +1640,7 @@ pub(super) mod gpu {
             crate::emit::lower::TEST_HOST_WAVE32.set(prev_wave);
 
             assert_eq!(base_w32, non_nv_w32, "wave32 non-NVIDIA must match baseline DXIL");
-            assert_ne!(base_w32, nv_w32, "wave32 NVIDIA with CLANCY_HOST_FLOAT must emit optimized DXIL");
+            assert_ne!(base_w32, nv_w32, "wave32 NVIDIA with VODKA_HOST_FLOAT must emit optimized DXIL");
         }
     }
 
@@ -2384,7 +2384,7 @@ pub(super) mod gpu {
         words
     }
 
-    /// `words` as [`mesh_words`]' program, translated as `emit` does with `CLANCY_MESH_EXACT`
+    /// `words` as [`mesh_words`]' program, translated as `emit` does with `VODKA_MESH_EXACT`
     /// `on` or not, and validated where `dxil.dll` is: the shader, the `dx.op` calls it made,
     /// and what became of its counts (`exact`, or why it keeps the maxima).
     fn mesh_shader(words: &[u32], on: bool) -> (HostShader, Vec<String>, &'static str) {
@@ -2871,17 +2871,17 @@ pub(super) mod gpu {
     }
 
     /// A device as [`device`] makes it, with the debug layer and GPU-based validation on when
-    /// `CLANCY_TEST_GBV` is set: then an error if either cannot be turned on or the device has no
+    /// `VODKA_TEST_GBV` is set: then an error if either cannot be turned on or the device has no
     /// info queue (no debug layer on it), rather than a device without them.
     fn checked_device(warp: bool) -> Result<Host, String> {
-        let gbv = std::env::var_os("CLANCY_TEST_GBV").is_some();
+        let gbv = std::env::var_os("VODKA_TEST_GBV").is_some();
         if gbv {
             // SAFETY: a plain D3D12 call with a valid out pointer, before any device is made.
             unsafe {
                 let mut debug: Option<ID3D12Debug1> = None;
                 D3D12GetDebugInterface(&mut debug)
-                    .map_err(|e| format!("CLANCY_TEST_GBV: no debug interface: {}", e.message()))?;
-                let d = debug.ok_or("CLANCY_TEST_GBV: no ID3D12Debug1 for GPU-based validation")?;
+                    .map_err(|e| format!("VODKA_TEST_GBV: no debug interface: {}", e.message()))?;
+                let d = debug.ok_or("VODKA_TEST_GBV: no ID3D12Debug1 for GPU-based validation")?;
                 d.EnableDebugLayer();
                 d.SetEnableGPUBasedValidation(true);
             }
@@ -2890,7 +2890,7 @@ pub(super) mod gpu {
         if gbv {
             host.device
                 .cast::<ID3D12InfoQueue>()
-                .map_err(|e| format!("CLANCY_TEST_GBV: the device has no info queue: {}", e.message()))?;
+                .map_err(|e| format!("VODKA_TEST_GBV: the device has no info queue: {}", e.message()))?;
         }
         Ok(host)
     }
@@ -3055,12 +3055,12 @@ pub(super) mod gpu {
     /// every lane stores 1 at byte `4 * (lane + 1)` through `s[8:11]`. On the console the
     /// region's scalar load runs once for the wave, so every lane stores through the second
     /// view. Per backend (hardware, WARP): the view each lane stored through. With
-    /// `CLANCY_TEST_GBV` (the debug layer and GPU-based validation) the hardware backend must run
+    /// `VODKA_TEST_GBV` (the debug layer and GPU-based validation) the hardware backend must run
     /// and the debug layer must report no corruption, error or warning; WARP may refuse the
     /// console's wave size.
     #[test]
     fn lanes_that_skipped_a_region_store_through_the_descriptor_it_loaded() {
-        let gbv = std::env::var_os("CLANCY_TEST_GBV").is_some();
+        let gbv = std::env::var_os("VODKA_TEST_GBV").is_some();
         const VCC_LO: u32 = 106;
         const EXEC_LO: u32 = 126;
         let body = [
@@ -3112,7 +3112,7 @@ pub(super) mod gpu {
             let got = run_two_views(&host, &shader);
             let messages = match debug_messages(&host) {
                 Ok(messages) => messages,
-                Err(e) if gbv => panic!("{backend}: CLANCY_TEST_GBV: {e}"),
+                Err(e) if gbv => panic!("{backend}: VODKA_TEST_GBV: {e}"),
                 Err(_) => Vec::new(),
             };
             for (severity, m) in messages {
@@ -3141,7 +3141,7 @@ pub(super) mod gpu {
             }
         }
         if gbv {
-            assert!(ran.contains(&"hardware"), "CLANCY_TEST_GBV: the hardware backend did not run ({})", skipped.join("; "));
+            assert!(ran.contains(&"hardware"), "VODKA_TEST_GBV: the hardware backend did not run ({})", skipped.join("; "));
         }
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }

@@ -51,7 +51,7 @@ fn held<T>(lock: &'static Mutex<T>) -> MutexGuard<'static, T> {
 
 // ---- Who does it --------------------------------------------------------------------------------------------------------------------------
 
-/// What the row "Frame generation pacing" says (`CLANCY_FG_BACKEND`).
+/// What the row "Frame generation pacing" says (`VODKA_FG_BACKEND`).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Wish {
     Auto,
@@ -124,7 +124,7 @@ fn files(folders: &[PathBuf], signed: impl Fn(&Path) -> bool) -> Result<PathBuf,
 
 /// The folders Streamline may be in, and those with DLSS's libraries: the first is the one that counts.
 fn folders() -> Vec<PathBuf> {
-    let named = std::env::var_os("CLANCY_STREAMLINE_DIR").filter(|v| !v.is_empty()).map(PathBuf::from);
+    let named = std::env::var_os("VODKA_STREAMLINE_DIR").filter(|v| !v.is_empty()).map(PathBuf::from);
     let beside = crate::mods::vodkas_folder().map(|f| f.join("streamline"));
     let first = named.or(beside).filter(|f| f.is_dir());
     first.into_iter().chain(nvidia_files::folders()).collect()
@@ -489,7 +489,7 @@ fn begin(folder: &Path, folders: &[PathBuf], card: LUID) -> Result<(), String> {
     }
     let all: Vec<_> = all.iter().map(|f| wide(f)).collect();
     let paths: Vec<_> = all.iter().map(|f| f.as_ptr()).collect();
-    let log = std::env::var_os("CLANCY_STREAMLINE_LOG").filter(|v| !v.is_empty() && v != "0").map(|v| wide(Path::new(&v)));
+    let log = std::env::var_os("VODKA_STREAMLINE_LOG").filter(|v| !v.is_empty() && v != "0").map(|v| wide(Path::new(&v)));
     let features = [abi::FEATURE_DLSS_G, abi::FEATURE_REFLEX, abi::FEATURE_PCL];
     let preferences = abi::Preferences {
         base: abi::BaseStructure::new(abi::PREFERENCES, 1),
@@ -547,7 +547,7 @@ pub(super) fn before_device(card: &DXGI_ADAPTER_DESC1, name: &str) {
     let kind = if card.VendorId == NVIDIA { mfg::classify_adapter_description(name) } else { Arch::Other };
     let others = crate::mods::unlocker();
     let start = Start {
-        wish: wish(std::env::var("CLANCY_FG_BACKEND").ok().as_deref()),
+        wish: wish(std::env::var("VODKA_FG_BACKEND").ok().as_deref()),
         nvidia: card.VendorId == NVIDIA,
         card: kind,
         unlocker: mfg::others_asked(),

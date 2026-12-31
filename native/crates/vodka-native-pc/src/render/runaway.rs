@@ -6,7 +6,7 @@
 //! This is for a dispatch whose numbers the processor has. One whose numbers the card reads runs as the engine made it: they would have to be read
 //! and written by a program of ours first, in front of everything the dispatch binds.
 //!
-//! `CLANCY_NATIVE_PARTICLES_BOUND=0`: the numbers go to the card as they are.
+//! `VODKA_NATIVE_PARTICLES_BOUND=0`: the numbers go to the card as they are.
 use std::sync::OnceLock;
 
 const PARTICLES: u64 = 0x186d_e577_8eb5_55c8;
@@ -17,7 +17,7 @@ const MOST: u64 = 1 << 20;
 /// Whether the dispatches of a compute program are held to it.
 pub(super) fn bounds(compute: Option<u64>) -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    compute == Some(PARTICLES) && *ON.get_or_init(|| std::env::var("CLANCY_NATIVE_PARTICLES_BOUND").map_or(true, |v| v.trim() != "0"))
+    compute == Some(PARTICLES) && *ON.get_or_init(|| std::env::var("VODKA_NATIVE_PARTICLES_BOUND").map_or(true, |v| v.trim() != "0"))
 }
 
 /// What is dispatched for so many: at most [`AXIS`] along each axis, and nothing past [`MOST`] in all.

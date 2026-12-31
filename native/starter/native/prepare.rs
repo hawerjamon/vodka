@@ -1,4 +1,4 @@
-//! The pipelines made before play: the game's program once more, told to compile everything it lacks and to end (`CLANCY_NATIVE_RENDER_COMPILE`;
+//! The pipelines made before play: the game's program once more, told to compile everything it lacks and to end (`VODKA_NATIVE_RENDER_COMPILE`;
 //! `native/docs/PC_RENDER.md`, "Pipelines before play"). It has to be that program at that path, for Windows keeps half of the work for the path alone.
 //!
 //! How far it is stands in a page of memory it shares with the process that started it ([`Sheet`]), here with `vodka native-prepare`, which prints
@@ -155,8 +155,8 @@ impl Job {
             closed = if super::runs(&self.program) { None } else { closed.or_else(|| Some(Instant::now())) };
             std::thread::sleep(Duration::from_secs(1));
         }
-        // (`CLANCY_GAME_DIR`: as the game's program was given it.)
-        let game = PathBuf::from(std::env::var_os("CLANCY_GAME_DIR").unwrap_or_default()).join(super::GAME);
+        // (`VODKA_GAME_DIR`: as the game's program was given it.)
+        let game = PathBuf::from(std::env::var_os("VODKA_GAME_DIR").unwrap_or_default()).join(super::GAME);
         super::list(self.folder(), &game, &crate::pipeline_list::lists_in(&self.cache.join("pipelines")));
         if !self.has_list() || self.no_room().is_some() {
             return Ok(NOT_ALL);
@@ -167,9 +167,9 @@ impl Job {
     /// Has everything compiled that is missing; whether nothing is, afterwards, which is written down then.
     fn compile(&self, priority: u32, look: &dyn Fn(Far) -> bool) -> Result<bool> {
         let mut other = Command::new(&self.program);
-        other.current_dir(self.folder()).env("CLANCY_NATIVE_RENDER_COMPILE", self.threads.to_string());
+        other.current_dir(self.folder()).env("VODKA_NATIVE_RENDER_COMPILE", self.threads.to_string());
         if let Some(log) = &self.log {
-            other.env("CLANCY_LOG_FILE", log);
+            other.env("VODKA_LOG_FILE", log);
         }
         other.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).creation_flags(CREATE_NO_WINDOW | priority);
         let of = format!("{} {}", name(&self.card, self.folder()), self.lists().sum::<u64>());
@@ -269,7 +269,7 @@ struct Sheet {
 const _: () = assert!(size_of::<Sheet>() == 31_784);
 
 /// Where the program looks for the page's handle and that of the process that started it.
-const SHARED: &str = "CLANCY_NATIVE_SHARED";
+const SHARED: &str = "VODKA_NATIVE_SHARED";
 
 struct Handle(HANDLE);
 
@@ -477,7 +477,7 @@ mod tests {
     /// The other process of the test below: this test program once more, which does what the game's does with the page.
     #[test]
     fn stands_in_for_the_program_that_compiles() {
-        let Ok(how) = std::env::var("CLANCY_TEST_COMPILES") else { return };
+        let Ok(how) = std::env::var("VODKA_TEST_COMPILES") else { return };
         let handle = std::env::var(SHARED).unwrap().split_once(',').unwrap().0.parse::<usize>().unwrap();
         // SAFETY: the handle this process inherited, and a view of all of it.
         let sheet = unsafe { &*MapViewOfFile(handle as HANDLE, FILE_MAP_READ | FILE_MAP_WRITE, 0, 0, size_of::<Sheet>()).Value.cast::<Sheet>() };
@@ -514,7 +514,7 @@ mod tests {
     fn the_other_process_says_how_far_it_is_and_stops_when_asked() {
         let other = |how: &str| {
             let mut other = Command::new(std::env::current_exe().unwrap());
-            other.args(["--exact", "native::prepare::tests::stands_in_for_the_program_that_compiles"]).env("CLANCY_TEST_COMPILES", how);
+            other.args(["--exact", "native::prepare::tests::stands_in_for_the_program_that_compiles"]).env("VODKA_TEST_COMPILES", how);
             other.stdout(Stdio::null()).stderr(Stdio::null());
             other
         };

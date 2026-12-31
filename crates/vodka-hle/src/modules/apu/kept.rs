@@ -1,4 +1,4 @@
-//! Decoded Opus kept by the packets that led to it (`CLANCY_OPUS_CACHE`, on
+//! Decoded Opus kept by the packets that led to it (`VODKA_OPUS_CACHE`, on
 //! by default on a weak processor only, `vodka_core::processors::weak`).
 //!
 //! The title plays the same sounds again and again, each from a decoder it
@@ -29,7 +29,7 @@ use std::sync::{LazyLock, Mutex, OnceLock};
 use opus_pure::OpusDecoder;
 
 /// The switch.
-const SWITCH: &str = "CLANCY_OPUS_CACHE";
+const SWITCH: &str = "VODKA_OPUS_CACHE";
 
 /// The most bytes kept: packets, samples and an entry's own size.
 const BUDGET: usize = 64 << 20;

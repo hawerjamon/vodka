@@ -358,7 +358,7 @@ fn make_for(device: &ID3D12Device) -> windows::core::Result<Clamp> {
 /// The source's line that sets its parts, [`SPLIT`] of them.
 const SPLIT_LINE: &str = "static const uint SPLIT = 2;";
 
-/// The parts [`bound_split`] makes of a dispatch now: with `CLANCY_INDIRECT_PARTS` as many as
+/// The parts [`bound_split`] makes of a dispatch now: with `VODKA_INDIRECT_PARTS` as many as
 /// the title's output size needs ([`parts_for`]), else [`SPLIT`]. Fixed for the run (the clamp
 /// is compiled with it). Each part is an execution of its own, even an empty one: 8 at a 2560x1440
 /// output cost 3 ms at the 99th percentile frame against 2 (two runs of each).
@@ -370,7 +370,7 @@ pub(crate) fn parts() -> u32 {
     *PARTS.get_or_init(|| {
         let output = vodka_core::OUTPUT_SIZE.get().copied();
         let parts = parts_for(output);
-        tracing::info!(parts, ?output, "indirect dispatches in parts: as many as the output size needs (CLANCY_INDIRECT_PARTS)");
+        tracing::info!(parts, ?output, "indirect dispatches in parts: as many as the output size needs (VODKA_INDIRECT_PARTS)");
         parts
     })
 }
@@ -470,7 +470,7 @@ mod over_tests {
         assert_eq!(scattering_groups(2560, 1440), 58_320);
         assert!(scattering_groups(3413, 1440) > PART);
         assert_eq!(scattering_groups(3840, 2160), 130_680);
-        // Two parts at the least (`CLANCY_INDIRECT_PARTS=0`): the trail map's
+        // Two parts at the least (`VODKA_INDIRECT_PARTS=0`): the trail map's
         // 65,536 and a 3840x2160 in-scattering.
         const { assert!(65_536 > PART && 65_536 <= SPLIT * PART) };
         assert!(scattering_groups(3840, 2160) <= SPLIT * PART);
@@ -577,7 +577,7 @@ fn validate_layout(
 /// The parts [`bound_split`] makes of a dispatch, the most groups of each,
 /// and the bytes between them.
 pub(crate) const SPLIT: u32 = 2;
-/// The parts with `CLANCY_INDIRECT_PARTS` ([`parts`]): 524,280 groups, a
+/// The parts with `VODKA_INDIRECT_PARTS` ([`parts`]): 524,280 groups, a
 /// final gather up to 5120x2880; under the clamp's 2^20 groups.
 pub(crate) const PARTS_MOST: u32 = 8;
 pub(crate) const PART: u32 = 65_535;
@@ -741,7 +741,7 @@ const BOUNDED: &[(&str, Bound)] = &[
 ];
 
 /// The ray-traced lighting programs whose indirect dispatches are clamped
-/// with `CLANCY_GUARD_RT_DISPATCH=1` ([`guard_rt_dispatch`]), which by
+/// with `VODKA_GUARD_RT_DISPATCH=1` ([`guard_rt_dispatch`]), which by
 /// default run as the title made them ([`bounded`]): the ones a card that
 /// stopped was found in (RayBinning, GatherVBuffer, ScreenProbes_TraceRays)
 /// and their kin. By hash, in order.
@@ -769,7 +769,7 @@ const GUARDED: &[&str] = &[
     "f76abe011ea678b3", // ScreenProbes_TraceRays_BVH_Mixed_ShaderBinning
 ];
 
-/// `CLANCY_GUARD_RT_DISPATCH=1` (off by default): the indirect dispatches of
+/// `VODKA_GUARD_RT_DISPATCH=1` (off by default): the indirect dispatches of
 /// the programs of [`GUARDED`] are clamped as other records are
 /// ([`bound_guarded`]): more than 65,535 groups in a dimension, more than
 /// 2^20 in all or past the list's budget, a record runs empty. A test for a
@@ -778,10 +778,10 @@ const GUARDED: &[&str] = &[
 pub(crate) fn guard_rt_dispatch() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_GUARD_RT_DISPATCH");
+        let on = vodka_core::switch::on("VODKA_GUARD_RT_DISPATCH");
         if on {
             tracing::warn!(
-                "indirect: the ray-traced lighting programs' dispatches are clamped (CLANCY_GUARD_RT_DISPATCH): a test"
+                "indirect: the ray-traced lighting programs' dispatches are clamped (VODKA_GUARD_RT_DISPATCH): a test"
             );
         }
         on
@@ -1140,7 +1140,7 @@ mod clamp_shader_tests {
 
     #[test]
     fn clamp_shader_compiles_and_uses_group_aggregated_atomics() {
-        assert!(SOURCE.contains(SPLIT_LINE), "the parts line CLANCY_INDIRECT_PARTS replaces");
+        assert!(SOURCE.contains(SPLIT_LINE), "the parts line VODKA_INDIRECT_PARTS replaces");
         assert!(SOURCE.contains("InterlockedAdd(budget[6], n, was)"));
         assert!(SOURCE.contains("InterlockedAdd(budget[5], changed_count, was)"));
         assert!(!SOURCE.contains("InterlockedAdd(budget[6], 1u"));

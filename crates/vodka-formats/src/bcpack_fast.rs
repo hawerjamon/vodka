@@ -1,4 +1,4 @@
-//! BCPack by the `fast-bcpack` crate (`CLANCY_FAST_BCPACK`): the same
+//! BCPack by the `fast-bcpack` crate (`VODKA_FAST_BCPACK`): the same
 //! streams as [`crate::bcpack`], into the same bytes, some four times as
 //! fast. Its entropy decoder steps the 16 lanes at once in AVX2 vectors
 //! where the CPU has them (asked at run time), else in plain code.
@@ -13,7 +13,7 @@
 //! or is corrupt"), this one decodes; the title's own were decoded alike
 //! (the crate's own comparison). So it stays off until an A/B. Only the
 //! built-in tables, read as the console reads them: with
-//! `CLANCY_BCPACK_OLD_BC7=1` there is no fast decoder ([`Fast::builtin`]).
+//! `VODKA_BCPACK_OLD_BC7=1` there is no fast decoder ([`Fast::builtin`]).
 //!
 //! In a file of its own: [`crate::bcpack::IDENTITY`], which keys the store
 //! of decoded results, is that decoder's source and tables, and the bytes
@@ -31,7 +31,7 @@ pub struct Fast {
 
 impl Fast {
     /// The fast decoder with [`Tables::builtin`]'s tables; `None` with the
-    /// BC7 dictionary read the old way (`CLANCY_BCPACK_OLD_BC7=1`), which it
+    /// BC7 dictionary read the old way (`VODKA_BCPACK_OLD_BC7=1`), which it
     /// does not read, or tables it refuses.
     pub fn builtin() -> Option<Fast> {
         if bcpack::old_bc7_reading() {

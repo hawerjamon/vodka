@@ -19,7 +19,7 @@
 //! Whoever records a long job goes before the engine's other threads as long as it does ([`raise`]): the engine's workers stand above its recording
 //! threads, and pushed the lighting's off its processor twelve times a frame.
 //!
-//! `CLANCY_NATIVE_JOB_ORDER=0` leaves all of it as the engine has it. What was measured is in the log either way.
+//! `VODKA_NATIVE_JOB_ORDER=0` leaves all of it as the engine has it. What was measured is in the log either way.
 use std::cell::Cell;
 use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize, Ordering::*};
 use std::sync::{Mutex, OnceLock, PoisonError};
@@ -375,7 +375,7 @@ pub(super) unsafe fn install(base: usize, hooks: &'static Hooks) -> Result<(), S
     const WHAT: &str = "the recording jobs' order";
     let phases = super::known(hooks.render_phases.as_ref(), WHAT)?;
     let ring = &phases.ring;
-    let on = std::env::var("CLANCY_NATIVE_JOB_ORDER").map_or(true, |v| v.trim() != "0");
+    let on = std::env::var("VODKA_NATIVE_JOB_ORDER").map_or(true, |v| v.trim() != "0");
     let to = i32::from_le_bytes(ring.take.bytes[1..].try_into().expect("four bytes"));
     let lock = (base + ring.take.rva + 5).wrapping_add_signed(to as isize);
     let _ = STATE.set(State::new(ring, phases.names, lock, base + ring.threads, on));

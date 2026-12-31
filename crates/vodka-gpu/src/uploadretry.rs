@@ -18,7 +18,7 @@
 //! card's own bytes may be in it. A piece a program may have written since is
 //! left as the card has it.
 //!
-//! `CLANCY_UPLOAD_RETRY` (read once): on unless `0`, `off`, `false` or `no`.
+//! `VODKA_UPLOAD_RETRY` (read once): on unless `0`, `off`, `false` or `no`.
 
 use std::cell::Cell;
 use std::collections::HashSet;
@@ -39,7 +39,7 @@ const TIDY_FROM: usize = 4096;
 
 fn on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| vodka_core::switch::on_by_default("CLANCY_UPLOAD_RETRY"))
+    *ON.get_or_init(|| vodka_core::switch::on_by_default("VODKA_UPLOAD_RETRY"))
 }
 
 /// Bytes of a piece that did not go up (`crate::pieces`).
@@ -221,7 +221,7 @@ pub(crate) fn again() {
     };
     static SAID: std::sync::Once = std::sync::Once::new();
     SAID.call_once(|| {
-        tracing::info!(uploads = now.len(), "memory: uploads that found none are made again (CLANCY_UPLOAD_RETRY; said once)")
+        tracing::info!(uploads = now.len(), "memory: uploads that found none are made again (VODKA_UPLOAD_RETRY; said once)")
     });
     let trying = Trying::enter();
     let later = make_some(tidied(now), |what| {
@@ -239,13 +239,13 @@ pub(crate) fn again() {
 }
 
 /// Diagnostics builds: whether upload memory asked for now is refused, one
-/// time in `CLANCY_UPLOAD_REFUSE` (unset or 0: never), to see the uploads
+/// time in `VODKA_UPLOAD_REFUSE` (unset or 0: never), to see the uploads
 /// left out come back.
 #[cfg(feature = "diagnostics")]
 pub(crate) fn refuse() -> bool {
     static EVERY: OnceLock<u64> = OnceLock::new();
     static ASKED: AtomicU64 = AtomicU64::new(0);
-    let every = *EVERY.get_or_init(|| std::env::var("CLANCY_UPLOAD_REFUSE").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(0));
+    let every = *EVERY.get_or_init(|| std::env::var("VODKA_UPLOAD_REFUSE").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(0));
     every != 0 && ASKED.fetch_add(1, Ordering::Relaxed) % every == every - 1
 }
 

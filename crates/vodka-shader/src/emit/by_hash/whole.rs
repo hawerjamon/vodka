@@ -6,7 +6,7 @@
     // local-light shadows per group, two console waves). Its stripped form (deep
     // `without_skips`, the two host waves exchanging) translates but stands on an RTX 5070 Ti
     // (driver 621.24) as 16 x 16-pixel blocks in every local-light shadow (issue #391: the
-    // "staircase" tiles); leaving the program out of the run (CLANCY_LEAVE_OUT) removes them,
+    // "staircase" tiles); leaving the program out of the run (VODKA_LEAVE_OUT) removes them,
     // and the plain, PPPC and CBPPPC variants left out change nothing in the same scene.
     // As the console runs it, with each thread carrying two console lanes, the wave-wide
     // values (the first lane's tile word at 0x70-0xfc, `s_bcnt1` of VCC at 0x2adc and 0x4cf8
@@ -122,7 +122,7 @@
     // meet the barriers another console wave's halves are at, and read each other's answers
     // before they are written. On a host of 32-lane waves (NVIDIA) the shadows came out in
     // blocks of a tile that flicker (#10); found by translating one program at a time with the
-    // 32-lane forms on an AMD card (`CLANCY_WAVE32_PROGRAMS`): ab5455fc6abb804f alone brings
+    // 32-lane forms on an AMD card (`VODKA_WAVE32_PROGRAMS`): ab5455fc6abb804f alone brings
     // the blocks, in the courtyard and the pool of the opening's hotel in daylight. The other
     // six have its shape (the same rows of wave-wide decisions, 128 or 256 threads, two to
     // four console waves): as the console runs them, two console lanes to a host thread.
@@ -343,7 +343,7 @@
     // mask in 4 x 4-pixel steps on car paint, polished metal and glass). As the console runs them
     // the whole wave takes those branches; where that form cannot be made, the forms without
     // the branches are still tried after it (`emit` order). Only while
-    // `by_hash::ssr_wave_wide` is on (`CLANCY_SSR_WAVE_WIDE`).
+    // `by_hash::ssr_wave_wide` is on (`VODKA_SSR_WAVE_WIDE`).
     (0x7168_dd78_1ca7_efb9, Rule::WaveWide),
     (0xd2b1_69b8_2f67_ec5b, Rule::WaveWide),
 ]

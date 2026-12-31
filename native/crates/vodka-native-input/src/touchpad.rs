@@ -8,7 +8,7 @@
 //! - DualShock 4 USB `0x01`: count at byte `33` (up to 3), 9-byte packets from `34` (`1920 x 943`).
 //! - DualShock 4 Bluetooth `0x11`: count at byte `35` (up to 4), 9-byte packets from `36` (`1920 x 943`).
 //!
-//! Configured by `CLANCY_DS_TOUCHPAD`:
+//! Configured by `VODKA_DS_TOUCHPAD`:
 //! - `0` / `off`: disable capacitive touchpad features (physical click stays `VIEW`).
 //! - `map`: world-map 1-finger pan and 2-finger pinch-zoom only.
 //! - `swipes`: the gameplay D-pad swipes only.
@@ -122,7 +122,7 @@ pub(super) fn press(state: &mut PadState, buttons: u32) {
     }
 }
 
-/// Capacitive touchpad behavior (`CLANCY_DS_TOUCHPAD`).
+/// Capacitive touchpad behavior (`VODKA_DS_TOUCHPAD`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum TouchpadMode {
     Off,

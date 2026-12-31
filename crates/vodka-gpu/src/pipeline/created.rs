@@ -30,7 +30,7 @@
 //! [`QUADS_FILE`]: the keys of the pipelines a draw asked a quad mask
 //! variant of, which the title says only at the draw ([`note_quad`]).
 //! [`DRAWN_FILE`]: the keys of the graphics pipelines a draw asked for
-//! ([`note_drawn`], `CLANCY_KEEP_DRAWN_PIPELINES`). [`DISPATCHED_FILE`]: the
+//! ([`note_drawn`], `VODKA_KEEP_DRAWN_PIPELINES`). [`DISPATCHED_FILE`]: the
 //! keys of the compute pipelines a dispatch asked for ([`note_dispatched`]). A
 //! run appends what the files lack, and to the drawn list every key it draws
 //! ([`DRAWN_FILE`]); creations are told apart by the key a
@@ -915,7 +915,7 @@ pub(crate) fn quads() -> HashSet<String> {
 /// pipeline dropped from the list was made again at its first draw (a hitch
 /// mid-drive) to save memory there is to spare. The commit guard
 /// still stops keeping them when Windows' commit headroom runs low
-/// (`make::refresh_drawn_commit_guard`). `CLANCY_DRAWN_CAP` changes it (0: no
+/// (`make::refresh_drawn_commit_guard`). `VODKA_DRAWN_CAP` changes it (0: no
 /// cap).
 const DRAWN_CAP: usize = 6000;
 
@@ -949,7 +949,7 @@ pub(crate) fn drawn() -> HashSet<String> {
     super::blobs::dir()
         .and_then(|dir| std::fs::read(dir.join(DRAWN_FILE)).ok())
         .map_or_else(HashSet::new, |bytes| {
-            let value = std::env::var("CLANCY_DRAWN_CAP").ok();
+            let value = std::env::var("VODKA_DRAWN_CAP").ok();
             let card = card_memory();
             let cap = drawn_cap(value.as_deref(), super::total_ram_gib(), card);
             let cap = small_card_drawn_cap(cap, value.as_deref(), small_card_pipelines_asked(), card);
@@ -958,7 +958,7 @@ pub(crate) fn drawn() -> HashSet<String> {
                 tracing::info!(
                     kept = latest.len(),
                     cap,
-                    "pipelines: the drawn list is longer than its cap; the pipelines the most recent runs did not draw are not kept resident (CLANCY_DRAWN_CAP)"
+                    "pipelines: the drawn list is longer than its cap; the pipelines the most recent runs did not draw are not kept resident (VODKA_DRAWN_CAP)"
                 );
             }
             latest
@@ -966,12 +966,12 @@ pub(crate) fn drawn() -> HashSet<String> {
 }
 
 /// Of [`KNOWN_DRAWN`], those not in the player's `own` list that are kept
-/// too, up to [`known_cap`] with it (`CLANCY_KNOWN_DRAWN`, on by default).
+/// too, up to [`known_cap`] with it (`VODKA_KNOWN_DRAWN`, on by default).
 pub(crate) fn known_drawn(own: &HashSet<String>) -> HashSet<String> {
-    if super::blobs::dir().is_none() || !vodka_core::switch::on_by_default("CLANCY_KNOWN_DRAWN") {
+    if super::blobs::dir().is_none() || !vodka_core::switch::on_by_default("VODKA_KNOWN_DRAWN") {
         return HashSet::new();
     }
-    let value = std::env::var("CLANCY_DRAWN_CAP").ok();
+    let value = std::env::var("VODKA_DRAWN_CAP").ok();
     let (card, ram) = (card_memory(), super::total_ram_gib());
     let cap = small_card_drawn_cap(drawn_cap(value.as_deref(), ram, card), value.as_deref(), small_card_pipelines_asked(), card);
     known_besides(own, KNOWN_DRAWN, known_cap(cap, card, ram))
@@ -994,10 +994,10 @@ const KNOWN_DRAWN: &str = include_str!("known-drawn.txt");
 /// and a record naming one not stored there yet waits for a later start.
 const KNOWN_VARIANTS: &[u8] = include_bytes!("known-variants.bin");
 
-/// `CLANCY_KNOWN_VARIANTS` (on by default): [`KNOWN_VARIANTS`] are made with
+/// `VODKA_KNOWN_VARIANTS` (on by default): [`KNOWN_VARIANTS`] are made with
 /// the listed creations.
 fn known_variants_on() -> bool {
-    vodka_core::switch::on_by_default("CLANCY_KNOWN_VARIANTS")
+    vodka_core::switch::on_by_default("VODKA_KNOWN_VARIANTS")
 }
 
 /// The most drawn pipelines with [`KNOWN_DRAWN`]'s added, for the run's `cap`:
@@ -1026,7 +1026,7 @@ fn known_besides(own: &HashSet<String>, known: &str, cap: usize) -> HashSet<Stri
     known.lines().filter(|key| !own.contains(*key)).take(cap.saturating_sub(own.len())).map(str::to_owned).collect()
 }
 
-/// `CLANCY_DRAWN_CAP`: 0 no cap, a number that cap; unset or not a number,
+/// `VODKA_DRAWN_CAP`: 0 no cap, a number that cap; unset or not a number,
 /// no cap with `ram_gib` of [`UNCAPPED_FROM_GIB`] or more and `card_bytes`
 /// of [`CARD_UNCAPPED_FROM`] or more, and [`DRAWN_CAP`] with less of either
 /// or either unknown.
@@ -1042,7 +1042,7 @@ fn drawn_cap(value: Option<&str>, ram_gib: Option<u64>, card_bytes: Option<u64>)
 }
 
 /// The drawn pipelines kept on a card under [`SMALL_CARD_UNDER`] with
-/// `CLANCY_SMALL_CARD_PIPELINES` on ([`small_card_drawn_cap`]): some 4,096 of
+/// `VODKA_SMALL_CARD_PIPELINES` on ([`small_card_drawn_cap`]): some 4,096 of
 /// the card's 70 KB each (about 290 MB, against 420 MB at [`DRAWN_CAP`]).
 const SMALL_CARD_DRAWN_CAP: usize = 4096;
 
@@ -1057,7 +1057,7 @@ const SMALL_CARD_UNDER: u64 = 10 << 30;
 /// little under 8 GiB, a 6 GB one a little under 6.
 const TINY_CARD_UNDER: u64 = 7 << 30;
 
-/// `CLANCY_SMALL_CARD_PIPELINES`: fewer drawn pipelines kept on a small
+/// `VODKA_SMALL_CARD_PIPELINES`: fewer drawn pipelines kept on a small
 /// card ([`small_card_drawn_cap`]). Off unless set to `1` (on by default in
 /// 2.0.0 only): a pipeline left out is loaded at its first draw, and AMD's
 /// driver seems to compile some again as they are loaded from their blobs. In
@@ -1067,14 +1067,14 @@ const TINY_CARD_UNDER: u64 = 7 << 30;
 fn small_card_pipelines_asked() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_SMALL_CARD_PIPELINES");
-        tracing::info!(on, "pipelines: fewer drawn pipelines kept on a card under 10 GB (CLANCY_SMALL_CARD_PIPELINES)");
+        let on = vodka_core::switch::on("VODKA_SMALL_CARD_PIPELINES");
+        tracing::info!(on, "pipelines: fewer drawn pipelines kept on a card under 10 GB (VODKA_SMALL_CARD_PIPELINES)");
         on
     })
 }
 
 /// [`drawn_cap`]'s `cap`, lowered on a small card with `asked`
-/// (`CLANCY_SMALL_CARD_PIPELINES`) where `CLANCY_DRAWN_CAP` (`value`) names
+/// (`VODKA_SMALL_CARD_PIPELINES`) where `VODKA_DRAWN_CAP` (`value`) names
 /// no number: to [`SMALL_CARD_DRAWN_CAP`] under [`SMALL_CARD_UNDER`] of
 /// `card_bytes` and [`TINY_CARD_DRAWN_CAP`] under [`TINY_CARD_UNDER`], never
 /// raised. A pipeline left out is made from its blob at its first draw (a
@@ -1429,7 +1429,7 @@ pub(crate) fn read_listed(
     if !known.is_empty() {
         tracing::info!(
             queued,
-            "pipelines: ones the title is known to create only in play, not created here yet, are queued too (CLANCY_KNOWN_VARIANTS=0 to disable)"
+            "pipelines: ones the title is known to create only in play, not created here yet, are queued too (VODKA_KNOWN_VARIANTS=0 to disable)"
         );
     }
     let fingerprints = SeedFingerprints { list: list_fingerprint, shaders: shaders_fingerprint };
@@ -1587,12 +1587,12 @@ mod retry_tests;
 mod tests {
     use super::*;
 
-    /// The listed creations whose keys draws asked for, as lists of their own (`CLANCY_TEST_LISTS`: folders with a list and its keys, `;` between them;
-    /// `CLANCY_TEST_OUT`: a folder): `drawn.bin` and `quads.bin`, for whoever cannot make the keys. The known variants and drawn keys count too.
+    /// The listed creations whose keys draws asked for, as lists of their own (`VODKA_TEST_LISTS`: folders with a list and its keys, `;` between them;
+    /// `VODKA_TEST_OUT`: a folder): `drawn.bin` and `quads.bin`, for whoever cannot make the keys. The known variants and drawn keys count too.
     #[test]
     #[ignore = "reads an install's own lists"]
     fn the_drawn_as_records() {
-        let (dirs, out) = (std::env::var("CLANCY_TEST_LISTS").unwrap(), std::env::var("CLANCY_TEST_OUT").unwrap());
+        let (dirs, out) = (std::env::var("VODKA_TEST_LISTS").unwrap(), std::env::var("VODKA_TEST_OUT").unwrap());
         let keys = |file: &str| -> HashSet<String> {
             let texts = dirs.split(';').filter_map(|dir| std::fs::read_to_string(Path::new(dir).join(file)).ok());
             texts.flat_map(|text| text.lines().map(str::to_owned).collect::<Vec<_>>()).collect()
@@ -1625,7 +1625,7 @@ mod tests {
         }
     }
 
-    /// How the known variants stand to an install's files (`CLANCY_TEST_LISTS`: folders with a
+    /// How the known variants stand to an install's files (`VODKA_TEST_LISTS`: folders with a
     /// list, `;` between them): run by hand when the file is made anew.
     #[test]
     #[ignore = "reads an install's own lists"]
@@ -1640,7 +1640,7 @@ mod tests {
         };
         let drawn: HashSet<&str> = KNOWN_DRAWN.lines().collect();
         println!("known variants {}, of them in the known drawn list {}", known.len(), known.iter().filter(|k| drawn.contains(k.as_str())).count());
-        for dir in std::env::var("CLANCY_TEST_LISTS").unwrap().split(';') {
+        for dir in std::env::var("VODKA_TEST_LISTS").unwrap().split(';') {
             let list = list_bytes_in(Path::new(dir)).unwrap();
             let mut states = GraphicsStates::default();
             let mut own = HashSet::new();
@@ -1658,7 +1658,7 @@ mod tests {
                 drawn.iter().filter(|k| !own.contains(**k) && !known.contains(**k)).count(),
             );
         }
-        if let Ok(keys) = std::env::var("CLANCY_TEST_KEYS") {
+        if let Ok(keys) = std::env::var("VODKA_TEST_KEYS") {
             for key in keys.split(',') {
                 println!("{key} known variant: {}", known.contains(key));
             }
@@ -1698,9 +1698,9 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "offline timing: CLANCY_LIST_BENCH_DIR is a private, populated pipeline cache"]
+    #[ignore = "offline timing: VODKA_LIST_BENCH_DIR is a private, populated pipeline cache"]
     fn compare_catalog_peak() {
-        let Some(dir) = std::env::var_os("CLANCY_LIST_BENCH_DIR").map(std::path::PathBuf::from) else { return };
+        let Some(dir) = std::env::var_os("VODKA_LIST_BENCH_DIR").map(std::path::PathBuf::from) else { return };
         let bytes = std::fs::read(dir.join(FILE)).unwrap();
         fn run_mode<'a>(
             bytes: &'a [u8],
@@ -1768,15 +1768,15 @@ mod tests {
     }
 
     /// Every listed pixel program with a kill whose killed lanes go on with their quad, in
-    /// both forms (`CLANCY_NO_LIVE_QUADS`): as the translator makes it by default, where the
+    /// both forms (`VODKA_NO_LIVE_QUADS`): as the translator makes it by default, where the
     /// kill asks the quad's four lanes (`isHelperLane`, `QuadReadLaneAt`) or every lane
     /// goes on, and with the lanes leaving at the kill, where no kill does either and the
     /// program still translates. Names the two programs of issue #353 if the list has them.
     #[test]
-    #[ignore = "offline: CLANCY_LIST_BENCH_DIR is a private, populated pipeline cache"]
+    #[ignore = "offline: VODKA_LIST_BENCH_DIR is a private, populated pipeline cache"]
     fn listed_pixel_programs_translate_without_live_quads() {
         use vodka_shader::emit::{live_quad_kills, live_quads_lowered, translate, translate_leaving_at_kills};
-        let Some(dir) = std::env::var_os("CLANCY_LIST_BENCH_DIR").map(std::path::PathBuf::from) else { return };
+        let Some(dir) = std::env::var_os("VODKA_LIST_BENCH_DIR").map(std::path::PathBuf::from) else { return };
         let bytes = std::fs::read(dir.join(SHADERS_FILE)).unwrap();
         let (stored, _) = ListedShaders::new(&bytes);
         let [mut programs, mut kills, mut asked, mut went_on, mut changed, mut failed] = [0usize; 6];
@@ -1827,9 +1827,9 @@ mod tests {
     /// lanes (AMD), and which: a program that does not translate is not drawn or dispatched
     /// with. Run alone (it sets the host's wave size for the process).
     #[test]
-    #[ignore = "offline: CLANCY_LIST_BENCH_DIR is a private, populated pipeline cache"]
+    #[ignore = "offline: VODKA_LIST_BENCH_DIR is a private, populated pipeline cache"]
     fn listed_programs_translate_for_a_wave64_host() {
-        let Some(dir) = std::env::var_os("CLANCY_LIST_BENCH_DIR").map(std::path::PathBuf::from) else { return };
+        let Some(dir) = std::env::var_os("VODKA_LIST_BENCH_DIR").map(std::path::PathBuf::from) else { return };
         let bytes = std::fs::read(dir.join(SHADERS_FILE)).unwrap();
         let (stored, _) = ListedShaders::new(&bytes);
         vodka_shader::emit::set_host_max_wave(64);
@@ -1845,7 +1845,7 @@ mod tests {
         for (short, why) in &failed {
             println!("  {short}: {why}");
         }
-        let limit: usize = std::env::var("CLANCY_LIST_BENCH_MAX_FAILED").ok().and_then(|v| v.parse().ok()).unwrap_or(usize::MAX);
+        let limit: usize = std::env::var("VODKA_LIST_BENCH_MAX_FAILED").ok().and_then(|v| v.parse().ok()).unwrap_or(usize::MAX);
         assert!(failed.len() <= limit, "{} programs do not translate for a 64-lane host", failed.len());
     }
 
@@ -1957,7 +1957,7 @@ mod tests {
         // A word that is no number still lets it lower; never raised.
         assert_eq!(small_card_drawn_cap(DRAWN_CAP, Some("lots"), true, card8), SMALL_CARD_DRAWN_CAP);
         assert_eq!(small_card_drawn_cap(1000, None, true, card8), 1000);
-        // A number in CLANCY_DRAWN_CAP wins.
+        // A number in VODKA_DRAWN_CAP wins.
         assert_eq!(small_card_drawn_cap(6000, Some("6000"), true, card8), 6000);
         assert_eq!(small_card_drawn_cap(usize::MAX, Some("0"), true, card6), usize::MAX);
         // The kept pipelines' card memory, at the 70 KB each the cap's doc gives.
@@ -2148,7 +2148,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "offline timing: CLANCY_LIST_BENCH_DIR is a private, populated pipeline cache; CLANCY_LIST_BENCH_MODE=parse_only|full"]
+    #[ignore = "offline timing: VODKA_LIST_BENCH_DIR is a private, populated pipeline cache; VODKA_LIST_BENCH_MODE=parse_only|full"]
     fn bench_listed_startup_separate_process() {
         use std::collections::HashMap;
         use std::time::Instant;
@@ -2169,8 +2169,8 @@ mod tests {
             (pmc.PrivateUsage as f64 / (1024.0 * 1024.0), pmc.PeakWorkingSetSize as f64 / (1024.0 * 1024.0))
         }
 
-        let Some(dir) = std::env::var_os("CLANCY_LIST_BENCH_DIR").map(std::path::PathBuf::from) else { return };
-        let mode = std::env::var("CLANCY_LIST_BENCH_MODE").unwrap_or_else(|_| "full".to_owned());
+        let Some(dir) = std::env::var_os("VODKA_LIST_BENCH_DIR").map(std::path::PathBuf::from) else { return };
+        let mode = std::env::var("VODKA_LIST_BENCH_MODE").unwrap_or_else(|_| "full".to_owned());
         let share_states = mode != "parse_only";
         let io_start = Instant::now();
         let shader_bytes = std::fs::read(dir.join(SHADERS_FILE)).unwrap();
@@ -2215,30 +2215,30 @@ mod tests {
         std::hint::black_box(&shared);
     }
 
-    /// Writes the translation (DXIL container) of the programs named in `CLANCY_DUMP_PROGRAMS` (16-hex
-    /// hashes, commas; `all-compute` for every compute program) from the cache in `CLANCY_LIST_BENCH_DIR`
-    /// to `CLANCY_DUMP_OUT\<hash>.<stage>.dxil`, translated as on an AMD host with 64-lane waves (an RX 9000
-    /// or RX 7000), or as on an NVIDIA one with `CLANCY_DUMP_NVIDIA=1`, under the translator switches set,
+    /// Writes the translation (DXIL container) of the programs named in `VODKA_DUMP_PROGRAMS` (16-hex
+    /// hashes, commas; `all-compute` for every compute program) from the cache in `VODKA_LIST_BENCH_DIR`
+    /// to `VODKA_DUMP_OUT\<hash>.<stage>.dxil`, translated as on an AMD host with 64-lane waves (an RX 9000
+    /// or RX 7000), or as on an NVIDIA one with `VODKA_DUMP_NVIDIA=1`, under the translator switches set,
     /// each checked by the DXIL validator where there is one. For compiling them offline with AMD's
     /// compiler (RGA) to find one that crashes it, and to see what a switch makes of them.
     #[test]
-    #[ignore = "offline: CLANCY_LIST_BENCH_DIR is a private, populated pipeline cache"]
+    #[ignore = "offline: VODKA_LIST_BENCH_DIR is a private, populated pipeline cache"]
     fn dump_translations_for_an_amd_host() {
         use vodka_shader::emit::validator::Validator;
         use vodka_shader::emit::{SLOT_TABLES, set_host_amd, set_host_half_checked, set_host_max_wave, set_host_nvidia, set_host_rdna2, translate};
-        let (Some(dir), Some(out)) = (std::env::var_os("CLANCY_LIST_BENCH_DIR"), std::env::var_os("CLANCY_DUMP_OUT")) else { return };
+        let (Some(dir), Some(out)) = (std::env::var_os("VODKA_LIST_BENCH_DIR"), std::env::var_os("VODKA_DUMP_OUT")) else { return };
         let (dir, out) = (std::path::PathBuf::from(dir), std::path::PathBuf::from(out));
         std::fs::create_dir_all(&out).unwrap();
-        let nvidia = std::env::var_os("CLANCY_DUMP_NVIDIA").is_some_and(|v| v == "1");
+        let nvidia = std::env::var_os("VODKA_DUMP_NVIDIA").is_some_and(|v| v == "1");
         set_host_nvidia(nvidia);
         set_host_amd(!nvidia);
         set_host_half_checked(!nvidia);
         set_host_rdna2(false);
         let mut validator = Validator::load(Validator::default_path().as_deref()).ok();
-        // CLANCY_DUMP_WAVE=32 translates as with `wave_lanes = 32` (the RX 9000 workaround).
-        let wave = std::env::var("CLANCY_DUMP_WAVE").ok().and_then(|w| w.trim().parse::<u32>().ok()).unwrap_or(if nvidia { 32 } else { 64 });
+        // VODKA_DUMP_WAVE=32 translates as with `wave_lanes = 32` (the RX 9000 workaround).
+        let wave = std::env::var("VODKA_DUMP_WAVE").ok().and_then(|w| w.trim().parse::<u32>().ok()).unwrap_or(if nvidia { 32 } else { 64 });
         set_host_max_wave(wave);
-        let wanted = std::env::var("CLANCY_DUMP_PROGRAMS").unwrap_or_default().to_ascii_lowercase();
+        let wanted = std::env::var("VODKA_DUMP_PROGRAMS").unwrap_or_default().to_ascii_lowercase();
         let bytes = std::fs::read(dir.join(SHADERS_FILE)).unwrap();
         let (stored, _) = ListedShaders::new(&bytes);
         let (mut written, mut failed, mut invalid) = (0usize, 0usize, 0usize);
@@ -2275,12 +2275,12 @@ mod tests {
     }
 
     /// Which of the pixel programs named in device-removed reports are in the live-quads form,
-    /// and the DXIL size of both forms. Prints only; for picking `CLANCY_NO_LIVE_QUADS`' default.
+    /// and the DXIL size of both forms. Prints only; for picking `VODKA_NO_LIVE_QUADS`' default.
     #[test]
-    #[ignore = "offline: CLANCY_LIST_BENCH_DIR is a private, populated pipeline cache"]
+    #[ignore = "offline: VODKA_LIST_BENCH_DIR is a private, populated pipeline cache"]
     fn crash_programs_in_the_live_quads_form() {
         use vodka_shader::emit::{live_quad_kills, live_quads_lowered, translate, translate_leaving_at_kills};
-        let Some(dir) = std::env::var_os("CLANCY_LIST_BENCH_DIR").map(std::path::PathBuf::from) else { return };
+        let Some(dir) = std::env::var_os("VODKA_LIST_BENCH_DIR").map(std::path::PathBuf::from) else { return };
         let bytes = std::fs::read(dir.join(SHADERS_FILE)).unwrap();
         let (stored, _) = ListedShaders::new(&bytes);
         let named = ["c10e7d95d8266d2a", "43fc2af1f70920f1", "a686a374bbf863c1", "59b1ba494f18c894"];
@@ -2324,10 +2324,10 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "offline timing: CLANCY_LIST_BENCH_DIR is a private, populated pipeline cache"]
+    #[ignore = "offline timing: VODKA_LIST_BENCH_DIR is a private, populated pipeline cache"]
     fn compare_listed_shader_resolution() {
         use std::time::Instant;
-        let Some(dir) = std::env::var_os("CLANCY_LIST_BENCH_DIR").map(std::path::PathBuf::from) else { return };
+        let Some(dir) = std::env::var_os("VODKA_LIST_BENCH_DIR").map(std::path::PathBuf::from) else { return };
         let list_bytes = std::fs::read(dir.join(FILE)).unwrap();
         let recipes = parse(&list_bytes).0;
         let bytes = std::fs::read(dir.join(SHADERS_FILE)).unwrap();

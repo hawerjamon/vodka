@@ -1080,7 +1080,7 @@ fn can_tear(factory: &IDXGIFactory5) -> bool {
 /// The player wants no picture that begins in the middle of a refresh.
 fn no_tears() -> bool {
     static ASKED: OnceLock<bool> = OnceLock::new();
-    *ASKED.get_or_init(|| on("CLANCY_NO_TEARING"))
+    *ASKED.get_or_init(|| on("VODKA_NO_TEARING"))
 }
 
 /// How many refreshes a present waits for. `asked`: by the player's own row; `can_wait`: Streamline makes the pictures between and says that they can

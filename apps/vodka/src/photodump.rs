@@ -1,4 +1,4 @@
-//! CLANCY_PHOTO_DUMP=<folder>: the phone photo's readback block, written
+//! VODKA_PHOTO_DUMP=<folder>: the phone photo's readback block, written
 //! as the photo readers find it (diagnostics builds only; off unless set).
 //!
 //! The photo readers (`crate::copyback` `linear_layout_init`) read the
@@ -18,7 +18,7 @@ use std::sync::Mutex;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-/// The folder of CLANCY_PHOTO_DUMP, if set, in a diagnostics build (a
+/// The folder of VODKA_PHOTO_DUMP, if set, in a diagnostics build (a
 /// plain release build never writes the dump). Read once, said once.
 pub(crate) fn folder() -> Option<&'static PathBuf> {
     if !cfg!(feature = "diagnostics") {
@@ -27,11 +27,11 @@ pub(crate) fn folder() -> Option<&'static PathBuf> {
     static FOLDER: OnceLock<Option<PathBuf>> = OnceLock::new();
     FOLDER
         .get_or_init(|| {
-            let folder = std::env::var_os("CLANCY_PHOTO_DUMP")
+            let folder = std::env::var_os("VODKA_PHOTO_DUMP")
                 .filter(|v| !v.to_string_lossy().trim().is_empty())
                 .map(PathBuf::from);
             if let Some(f) = &folder {
-                tracing::info!(folder = %f.display(), "copies back: the phone photo's readback block is written as the readers find it (CLANCY_PHOTO_DUMP)");
+                tracing::info!(folder = %f.display(), "copies back: the phone photo's readback block is written as the readers find it (VODKA_PHOTO_DUMP)");
             }
             folder
         })

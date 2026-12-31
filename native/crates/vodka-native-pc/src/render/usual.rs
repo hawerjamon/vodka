@@ -2,7 +2,7 @@
 //!
 //! A start makes what this PC drew with before ([`super::ahead`]). What a run draws with for the first time comes from disk in the middle of play, and
 //! waits at the lock of Windows' file when that is just being written. But other runs have been there before: this program carries the names of what
-//! those drew with whose lists were there when it was built (`CLANCY_NATIVE_USUAL`), first what most of them have.
+//! those drew with whose lists were there when it was built (`VODKA_NATIVE_USUAL`), first what most of them have.
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
@@ -66,23 +66,23 @@ mod tests {
         let _ = std::fs::remove_dir_all(&at);
     }
 
-    /// Writes the names for a build to `CLANCY_NATIVE_TEST_USUAL`, from the lists of what runs drew with (`CLANCY_NATIVE_TEST_DRAWN`, `;` between them).
-    /// `CLANCY_NATIVE_TEST_LISTS`: those a start looks in, to see how many it finds and how long that takes.
+    /// Writes the names for a build to `VODKA_NATIVE_TEST_USUAL`, from the lists of what runs drew with (`VODKA_NATIVE_TEST_DRAWN`, `;` between them).
+    /// `VODKA_NATIVE_TEST_LISTS`: those a start looks in, to see how many it finds and how long that takes.
     #[test]
     #[ignore = "makes the names for a build from lists of what runs drew with"]
     fn the_names_for_a_build() {
         let var = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("{name}"));
         let mut all: HashMap<Name, (usize, usize)> = HashMap::new();
-        for file in var("CLANCY_NATIVE_TEST_DRAWN").split(';') {
+        for file in var("VODKA_NATIVE_TEST_DRAWN").split(';') {
             for (at, (p, quad)) in drew(&std::fs::read(file).expect("a list")).iter().enumerate() {
                 let one = all.entry(name_of(p, *quad)).or_insert((0, at));
                 *one = (one.0 + 1, one.1.min(at));
             }
         }
-        // (Names of a build before, `CLANCY_NATIVE_TEST_NAMES`; and lists of what the other engine drew with, `CLANCY_NATIVE_TEST_RECORDS`, and with the quad mask,
-        // `CLANCY_NATIVE_TEST_QUADS`: behind what these runs say.)
-        let mut more: Vec<Name> = std::env::var("CLANCY_NATIVE_TEST_NAMES").map_or(Vec::new(), |f| std::fs::read(f).unwrap().as_chunks::<16>().0.iter().map(|n| Name::from_le_bytes(*n)).collect());
-        for (what, quad) in [("CLANCY_NATIVE_TEST_RECORDS", false), ("CLANCY_NATIVE_TEST_QUADS", true)] {
+        // (Names of a build before, `VODKA_NATIVE_TEST_NAMES`; and lists of what the other engine drew with, `VODKA_NATIVE_TEST_RECORDS`, and with the quad mask,
+        // `VODKA_NATIVE_TEST_QUADS`: behind what these runs say.)
+        let mut more: Vec<Name> = std::env::var("VODKA_NATIVE_TEST_NAMES").map_or(Vec::new(), |f| std::fs::read(f).unwrap().as_chunks::<16>().0.iter().map(|n| Name::from_le_bytes(*n)).collect());
+        for (what, quad) in [("VODKA_NATIVE_TEST_RECORDS", false), ("VODKA_NATIVE_TEST_QUADS", true)] {
             let of = std::env::var(what).map_or(Vec::new(), |f| created::pipelines(std::path::Path::new(&f)).unwrap());
             more.extend(of.iter().map(|p| name_of(p, quad)));
         }
@@ -92,8 +92,8 @@ mod tests {
         let mut names: Vec<_> = all.into_iter().collect();
         names.sort_by_key(|(name, (runs, at))| (std::cmp::Reverse(*runs), *at, *name));
         let bytes: Vec<u8> = names.iter().flat_map(|n| n.0.to_le_bytes()).collect();
-        std::fs::write(var("CLANCY_NATIVE_TEST_USUAL"), &bytes).unwrap();
-        let lists: Vec<PathBuf> = var("CLANCY_NATIVE_TEST_LISTS").split(';').map(PathBuf::from).collect();
+        std::fs::write(var("VODKA_NATIVE_TEST_USUAL"), &bytes).unwrap();
+        let lists: Vec<PathBuf> = var("VODKA_NATIVE_TEST_LISTS").split(';').map(PathBuf::from).collect();
         let began = std::time::Instant::now();
         let found = named(&bytes, &lists, &[]);
         println!("{} names, {} of them found in the lists, in {:?}", names.len(), found.len(), began.elapsed());

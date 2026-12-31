@@ -1,5 +1,5 @@
-//! The port's own parts, carried in `vodka.exe` (`build.rs`, `CLANCY_NATIVE_DIR`) and written to `native\` beside it; the list of the engine's pipelines
-//! it carries ([`GIVEN`], `CLANCY_NATIVE_LIST`); and the Direct3D runtime there.
+//! The port's own parts, carried in `vodka.exe` (`build.rs`, `VODKA_NATIVE_DIR`) and written to `native\` beside it; the list of the engine's pipelines
+//! it carries ([`GIVEN`], `VODKA_NATIVE_LIST`); and the Direct3D runtime there.
 
 use std::path::Path;
 

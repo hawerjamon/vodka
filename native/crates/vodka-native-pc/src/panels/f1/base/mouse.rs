@@ -267,14 +267,14 @@ pub(crate) const CONTROLS: &[ControlMeta] = &[
         key: "right_stick_mouse",
         aliases: &["rightstickmouse"],
         label: "Mouse -> Right stick",
-        about: "Hold under CLANCY_MOUSE_CAMERA=direct to steer the 360-degree Right Stick with mouse (minigames).",
+        about: "Hold under VODKA_MOUSE_CAMERA=direct to steer the 360-degree Right Stick with mouse (minigames).",
         default_text: "Alt",
     },
     ControlMeta {
         key: "walk",
         aliases: &[],
         label: "Walk (hold)",
-        about: "Hold to walk slowly: the left stick is shortened to walk_scale (CLANCY_WALK_SCALE, 0.4). Unbound unless set here or by CLANCY_WALK_KEY.",
+        about: "Hold to walk slowly: the left stick is shortened to walk_scale (VODKA_WALK_SCALE, 0.4). Unbound unless set here or by VODKA_WALK_KEY.",
         default_text: "none",
     },
     ControlMeta {
@@ -958,7 +958,7 @@ const LINES: &[(&str, &[&str])] = &[
 ];
 
 /// Rows that are lines of VODKA's own file here too.
-const CLANCYS: &[&str] = &[
+const VODKAS: &[&str] = &[
     "screenshot",
     "trigger_strength_up",
     "trigger_strength_down",
@@ -982,7 +982,7 @@ const ONE_KEY: &[&str] =
 
 /// Rows that are lines of VODKA's own file: those, and the keys of the game's own actions.
 fn is_vodkas(row: &str) -> bool {
-    CLANCYS.contains(&row) || vodka_native_input::actions::is(row)
+    VODKAS.contains(&row) || vodka_native_input::actions::is(row)
 }
 
 fn line_of(row: &str) -> Option<(&'static str, &'static [&'static str])> {
@@ -1003,7 +1003,7 @@ fn keep(row: &str, value: &str) -> Result<PathBuf, String> {
         mnk::reload_menu_hotkeys();
     } else if vodka_native_input::actions::is(row) {
         vodka_native_input::actions::bind(vodka_native_input::kept_in_controls_ini);
-    } else if CLANCYS.contains(&row) {
+    } else if VODKAS.contains(&row) {
         vodka_native_input::strength::bind(vodka_native_input::kept_in_controls_ini);
     }
     Ok(path)
@@ -1212,7 +1212,7 @@ pub(crate) fn controls_path() -> PathBuf {
 }
 
 pub(crate) fn controls_mode() -> ControlsMode {
-    match std::env::var("CLANCY_CONTROLS").unwrap_or_default().trim().to_ascii_lowercase().as_str() {
+    match std::env::var("VODKA_CONTROLS").unwrap_or_default().trim().to_ascii_lowercase().as_str() {
         "mnk" | "kbm" | "kb" | "mouse" | "keyboard" => ControlsMode::Mnk,
         "pad" | "controller" | "gamepad" | "dualsense" => ControlsMode::Pad,
         _ => ControlsMode::Auto,

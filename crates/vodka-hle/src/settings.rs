@@ -89,7 +89,7 @@ impl Opt {
     /// a change to or from the title's own upscaler, and of the mode, take
     /// the title's frame reset, asked for while the title is steady
     /// (`vodka_gpu::dlss::reset_live`), or wait for the next start with
-    /// `CLANCY_UPSCALER_LIVE=upscalers`.
+    /// `VODKA_UPSCALER_LIVE=upscalers`.
     fn when_to(&self, pick: Pick, live: bool) -> When {
         match self.def.when {
             _ if self.def.target == Target::Upscaler && vodka_gpu::dlss::live_change() && vodka_gpu::dlss::live() => {
@@ -140,8 +140,8 @@ impl Opt {
     /// Display text for the F10 overlay menu (localised, unlike [`Self::text`]).
     fn display_text(&self, pick: Pick) -> String {
         match pick {
-            // Intel's swap chain presents (started by `CLANCY_XESS_FG`): it is the generator, whatever the file says.
-            // Intel's swap chain presents, started by `CLANCY_XESS_FG` with the file saying nothing: it is the default.
+            // Intel's swap chain presents (started by `VODKA_XESS_FG`): it is the generator, whatever the file says.
+            // Intel's swap chain presents, started by `VODKA_XESS_FG` with the file saying nothing: it is the default.
             None if self.def.target == Target::FrameGenerator
                 && vodka_gpu::dlssfg::xess_presents()
                 && vodka_gpu::dlssfg::xess_by_variable() =>
@@ -215,18 +215,18 @@ const TEXTURE_DISTANCE_KEY: &str = "texture_distance_all";
 
 /// The texture distance an AMD card with at least 11 GB (11,264 MB) of its own memory takes when
 /// the option is at the game's default or 1: 1.5, textures detailed further away, for more of the
-/// card's memory. Off by default: only `CLANCY_AMD_TEXTURE_DISTANCE=1` (or `on`, `true`) asks for
+/// card's memory. Off by default: only `VODKA_AMD_TEXTURE_DISTANCE=1` (or `on`, `true`) asks for
 /// it, the launcher's "Sharper distant textures" option. `None` on other cards, before the device
 /// is made, or not asked for. The default for AMD cards of 11 GB and more.
 fn raised_texture_distance() -> Option<f64> {
     texture_distance_for(vodka_gpu::host_card(), texture_distance_switched_off())
 }
 
-/// The raise is off: `CLANCY_AMD_TEXTURE_DISTANCE` did not ask for it ([`texture_distance_off`]),
+/// The raise is off: `VODKA_AMD_TEXTURE_DISTANCE` did not ask for it ([`texture_distance_off`]),
 /// read once.
 fn texture_distance_switched_off() -> bool {
     static OFF: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *OFF.get_or_init(|| texture_distance_off(std::env::var("CLANCY_AMD_TEXTURE_DISTANCE").ok().as_deref()))
+    *OFF.get_or_init(|| texture_distance_off(std::env::var("VODKA_AMD_TEXTURE_DISTANCE").ok().as_deref()))
 }
 
 /// The raise was put into a block the title applies (at its apply, [`applying`]).
@@ -243,7 +243,7 @@ fn texture_distance_said(raised: f64) {
     if !SAID.swap(true, Ordering::Relaxed) {
         tracing::info!(
             raised,
-            "settings: texture distance, all, at {raised} on this AMD card of 11 GB or more (CLANCY_AMD_TEXTURE_DISTANCE=1)"
+            "settings: texture distance, all, at {raised} on this AMD card of 11 GB or more (VODKA_AMD_TEXTURE_DISTANCE=1)"
         );
     }
 }
@@ -321,7 +321,7 @@ fn queue_texture_distance() {
     }
 }
 
-/// Whether `CLANCY_AMD_TEXTURE_DISTANCE`'s text leaves the raise off: unset (the default), `0`,
+/// Whether `VODKA_AMD_TEXTURE_DISTANCE`'s text leaves the raise off: unset (the default), `0`,
 /// `off` or any other text; only `1`, `on`, `true` or `yes` ask for it.
 fn texture_distance_off(text: Option<&str>) -> bool {
     !text.is_some_and(|t| matches!(t.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true" | "yes"))
@@ -504,8 +504,8 @@ fn env_with(
         // The first variable that is set and whose trimmed text is a value
         // this option takes; empty/blank values are treated as unset, and
         // an invalid value logs a warning under its own variable name before
-        // falling through so a valid `CLANCY_RESOLUTION` still counts.
-        for name in ["CLANCY_NATIVE_OUTPUT", "CLANCY_NATIVE_SIZE", var] {
+        // falling through so a valid `VODKA_RESOLUTION` still counts.
+        for name in ["VODKA_NATIVE_OUTPUT", "VODKA_NATIVE_SIZE", var] {
             let Some(raw) = lookup(name) else {
                 continue;
             };
@@ -636,7 +636,7 @@ fn env_with(
     }
 }
 
-/// The FSR 4 model as `CLANCY_FSR4_MODEL` gives it: `auto` (or `default`) 0, `int8` 1,
+/// The FSR 4 model as `VODKA_FSR4_MODEL` gives it: `auto` (or `default`) 0, `int8` 1,
 /// `int8-rdna2` (or `rdna2`) 2, `lite` (or `int8-lite`) 3, any case, the spaces around it left out.
 fn fsr4_model_value(text: &str) -> Option<f64> {
     match text.trim().to_ascii_lowercase().as_str() {
@@ -1021,7 +1021,7 @@ fn kept_values_in(text: &str) -> Vec<(&'static str, String)> {
 }
 
 /// The options a variable fixes, of those `lookup` has: the option's key, the variable's name
-/// and the value as the option lists it (`CLANCY_FRAME_GENERATION=0` is `off`), or as a number
+/// and the value as the option lists it (`VODKA_FRAME_GENERATION=0` is `off`), or as a number
 /// or a size where it is none of the listed ones. A value the option does not take fixes
 /// nothing, as when the title runs. For a run's record (`vodka benchmark`).
 pub fn fixed_by_variables(lookup: &dyn Fn(&str) -> Option<String>) -> Vec<(&'static str, &'static str, String)> {
@@ -1111,12 +1111,12 @@ mod kept_tests {
     fn what_a_variable_fixes_is_said_as_the_option_lists_it() {
         let fixed = fixed_by_variables(&|name| {
             Some(match name {
-                "CLANCY_FRAME_GENERATION" => "0".to_owned(),
-                "CLANCY_UPSCALER" => "FSR".to_owned(),
-                "CLANCY_UPSCALER_SCALE" => "0.5".to_owned(),
-                "CLANCY_FRAME_RATE" => " 75 ".to_owned(),
-                "CLANCY_RESOLUTION" => "2560x1600".to_owned(),
-                "CLANCY_TEXTURE_DETAIL" => "nine".to_owned(),
+                "VODKA_FRAME_GENERATION" => "0".to_owned(),
+                "VODKA_UPSCALER" => "FSR".to_owned(),
+                "VODKA_UPSCALER_SCALE" => "0.5".to_owned(),
+                "VODKA_FRAME_RATE" => " 75 ".to_owned(),
+                "VODKA_RESOLUTION" => "2560x1600".to_owned(),
+                "VODKA_TEXTURE_DETAIL" => "nine".to_owned(),
                 _ => return None,
             })
         });
@@ -1129,8 +1129,8 @@ mod kept_tests {
         // Not a value of the option: the title does not take it either.
         assert_eq!(value("texture_detail"), None);
         assert_eq!(fixed.len(), 5);
-        let two = fixed_by_variables(&|name| (name == "CLANCY_FRAME_GENERATION").then(|| "2".to_owned()));
-        assert_eq!(two, [("frame_generation", "CLANCY_FRAME_GENERATION", "2x".to_owned())]);
+        let two = fixed_by_variables(&|name| (name == "VODKA_FRAME_GENERATION").then(|| "2".to_owned()));
+        assert_eq!(two, [("frame_generation", "VODKA_FRAME_GENERATION", "2x".to_owned())]);
     }
 
     #[test]
@@ -1271,7 +1271,7 @@ fn save(path: &Path, text: &str) -> std::io::Result<()> {
 /// if there is none, and says in the log what it changes. Call before the
 /// title runs.
 /// Returns the explicitly requested output resolution `(width, height)` from
-/// `CLANCY_RESOLUTION` or `settings.ini`, or `None` when left at default.
+/// `VODKA_RESOLUTION` or `settings.ini`, or `None` when left at default.
 pub fn requested_resolution() -> Option<(u32, u32)> {
     let guard = state();
     let s = guard.as_ref()?;
@@ -1839,9 +1839,9 @@ pub unsafe fn applying(block: *mut u8) {
                         o.number(was)
                     ));
                 }
-                if o.def.env == Some("CLANCY_FRAME_RATE") && o.env.is_some() && was != v {
+                if o.def.env == Some("VODKA_FRAME_RATE") && o.env.is_some() && was != v {
                     println!(
-                        "frame rate     the title's settings held a cap of {was} frames a second: made {v} (CLANCY_FRAME_RATE)"
+                        "frame rate     the title's settings held a cap of {was} frames a second: made {v} (VODKA_FRAME_RATE)"
                     );
                 }
             }
@@ -2518,7 +2518,7 @@ mod tests {
         assert_eq!(parse(s, "0"), Some(Some(0)));
         assert_eq!(parse(s, "1"), Some(Some(1)));
         assert_eq!(parse(s, "boost"), None);
-        const VAR: &str = "CLANCY_TEST_DLSS_RR_SWITCH";
+        const VAR: &str = "VODKA_TEST_DLSS_RR_SWITCH";
         for off in ["0", "off", " OFF ", "false", "no"] {
             assert_eq!(from_env("dlss_rr", VAR, off), Some(0.0), "{off:?}");
         }
@@ -2533,14 +2533,14 @@ mod tests {
     #[test]
     fn fsr4_model_takes_the_variables_words_and_its_numbers_are_the_gpus() {
         let s = SETTINGS.iter().find(|s| s.key == "fsr4_model").expect("the FSR 4 model option");
-        assert_eq!(s.env, Some("CLANCY_FSR4_MODEL"));
+        assert_eq!(s.env, Some("VODKA_FSR4_MODEL"));
         assert!(matches!(s.when, vodka_game::settings::When::Start(_)), "taken once, when FSR is made ready");
         assert_eq!(parse(s, "default"), Some(None));
         assert_eq!(parse(s, "int8"), Some(Some(0)));
         assert_eq!(parse(s, "INT8-RDNA2"), Some(Some(1)));
         assert_eq!(parse(s, "lite"), Some(Some(2)));
         assert_eq!(parse(s, "fp8"), None);
-        const VAR: &str = "CLANCY_TEST_FSR4_MODEL";
+        const VAR: &str = "VODKA_TEST_FSR4_MODEL";
         for (text, v) in [("auto", 0.0), (" Default ", 0.0), ("int8", 1.0), ("rdna2", 2.0), ("int8-rdna2", 2.0), (" LITE ", 3.0), ("int8-lite", 3.0)] {
             assert_eq!(from_env("fsr4_model", VAR, text), Some(v), "{text:?}");
         }
@@ -2564,7 +2564,7 @@ mod tests {
         assert_eq!(parse(s, "off"), Some(Some(3)));
         assert_eq!(parse(s, "default"), Some(None));
         assert_eq!(parse(s, "boost"), None);
-        const VAR: &str = "CLANCY_TEST_TITLE_DENOISERS";
+        const VAR: &str = "VODKA_TEST_TITLE_DENOISERS";
         for on in ["on", " ON ", "1", "true", "yes"] {
             assert_eq!(from_env("title_denoisers", VAR, on), Some(0.0), "{on:?}");
         }
@@ -2585,8 +2585,8 @@ mod tests {
     /// placed here or in the manifest's runtime list, by what reads it.
     #[test]
     fn every_option_s_variable_is_placed_for_the_warm_manifest() {
-        const IN_THE_IDENTITY: [&str; 1] = ["CLANCY_HDR"];
-        for var in SETTINGS.iter().filter_map(|s| s.env).filter(|v| v.starts_with("CLANCY_")) {
+        const IN_THE_IDENTITY: [&str; 1] = ["VODKA_HDR"];
+        for var in SETTINGS.iter().filter_map(|s| s.env).filter(|v| v.starts_with("VODKA_")) {
             assert_eq!(
                 vodka_gpu::pipeline::keeps_warm_manifest(var),
                 !IN_THE_IDENTITY.contains(&var),
@@ -2598,7 +2598,7 @@ mod tests {
     /// `upscaler_mode` read from a variable of its own, so no other test
     /// or the user's environment can race it.
     fn scale_from_env(value: &str) -> Option<(String, f64)> {
-        const VAR: &str = "CLANCY_TEST_663_UPSCALER_SCALE";
+        const VAR: &str = "VODKA_TEST_663_UPSCALER_SCALE";
         let def = SETTINGS
             .iter()
             .find(|s| s.target == Target::UpscalerScale)
@@ -2672,7 +2672,7 @@ mod tests {
     fn the_hdr_switch_takes_off_and_on_from_its_variable() {
         {
             let key = "hdr";
-            const VAR: &str = "CLANCY_TEST_CAMERA_SWITCH";
+            const VAR: &str = "VODKA_TEST_CAMERA_SWITCH";
             for off in ["0", "off", " OFF ", "false", "no"] {
                 assert_eq!(from_env(key, VAR, off), Some(0.0), "{key}={off:?}");
             }
@@ -2721,7 +2721,7 @@ mod tests {
         assert_eq!(super::frame_generation_in(text, &none), (Some(5.0), Some(2.0)));
         assert_eq!(super::frame_generation_in("", &none), (None, None));
         // The variable wins.
-        let var = |name: &str| (name == "CLANCY_FRAME_GENERATOR").then(|| "fsr".to_owned());
+        let var = |name: &str| (name == "VODKA_FRAME_GENERATOR").then(|| "fsr".to_owned());
         assert_eq!(super::frame_generation_in(text, &var).0, Some(2.0));
     }
 
@@ -2764,7 +2764,7 @@ mod tests {
 
     #[test]
     fn the_frame_generator_takes_xess() {
-        const VAR: &str = "CLANCY_TEST_FRAME_GENERATOR_XESS";
+        const VAR: &str = "VODKA_TEST_FRAME_GENERATOR_XESS";
         for text in ["xess", "XeSS", " xess ", "5"] {
             assert_eq!(from_env("frame_generator", VAR, text), Some(5.0), "{text:?}");
         }
@@ -2776,8 +2776,8 @@ mod tests {
 
     #[test]
     fn a_number_field_keeps_its_variables_range() {
-        // `CLANCY_FRAME_RATE` is a field too, and no switch.
-        const VAR: &str = "CLANCY_TEST_CAMERA_FRAME_RATE";
+        // `VODKA_FRAME_RATE` is a field too, and no switch.
+        const VAR: &str = "VODKA_TEST_CAMERA_FRAME_RATE";
         assert_eq!(from_env("frame_rate", VAR, "144"), Some(144.0));
         assert_eq!(from_env("frame_rate", VAR, "off"), None);
         assert_eq!(from_env("frame_rate", VAR, "0"), None);
@@ -2785,7 +2785,7 @@ mod tests {
 
     #[test]
     fn the_hdr_nits_variables_take_any_number_within_their_range() {
-        const VAR: &str = "CLANCY_TEST_CAMERA_NITS";
+        const VAR: &str = "VODKA_TEST_CAMERA_NITS";
         assert_eq!(from_env("hdr_paper_white", VAR, " 203 "), Some(203.0));
         assert_eq!(from_env("hdr_paper_white", VAR, "175.5"), Some(175.5));
         assert_eq!(from_env("hdr_paper_white", VAR, "20"), Some(80.0));
@@ -2834,10 +2834,10 @@ mod tests {
             .find(|s| matches!(s.target, Target::OutputSize { .. }))
             .expect("resolution setting exists");
         let s = Setting {
-            env: Some("CLANCY_RESOLUTION"),
+            env: Some("VODKA_RESOLUTION"),
             ..*def
         };
-        env_with(&s, "CLANCY_RESOLUTION", &|name| {
+        env_with(&s, "VODKA_RESOLUTION", &|name| {
             lookup
                 .iter()
                 .find(|(n, _)| *n == name)
@@ -2846,31 +2846,31 @@ mod tests {
     }
 
     /// A variable that is set and valid still wins in the documented order:
-    /// `CLANCY_NATIVE_OUTPUT`, then `CLANCY_NATIVE_SIZE`, then `CLANCY_RESOLUTION`.
+    /// `VODKA_NATIVE_OUTPUT`, then `VODKA_NATIVE_SIZE`, then `VODKA_RESOLUTION`.
     #[test]
     fn output_size_env_keeps_its_precedence_for_valid_values() {
         let at = |text: &str| {
-            resolution_from_env(&[("CLANCY_NATIVE_OUTPUT", Some(text))])
-                .expect("CLANCY_NATIVE_OUTPUT is used")
+            resolution_from_env(&[("VODKA_NATIVE_OUTPUT", Some(text))])
+                .expect("VODKA_NATIVE_OUTPUT is used")
                 .1
         };
         assert_eq!(
             resolution_from_env(&[
-                ("CLANCY_NATIVE_OUTPUT", Some("1280x720")),
-                ("CLANCY_NATIVE_SIZE", Some("2560x1440")),
-                ("CLANCY_RESOLUTION", Some("1080p")),
+                ("VODKA_NATIVE_OUTPUT", Some("1280x720")),
+                ("VODKA_NATIVE_SIZE", Some("2560x1440")),
+                ("VODKA_RESOLUTION", Some("1080p")),
             ]),
             Some(("1280x720".to_owned(), at("1280x720")))
         );
         assert_eq!(
             resolution_from_env(&[
-                ("CLANCY_NATIVE_SIZE", Some("2560x1440")),
-                ("CLANCY_RESOLUTION", Some("1080p")),
+                ("VODKA_NATIVE_SIZE", Some("2560x1440")),
+                ("VODKA_RESOLUTION", Some("1080p")),
             ]),
             Some(("2560x1440".to_owned(), at("2560x1440")))
         );
         assert_eq!(
-            resolution_from_env(&[("CLANCY_RESOLUTION", Some("1080p"))]),
+            resolution_from_env(&[("VODKA_RESOLUTION", Some("1080p"))]),
             Some(("1080p".to_owned(), at("1080p")))
         );
     }
@@ -2883,8 +2883,8 @@ mod tests {
         // Empty or blank higher-priority variable is treated as unset.
         for blank in ["", "   "] {
             let got = resolution_from_env(&[
-                ("CLANCY_NATIVE_OUTPUT", Some(blank)),
-                ("CLANCY_RESOLUTION", Some("1080p")),
+                ("VODKA_NATIVE_OUTPUT", Some(blank)),
+                ("VODKA_RESOLUTION", Some("1080p")),
             ]);
             assert_eq!(got.as_ref().map(|(t, _)| t.as_str()), Some("1080p"));
             assert_eq!(got.map(|(_, v)| size_of(v)), Some((1920, 1080)));
@@ -2892,23 +2892,23 @@ mod tests {
 
         // Non-empty invalid higher-priority variable falls through to a valid one.
         let got = resolution_from_env(&[
-            ("CLANCY_NATIVE_OUTPUT", Some("216p")),
-            ("CLANCY_RESOLUTION", Some("1080p")),
+            ("VODKA_NATIVE_OUTPUT", Some("216p")),
+            ("VODKA_RESOLUTION", Some("1080p")),
         ]);
         assert_eq!(got.as_ref().map(|(t, _)| t.as_str()), Some("1080p"));
         assert_eq!(got.map(|(_, v)| size_of(v)), Some((1920, 1080)));
 
         // Valid value with leading/trailing whitespace is trimmed and wins.
         let got = resolution_from_env(&[
-            ("CLANCY_NATIVE_OUTPUT", Some(" 2560x1440 ")),
-            ("CLANCY_RESOLUTION", Some("1080p")),
+            ("VODKA_NATIVE_OUTPUT", Some(" 2560x1440 ")),
+            ("VODKA_RESOLUTION", Some("1080p")),
         ]);
         assert_eq!(got.as_ref().map(|(t, _)| t.as_str()), Some("2560x1440"));
         assert_eq!(got.map(|(_, v)| size_of(v)), Some((2560, 1440)));
 
         // An invalid value in every set variable still gives nothing.
         assert_eq!(
-            resolution_from_env(&[("CLANCY_NATIVE_OUTPUT", Some("junk"))]),
+            resolution_from_env(&[("VODKA_NATIVE_OUTPUT", Some("junk"))]),
             None
         );
     }

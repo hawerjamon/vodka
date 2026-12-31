@@ -6,7 +6,7 @@
 //! next start of `vodka.exe` converts it.
 //!
 //! Such a pipeline takes the driver up to half a second, and a draw that finds nothing stands still for it. So it is made as soon as the engine has
-//! created it, before all that is made ahead: by the first draw it is there, or at least begun (`CLANCY_NATIVE_PIPELINES_SOON=0`: not before a draw
+//! created it, before all that is made ahead: by the first draw it is there, or at least begun (`VODKA_NATIVE_PIPELINES_SOON=0`: not before a draw
 //! wants it).
 use std::collections::HashSet;
 use std::fs::{File, OpenOptions};

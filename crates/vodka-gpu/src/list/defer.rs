@@ -1,4 +1,4 @@
-//! Deferred translation of the title's command lists (`CLANCY_DEFER_LISTS`,
+//! Deferred translation of the title's command lists (`VODKA_DEFER_LISTS`,
 //! off by default).
 //!
 //! Off, every call of the title's on one of its lists is translated where
@@ -110,7 +110,7 @@ const CHUNK_WORDS: usize = 1024;
 /// A record's payload is at most this many words (24 bits of its header).
 const MOST_WORDS: usize = (1 << 24) - 1;
 
-/// Whether `CLANCY_DEFER_LISTS` asks for deferred translation (`1`, `on`,
+/// Whether `VODKA_DEFER_LISTS` asks for deferred translation (`1`, `on`,
 /// `true`, `yes`; anything else, or unset, is off).
 fn asked(value: Option<&str>) -> bool {
     value.map(str::trim).is_some_and(|v| {
@@ -119,7 +119,7 @@ fn asked(value: Option<&str>) -> bool {
 }
 
 /// The workers for `cpus` logical processors: half of them, from 2 to 6;
-/// `CLANCY_DEFER_WORKERS` (1 to 16) in place of that.
+/// `VODKA_DEFER_WORKERS` (1 to 16) in place of that.
 fn worker_count(cpus: usize, asked: Option<&str>) -> usize {
     asked
         .and_then(|v| v.trim().parse::<usize>().ok())
@@ -131,19 +131,19 @@ fn worker_count(cpus: usize, asked: Option<&str>) -> usize {
 fn shared() -> Option<&'static Arc<Pool>> {
     static POOL: OnceLock<Option<Arc<Pool>>> = OnceLock::new();
     POOL.get_or_init(|| {
-        if !asked(std::env::var("CLANCY_DEFER_LISTS").ok().as_deref()) {
+        if !asked(std::env::var("VODKA_DEFER_LISTS").ok().as_deref()) {
             return None;
         }
         let cpus = std::thread::available_parallelism().map_or(2, |n| n.get());
-        let count = worker_count(cpus, std::env::var("CLANCY_DEFER_WORKERS").ok().as_deref());
+        let count = worker_count(cpus, std::env::var("VODKA_DEFER_WORKERS").ok().as_deref());
         match Pool::start(count, "vodka-lists") {
             Some(pool) => {
-                tracing::info!(workers = count, "command lists: deferred translation on (CLANCY_DEFER_LISTS)");
+                tracing::info!(workers = count, "command lists: deferred translation on (VODKA_DEFER_LISTS)");
                 Some(pool)
             }
             None => {
                 tracing::warn!(
-                    "command lists: CLANCY_DEFER_LISTS refused: no translation thread could be started; lists are \
+                    "command lists: VODKA_DEFER_LISTS refused: no translation thread could be started; lists are \
                      translated where they are recorded"
                 );
                 None

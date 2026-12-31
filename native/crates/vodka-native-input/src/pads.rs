@@ -1,7 +1,7 @@
 //! Where the pads that are not Sony's come from: SDL if its library is there ([`sdl`]), else Windows' Xbox pads ([`xinput`]) and, in the places
 //! these leave empty, those read by ourselves ([`generic`], [`stadia`]).
 //!
-//! `CLANCY_GENERIC_PADS=0`: no other controllers; `CLANCY_HID_PADS=0`: no Stadia controller; `CLANCY_PAD_BUTTONS`: the numbers of a pad's buttons. A
+//! `VODKA_GENERIC_PADS=0`: no other controllers; `VODKA_HID_PADS=0`: no Stadia controller; `VODKA_PAD_BUTTONS`: the numbers of a pad's buttons. A
 //! menu changes the first two while the game runs, and sets the player's own map of the buttons.
 
 use std::sync::LazyLock;
@@ -15,8 +15,8 @@ fn asked(name: &str) -> AtomicBool {
     AtomicBool::new(std::env::var(name).map_or(true, |value| value.trim() != "0"))
 }
 
-static GENERIC: LazyLock<AtomicBool> = LazyLock::new(|| asked("CLANCY_GENERIC_PADS"));
-static STADIA: LazyLock<AtomicBool> = LazyLock::new(|| asked("CLANCY_HID_PADS"));
+static GENERIC: LazyLock<AtomicBool> = LazyLock::new(|| asked("VODKA_GENERIC_PADS"));
+static STADIA: LazyLock<AtomicBool> = LazyLock::new(|| asked("VODKA_HID_PADS"));
 /// Counts the changes of the two: who left a pad out looks at it again.
 static CHANGES: AtomicU64 = AtomicU64::new(0);
 /// SDL is not there: we look for the other pads ourselves.
@@ -135,9 +135,9 @@ pub(crate) fn nintendo_present() -> bool {
     }
 }
 
-/// Whether the player wants the keyboard and the mouse only (`CLANCY_NO_PADS=1`, the menu's Controls): no pad has a say then.
+/// Whether the player wants the keyboard and the mouse only (`VODKA_NO_PADS=1`, the menu's Controls): no pad has a say then.
 pub(crate) fn left_out() -> bool {
-    static OUT: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var("CLANCY_NO_PADS").is_ok_and(|on| on.trim() == "1"));
+    static OUT: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var("VODKA_NO_PADS").is_ok_and(|on| on.trim() == "1"));
     *OUT
 }
 

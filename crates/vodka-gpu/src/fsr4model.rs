@@ -1,4 +1,4 @@
-//! Which of FSR 4's models AMD's upscaler library runs (`CLANCY_FSR4_MODEL`),
+//! Which of FSR 4's models AMD's upscaler library runs (`VODKA_FSR4_MODEL`),
 //! an experiment, off unless set.
 //!
 //! `amd_fidelityfx_upscaler_dx12.dll` 4.1 carries four FSR 4 models, each its
@@ -18,7 +18,7 @@
 //!
 //! Only under AMD's runtime on an AMD card it runs FSR 4 on (RX 6000, 7000
 //! and 9000), and only where FSR 4 is what the context is made with
-//! (`CLANCY_FSR_VERSION`): an FSR 3 context never asks these providers.
+//! (`VODKA_FSR_VERSION`): an FSR 3 context never asks these providers.
 //!
 //! The choice is given up for the rest of the run ([`disarm`]), and the
 //! runtime's own pick taken, where the model asked for makes no context
@@ -43,7 +43,7 @@ pub(crate) enum Model {
 impl Model {
     const ALL: [Model; 4] = [Model::Fp8, Model::Int8, Model::Int8Rdna2, Model::Lite];
 
-    /// The name in `CLANCY_FSR4_MODEL` and in the log.
+    /// The name in `VODKA_FSR4_MODEL` and in the log.
     pub(crate) fn name(self) -> &'static str {
         match self {
             Model::Fp8 => "fp8",
@@ -68,7 +68,7 @@ impl Model {
     }
 }
 
-/// What `CLANCY_FSR4_MODEL` asks for: `Ok(None)` for the runtime's own pick
+/// What `VODKA_FSR4_MODEL` asks for: `Ok(None)` for the runtime's own pick
 /// (unset, blank or `auto`), `Err` for a word it does not know. FP8 is not
 /// offered: it runs only where the runtime takes it by itself.
 pub(crate) fn parse(value: Option<&str>) -> Result<Option<Model>, String> {
@@ -228,7 +228,7 @@ fn u64_at(data: &[u8], at: usize) -> Option<u64> {
 static CHOSEN: AtomicU8 = AtomicU8::new(0);
 /// Whether the library's no to the chosen model is kept ([`keeps_amd_no`]).
 static KEEP_AMD_NO: AtomicBool = AtomicBool::new(false);
-/// `CLANCY_FSR4_MODEL` names a model (applied or not).
+/// `VODKA_FSR4_MODEL` names a model (applied or not).
 static REQUESTED: AtomicBool = AtomicBool::new(false);
 /// The model the settings' row (`fsr4_model`) asks for, as [`from_row`] reads it: 0 auto.
 static ROW: AtomicU8 = AtomicU8::new(0);
@@ -275,7 +275,7 @@ const HOOKS: [IsSupported; 4] = [is_supported::<0>, is_supported::<1>, is_suppor
 /// The library's file name; the loader loads it from its own folder.
 const LIBRARY: &str = "amd_fidelityfx_upscaler_dx12.dll";
 
-/// The model `CLANCY_FSR4_MODEL` asks for, as installed: `None` when not
+/// The model `VODKA_FSR4_MODEL` asks for, as installed: `None` when not
 /// asked, not applying here, or not installed (the log says why, once).
 pub(crate) fn chosen() -> Option<Model> {
     match CHOSEN.load(Relaxed) {
@@ -298,7 +298,7 @@ pub(crate) fn disarm() {
 
 /// The settings' row (`fsr4_model`, F10 and `settings.ini`) asks for `value`: 0 or `None` the
 /// runtime's own pick, 1 INT8, 2 INT8 for RX 6000, 3 Lite. Read once, when FSR is made ready
-/// ([`install`]); `CLANCY_FSR4_MODEL`, when set, wins over it.
+/// ([`install`]); `VODKA_FSR4_MODEL`, when set, wins over it.
 pub(crate) fn ask(value: Option<u32>) {
     ROW.store(value.map_or(0, |v| v.min(3) as u8), Relaxed);
 }
@@ -317,7 +317,7 @@ pub(crate) fn from_row(value: u8) -> Option<Model> {
 /// number; with where it came from, for the log.
 pub(crate) fn wanted(variable: Option<&str>, row: u8) -> (Result<Option<Model>, String>, &'static str) {
     match variable.filter(|v| !v.trim().is_empty()) {
-        Some(v) => (parse(Some(v)), "CLANCY_FSR4_MODEL"),
+        Some(v) => (parse(Some(v)), "VODKA_FSR4_MODEL"),
         None => (Ok(from_row(row)), "the settings' fsr4_model"),
     }
 }
@@ -327,7 +327,7 @@ pub(crate) fn not_used() -> bool {
     requested() && chosen().is_none()
 }
 
-/// Whether `CLANCY_FSR4_MODEL` or the settings' row names a model (applied here or not): only
+/// Whether `VODKA_FSR4_MODEL` or the settings' row names a model (applied here or not): only
 /// then is a context's card memory asked of the runtime.
 pub(crate) fn requested() -> bool {
     REQUESTED.load(Relaxed)
@@ -353,13 +353,13 @@ impl From<&str> for NotApplied {
     }
 }
 
-/// Reads `CLANCY_FSR4_MODEL` and, where it asks for a model and applies,
+/// Reads `VODKA_FSR4_MODEL` and, where it asks for a model and applies,
 /// puts the choice in AMD's upscaler library, once (after the runtime is
 /// loaded and has listed its upscaler versions, which loads the library).
 pub(crate) fn install() {
     static ONCE: OnceLock<()> = OnceLock::new();
     ONCE.get_or_init(|| {
-        let (wanted, by) = wanted(std::env::var("CLANCY_FSR4_MODEL").ok().as_deref(), ROW.load(Relaxed));
+        let (wanted, by) = wanted(std::env::var("VODKA_FSR4_MODEL").ok().as_deref(), ROW.load(Relaxed));
         let asked = match wanted {
             Ok(Some(model)) => {
                 REQUESTED.store(true, Relaxed);
@@ -368,7 +368,7 @@ pub(crate) fn install() {
             }
             Ok(None) => return,
             Err(word) => {
-                tracing::warn!(value = %word, "FSR 4 model: CLANCY_FSR4_MODEL is not auto, int8, int8-rdna2 or lite; the runtime's own pick is kept");
+                tracing::warn!(value = %word, "FSR 4 model: VODKA_FSR4_MODEL is not auto, int8, int8-rdna2 or lite; the runtime's own pick is kept");
                 return;
             }
         };
@@ -395,7 +395,7 @@ pub(crate) fn install() {
                 );
             }
             Err(NotApplied::Version(why)) => {
-                tracing::info!(asked = asked.name(), "FSR 4 model: CLANCY_FSR4_MODEL is ignored: {why}; the runtime's own pick is kept");
+                tracing::info!(asked = asked.name(), "FSR 4 model: VODKA_FSR4_MODEL is ignored: {why}; the runtime's own pick is kept");
             }
             Err(NotApplied::Other(why)) => {
                 tracing::warn!(asked = asked.name(), "FSR 4 model: not applied: {why}; the runtime's own pick is kept");
@@ -765,7 +765,7 @@ mod tests {
         assert_eq!(wanted(None, 3).0, Ok(Some(Model::Lite)));
         assert_eq!(wanted(Some("  "), 3).0, Ok(Some(Model::Lite)), "a blank variable is no variable");
         // The variable, whatever the row says; `auto` too.
-        assert_eq!(wanted(Some("int8"), 3), (Ok(Some(Model::Int8)), "CLANCY_FSR4_MODEL"));
+        assert_eq!(wanted(Some("int8"), 3), (Ok(Some(Model::Int8)), "VODKA_FSR4_MODEL"));
         assert_eq!(wanted(Some("auto"), 3).0, Ok(None));
         assert_eq!(wanted(Some("lite"), 0).0, Ok(Some(Model::Lite)));
         assert_eq!(wanted(Some("fp8"), 3).0, Err("fp8".to_owned()));

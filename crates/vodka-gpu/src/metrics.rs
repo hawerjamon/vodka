@@ -1,5 +1,5 @@
 //! Measuring aid, in every build (nothing without the variable):
-//! `CLANCY_METRICS=<csv>` gets one line per present, for comparing runs and the phases of `CLANCY_AB` offline:
+//! `VODKA_METRICS=<csv>` gets one line per present, for comparing runs and the phases of `VODKA_AB` offline:
 //!
 //! - `frame`, `time_ms` (since the first line), `frame_ms` (since the last);
 //! - `draws`: draws run on the host since the last present (the world is
@@ -10,7 +10,7 @@
 //!   memory this process uses and the budget the system gives it, and the
 //!   PC's memory shared with the card in use (where what does not fit on
 //!   the card goes), read every [`VRAM_EVERY`] presents;
-//! - `ab`: the `CLANCY_AB` switches on (a bit each);
+//! - `ab`: the `VODKA_AB` switches on (a bit each);
 //! - `card_<pool>_mb`, `card_free_mb`, `pc_layer_mb`: the layer's own account
 //!   (`crate::hostmem`) read with the card's memory: what each pool holds on
 //!   the card, the free space of the layer's heaps there, and all the layer
@@ -35,7 +35,7 @@
 //!   blobs or compiled, by any thread;
 //! - `mips_told`: changes of what a mip handle shows told to the staged
 //!   views since the last line (`crate::descriptor::stage`, either way:
-//!   `CLANCY_MIP_CHANGES_APART`); `buffer_changes`: changes counted in the
+//!   `VODKA_MIP_CHANGES_APART`); `buffer_changes`: changes counted in the
 //!   count every draw state's answers of buffer copies stand on (mip
 //!   handles' among them unless told apart); `log_lock_us`: the time the
 //!   staged views' makings and the passes over heaps' buffer views spent at
@@ -144,7 +144,7 @@ fn pool_figures() -> Vec<u64> {
 fn out() -> Option<&'static Mutex<Out>> {
     static OUT: OnceLock<Option<Mutex<Out>>> = OnceLock::new();
     OUT.get_or_init(|| {
-        let path = std::env::var_os("CLANCY_METRICS")?;
+        let path = std::env::var_os("VODKA_METRICS")?;
         let mut file = std::io::BufWriter::new(std::fs::File::create(&path).ok()?);
         writeln!(
             file,
@@ -175,7 +175,7 @@ fn out() -> Option<&'static Mutex<Out>> {
 /// Whether a CSV is asked for this run. (Its clock starts at the first present, not here.)
 pub fn on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("CLANCY_METRICS").is_some())
+    *ON.get_or_init(|| std::env::var_os("VODKA_METRICS").is_some())
 }
 
 /// The counts behind the CSV's mip and buffer columns, since the start.

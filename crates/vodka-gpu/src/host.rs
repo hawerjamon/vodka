@@ -113,7 +113,7 @@ pub(crate) struct Host {
     /// The size of a render target descriptor, for the slots of the
     /// threads' own view heaps ([`TargetViews`]; the depth heap has one).
     rtv_size: u32,
-    /// With `CLANCY_D3D12_DEBUG` on: the debug layer's messages.
+    /// With `VODKA_D3D12_DEBUG` on: the debug layer's messages.
     messages: Option<ID3D12InfoQueue>,
     presenter: Mutex<Option<Presenter>>,
     /// Per-host-queue stack of open PIX `BeginEvent` scopes tagged by
@@ -661,7 +661,7 @@ pub(crate) fn copy_line(frames: f64) {
     let mb = |v: u64| v as f64 / 1e6 / frames;
     let class = |k: CopyClass| (n(c[2 * k as usize]), mb(c[2 * k as usize + 1]));
     let [h, o, t, w] = [CopyClass::Heap, CopyClass::Object, CopyClass::Taken, CopyClass::Pieces].map(class);
-    // With `CLANCY_CARD_TIMES` an INFO line: what the copy queue carries over the bus each frame.
+    // With `VODKA_CARD_TIMES` an INFO line: what the copy queue carries over the bus each frame.
     macro_rules! copy_say {
         ($($t:tt)*) => {
             if crate::cardzones::times() { tracing::info!($($t)*) } else { tracing::debug!($($t)*) }
@@ -813,17 +813,17 @@ pub(crate) fn ram_idle_ms(avail_phys: Option<u64>) -> u64 {
 }
 
 /// The least free physical RAM, in MiB, for making new host copies
-/// (`CLANCY_HOST_RAM_FLOOR_MB`, default 768; `0` turns the gate off).
+/// (`VODKA_HOST_RAM_FLOOR_MB`, default 768; `0` turns the gate off).
 /// Ported from Kelvaroq's 0091 host RAM floor: a run there died
 /// `E_OUTOFMEMORY` with commit still showing 1,682 MB free but only
 /// 147 MB of RAM resident — commit charge is not the resource that ran
 /// out.
 fn host_ram_floor_mb() -> u64 {
     static FLOOR: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
-    *FLOOR.get_or_init(|| host_ram_floor_from(std::env::var("CLANCY_HOST_RAM_FLOOR_MB").ok().as_deref()))
+    *FLOOR.get_or_init(|| host_ram_floor_from(std::env::var("VODKA_HOST_RAM_FLOOR_MB").ok().as_deref()))
 }
 
-/// `CLANCY_HOST_RAM_FLOOR_MB`'s value: the megabyte count it parses to
+/// `VODKA_HOST_RAM_FLOOR_MB`'s value: the megabyte count it parses to
 /// (default 768, junk reads as the default).
 fn host_ram_floor_from(value: Option<&str>) -> u64 {
     value
@@ -919,7 +919,7 @@ fn sweep() {
     crate::rt::let_go_stale_table();
     crate::cardmem::trim_spill();
     // Textures made for placed views of memory the pager gave back, once
-    // nothing uses them (`CLANCY_PLACED_UNMAP_RELEASE`).
+    // nothing uses them (`VODKA_PLACED_UNMAP_RELEASE`).
     crate::resource::reap_placed();
     crate::heaps::let_go_quiet_spares();
     let finished = finished();
@@ -937,33 +937,33 @@ pub(crate) fn started() -> u64 {
     STARTED.load(Ordering::Acquire)
 }
 
-/// `CLANCY_D3D12_DEBUG`: whether the D3D12 debug layer is asked for. Read once
+/// `VODKA_D3D12_DEBUG`: whether the D3D12 debug layer is asked for. Read once
 /// per run, so device creation and the pipeline watchdog see one answer.
 pub(crate) fn d3d12_debug_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| vodka_core::switch::on("CLANCY_D3D12_DEBUG"))
+    *ON.get_or_init(|| vodka_core::switch::on("VODKA_D3D12_DEBUG"))
 }
 
-/// `CLANCY_D3D12_GBV`: whether GPU-based validation is asked for, which acts
+/// `VODKA_D3D12_GBV`: whether GPU-based validation is asked for, which acts
 /// only with the debug layer on ([`d3d12_debug_on`]). Read once per run.
 pub(crate) fn d3d12_gbv_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        // Read `CLANCY_D3D12_GBV` first: behind `&&` it was never read (and
+        // Read `VODKA_D3D12_GBV` first: behind `&&` it was never read (and
         // never warned on an unknown word) when the debug layer was off.
-        let gbv = vodka_core::switch::on("CLANCY_D3D12_GBV");
+        let gbv = vodka_core::switch::on("VODKA_D3D12_GBV");
         d3d12_debug_on() && gbv
     })
 }
 
-/// `CLANCY_NOTE_BUFFERS=1`: whether host objects of 1 MiB or more are
+/// `VODKA_NOTE_BUFFERS=1`: whether host objects of 1 MiB or more are
 /// logged as they are made and as they go ([`note_buffer`], [`note_texture`]).
 fn notes_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("CLANCY_NOTE_BUFFERS").is_some_and(|v| v == "1"))
+    *ON.get_or_init(|| std::env::var_os("VODKA_NOTE_BUFFERS").is_some_and(|v| v == "1"))
 }
 
-/// `CLANCY_NOTE_BUFFERS=1`: a log line for each host buffer of 1 MiB or
+/// `VODKA_NOTE_BUFFERS=1`: a log line for each host buffer of 1 MiB or
 /// more as it is made (what it is for, its size, its address on the card),
 /// and one as the host destroys it ([`Gone`]), to name the objects whose
 /// memory a fault report's address lay in: the report lists every range
@@ -982,7 +982,7 @@ pub(crate) fn note_buffer(what: &'static str, buffer: &ID3D12Resource, size: u64
     Gone::attach(buffer, what, format!("size={size} at={at:#x}"));
 }
 
-/// `CLANCY_NOTE_BUFFERS=1`: as [`note_buffer`], for a host texture of 1 MiB
+/// `VODKA_NOTE_BUFFERS=1`: as [`note_buffer`], for a host texture of 1 MiB
 /// or more (by the host's allocation size). D3D12 gives a texture no address
 /// on the card: the fault report names its range by the image's size, levels
 /// and format, so its line gives those.
@@ -1337,7 +1337,7 @@ pub(crate) fn held_for_lists_by_kind() -> [[u64; RETIRING_KINDS]; 2] {
 }
 
 /// Whether an object of `kind` waits for every list live now: with the
-/// whole hold (`CLANCY_RETIRE_HOLD`, `all`) every kind does, with the hold
+/// whole hold (`VODKA_RETIRE_HOLD`, `all`) every kind does, with the hold
 /// of heaps (`heaps`) only the kinds it names.
 fn waits_for_lists(kind: Retiring, all: bool, heaps: bool) -> bool {
     all || (heaps && kind.held_by_heaps_hold())
@@ -1367,7 +1367,7 @@ pub(crate) fn held_for_lists() -> [u64; 5] {
 
 /// Drops `object` once every list that may name it has run: every list
 /// live now ([`RETIRED_LISTS`]), then every submission running then; with
-/// none running, once the next one has (`CLANCY_RETIRE_HOLD=1`). By default,
+/// none running, once the next one has (`VODKA_RETIRE_HOLD=1`). By default,
 /// once the submissions running now have finished, at once if none is.
 pub(crate) fn retire<T: 'static>(object: T) {
     retire_as(Retiring::Other, 0, object);
@@ -1376,7 +1376,7 @@ pub(crate) fn retire<T: 'static>(object: T) {
 /// [`retire`] for an object of `kind`, counted at `bytes` while it waits for
 /// live lists: one of the kinds of the hold of heaps
 /// ([`crate::perf_flags::retire_hold_heaps`], on AMD cards by default) waits
-/// for every list live now, as every kind does with `CLANCY_RETIRE_HOLD=1`.
+/// for every list live now, as every kind does with `VODKA_RETIRE_HOLD=1`.
 pub(crate) fn retire_as<T: 'static>(kind: Retiring, bytes: u64, object: T) {
     let heaps = kind.held_by_heaps_hold() && crate::perf_flags::retire_hold_heaps();
     if waits_for_lists(kind, crate::perf_flags::retire_hold(), heaps) {
@@ -1402,7 +1402,7 @@ pub(crate) fn retire_as<T: 'static>(kind: Retiring, bytes: u64, object: T) {
                         held_mb = now >> 20,
                         objects = HELD_FOR_LISTS[HELD_N].load(Ordering::Relaxed),
                         "objects let go wait for a list live long ago: card memory held longer \
-                         (CLANCY_RETIRE_HOLD_HEAPS=0 frees them sooner)"
+                         (VODKA_RETIRE_HOLD_HEAPS=0 frees them sooner)"
                     );
                 }
             }
@@ -1427,7 +1427,7 @@ pub(crate) fn retire_as<T: 'static>(kind: Retiring, bytes: u64, object: T) {
 
 /// Drops `object` once the submissions running now have finished, at once
 /// if none is: [`retire`] without the wait for every list live now
-/// (`CLANCY_RETIRE_HOLD`). For the completion actions a list's steps retire
+/// (`VODKA_RETIRE_HOLD`). For the completion actions a list's steps retire
 /// at its submission (`crate::rt`: a build's sizes written, a compaction
 /// landed, a top level's slots shown): they free nothing a list names, and
 /// what they let go of goes through [`retire`] itself. Behind every list
@@ -1553,7 +1553,7 @@ fn bury(finished: u64) {
                 ONCE.call_once(|| {
                     tracing::warn!(
                         waiting = lists.len(),
-                        "retired objects wait for a list made live long ago (unset CLANCY_RETIRE_HOLD, or CLANCY_RETIRE_HOLD_HEAPS=0, frees them sooner)"
+                        "retired objects wait for a list made live long ago (unset VODKA_RETIRE_HOLD, or VODKA_RETIRE_HOLD_HEAPS=0, frees them sooner)"
                     )
                 });
             }
@@ -1617,7 +1617,7 @@ fn bury(finished: u64) {
 }
 
 /// Immediately offloads an already-settled release-only object to `vodka-reaper`
-/// when `CLANCY_OPT_RELEASE_HELD` is active and within budget; else drops inline.
+/// when `VODKA_OPT_RELEASE_HELD` is active and within budget; else drops inline.
 pub(crate) fn reap_now<T: Send + 'static>(bytes: usize, object: T) {
     if crate::perf_flags::opt_release_held()
         && bytes <= REAPER_BYTE_BUDGET
@@ -2118,7 +2118,7 @@ fn copy_global_barriers_for(asked: Option<&str>, amd: bool) -> bool {
 }
 
 /// Which pieces' copies the copy queue runs behind the lists already sent to
-/// the host queues (`CLANCY_PIECES_COPY_ORDER`, [`Host::pieces_behind_queues`]).
+/// the host queues (`VODKA_PIECES_COPY_ORDER`, [`Host::pieces_behind_queues`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PiecesOrder {
     /// A send that writes a live piece's bytes again (a vertex copy's fill).
@@ -2334,7 +2334,7 @@ pub fn on_frame_thread(start: fn()) {
 /// threads (pipeline compiles, writers, watchers, the window) do not call
 /// it.
 pub(crate) fn frame_thread() {
-    // `CLANCY_SMT_SPLIT`: each core's first hardware thread preferred.
+    // `VODKA_SMT_SPLIT`: each core's first hardware thread preferred.
     vodka_core::cpusets::frame_thread();
     if let Some(start) = ON_FRAME_THREAD.get() {
         start();
@@ -2393,7 +2393,7 @@ pub(crate) fn graphics_fence_look() -> Option<(u64, u64)> {
 }
 
 /// Ends the run on a host GPU failure: what failed, the removal reason and
-/// the debug layer's first error, if any (`CLANCY_D3D12_DEBUG=1` names
+/// the debug layer's first error, if any (`VODKA_D3D12_DEBUG=1` names
 /// the command, on a D3D12 that has the layer).
 pub(crate) fn fail(what: std::fmt::Arguments) -> ! {
     let mut text = what.to_string();
@@ -2436,7 +2436,7 @@ pub(crate) fn fail(what: std::fmt::Arguments) -> ! {
         match host.log_messages() {
             Some(first) => text.push_str(&format!("; debug layer: {first}")),
             None if host.messages.is_none() => text.push_str(
-                "; no debug layer messages (CLANCY_D3D12_DEBUG=1, where the D3D12 has the layer; \
+                "; no debug layer messages (VODKA_D3D12_DEBUG=1, where the D3D12 has the layer; \
                  vkd3d-proton has none, and reports a fault in its own log with VKD3D_CONFIG=fault and \
                  VKD3D_DEBUG=err)",
             ),
@@ -2472,7 +2472,7 @@ const REASON_WAIT_MS: u64 = 1_000;
 /// `sent` the last value signalled. The runtime says the device removed only seconds later: the
 /// report came 7.5 s (#1287, 01:07:35.9 to 01:07:43.4) and 1.8 s (#1291, 01:10:57.5 to
 /// 01:10:59.3) after the fence read so, the screen standing still meanwhile. Without
-/// device-removed data (`CLANCY_D3D12_DRED`), the reason is asked for up to [`REASON_WAIT_MS`]
+/// device-removed data (`VODKA_D3D12_DRED`), the reason is asked for up to [`REASON_WAIT_MS`]
 /// and the run is ended then, with the reason if it came. With it on, nothing is done here: the
 /// breadcrumbs and the fault address are given only once the runtime says the device removed, and
 /// the report that waits for that carries them.
@@ -2502,7 +2502,7 @@ pub(crate) fn fence_reads_removed(stood_ms: u64, sent: u64) {
     fail(format_args!(
         "host GPU device removed: the card stood still {stood_ms} ms, then the graphics queue's fence read as reached \
          (u64::MAX, {sent} signalled), as a removed device's fences do; Windows had not said the reason {} ms \
-         later, and the run is ended without waiting for it (CLANCY_D3D12_DRED=1 waits, for the breadcrumbs)",
+         later, and the run is ended without waiting for it (VODKA_D3D12_DRED=1 waits, for the breadcrumbs)",
         REASON_WAIT_MS
     ));
 }
@@ -2710,35 +2710,35 @@ fn a_creation_on_a_removed_device_is_a_loss_and_out_of_memory_on_a_healthy_one_i
     }
 }
 
-/// `CLANCY_TEST_REMOVE_DEVICE=<seconds>`, a test of the end of a run on a
+/// `VODKA_TEST_REMOVE_DEVICE=<seconds>`, a test of the end of a run on a
 /// removed device: the host device is removed (`ID3D12Device5::RemoveDevice`)
 /// that many seconds after it was made. Nothing else is changed.
 fn remove_device_for_test() {
     if cfg!(test) {
         return;
     }
-    let Some(seconds) = std::env::var("CLANCY_TEST_REMOVE_DEVICE")
+    let Some(seconds) = std::env::var("VODKA_TEST_REMOVE_DEVICE")
         .ok()
         .and_then(|v| v.trim().parse::<u64>().ok())
         .filter(|&s| s > 0)
     else {
         return;
     };
-    tracing::warn!("CLANCY_TEST_REMOVE_DEVICE: a test, the host device is removed {seconds} s from now");
+    tracing::warn!("VODKA_TEST_REMOVE_DEVICE: a test, the host device is removed {seconds} s from now");
     let spawned = std::thread::Builder::new().name("vodka test device removal".into()).spawn(move || {
         std::thread::sleep(std::time::Duration::from_secs(seconds));
         let Some(host) = host() else { return };
         match host.device.cast::<ID3D12Device5>() {
             Ok(device) => {
-                tracing::warn!("CLANCY_TEST_REMOVE_DEVICE: the host device is removed now");
+                tracing::warn!("VODKA_TEST_REMOVE_DEVICE: the host device is removed now");
                 // SAFETY: a plain call on the live device; what it does is the test.
                 unsafe { device.RemoveDevice() };
             }
-            Err(e) => tracing::warn!(error = %e, "CLANCY_TEST_REMOVE_DEVICE: no ID3D12Device5, the device is not removed"),
+            Err(e) => tracing::warn!(error = %e, "VODKA_TEST_REMOVE_DEVICE: no ID3D12Device5, the device is not removed"),
         }
     });
     if let Err(e) = spawned {
-        tracing::warn!(error = %e, "CLANCY_TEST_REMOVE_DEVICE: no thread for it, the device is not removed");
+        tracing::warn!(error = %e, "VODKA_TEST_REMOVE_DEVICE: no thread for it, the device is not removed");
     }
 }
 
@@ -2800,7 +2800,7 @@ pub(crate) fn host() -> Option<&'static Host> {
             crate::drivercache::start(host.is_nvidia());
             remove_device_for_test();
             // Shader capabilities first: a card refused for them is not
-            // told that `CLANCY_ALLOW_NO_RT` bypasses the ray-tracing check.
+            // told that `VODKA_ALLOW_NO_RT` bypasses the ray-tracing check.
             let verdict =
                 require_shader_caps(&host.device).and_then(|()| require_ray_queries(&host.device));
             match verdict {
@@ -3200,7 +3200,7 @@ fn shader_caps_refusal(missing_barycentrics: bool, missing_mesh_shaders: bool, w
 /// Refuses a host device missing `SV_Barycentrics` or mesh shaders (SM 6.6):
 /// `Err` is the refusal's text, and `host()` stops the run
 /// ([`refuse_unsupported_gpu`]). Runs before `require_ray_queries`, so cards
-/// without these capabilities are not told `CLANCY_ALLOW_NO_RT=1` can bypass
+/// without these capabilities are not told `VODKA_ALLOW_NO_RT=1` can bypass
 /// them.
 fn require_shader_caps(device: &ID3D12Device) -> Result<(), String> {
     let barycentrics = barycentrics_supported(device);
@@ -3245,7 +3245,7 @@ fn refuse_unsupported_gpu(refusal: &str) {
 }
 
 /// Where the line a run stops with goes: the log (the process' stderr),
-/// unless the log takes no errors from here (`CLANCY_LOG` filtering the GPU
+/// unless the log takes no errors from here (`VODKA_LOG` filtering the GPU
 /// side out), and then stderr itself. Through the log alone, such a filter
 /// ended the run with exit code 78 and not a word of why.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -3418,7 +3418,7 @@ fn shader_caps_refusal_names_missing_caps_and_cards() {
             ] {
                 assert!(msg.contains(part), "{part:?} in {msg}");
             }
-            assert!(!msg.contains("CLANCY_ALLOW_NO_RT"), "{msg}");
+            assert!(!msg.contains("VODKA_ALLOW_NO_RT"), "{msg}");
             assert!(!msg.contains("nodxr"), "{msg}");
             assert!(!msg.to_ascii_lowercase().contains("dxr"), "{msg}");
             if wine {
@@ -3441,7 +3441,7 @@ enum RayQueries {
     Partial,
     /// The tier could not be read: the run goes on, host ray tracing off.
     Unknown,
-    /// No ray tracing, run anyway (`CLANCY_ALLOW_NO_RT`).
+    /// No ray tracing, run anyway (`VODKA_ALLOW_NO_RT`).
     AllowedWithout,
     /// No ray tracing: the run stops before the title stalls or crashes in
     /// its first 3D scene.
@@ -3450,7 +3450,7 @@ enum RayQueries {
 
 /// The verdict for a device whose ray-tracing tier (`D3D12_RAYTRACING_TIER`,
 /// e.g. 11 for 1.1) is `tier` (`None`: the query failed), given
-/// `CLANCY_ALLOW_NO_RT`.
+/// `VODKA_ALLOW_NO_RT`.
 fn ray_queries(tier: Option<i32>, allow_without: bool) -> RayQueries {
     match tier {
         None => RayQueries::Unknown,
@@ -3492,7 +3492,7 @@ fn ray_queries_refusal(tier: i32, wine: bool) -> String {
         "host device: unsupported GPU: it reports no DirectX ray tracing (DXR tier {}), and vodka needs DXR \
          (tier 1.1 for full lighting); without it the title stalls or crashes once it reaches its first 3D scene. \
          This is a missing GPU capability, not a lost device. GPUs below DXR 1.1 (GTX 10- and 16-series, \
-         RX 5000 / RDNA 1, many integrated GPUs) are not supported: {SUPPORTED_GPUS}. CLANCY_ALLOW_NO_RT=1 starts \
+         RX 5000 / RDNA 1, many integrated GPUs) are not supported: {SUPPORTED_GPUS}. VODKA_ALLOW_NO_RT=1 starts \
          the title anyway, with host ray tracing off.{}",
         tier_text(tier),
         if wine { WINE_TIER } else { "" }
@@ -3508,7 +3508,7 @@ fn ray_queries_partial(wine: bool) -> String {
     )
 }
 
-/// Refuses a host device with no ray tracing, unless `CLANCY_ALLOW_NO_RT`
+/// Refuses a host device with no ray tracing, unless `VODKA_ALLOW_NO_RT`
 /// allows it: the title's ray-traced work would otherwise be dropped and the
 /// title led into a stall or crash. `Err` is the refusal's text, and `host()`
 /// stops the run ([`refuse_unsupported_gpu`]). Warns at tier 1.0 or when the
@@ -3517,7 +3517,7 @@ fn ray_queries_partial(wine: bool) -> String {
 fn require_ray_queries(device: &ID3D12Device) -> Result<(), String> {
     let tier = raytracing_tier(device);
     let wine = on_wine();
-    match ray_queries(tier, vodka_core::switch::on("CLANCY_ALLOW_NO_RT")) {
+    match ray_queries(tier, vodka_core::switch::on("VODKA_ALLOW_NO_RT")) {
         RayQueries::Supported => {}
         RayQueries::Partial => tracing::warn!("{}", ray_queries_partial(wine)),
         RayQueries::Unknown => {
@@ -3525,7 +3525,7 @@ fn require_ray_queries(device: &ID3D12Device) -> Result<(), String> {
         }
         RayQueries::AllowedWithout => tracing::warn!(
             tier = %tier_text(tier.unwrap_or(0)),
-            "host device: no DXR, run anyway (CLANCY_ALLOW_NO_RT): host ray tracing is off and its work is \
+            "host device: no DXR, run anyway (VODKA_ALLOW_NO_RT): host ray tracing is off and its work is \
              dropped; expect stalls or a crash in 3D scenes"
         ),
         RayQueries::Refused => return Err(ray_queries_refusal(tier.unwrap_or(0), wine)),
@@ -3601,7 +3601,7 @@ fn only_a_device_without_ray_tracing_is_refused() {
 #[test]
 fn the_refusal_names_the_tier_the_cards_and_the_way_round() {
     let native = ray_queries_refusal(D3D12_RAYTRACING_TIER_NOT_SUPPORTED.0, false);
-    for part in ["DXR tier 0.0", "tier 1.1", "RX 5000", "CLANCY_ALLOW_NO_RT=1", "not a lost device", SUPPORTED_GPUS] {
+    for part in ["DXR tier 0.0", "tier 1.1", "RX 5000", "VODKA_ALLOW_NO_RT=1", "not a lost device", SUPPORTED_GPUS] {
         assert!(native.contains(part), "{part:?} in {native}");
     }
     assert!(!native.contains("vkd3d"), "{native}");
@@ -3794,15 +3794,15 @@ fn create() -> windows::core::Result<Host> {
                 Ok(()) => match &layer {
                     Some(l) => {
                         l.EnableDebugLayer();
-                        tracing::info!("D3D12 debug layer: on (CLANCY_D3D12_DEBUG)");
+                        tracing::info!("D3D12 debug layer: on (VODKA_D3D12_DEBUG)");
                     }
                     None => tracing::warn!(
-                        "D3D12 debug layer: not available, no interface (CLANCY_D3D12_DEBUG)"
+                        "D3D12 debug layer: not available, no interface (VODKA_D3D12_DEBUG)"
                     ),
                 },
-                Err(e) => tracing::warn!(error = %e, "D3D12 debug layer: not available (CLANCY_D3D12_DEBUG)"),
+                Err(e) => tracing::warn!(error = %e, "D3D12 debug layer: not available (VODKA_D3D12_DEBUG)"),
             }
-            // GPU-based validation (`CLANCY_D3D12_GBV`): out-of-range
+            // GPU-based validation (`VODKA_D3D12_GBV`): out-of-range
             // descriptor heap indices and the like become messages naming
             // the command instead of page faults. Without state tracking
             // (directly indexed textures are not transitioned).
@@ -3811,10 +3811,10 @@ fn create() -> windows::core::Result<Host> {
             {
                 if let Ok(d1) = l.cast::<ID3D12Debug1>() {
                     d1.SetEnableGPUBasedValidation(true);
-                    tracing::info!("D3D12 debug layer: GPU-based validation on (CLANCY_D3D12_GBV)");
+                    tracing::info!("D3D12 debug layer: GPU-based validation on (VODKA_D3D12_GBV)");
                 } else {
                     tracing::warn!(
-                        "D3D12 debug layer: GPU-based validation not available (CLANCY_D3D12_GBV)"
+                        "D3D12 debug layer: GPU-based validation not available (VODKA_D3D12_GBV)"
                     );
                 }
                 if let Ok(d2) = l.cast::<ID3D12Debug2>() {
@@ -3833,16 +3833,16 @@ fn create() -> windows::core::Result<Host> {
             {
                 dred.SetAutoBreadcrumbsEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
                 dred.SetPageFaultEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
-                if std::env::var_os("CLANCY_D3D12_DRED").is_some() {
-                    tracing::info!("device-removed data on (CLANCY_D3D12_DRED): breadcrumbs and page faults");
+                if std::env::var_os("VODKA_D3D12_DRED").is_some() {
+                    tracing::info!("device-removed data on (VODKA_D3D12_DRED): breadcrumbs and page faults");
                 } else {
                     tracing::info!(
                         "device-removed data on by default on an Intel card: breadcrumbs and page faults \
-                         (CLANCY_D3D12_DRED=0 turns it off)"
+                         (VODKA_D3D12_DRED=0 turns it off)"
                     );
                 }
             } else {
-                tracing::warn!("device-removed data asked (CLANCY_D3D12_DRED) but this D3D12 gave no settings for it");
+                tracing::warn!("device-removed data asked (VODKA_D3D12_DRED) but this D3D12 gave no settings for it");
             }
         } else if faults_on() {
             let mut dred: Option<ID3D12DeviceRemovedExtendedDataSettings> = None;
@@ -3850,15 +3850,15 @@ fn create() -> windows::core::Result<Host> {
                 && let Some(dred) = dred
             {
                 dred.SetPageFaultEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
-                tracing::info!("device-removed data: page faults alone, no breadcrumbs (CLANCY_D3D12_FAULTS)");
+                tracing::info!("device-removed data: page faults alone, no breadcrumbs (VODKA_D3D12_FAULTS)");
             } else {
-                tracing::warn!("page fault data asked (CLANCY_D3D12_FAULTS) but this D3D12 gave no settings for it");
+                tracing::warn!("page fault data asked (VODKA_D3D12_FAULTS) but this D3D12 gave no settings for it");
             }
         }
-        // The DLSS INT8 package, when asked for (`CLANCY_DLSS_INT8`): it hooks
+        // The DLSS INT8 package, when asked for (`VODKA_DLSS_INT8`): it hooks
         // NGX, so before Streamline and before the device.
         crate::dlssint8::load();
-        // Streamline, only on explicit opt-in (`CLANCY_FG_BACKEND=streamline`):
+        // Streamline, only on explicit opt-in (`VODKA_FG_BACKEND=streamline`):
         // loaded before the device. Unset, nothing of it is loaded or run.
         if crate::slfg::backend_streamline() {
             crate::slfg::init();
@@ -3894,8 +3894,8 @@ fn create() -> windows::core::Result<Host> {
             .CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS1, (&raw mut o1).cast(), size_of_val(&o1) as u32)
             .is_ok()
         {
-            let override_wave = std::env::var("CLANCY_HOST_MAX_WAVE")
-                .or_else(|_| std::env::var("CLANCY_HOST_WAVE"))
+            let override_wave = std::env::var("VODKA_HOST_MAX_WAVE")
+                .or_else(|_| std::env::var("VODKA_HOST_WAVE"))
                 .ok()
                 .and_then(|v| v.trim().parse::<u32>().ok())
                 .filter(|&w| w >= o1.WaveLaneCountMin && w <= o1.WaveLaneCountMax && w.is_power_of_two());
@@ -3966,14 +3966,14 @@ fn create() -> windows::core::Result<Host> {
         if let Some(programs) = vodka_shader::emit::no_live_quads_key() {
             tracing::info!(
                 programs,
-                "shader translation: killed pixels leave at the kill, not with their quad (CLANCY_NO_LIVE_QUADS; 0 turns it off)"
+                "shader translation: killed pixels leave at the kill, not with their quad (VODKA_NO_LIVE_QUADS; 0 turns it off)"
             );
         }
         let unread = vodka_shader::emit::no_live_quads_unread();
         if !unread.is_empty() {
             tracing::warn!(
                 ?unread,
-                "CLANCY_NO_LIVE_QUADS: entries that are no 16-digit shader hash (nor all); the value is read as unset unless all is in it"
+                "VODKA_NO_LIVE_QUADS: entries that are no 16-digit shader hash (nor all); the value is read as unset unless all is in it"
             );
         }
         let nvidia = adapter
@@ -3984,7 +3984,7 @@ fn create() -> windows::core::Result<Host> {
         if nvidia && vodka_shader::emit::host_float_bits() != 0 {
             tracing::info!(
                 bits = vodka_shader::emit::host_float_bits(),
-                "NVIDIA float forms enabled (CLANCY_HOST_FLOAT: FMax/FMin, med3 clamp, legacy_mul)"
+                "NVIDIA float forms enabled (VODKA_HOST_FLOAT: FMax/FMin, med3 clamp, legacy_mul)"
             );
         }
         if native {
@@ -4017,7 +4017,7 @@ fn create() -> windows::core::Result<Host> {
         if vodka_shader::emit::ps_keep_waterfall() {
             tracing::info!(
                 default = keep_waterfall,
-                "shader translation: pixel programs keep the console's waterfall loops over per-lane heap entries (CLANCY_PS_KEEP_WATERFALL; RX 5000 under Windows hangs on the folded form)"
+                "shader translation: pixel programs keep the console's waterfall loops over per-lane heap entries (VODKA_PS_KEEP_WATERFALL; RX 5000 under Windows hangs on the folded form)"
             );
         }
         if is_amd {
@@ -4039,7 +4039,7 @@ fn create() -> windows::core::Result<Host> {
                     .iter()
                     .map(|h| format!("{h:016x}"))
                     .collect::<Vec<_>>(),
-                "host device: AMD GPU detected (AMD workarounds active; NVIDIA unaffected); pixel heap indices read as one value for the wave on Windows AMD (CLANCY_HEAP_FIRST_LANE); RX 6000 workarounds (rdna2: an RDNA 2 card by its device id, a card the table does not know by no byte offset views): CLANCY_HEAP_NONUNIFORM"
+                "host device: AMD GPU detected (AMD workarounds active; NVIDIA unaffected); pixel heap indices read as one value for the wave on Windows AMD (VODKA_HEAP_FIRST_LANE); RX 6000 workarounds (rdna2: an RDNA 2 card by its device id, a card the table does not know by no byte offset views): VODKA_HEAP_NONUNIFORM"
             );
             if crate::amdgen::driver_too_old(generation, byte_offset_views) {
                 tracing::warn!(
@@ -4050,17 +4050,17 @@ fn create() -> windows::core::Result<Host> {
             }
         }
         // (what is translated from here on depends on the outcome)
-        // (`f16check::run` returns at once unless CLANCY_NATIVE_F16 is asked on an AMD card)
+        // (`f16check::run` returns at once unless VODKA_NATIVE_F16 is asked on an AMD card)
         crate::f16check::run(&device);
         if let Some(programs) = vodka_shader::emit::no_live_quads_key() {
             tracing::info!(
                 programs,
-                "shader translation: killed pixels leave at the kill, not with their quad (CLANCY_NO_LIVE_QUADS; 0 turns it off)"
+                "shader translation: killed pixels leave at the kill, not with their quad (VODKA_NO_LIVE_QUADS; 0 turns it off)"
             );
         }
         if vodka_shader::emit::defer_pixel_discards() {
             tracing::info!(
-                "shader translation: a pixel program's discard exits are made one exit (CLANCY_DEFER_DISCARDS)"
+                "shader translation: a pixel program's discard exits are made one exit (VODKA_DEFER_DISCARDS)"
             );
         }
         let uma = memory_is_unified(&device);
@@ -4274,7 +4274,7 @@ unsafe fn select_host_adapter() -> windows::core::Result<(ID3D12Device, Option<D
             let vendor = desc.as_ref().map_or(0, |d| d.VendorId);
             let vram_mb = desc.as_ref().map_or(0, |d| d.DedicatedVideoMemory >> 20);
             // On an Arc A-series card: Intel's emulation of 64-bit atomics on typed resources,
-            // which reaches only the devices made after it (`CLANCY_ARC_ATOMIC64`).
+            // which reaches only the devices made after it (`VODKA_ARC_ATOMIC64`).
             crate::igdext::before_host_device(&adapter, desc.as_ref());
             let mut candidate: Option<ID3D12Device> = None;
             let created = unsafe { D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_12_0, &mut candidate) }
@@ -4426,12 +4426,12 @@ pub(crate) struct HostList {
     /// ([`HostList::pass_state_left`]).
     pass_state: std::sync::atomic::AtomicBool,
     /// A mesh pipeline is bound on this list and the rest pipeline is due
-    /// before anything else is recorded (`crate::arc`, `CLANCY_MESH_REST`).
+    /// before anything else is recorded (`crate::arc`, `VODKA_MESH_REST`).
     mesh_bound: std::sync::atomic::AtomicBool,
     /// How many times the rest pipeline took a mesh pipeline's place here.
     mesh_rests: std::sync::atomic::AtomicU64,
     /// With `pass_state`: the pass kept the list's descriptor heaps
-    /// (`CLANCY_PLANE_MAIN_HEAP`).
+    /// (`VODKA_PLANE_MAIN_HEAP`).
     pass_heaps_kept: std::sync::atomic::AtomicBool,
     /// The ring of the view heap the title's draws last bound on the list
     /// ([`HostList::note_views_bound`]); `None` once anything else may have
@@ -4527,7 +4527,7 @@ pub(crate) struct HostList {
     /// list asked for it (`crate::draw` `PassTurn::Owed`); 0 for none. The list does not close
     /// before that pass is done.
     owed_pass: std::sync::atomic::AtomicU64,
-    /// With `CLANCY_GPU_TIMING`: a GPU timestamp before each noted command
+    /// With `VODKA_GPU_TIMING`: a GPU timestamp before each noted command
     /// and at the end, and where they are read back.
     #[cfg(feature = "diagnostics")]
     stamps: OnceLock<Option<(ID3D12QueryHeap, ID3D12Resource)>>,
@@ -4691,11 +4691,11 @@ float plane(float4 p : SV_Position) : SV_Depth {
 /// Views of twins the pass reads, in a heap of ours used as a ring.
 /// shortcut: a view must last until its list has run; with a pass for
 /// each command that writes a twin of a depth plane (a handful a frame)
-/// the ring is far from coming round. With `CLANCY_PLANE_MAIN_HEAP` each
+/// the ring is far from coming round. With `VODKA_PLANE_MAIN_HEAP` each
 /// host view heap also has a ring of this many slots ([`PlaneRing`]).
 pub(crate) const PLANE_VIEWS: u32 = 256;
 
-/// `CLANCY_PLANE_MAIN_HEAP` (off; `1` turns it on): the pass that draws a
+/// `VODKA_PLANE_MAIN_HEAP` (off; `1` turns it on): the pass that draws a
 /// depth plane's twin into the plane makes its views in a ring of the view
 /// heap the list has bound ([`PlaneRing`]), when it has one with room, and
 /// leaves the list's heaps as they were, instead of binding a heap of its
@@ -4704,9 +4704,9 @@ pub(crate) const PLANE_VIEWS: u32 = 256;
 pub(crate) fn plane_main_heap() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_PLANE_MAIN_HEAP");
+        let on = vodka_core::switch::on("VODKA_PLANE_MAIN_HEAP");
         if on {
-            tracing::info!("depth planes: the pass's views in the bound view heap (CLANCY_PLANE_MAIN_HEAP)");
+            tracing::info!("depth planes: the pass's views in the bound view heap (VODKA_PLANE_MAIN_HEAP)");
         }
         on
     })
@@ -5256,7 +5256,7 @@ fn record_twin_copy(
     }
 }
 
-/// Whether device-removed data is on (`CLANCY_D3D12_DRED`, in every
+/// Whether device-removed data is on (`VODKA_D3D12_DRED`, in every
 /// build): the runtime keeps each list's commands by kind and how far the
 /// card came in it, and names what a faulting address lies in. A diagnostics
 /// build notes every command for it ([`HostList::note_op`]); a build
@@ -5264,7 +5264,7 @@ fn record_twin_copy(
 /// ([`HostList::note_program`]), so the report of either names the programs
 /// the card stood in.
 ///
-/// A set `CLANCY_D3D12_DRED` wins (an empty value is off). Unset, it is on only when the card the
+/// A set `VODKA_D3D12_DRED` wins (an empty value is off). Unset, it is on only when the card the
 /// layer will run on is an Intel one under Windows ([`dred_default`]) and off on every other card.
 /// It was on by default in the 1.9.9 work, and in 1.9.8 for three days after a run the card ended:
 /// a player's RX 6650 XT ran at 18 fps instead of 30 at every start of those days with it on (not
@@ -5275,17 +5275,17 @@ fn record_twin_copy(
 pub(crate) fn dred_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let set = std::env::var_os("CLANCY_D3D12_DRED").is_some();
-        dred_for(set, vodka_core::switch::on("CLANCY_D3D12_DRED"), dred_default)
+        let set = std::env::var_os("VODKA_D3D12_DRED").is_some();
+        dred_for(set, vodka_core::switch::on("VODKA_D3D12_DRED"), dred_default)
     })
 }
 
-/// Whether the runtime keeps what a faulting address lies in, and only that (`CLANCY_D3D12_FAULTS`,
+/// Whether the runtime keeps what a faulting address lies in, and only that (`VODKA_D3D12_FAULTS`,
 /// off unless asked for): the part of [`dred_on`]'s data that is kept at the making and the end of
 /// memory, without the breadcrumbs, which are written at every command of every list.
 pub(crate) fn faults_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| vodka_core::switch::on("CLANCY_D3D12_FAULTS"))
+    *ON.get_or_init(|| vodka_core::switch::on("VODKA_D3D12_FAULTS"))
 }
 
 /// [`dred_on`] of a variable that is `set` (and then reads `said`), with `intel` asked only when it
@@ -5337,14 +5337,14 @@ static BUDGET_SPENT: [std::sync::atomic::AtomicU64; 2] = [const { std::sync::ato
 /// all.
 static CLAMP_NOTES: [std::sync::atomic::AtomicU64; 2] = [const { std::sync::atomic::AtomicU64::new(0) }; 2];
 
-/// `CLANCY_GPU_TIMING`: whether the timing run is on. In every build a
+/// `VODKA_GPU_TIMING`: whether the timing run is on. In every build a
 /// queue's submissions then wait for the card one by one ([`late`] is off).
 /// In a diagnostics build each list of a submission also runs and is timed
 /// on its own, slow ones logged with their commands (the commands are noted
-/// with `CLANCY_D3D12_DRED` on). Read once per run.
+/// with `VODKA_D3D12_DRED` on). Read once per run.
 fn timing_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| vodka_core::switch::on("CLANCY_GPU_TIMING"))
+    *ON.get_or_init(|| vodka_core::switch::on("VODKA_GPU_TIMING"))
 }
 
 /// [`timing_on`] for the other modules.
@@ -5389,7 +5389,7 @@ pub(crate) fn heap_kind(resource: &ID3D12Resource) -> String {
 /// Whether host objects are named: with device-removed data on, whose
 /// report names the allocations a page fault hit; with NVIDIA's Aftermath
 /// on (`crate::aftermath`, a build with the `aftermath` feature), whose dump names the resource a faulting
-/// address lay in, alive or destroyed; or with `CLANCY_NAME_OBJECTS` on
+/// address lay in, alive or destroyed; or with `VODKA_NAME_OBJECTS` on
 /// (in every build), for a report taken outside the program: the same dump
 /// through Nsight's crash-dump monitor (under vkd3d-proton the names reach
 /// the driver only with `debug_utils` in `VKD3D_CONFIG`).
@@ -5404,10 +5404,10 @@ fn aftermath_wanted() -> bool {
 pub(crate) fn names_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        // Read `CLANCY_NAME_OBJECTS` first: behind `||` it was never read
+        // Read `VODKA_NAME_OBJECTS` first: behind `||` it was never read
         // (and never warned on an unknown word) when `dred_on` or Aftermath
         // already named objects.
-        let named = vodka_core::switch::on("CLANCY_NAME_OBJECTS");
+        let named = vodka_core::switch::on("VODKA_NAME_OBJECTS");
         dred_on() || faults_on() || aftermath_wanted() || named
     })
 }
@@ -6748,7 +6748,7 @@ impl Drop for Deferred {
 }
 
 /// Whether a queue's submissions go to the card without a wait for each:
-/// always but in the timing run (`CLANCY_GPU_TIMING`, [`timing_on`]), which
+/// always but in the timing run (`VODKA_GPU_TIMING`, [`timing_on`]), which
 /// waits for every list on its own, in a build without diagnostics too.
 ///
 /// Every submission was prepared, sent, waited for and copied back before
@@ -7672,7 +7672,7 @@ fn in_air(lists: usize) {
     let peak = LISTS_PEAK.fetch_max(lists, Ordering::Relaxed);
     if past_the_cap(peak, lists) {
         tracing::warn!(
-            "submissions: {lists} host lists in the air, more than the {LATE_MOST} allowed; their descriptor slots and upload memory are held until they land (CLANCY_MOST_WAIT_UNLOCKED=0 waits with the submission lock held)"
+            "submissions: {lists} host lists in the air, more than the {LATE_MOST} allowed; their descriptor slots and upload memory are held until they land (VODKA_MOST_WAIT_UNLOCKED=0 waits with the submission lock held)"
         );
     }
 }
@@ -9993,7 +9993,7 @@ impl Host {
     /// behind every compute flight the card may still run: the layer copies
     /// it back behind its writers, and no rule of the title's read so far
     /// orders a CPU write into it against that.
-    /// Unified path (`CLANCY_OPT_COPY_BATCH`): drains disjoint `pieces_send`,
+    /// Unified path (`VODKA_OPT_COPY_BATCH`): drains disjoint `pieces_send`,
     /// `small_send` (non-readback), and `heapfeed` copies into a single
     /// `copy_send_refs` submission with zero per-copy COM clones and batched retirement.
     fn small_and_heap_send(&self, number: u64) {
@@ -10290,17 +10290,17 @@ impl Host {
     }
 
     /// Whether overlapping copy runs go in one list on the copy queue, ordered by global
-    /// barriers between them (`CLANCY_COPY_ENHANCED_BARRIER`; by default on, off on AMD cards),
+    /// barriers between them (`VODKA_COPY_ENHANCED_BARRIER`; by default on, off on AMD cards),
     /// rather than one submission a run on the same queue, which orders them as well. AMD's copy
     /// engine has been seen to hang the device (0x887A0006) on that barrier, RX 9070 and 9070 XT
     /// cards and integrated ones among them; the per-run way costs a submission a run.
     fn copy_global_barriers(&self) -> bool {
         static ON: OnceLock<bool> = OnceLock::new();
         *ON.get_or_init(|| {
-            let on = copy_global_barriers_for(std::env::var("CLANCY_COPY_ENHANCED_BARRIER").ok().as_deref(), self.is_amd());
+            let on = copy_global_barriers_for(std::env::var("VODKA_COPY_ENHANCED_BARRIER").ok().as_deref(), self.is_amd());
             tracing::info!(
                 on,
-                "copy queue: overlapping runs in one list ordered by global barriers (CLANCY_COPY_ENHANCED_BARRIER; off by \
+                "copy queue: overlapping runs in one list ordered by global barriers (VODKA_COPY_ENHANCED_BARRIER; off by \
                  default on AMD cards: one submission a run)"
             );
             on
@@ -12685,7 +12685,7 @@ impl Host {
     /// bytes, and every other class of copy, go into memory no list sent
     /// before reads (`crate::pieces::Taken`; [`Host::small_and_heap_send`]),
     /// and run beside the host queues as before, so streaming is not held
-    /// behind the frame. `CLANCY_PIECES_COPY_ORDER`: `all` waits ahead of
+    /// behind the frame. `VODKA_PIECES_COPY_ORDER`: `all` waits ahead of
     /// every send with pieces' bytes, `off` never.
     ///
     /// Under the submission lock, as the sends and every signal of the host
@@ -12696,10 +12696,10 @@ impl Host {
         static ORDER: OnceLock<PiecesOrder> = OnceLock::new();
         static WAITED: [std::sync::atomic::AtomicU64; 2] = [const { std::sync::atomic::AtomicU64::new(0) }; 2];
         let order = *ORDER.get_or_init(|| {
-            let order = pieces_order_for(std::env::var("CLANCY_PIECES_COPY_ORDER").ok().as_deref());
+            let order = pieces_order_for(std::env::var("VODKA_PIECES_COPY_ORDER").ok().as_deref());
             tracing::info!(
                 ?order,
-                "copy queue: the pieces' copies wait for the host queues' lists ahead of them (CLANCY_PIECES_COPY_ORDER: \
+                "copy queue: the pieces' copies wait for the host queues' lists ahead of them (VODKA_PIECES_COPY_ORDER: \
                  fills by default, all, off)"
             );
             order
@@ -12996,7 +12996,7 @@ impl Host {
     /// `textures` are the title's it reads or takes to another layout (host
     /// copies' addresses): it runs behind the compute flights in the air that
     /// touch one of them ([`own_behind`]) and waits for no other.
-    /// `CLANCY_FG_BEHIND_COMPUTE=0` asks for no wait.
+    /// `VODKA_FG_BEHIND_COMPUTE=0` asks for no wait.
     pub(crate) fn run_own(
         &self,
         list: &ID3D12GraphicsCommandList,
@@ -13006,7 +13006,7 @@ impl Host {
     ) -> windows::core::Result<()> {
         use crate::queues::{COMPUTE, GRAPHICS};
         static BEHIND: std::sync::LazyLock<bool> =
-            std::sync::LazyLock::new(|| vodka_core::switch::on_by_default("CLANCY_FG_BEHIND_COMPUTE"));
+            std::sync::LazyLock::new(|| vodka_core::switch::on_by_default("VODKA_FG_BEHIND_COMPUTE"));
         let mut own = Touch::default();
         own.textures.extend(textures.into_iter().map(|key| (key, TexUse { write: false, bracket: true })));
         // (A list with none of the title's, which shows a picture of ours, asks nothing and takes no lock.)
@@ -13161,7 +13161,7 @@ impl Host {
                 self.settle(&mut submitted, why);
             }
         }
-        // Measuring aid (`CLANCY_CPU_COUNTS`): the submission's time from
+        // Measuring aid (`VODKA_CPU_COUNTS`): the submission's time from
         // here, past the waits for flights above.
         let counted = crate::cpucounts::clock();
         crate::submitzones::to(crate::submitzones::Place::Sweep);
@@ -13403,7 +13403,7 @@ impl Host {
             // A list that ends at a bottom-of-pipe value write a queue may
             // wait for ends a group: the fence is signalled behind it, and
             // the write counts from there, not from the end of the flight.
-            // With `CLANCY_SUBMIT_MERGE`, only where a wait of the other
+            // With `VODKA_SUBMIT_MERGE`, only where a wait of the other
             // host queue has named what it writes there
             // (`crate::list::write_end_mergeable`).
             groups.run(lists.len(), late && list.ends_at_write(), || {
@@ -13487,7 +13487,7 @@ impl Host {
         }
         #[cfg(feature = "diagnostics")]
         crate::bufobj::check::sweep();
-        // The ranges of owned copies freed since (`CLANCY_SLAB_REUSE`):
+        // The ranges of owned copies freed since (`VODKA_SLAB_REUSE`):
         // cleared on the copy queue, placed again once this has finished.
         if crate::ownedslab::clears_waiting() {
             self.slab_clears_send(this_submission);
@@ -13592,7 +13592,7 @@ impl Host {
                 self.send_groups(&mut submitted, queue, &lists, &groups.ends)
             });
             self.card_sent(queue);
-            // Measuring aid (`CLANCY_CPU_COUNTS`): the submission's time on
+            // Measuring aid (`VODKA_CPU_COUNTS`): the submission's time on
             // this thread up to here, its waits for flights left out, and its
             // calls to the queue.
             if crate::cpucounts::on() {
@@ -13658,7 +13658,7 @@ impl Host {
             working(was_working);
             return Some((submitted, sent));
         }
-        // Diagnostics: each list on its own, timed (`CLANCY_GPU_TIMING`).
+        // Diagnostics: each list on its own, timed (`VODKA_GPU_TIMING`).
         #[cfg(feature = "diagnostics")]
         let groups: Vec<&[Option<ID3D12CommandList>]> = if timing_on() {
             firsts
@@ -13883,7 +13883,7 @@ impl Host {
         None
     }
 
-    /// With `CLANCY_D3D12_DRED`: the faulting address and the allocations
+    /// With `VODKA_D3D12_DRED`: the faulting address and the allocations
     /// it lies in (by the names we give them) or the title memory copy just
     /// below it; for each list that did not finish, the command it stopped
     /// at and what the draws and dispatches in flight there run (the whole
@@ -13950,12 +13950,12 @@ impl Host {
                 // Without the settings the runtime answers DXGI_ERROR_UNSUPPORTED
                 // (0x887A0004), which reads like the removal's reason: it is not.
                 Err(_) if !dred_on() && faults_on() => {
-                    text.push_str("; no breadcrumbs: page faults alone are kept (CLANCY_D3D12_FAULTS)");
+                    text.push_str("; no breadcrumbs: page faults alone are kept (VODKA_D3D12_FAULTS)");
                     return text;
                 }
                 Err(_) if !dred_on() => {
                     text.push_str(
-                        "; no breadcrumbs: device-removed data is off (CLANCY_D3D12_DRED=1 records the command \
+                        "; no breadcrumbs: device-removed data is off (VODKA_D3D12_DRED=1 records the command \
                          each list stopped at and the faulting address)",
                     );
                     return text;
@@ -14743,7 +14743,7 @@ impl HostList {
     }
 
     /// A mesh pipeline was just bound on this list (`crate::arc`): with
-    /// `CLANCY_MESH_REST` on, the rest pipeline takes its place before
+    /// `VODKA_MESH_REST` on, the rest pipeline takes its place before
     /// anything else is recorded ([`HostList::leave_mesh`]). Nothing on a
     /// host where it is off.
     pub(crate) fn mesh_bound(&self) {
@@ -14788,7 +14788,7 @@ impl HostList {
 
     /// The title's draws bound view heaps on the list, `ring` the first's
     /// ring of the depth planes' pass if it has one
-    /// (`CLANCY_PLANE_MAIN_HEAP`).
+    /// (`VODKA_PLANE_MAIN_HEAP`).
     pub(crate) fn note_views_bound(&self, ring: Option<std::sync::Arc<PlaneRing>>) {
         *self.views_bound.lock().unwrap_or_else(|e| e.into_inner()) = ring;
     }
@@ -14923,7 +14923,7 @@ impl HostList {
     }
 
     /// Records a title PIX `SetMarker` with UTF-16LE NUL-terminated `name`.
-    /// Under `CLANCY_D3D12_DRED`, keeps `notes` (and timestamp stamps) aligned
+    /// Under `VODKA_D3D12_DRED`, keeps `notes` (and timestamp stamps) aligned
     /// with D3D12's `D3D12_AUTO_BREADCRUMB_OP_SETMARKER` breadcrumb history.
     pub(crate) fn pix_set_marker(&self, name: &str) {
         let notes = dred_on().then(|| self.notes.lock().unwrap_or_else(|e| e.into_inner()));
@@ -16147,7 +16147,7 @@ struct Gathered {
     to: usize,
     /// The ranges to bring up to date exactly (`Step::Exact`).
     exact: Vec<(usize, usize)>,
-    /// With `CLANCY_ASK_WHY=1`: the plain refreshes (address, bytes, who
+    /// With `VODKA_ASK_WHY=1`: the plain refreshes (address, bytes, who
     /// asked) and the exact ones (`crate::askwhy`), in order.
     #[cfg(feature = "diagnostics")]
     members: Vec<(usize, usize, Ask)>,
@@ -16528,7 +16528,7 @@ fn flights_of(line: &Line) -> Vec<&Flight> {
 /// pipelines (the title's programs it binds, and of the layer's own passes
 /// the host ray-tracing builds and position copies) and, for the
 /// first `noted` flights in a diagnostics build, the commands it noted
-/// (`CLANCY_D3D12_DRED`). `what` heads every line; `error` says them as
+/// (`VODKA_D3D12_DRED`). `what` heads every line; `error` says them as
 /// errors, else as warnings.
 fn say_flights(flights: &[&Flight], what: &str, noted: usize, error: bool) {
     macro_rules! say {
@@ -16698,14 +16698,14 @@ impl Drop for CountedCardWait {
     }
 }
 
-/// `CLANCY_CARD_STALL_REMOVE` (off; for diagnosis): a wait for the card ([`wait_card`]) that lasts
-/// 10 s has its device removed by us, so that the removal's report (`CLANCY_D3D12_DRED`) can name the
+/// `VODKA_CARD_STALL_REMOVE` (off; for diagnosis): a wait for the card ([`wait_card`]) that lasts
+/// 10 s has its device removed by us, so that the removal's report (`VODKA_D3D12_DRED`) can name the
 /// operation the card stood in. The run ends with it, also where the card was only slow.
 fn stall_remove(host: &Host) {
-    if !vodka_core::switch::on("CLANCY_CARD_STALL_REMOVE") {
+    if !vodka_core::switch::on("VODKA_CARD_STALL_REMOVE") {
         return;
     }
-    tracing::warn!("card wait: the device is removed on request, for its report (CLANCY_CARD_STALL_REMOVE)");
+    tracing::warn!("card wait: the device is removed on request, for its report (VODKA_CARD_STALL_REMOVE)");
     match host.device.cast::<windows::Win32::Graphics::Direct3D12::ID3D12Device5>() {
         // SAFETY: a live device; the wait finds it removed and ends the run with the report.
         Ok(device) => unsafe { device.RemoveDevice() },
@@ -17211,7 +17211,7 @@ pub(crate) fn swap_format(format: DXGI_FORMAT) -> Option<DXGI_FORMAT> {
     })
 }
 
-/// The swap chain's buffers: three, or what `CLANCY_SWAP_BUFFERS` asks (2 to
+/// The swap chain's buffers: three, or what `VODKA_SWAP_BUFFERS` asks (2 to
 /// 4). With frame generation two pictures or more are presented to each of
 /// the title's, and with two buffers a present of ours waited for a buffer
 /// to come free, under the presenting side's lock, which the title's present
@@ -17219,12 +17219,12 @@ pub(crate) fn swap_format(format: DXGI_FORMAT) -> Option<DXGI_FORMAT> {
 fn swap_buffers_asked() -> u32 {
     static BUFFERS: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
     *BUFFERS.get_or_init(|| {
-        let asked = std::env::var("CLANCY_SWAP_BUFFERS").ok();
+        let asked = std::env::var("VODKA_SWAP_BUFFERS").ok();
         match asked.as_deref().map(str::trim).map(str::parse::<u32>) {
             None => 3,
             Some(Ok(n)) if (2..=4).contains(&n) => n,
             Some(_) => {
-                tracing::warn!("swap chain: CLANCY_SWAP_BUFFERS={} is not 2 to 4; 3 are made", asked.unwrap_or_default());
+                tracing::warn!("swap chain: VODKA_SWAP_BUFFERS={} is not 2 to 4; 3 are made", asked.unwrap_or_default());
                 3
             }
         }
@@ -17259,12 +17259,12 @@ fn swap_chain_flags() -> DXGI_SWAP_CHAIN_FLAG {
     if TEARING.load(Ordering::Relaxed) { DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING } else { DXGI_SWAP_CHAIN_FLAG(0) }
 }
 
-/// V-Sync (`CLANCY_VSYNC`, the menu's `vsync`): each present waits for the screen's refresh
+/// V-Sync (`VODKA_VSYNC`, the menu's `vsync`): each present waits for the screen's refresh
 /// (interval 1, no tearing); off, presents go at once (interval 0, [`TEARING`]). Read at every
 /// present, so the menu's change takes at the next one.
 static VSYNC: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// Sets V-Sync (the settings menu and file, `CLANCY_VSYNC`).
+/// Sets V-Sync (the settings menu and file, `VODKA_VSYNC`).
 pub fn set_vsync(on: bool) {
     if VSYNC.swap(on, Ordering::Relaxed) != on {
         tracing::info!(on, "V-Sync: each present waits for the screen's refresh (off: presents go at once)");
@@ -17901,10 +17901,10 @@ impl Meter {
 }
 
 /// The release this executable was built as, for the window's caption and the log: what
-/// `CLANCY_BUILD` said when it was compiled (a release build sets it, as `v1.2.4-amd`), or
+/// `VODKA_BUILD` said when it was compiled (a release build sets it, as `v1.2.4-amd`), or
 /// the version of the sources (`v` and the workspace's version) for any other build.
 pub fn build_name() -> &'static str {
-    match option_env!("CLANCY_BUILD") {
+    match option_env!("VODKA_BUILD") {
         Some(name) if !name.trim().is_empty() => name.trim(),
         _ => concat!("v", env!("CARGO_PKG_VERSION")),
     }
@@ -18149,7 +18149,7 @@ mod meter_tests {
     }
 
     /// Set, to the test's name, in the process [`alone`] starts.
-    const ALONE: &str = "CLANCY_METER_TEST_ALONE";
+    const ALONE: &str = "VODKA_METER_TEST_ALONE";
 
     /// Runs `body` as the only test of a process of its own: the test
     /// binary started again for the test `name` of this module, so that no
@@ -18358,7 +18358,7 @@ mod meter_tests {
 
     /// Set in the process [`a_debug_second_leaves_the_host_uncreated`]
     /// starts again for itself.
-    const UNCREATED_CHILD: &str = "CLANCY_METER_TEST_UNCREATED_CHILD";
+    const UNCREATED_CHILD: &str = "VODKA_METER_TEST_UNCREATED_CHILD";
 
     /// A logged second at debug level, with the card's times asked for,
     /// creates no host device: its lines read the card's figures only from
@@ -18380,7 +18380,7 @@ mod meter_tests {
             // The second was logged at debug level, with the card's times.
             let lines = texts(&lines.lock().unwrap());
             line(&lines, "indirect mesh dispatches: ");
-            line(&lines, "the card's time by what ran (CLANCY_CARD_TIMES), ");
+            line(&lines, "the card's time by what ran (VODKA_CARD_TIMES), ");
             assert!(budget.starts_with("; the card's budget: "), "{budget}");
             assert!(
                 HOST.get().is_none(),
@@ -18395,7 +18395,7 @@ mod meter_tests {
                 "--test-threads=1",
             ])
             .env(UNCREATED_CHILD, "1")
-            .env("CLANCY_CARD_TIMES", "1")
+            .env("VODKA_CARD_TIMES", "1")
             .output()
             .expect("the test binary started again");
         let said = format!(
@@ -18668,7 +18668,7 @@ impl Host {
             })
             .collect();
         let own = (desc.Width as u32, desc.Height);
-        // `CLANCY_DISPLAY_SIZE` first (the back buffer at the screen's size),
+        // `VODKA_DISPLAY_SIZE` first (the back buffer at the screen's size),
         // else the output mode chosen at the start, else the largest plane.
         let (width, height) = crate::dxgi::asked_display_size()
             .unwrap_or_else(|| crate::output_mode::for_planes(own, over.iter().map(|p| (p.2, p.3))));
@@ -18855,7 +18855,7 @@ impl Host {
             // Its card time under its own name; it goes with the
             // submission made of it below (`crate::cardzones::layer`).
             crate::cardzones::layer(list, false, "layer: the present's copy");
-            // Reflex 2 Frame Warp (`CLANCY_REFLEX_WARP=1` or F10 toggle): runs via direct NGX
+            // Reflex 2 Frame Warp (`VODKA_REFLEX_WARP=1` or F10 toggle): runs via direct NGX
             // whenever frame generation is off (even if Streamline is loaded in standby).
             let prepared_warp = if crate::latewarp::active() && !crate::latewarp::fg_active() && !read_now {
                 crate::latewarp::prepare_frame(hudless, [own.0, own.1], format)
@@ -19118,7 +19118,7 @@ impl Host {
                     std::mem::size_of::<windows::core::BOOL>() as u32,
                 )
             });
-            let no_tearing = std::env::var("CLANCY_NO_TEARING")
+            let no_tearing = std::env::var("VODKA_NO_TEARING")
                 .ok()
                 .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true"));
             // Also disable ALLOW_TEARING automatically if swap chain exceeds monitor resolution
@@ -19170,7 +19170,7 @@ impl Host {
                 proxy.CreateSwapChainForHwnd(&queue, hwnd, &desc, None, None).and_then(|s| s.cast::<IDXGISwapChain3>())
             });
             // Intel's XeSS frame generation swap chain where it is asked for and can be made
-            // (`CLANCY_XESS_FG`, `crate::xefg`; not under Streamline's).
+            // (`VODKA_XESS_FG`, `crate::xefg`; not under Streamline's).
             let intel = if proxied.is_none() {
                 crate::xefg::swap_chain(&factory, &self.device, &self.queues[crate::queues::GRAPHICS], hwnd, &desc)
             } else {
@@ -19206,7 +19206,7 @@ impl Host {
                 (None, None) => own()?,
             };
             // AMD's frame generation swap chain in place of ours, when asked for
-            // (`CLANCY_FSR_FG_PROXY=1`, `crate::fsrfg::wrap`; not under Streamline's): FSR frame
+            // (`VODKA_FSR_FG_PROXY=1`, `crate::fsrfg::wrap`; not under Streamline's): FSR frame
             // generation then shows and paces its frames itself. Where AMD's runtime took ours
             // and failed, ours is made again. (Asked for, ours is on the graphics queue:
             // `crate::dlssfg::ours_generates`.)
@@ -19236,10 +19236,10 @@ impl Host {
             }
             SHOWN_IN.store(hwnd.0 as usize, Ordering::Release);
             crate::preloadwindow::minimize(crate::preloadwindow::Step::SwapChain);
-            // Apply startup display mode (`CLANCY_DISPLAY_MODE=borderless|fullscreen|windowed`)
+            // Apply startup display mode (`VODKA_DISPLAY_MODE=borderless|fullscreen|windowed`)
             // asynchronously via PostMessageW to the window thread so we never deadlock the
             // Win32 message loop from the render thread (Issue #31 & Wine PR #23).
-            let display_mode = std::env::var("CLANCY_DISPLAY_MODE")
+            let display_mode = std::env::var("VODKA_DISPLAY_MODE")
                 .or_else(|_| std::env::var("DARNER_DISPLAY_MODE"))
                 .unwrap_or_default()
                 .trim()
@@ -19952,7 +19952,7 @@ impl Host {
 
     /// [`Host::card_mapped_buffer`], with `uav` one shaders may also write
     /// (unordered access). Uses `D3D12_HEAP_TYPE_GPU_UPLOAD` when advertised,
-    /// or opt-in NVAPI CPU-visible VRAM (`nvapi_cvv = on` / `CLANCY_CVV=1`) on
+    /// or opt-in NVAPI CPU-visible VRAM (`nvapi_cvv = on` / `VODKA_CVV=1`) on
     /// discrete NVIDIA cards whose BAR1 exceeds 256 MiB (e.g. RTX 20 Turing
     /// with expanded BAR1 or Windows 10 / pre-24H2 RTX 30/40/50 with ReBAR).
     pub(crate) fn card_mapped_buffer_as(
@@ -20427,7 +20427,7 @@ impl Host {
 
 /// For adapters without device-removed data (the software one): the last
 /// commands each list of the failed submission noted (with
-/// `CLANCY_D3D12_DRED`).
+/// `VODKA_D3D12_DRED`).
 fn last_notes(runs: &[&HostList]) -> String {
     let mut text = String::new();
     for (i, r) in runs.iter().enumerate() {
@@ -21017,7 +21017,7 @@ pub fn alt_enter(hwnd: *mut std::ffi::c_void, message: u32, wparam: usize, lpara
 /// A switch of the window shown in that is not the menu's borderless option's.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Asked {
-    /// The start's display mode (`CLANCY_DISPLAY_MODE`) or the display-mode row, to
+    /// The start's display mode (`VODKA_DISPLAY_MODE`) or the display-mode row, to
     /// borderless (`WM_APP_BORDERLESS`).
     Start,
     /// The display-mode row, back to a frame (`WM_APP_WINDOWED`).
@@ -21214,10 +21214,10 @@ static WINDOWED: Mutex<Option<Windowed>> = Mutex::new(None);
 /// bottom, so that no row of the monitor is left uncovered).
 #[derive(Clone, Copy)]
 struct Borderless {
-    /// `CLANCY_BORDERLESS_EXACT`: always cover the whole monitor.
+    /// `VODKA_BORDERLESS_EXACT`: always cover the whole monitor.
     exact: bool,
-    /// A swap chain bigger than the monitor, or `CLANCY_NO_TEARING` /
-    /// `CLANCY_BORDERLESS_COMPOSED`.
+    /// A swap chain bigger than the monitor, or `VODKA_NO_TEARING` /
+    /// `VODKA_BORDERLESS_COMPOSED`.
     composed: bool,
     /// Running under Wine ([`on_wine`]).
     wine: bool,
@@ -21303,9 +21303,9 @@ fn switch_borderless(hwnd: HWND, why: &'static str) {
         SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex_style & !edges);
         let m = monitor.rcMonitor;
         // Only trim 1px off borderless height when the swap chain exceeds the monitor's
-        // dimensions (or opted in via CLANCY_NO_TEARING=1 / CLANCY_BORDERLESS_COMPOSED=1),
+        // dimensions (or opted in via VODKA_NO_TEARING=1 / VODKA_BORDERLESS_COMPOSED=1),
         // keeping full monitor height for normal native-resolution / G-SYNC setups
-        // (avoids Windows 11 taskbar auto-hide regressions). Opt out with CLANCY_BORDERLESS_EXACT=1.
+        // (avoids Windows 11 taskbar auto-hide regressions). Opt out with VODKA_BORDERLESS_EXACT=1.
         // Never under Wine, where the trim stops the window counting as full-screen
         // ([`Borderless::stays_short`]); the three switches are then ignored.
         let env_on = |name: &str| {
@@ -21314,10 +21314,10 @@ fn switch_borderless(hwnd: HWND, why: &'static str) {
                 .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true"))
         };
         let avoid_direct_flip = Borderless {
-            exact: env_on("CLANCY_BORDERLESS_EXACT"),
+            exact: env_on("VODKA_BORDERLESS_EXACT"),
             composed: OVERSIZED_SWAPCHAIN.load(Ordering::Relaxed)
-                || env_on("CLANCY_NO_TEARING")
-                || env_on("CLANCY_BORDERLESS_COMPOSED"),
+                || env_on("VODKA_NO_TEARING")
+                || env_on("VODKA_BORDERLESS_COMPOSED"),
             wine: on_wine(),
         }
         .stays_short();
@@ -22129,7 +22129,7 @@ pub(crate) mod wait_test_support;
 
 #[cfg(test)]
 mod switch_tests {
-    /// A set `CLANCY_D3D12_DRED` wins without asking for the card; unset, the card decides.
+    /// A set `VODKA_D3D12_DRED` wins without asking for the card; unset, the card decides.
     #[test]
     fn dred_is_on_by_default_only_on_the_card_asked_for() {
         assert!(!super::dred_for(true, false, || panic!("the card asked for a set value")));
@@ -22144,22 +22144,22 @@ mod switch_tests {
 
     /// Set in the process [`child`] starts, to what that process expects
     /// each switch to read as: `on` or `off`.
-    const EXPECT_DRED: &str = "CLANCY_SWITCH_TEST_EXPECT_DRED";
-    const EXPECT_NAMES: &str = "CLANCY_SWITCH_TEST_EXPECT_NAMES";
+    const EXPECT_DRED: &str = "VODKA_SWITCH_TEST_EXPECT_DRED";
+    const EXPECT_NAMES: &str = "VODKA_SWITCH_TEST_EXPECT_NAMES";
 
     /// Set in the process [`child_warn`] starts, to the case it runs:
     /// `names` or `gbv`.
-    const WARN_CASE: &str = "CLANCY_SWITCH_TEST_WARN_CASE";
+    const WARN_CASE: &str = "VODKA_SWITCH_TEST_WARN_CASE";
 
-    /// Starts this test binary again for this test, with `CLANCY_D3D12_DRED`
-    /// set to `dred` and `CLANCY_NAME_OBJECTS` to `name` (each read once per
+    /// Starts this test binary again for this test, with `VODKA_D3D12_DRED`
+    /// set to `dred` and `VODKA_NAME_OBJECTS` to `name` (each read once per
     /// process, so each value is tried in a process of its own), expecting
     /// `dred_on` and `names_on` to read as `expect_dred` and
     /// `expect_names`, and returns what it printed if it passed.
     ///
     /// The two switches are forced independently: with both set to the
     /// same value, `names_on` read `on` from `dred_on` alone and never
-    /// proved `CLANCY_NAME_OBJECTS` was read.
+    /// proved `VODKA_NAME_OBJECTS` was read.
     fn child(
         dred: &str,
         name: &str,
@@ -22177,8 +22177,8 @@ mod switch_tests {
             .env(EXPECT_DRED, expect_dred)
             .env(EXPECT_NAMES, expect_names)
             .env_remove(WARN_CASE)
-            .env("CLANCY_D3D12_DRED", dred)
-            .env("CLANCY_NAME_OBJECTS", name);
+            .env("VODKA_D3D12_DRED", dred)
+            .env("VODKA_NAME_OBJECTS", name);
         let out = command.output().expect("the test binary started again");
         let said = format!(
             "{}{}",
@@ -22196,7 +22196,7 @@ mod switch_tests {
     /// `=0`, `off`, `false`, `no` and an empty value leave a switch off,
     /// as unset does, where they once turned them on for any value; `=1`
     /// and `on` turn them on. Each switch is tried with the other forced
-    /// off, so `CLANCY_NAME_OBJECTS=on` is proved with `CLANCY_D3D12_DRED`
+    /// off, so `VODKA_NAME_OBJECTS=on` is proved with `VODKA_D3D12_DRED`
     /// off -- `names_on` cannot borrow its `on` from `dred_on`.
     #[test]
     fn set_switches_read_by_their_words() {
@@ -22210,27 +22210,27 @@ mod switch_tests {
                     "off" => false,
                     other => panic!("expect is {other:?}"),
                 };
-                assert_eq!(super::dred_on(), want(dred), "CLANCY_D3D12_DRED");
-                assert_eq!(super::names_on(), want(names), "CLANCY_NAME_OBJECTS");
+                assert_eq!(super::dred_on(), want(dred), "VODKA_D3D12_DRED");
+                assert_eq!(super::names_on(), want(names), "VODKA_NAME_OBJECTS");
             }
             (Err(_), Err(_)) => {
                 for value in ["0", "off", "false", "no", ""] {
                     child(value, "0", "off", "off").unwrap_or_else(|said| {
-                        panic!("CLANCY_D3D12_DRED={value:?} (CLANCY_NAME_OBJECTS=0) not off:\n{said}")
+                        panic!("VODKA_D3D12_DRED={value:?} (VODKA_NAME_OBJECTS=0) not off:\n{said}")
                     });
                     child("0", value, "off", "off").unwrap_or_else(|said| {
-                        panic!("CLANCY_NAME_OBJECTS={value:?} (CLANCY_D3D12_DRED=0) not off:\n{said}")
+                        panic!("VODKA_NAME_OBJECTS={value:?} (VODKA_D3D12_DRED=0) not off:\n{said}")
                     });
                 }
                 for value in ["1", "on"] {
                     // Names on through DRED alone (NAME_OBJECTS off).
                     child(value, "0", "on", "on").unwrap_or_else(|said| {
-                        panic!("CLANCY_D3D12_DRED={value:?} (CLANCY_NAME_OBJECTS=0) not on:\n{said}")
+                        panic!("VODKA_D3D12_DRED={value:?} (VODKA_NAME_OBJECTS=0) not on:\n{said}")
                     });
                     // Names on through NAME_OBJECTS alone (DRED off): the
                     // case two equal values could not discriminate.
                     child("0", value, "off", "on").unwrap_or_else(|said| {
-                        panic!("CLANCY_NAME_OBJECTS={value:?} (CLANCY_D3D12_DRED=0) not on:\n{said}")
+                        panic!("VODKA_NAME_OBJECTS={value:?} (VODKA_D3D12_DRED=0) not on:\n{said}")
                     });
                 }
             }
@@ -22305,10 +22305,10 @@ mod switch_tests {
             .env_remove(EXPECT_NAMES);
         match case {
             "names" => {
-                command.env("CLANCY_D3D12_DRED", "1").env("CLANCY_NAME_OBJECTS", "banana");
+                command.env("VODKA_D3D12_DRED", "1").env("VODKA_NAME_OBJECTS", "banana");
             }
             "gbv" => {
-                command.env("CLANCY_D3D12_DEBUG", "0").env("CLANCY_D3D12_GBV", "banana");
+                command.env("VODKA_D3D12_DEBUG", "0").env("VODKA_D3D12_GBV", "banana");
             }
             other => panic!("warn case is {other:?}"),
         }
@@ -22328,8 +22328,8 @@ mod switch_tests {
 
     /// An unknown switch word reads as on, with a warning -- even when an
     /// earlier operand already decides the answer the switch feeds:
-    /// `CLANCY_NAME_OBJECTS` behind `dred_on` in `names_on`, and
-    /// `CLANCY_D3D12_GBV` behind `d3d12_debug_on` in `d3d12_gbv_on`. Behind
+    /// `VODKA_NAME_OBJECTS` behind `dred_on` in `names_on`, and
+    /// `VODKA_D3D12_GBV` behind `d3d12_debug_on` in `d3d12_gbv_on`. Behind
     /// `||`/`&&` those reads never happened, so no warning was logged.
     #[test]
     fn unknown_words_warn_even_when_another_switch_decides() {
@@ -22342,18 +22342,18 @@ mod switch_tests {
         match std::env::var(WARN_CASE).as_deref() {
             Ok("names") => {
                 let (names, lines) = warned(super::names_on);
-                assert!(names, "CLANCY_NAME_OBJECTS=banana reads as on (DRED=1 names in any case)");
+                assert!(names, "VODKA_NAME_OBJECTS=banana reads as on (DRED=1 names in any case)");
                 assert!(
-                    warned_unknown(&lines, "CLANCY_NAME_OBJECTS"),
-                    "CLANCY_NAME_OBJECTS unknown word warned: {lines:?}"
+                    warned_unknown(&lines, "VODKA_NAME_OBJECTS"),
+                    "VODKA_NAME_OBJECTS unknown word warned: {lines:?}"
                 );
             }
             Ok("gbv") => {
                 let (gbv, lines) = warned(super::d3d12_gbv_on);
-                assert!(!gbv, "CLANCY_D3D12_GBV gates behind CLANCY_D3D12_DEBUG=0");
+                assert!(!gbv, "VODKA_D3D12_GBV gates behind VODKA_D3D12_DEBUG=0");
                 assert!(
-                    warned_unknown(&lines, "CLANCY_D3D12_GBV"),
-                    "CLANCY_D3D12_GBV unknown word warned: {lines:?}"
+                    warned_unknown(&lines, "VODKA_D3D12_GBV"),
+                    "VODKA_D3D12_GBV unknown word warned: {lines:?}"
                 );
             }
             Ok(other) => panic!("{WARN_CASE} is {other:?}"),
@@ -22370,10 +22370,10 @@ mod switch_tests {
 #[cfg(test)]
 mod timing_switch_tests {
     /// Set in the process [`child`] starts, to what that process expects
-    /// `CLANCY_GPU_TIMING` to read as: `on` or `off`.
-    const EXPECT: &str = "CLANCY_SWITCH_TEST_EXPECT";
+    /// `VODKA_GPU_TIMING` to read as: `on` or `off`.
+    const EXPECT: &str = "VODKA_SWITCH_TEST_EXPECT";
 
-    /// Starts this test binary again for this test, with `CLANCY_GPU_TIMING`
+    /// Starts this test binary again for this test, with `VODKA_GPU_TIMING`
     /// set to `value` (the switch is read once per process, so each value is
     /// tried in a process of its own), and returns what it printed if it
     /// did not pass.
@@ -22385,7 +22385,7 @@ mod timing_switch_tests {
                 "--test-threads=1",
             ])
             .env(EXPECT, expect)
-            .env("CLANCY_GPU_TIMING", value)
+            .env("VODKA_GPU_TIMING", value)
             .output()
             .expect("the test binary started again");
         let said = format!(
@@ -22401,7 +22401,7 @@ mod timing_switch_tests {
         }
     }
 
-    /// `CLANCY_GPU_TIMING=0`, `off`, `false`, `no` and an empty value leave
+    /// `VODKA_GPU_TIMING=0`, `off`, `false`, `no` and an empty value leave
     /// late submission on, as unset does, where they once turned it off in
     /// every build; `1` and `on` turn it off.
     #[test]
@@ -22968,7 +22968,7 @@ mod retired_lock_order_tests {
 /// ([`Host::send_groups`]): places in its lists, rising, each below their
 /// count once [`Groups::close`]d; per run, the call its list is in (its
 /// writes count from the signal behind that call, or from the submission's
-/// fence after the last); and the ends `CLANCY_SUBMIT_MERGE` left out.
+/// fence after the last); and the ends `VODKA_SUBMIT_MERGE` left out.
 #[derive(Debug, Default)]
 struct Groups {
     ends: Vec<usize>,

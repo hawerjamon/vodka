@@ -1,5 +1,5 @@
 //! The points a vehicle's level of detail goes by stay as many as their reader has room for
-//! (`CLANCY_DETAIL_POINTS`).
+//! (`VODKA_DETAIL_POINTS`).
 //!
 //! Every frame the title adds points to a list of a vehicle's, without a look at how many there are or whether the same
 //! one is there. Every half to whole second another function of its copies the vehicle's distance to each of them, up to
@@ -11,7 +11,7 @@
 //! Before a point is added to a list that has [`MOST`] the list is brought down to the latest different ones, one fewer
 //! than the reader has room for ([`shortened`]). A list that is not that long is not looked at.
 //!
-//! On by default: a shorter list is as the title has it. `CLANCY_DETAIL_POINTS=0` (or `off`) leaves the title's code.
+//! On by default: a shorter list is as the title has it. `VODKA_DETAIL_POINTS=0` (or `off`) leaves the title's code.
 //! Nothing is placed unless the code is the one read. (Far vehicles are read more rarely here, which makes long lists more
 //! likely: `fast_sim`.)
 
@@ -109,8 +109,8 @@ pub(super) fn install(hash: &str, base: usize) {
     if !crate::title::BUILD.eq_ignore_ascii_case(hash) {
         return;
     }
-    if !super::stays_on("CLANCY_DETAIL_POINTS") {
-        tracing::info!("detail points: off (CLANCY_DETAIL_POINTS)");
+    if !super::stays_on("VODKA_DETAIL_POINTS") {
+        tracing::info!("detail points: off (VODKA_DETAIL_POINTS)");
         return;
     }
     // SAFETY: mapped code of this image. (Of the reader only what lies behind its first instructions is compared: `fast_sim` jumps there.)
@@ -125,7 +125,7 @@ pub(super) fn install(hash: &str, base: usize) {
     // SAFETY: two whole instructions of this exact image, entered at the first alone; what stands in for them does what
     // they did and leaves what the title needs; no title code runs yet.
     match unsafe { vodka_native_loader::call_stub(base + LOOKS, &AROUND.1[5..5 + LOOK], &super::jump_to(room as *const () as usize)) } {
-        Ok(()) => tracing::info!("hook: a vehicle's points of detail stay as many as their reader has room for (CLANCY_DETAIL_POINTS)"),
+        Ok(()) => tracing::info!("hook: a vehicle's points of detail stay as many as their reader has room for (VODKA_DETAIL_POINTS)"),
         Err(e) => tracing::warn!("detail points: {e}"),
     }
 }
@@ -222,7 +222,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_code_is_the_builds() {
         let base = crate::engine::title_exe::mapped();
         // SAFETY: the copy.

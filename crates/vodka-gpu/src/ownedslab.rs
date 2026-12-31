@@ -26,8 +26,8 @@
 //! kept never pass twice the most bytes of copies alive at once, the slack
 //! and the heap being filled; a committed buffer each kept the bytes alive.
 //!
-//! **Ranges placed again** (`CLANCY_SLAB_REUSE=1`; unset, on a card under
-//! 10 GB only, by `CLANCY_SMALL_CARD_PACK`, on by default since 2.0). The
+//! **Ranges placed again** (`VODKA_SLAB_REUSE=1`; unset, on a card under
+//! 10 GB only, by `VODKA_SMALL_CARD_PACK`, on by default since 2.0). The
 //! heaps of [`reuse_buffer`] place a copy in a range freed by another. The
 //! range of a copy is freed at its buffer's last release (a tag the buffer
 //! holds, [`Freed`]), once the submissions running then have finished
@@ -263,9 +263,9 @@ fn make() -> Option<ID3D12Heap> {
     Some(heap)
 }
 
-/// `CLANCY_SLAB_REUSE=1`: copies placed in ranges freed by others
-/// ([`reuse_buffer`]), with `CLANCY_COPY_SLAB` on. Unset, on a small card
-/// with `CLANCY_SMALL_CARD_PACK` on (its default since 2.0;
+/// `VODKA_SLAB_REUSE=1`: copies placed in ranges freed by others
+/// ([`reuse_buffer`]), with `VODKA_COPY_SLAB` on. Unset, on a small card
+/// with `VODKA_SMALL_CARD_PACK` on (its default since 2.0;
 /// `crate::cardmem::small_card_pack`) and off on a larger one, settled once
 /// the card is known.
 pub(crate) fn reuse_on() -> bool {
@@ -273,18 +273,18 @@ pub(crate) fn reuse_on() -> bool {
     if let Some(&on) = ON.get() {
         return on;
     }
-    let set = std::env::var_os("CLANCY_SLAB_REUSE").is_some();
-    let Some(on) = reuse_for(set.then(|| vodka_core::switch::on("CLANCY_SLAB_REUSE")), crate::cardmem::small_card_pack)
+    let set = std::env::var_os("VODKA_SLAB_REUSE").is_some();
+    let Some(on) = reuse_for(set.then(|| vodka_core::switch::on("VODKA_SLAB_REUSE")), crate::cardmem::small_card_pack)
     else {
         return false;
     };
     *ON.get_or_init(|| {
-        tracing::info!(on, set, "perf: owned host copies placed in ranges freed by others (CLANCY_SLAB_REUSE)");
+        tracing::info!(on, set, "perf: owned host copies placed in ranges freed by others (VODKA_SLAB_REUSE)");
         on
     })
 }
 
-/// [`reuse_on`] for `CLANCY_SLAB_REUSE` as `set` (`None` unset) and the
+/// [`reuse_on`] for `VODKA_SLAB_REUSE` as `set` (`None` unset) and the
 /// small card's packing (`pack`, asked only where it is unset): `None` while
 /// that waits for the card.
 fn reuse_for(set: Option<bool>, pack: impl FnOnce() -> Option<bool>) -> Option<bool> {
@@ -555,7 +555,7 @@ fn zero_source() -> Option<&'static ID3D12Resource> {
 }
 
 /// A buffer of `size` bytes for an owned copy, in a range of a heap of
-/// ranges placed again (`CLANCY_SLAB_REUSE`): one never placed, or one
+/// ranges placed again (`VODKA_SLAB_REUSE`): one never placed, or one
 /// freed by another copy and cleared since. `None` for a copy to place or
 /// commit as without the switch.
 pub(crate) fn reuse_buffer(size: u64) -> Option<ID3D12Resource> {

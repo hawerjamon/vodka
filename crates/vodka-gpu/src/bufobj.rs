@@ -24,7 +24,7 @@
 //! owns, and title memory's bytes go up to it ahead of the next
 //! submission; the whole object goes up again at each close of a write
 //! lock on it (`tex_unlock` at entry, mode other than read), seen opened or
-//! not (with `CLANCY_BUFOBJ_PAGES`, the pages of it that changed:
+//! not (with `VODKA_BUFOBJ_PAGES`, the pages of it that changed:
 //! `crate::pagesums`). Nothing asks the write watch, refreshes, snapshots, compares or
 //! writes back for it. Its range is not the GPU's: title memory stays the
 //! truth, for the title and for the layer's own readers of it. A list
@@ -899,7 +899,7 @@ pub(crate) fn destination(at: usize, len: usize) {
     leave_over(at, len, Leave::CopyDest);
 }
 
-/// `CLANCY_BUFOBJ_WRITE_EARLY` (`0`: off; default on): whether the objects
+/// `VODKA_BUFOBJ_WRITE_EARLY` (`0`: off; default on): whether the objects
 /// of the class leave it when a view shaders may write is made of them, or
 /// a root view a shader writes is bound at them ([`shader_writable`]). Off,
 /// an object leaves only when a list declares shader writes on its copy,
@@ -907,10 +907,10 @@ pub(crate) fn destination(at: usize, len: usize) {
 fn write_early() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var("CLANCY_BUFOBJ_WRITE_EARLY").map_or(true, |v| v.trim() != "0");
+        let on = std::env::var("VODKA_BUFOBJ_WRITE_EARLY").map_or(true, |v| v.trim() != "0");
         if !on {
             tracing::info!(
-                "buffer objects (CLANCY_BUFOBJ_WRITE_EARLY=0): an object leaves its class only when a list declares \
+                "buffer objects (VODKA_BUFOBJ_WRITE_EARLY=0): an object leaves its class only when a list declares \
                  shader writes on its copy; that dispatch's writes stay in a copy later readers do not see"
             );
         }
@@ -929,7 +929,7 @@ fn write_early() -> bool {
 /// from title memory, so what that dispatch wrote reached neither title
 /// memory nor any later reader (once per object: each object the title
 /// makes anew, each frame for those of per-frame memory). Off with
-/// `CLANCY_BUFOBJ_WRITE_EARLY=0`.
+/// `VODKA_BUFOBJ_WRITE_EARLY=0`.
 #[inline]
 pub(crate) fn shader_writable(at: usize, len: usize) {
     if any() && write_early() {

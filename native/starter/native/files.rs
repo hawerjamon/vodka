@@ -175,9 +175,9 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's folder in CLANCY_TEST_GAME"]
+    #[ignore = "needs the game's folder in VODKA_TEST_GAME"]
     fn a_whole_copy_of_the_game_misses_nothing() {
-        let folder = std::env::var_os("CLANCY_TEST_GAME").expect("CLANCY_TEST_GAME");
+        let folder = std::env::var_os("VODKA_TEST_GAME").expect("VODKA_TEST_GAME");
         assert_eq!(missing(Path::new(&folder)), []);
     }
 

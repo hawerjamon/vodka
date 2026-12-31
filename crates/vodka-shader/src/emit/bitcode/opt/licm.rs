@@ -84,7 +84,7 @@ const SPECULATABLE: &[&str] = &[
 const MAX_PER_LOOP: usize = 64;
 
 /// Whether constant buffer rows at constant indices move out of a loop from
-/// blocks it may skip (see the module's text): `CLANCY_SHADER_LICM_CBUF`, on
+/// blocks it may skip (see the module's text): `VODKA_SHADER_LICM_CBUF`, on
 /// unless `0`, `off`, `false` or `no` (any case, spaces around it left out;
 /// read once). Only where [`super::LICM`] runs. A translation switch, keyed
 /// only when set (`crate::LATER_SWITCHES`).
@@ -94,10 +94,10 @@ pub(super) fn licm_cbuf() -> bool {
         return on;
     }
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| licm_cbuf_asked(std::env::var("CLANCY_SHADER_LICM_CBUF").ok().as_deref()))
+    *ON.get_or_init(|| licm_cbuf_asked(std::env::var("VODKA_SHADER_LICM_CBUF").ok().as_deref()))
 }
 
-/// A `CLANCY_SHADER_LICM_CBUF` value: off for `0`, `off`, `false` or `no`, on for
+/// A `VODKA_SHADER_LICM_CBUF` value: off for `0`, `off`, `false` or `no`, on for
 /// anything else or none.
 fn licm_cbuf_asked(value: Option<&str>) -> bool {
     !value.is_some_and(|v| ["0", "off", "false", "no"].iter().any(|w| v.trim().eq_ignore_ascii_case(w)))

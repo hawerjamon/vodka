@@ -107,7 +107,7 @@ pub fn keep_compiled(s: &Settings, layer: &Layer, version: &str, card: &str, dri
 }
 
 /// If foreground pipeline compilation was interrupted from outside twice in a row (for instance a
-/// blue screen under all-core load), caps `CLANCY_PRELOAD_JOBS` to half the logical processors
+/// blue screen under all-core load), caps `VODKA_PRELOAD_JOBS` to half the logical processors
 /// (between 2 and 8) unless the player already chose a thread count.
 fn compile_env_with_guard(dir: &Path, env: &[(String, String)], behind: bool, cpus: usize) -> Vec<(String, String)> {
     let mut out = env.to_vec();
@@ -117,9 +117,9 @@ fn compile_env_with_guard(dir: &Path, env: &[(String, String)], behind: bool, cp
     let marker = dir.join(COMPILING);
     let prev: u32 = std::fs::read_to_string(&marker).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
     let _ = std::fs::write(&marker, format!("{}\n", prev.saturating_add(1)));
-    if prev >= 2 && !out.iter().any(|(k, _)| k.eq_ignore_ascii_case("CLANCY_PRELOAD_JOBS")) {
+    if prev >= 2 && !out.iter().any(|(k, _)| k.eq_ignore_ascii_case("VODKA_PRELOAD_JOBS")) {
         let safe = (cpus / 2).clamp(2, 8);
-        out.push(("CLANCY_PRELOAD_JOBS".to_owned(), safe.to_string()));
+        out.push(("VODKA_PRELOAD_JOBS".to_owned(), safe.to_string()));
     }
     out
 }
@@ -218,18 +218,18 @@ fn last_error(log: &str) -> Option<String> {
 /// The program and the environment of a game in it, from the one `vodka.exe` would get (`env`): what `vodka.exe` takes as
 /// arguments is given as variables, and what is only for the translation left out.
 pub fn command(s: &Settings, layer: &Layer, mut env: Vec<(String, String)>, budget: Option<u32>) -> (PathBuf, Vec<(String, String)>) {
-    const TRANSLATION_ONLY: [&str; 4] = ["CLANCY_SHADER_REPLACE", "CLANCY_PIPELINES_ALL", "CLANCY_PIPELINE_WAIT_MS", "CLANCY_WEATHER_FIX"];
+    const TRANSLATION_ONLY: [&str; 4] = ["VODKA_SHADER_REPLACE", "VODKA_PIPELINES_ALL", "VODKA_PIPELINE_WAIT_MS", "VODKA_WEATHER_FIX"];
     env.retain(|(name, _)| !TRANSLATION_ONLY.iter().any(|only| name.eq_ignore_ascii_case(only)));
     // (This engine sees by itself whether the keyboard mod in the game's folder has started, and leaves it the keys then. If it has not, VODKA's own count,
     // not a pad alone.)
     if crate::play::native_keys_active(s) && s.get("input") != "pad" {
-        env.retain(|(name, value)| !(name.eq_ignore_ascii_case("CLANCY_CONTROLS") && value == "pad"));
+        env.retain(|(name, value)| !(name.eq_ignore_ascii_case("VODKA_CONTROLS") && value == "pad"));
         if s.get("input") != "auto" {
-            env.push(("CLANCY_CONTROLS".to_owned(), s.get("input").to_owned()));
+            env.push(("VODKA_CONTROLS".to_owned(), s.get("input").to_owned()));
         }
     }
     // (What it has under a name of its own.)
-    for (name, own) in [("CLANCY_AUDIO_LOCK", "CLANCY_AUDIO_HEAP_LOCK"), ("CLANCY_SHADER_THREADS", "CLANCY_PRELOAD_JOBS")] {
+    for (name, own) in [("VODKA_AUDIO_LOCK", "VODKA_AUDIO_HEAP_LOCK"), ("VODKA_SHADER_THREADS", "VODKA_PRELOAD_JOBS")] {
         if let Some(at) = env.iter().position(|(n, _)| n.eq_ignore_ascii_case(name)) {
             let value = env.remove(at).1;
             if !env.iter().any(|(n, _)| n.eq_ignore_ascii_case(own)) {
@@ -243,17 +243,17 @@ pub fn command(s: &Settings, layer: &Layer, mut env: Vec<(String, String)>, budg
             env.push((name.to_owned(), value));
         }
     };
-    set("CLANCY_CONSOLE", s.get("console").to_owned());
-    set("CLANCY_HOME", layer.home.display().to_string());
-    set("CLANCY_LOG_FILE", layer.home.join("logs").join(LOG).display().to_string());
+    set("VODKA_CONSOLE", s.get("console").to_owned());
+    set("VODKA_HOME", layer.home.display().to_string());
+    set("VODKA_LOG_FILE", layer.home.join("logs").join(LOG).display().to_string());
     // (The one the Controls page writes: looked for by itself, it can be another.)
-    set("CLANCY_CONTROLS_INI", crate::options::controls_path(layer).display().to_string());
+    set("VODKA_CONTROLS_INI", crate::options::controls_path(layer).display().to_string());
     if let Some(mb) = budget {
-        set("CLANCY_STREAM_BUDGET_MB", mb.to_string());
+        set("VODKA_STREAM_BUDGET_MB", mb.to_string());
     }
     // (The settings file's `vsync` is the translation's; there its name is this.)
     if s.on("vsync") {
-        set("CLANCY_NO_TEARING", "1".to_owned());
+        set("VODKA_NO_TEARING", "1".to_owned());
     }
     (program_of(&layer.exe), env)
 }
@@ -297,15 +297,15 @@ mod tests {
         let mut s = Settings::default();
         s.set("console", "series-s");
         s.set("vsync", "on");
-        let env = vec![("CLANCY_AUDIO_LOCK".to_owned(), "1".to_owned()), ("CLANCY_SHADER_THREADS".to_owned(), "4".to_owned()), ("CLANCY_SHADER_REPLACE".to_owned(), "x".to_owned()), ("CLANCY_LOG_FILE".to_owned(), "mine.log".to_owned()), ("CLANCY_DISPLAY_SIZE".to_owned(), "host".to_owned())];
+        let env = vec![("VODKA_AUDIO_LOCK".to_owned(), "1".to_owned()), ("VODKA_SHADER_THREADS".to_owned(), "4".to_owned()), ("VODKA_SHADER_REPLACE".to_owned(), "x".to_owned()), ("VODKA_LOG_FILE".to_owned(), "mine.log".to_owned()), ("VODKA_DISPLAY_SIZE".to_owned(), "host".to_owned())];
         let (program, env) = command(&s, &layer, env, Some(2500));
         assert_eq!(program, home.join(r"bin\native\vodka-game.exe"));
         let get = |name: &str| env.iter().find(|(n, _)| n == name).map(|(_, v)| v.as_str());
-        assert_eq!((get("CLANCY_CONSOLE"), get("CLANCY_STREAM_BUDGET_MB"), get("CLANCY_SHADER_REPLACE")), (Some("series-s"), Some("2500"), None));
-        assert_eq!((get("CLANCY_AUDIO_HEAP_LOCK"), get("CLANCY_PRELOAD_JOBS")), (Some("1"), Some("4")), "by its own names");
-        assert_eq!((get("CLANCY_LOG_FILE"), get("CLANCY_NO_TEARING")), (Some("mine.log"), Some("1")));
-        assert_eq!(get("CLANCY_CONTROLS_INI"), Some(r"C:\VODKA\bin\controls.ini"), "the file the Controls page writes");
-        assert_eq!(get("CLANCY_DISPLAY_SIZE"), Some("host"), "without it the picture is 3840x2160 on every screen");
+        assert_eq!((get("VODKA_CONSOLE"), get("VODKA_STREAM_BUDGET_MB"), get("VODKA_SHADER_REPLACE")), (Some("series-s"), Some("2500"), None));
+        assert_eq!((get("VODKA_AUDIO_HEAP_LOCK"), get("VODKA_PRELOAD_JOBS")), (Some("1"), Some("4")), "by its own names");
+        assert_eq!((get("VODKA_LOG_FILE"), get("VODKA_NO_TEARING")), (Some("mine.log"), Some("1")));
+        assert_eq!(get("VODKA_CONTROLS_INI"), Some(r"C:\VODKA\bin\controls.ini"), "the file the Controls page writes");
+        assert_eq!(get("VODKA_DISPLAY_SIZE"), Some("host"), "without it the picture is 3840x2160 on every screen");
     }
 
     #[test]
@@ -313,7 +313,7 @@ mod tests {
         let d = std::env::temp_dir().join(format!("vodka-compile-skip-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
-        let capped = |e: Vec<(String, String)>| e.iter().any(|(k, _)| k == "CLANCY_PRELOAD_JOBS");
+        let capped = |e: Vec<(String, String)>| e.iter().any(|(k, _)| k == "VODKA_PRELOAD_JOBS");
         for _ in 0..3 {
             assert!(!capped(compile_env_with_guard(&d, &[], false, 20)));
             uncount_compile(&d);
@@ -333,12 +333,12 @@ mod tests {
         let d = std::env::temp_dir().join(format!("vodka-compile-guard-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
-        let has_jobs = |e: &[(String, String)]| e.iter().find(|(k, _)| k == "CLANCY_PRELOAD_JOBS").map(|(_, v)| v.clone());
+        let has_jobs = |e: &[(String, String)]| e.iter().find(|(k, _)| k == "VODKA_PRELOAD_JOBS").map(|(_, v)| v.clone());
         assert_eq!(has_jobs(&compile_env_with_guard(&d, &[], false, 20)), None);
         assert_eq!(has_jobs(&compile_env_with_guard(&d, &[], false, 20)), None);
         assert_eq!(has_jobs(&compile_env_with_guard(&d, &[], false, 20)), Some("8".into()));
-        // Respects user's explicit CLANCY_PRELOAD_JOBS.
-        let user = vec![("CLANCY_PRELOAD_JOBS".into(), "4".into())];
+        // Respects user's explicit VODKA_PRELOAD_JOBS.
+        let user = vec![("VODKA_PRELOAD_JOBS".into(), "4".into())];
         assert_eq!(has_jobs(&compile_env_with_guard(&d, &user, false, 20)), Some("4".into()));
         // Background compile does not touch the marker or cap.
         assert_eq!(has_jobs(&compile_env_with_guard(&d, &[], true, 20)), None);

@@ -822,13 +822,13 @@ mod tests {
     }
 
     /// The checks against real saves, read from where the caller names
-    /// (`CLANCY_TEST_SAVE`: a container's version folder holding `0` and
+    /// (`VODKA_TEST_SAVE`: a container's version folder holding `0` and
     /// `1`, never copied into the repository): every checksum the title
     /// wrote is the one computed here, and a plain one unpacks.
     #[test]
     #[ignore]
     fn real_saves_match() {
-        let dirs = std::env::var("CLANCY_TEST_SAVE").expect("CLANCY_TEST_SAVE");
+        let dirs = std::env::var("VODKA_TEST_SAVE").expect("VODKA_TEST_SAVE");
         for dir in std::env::split_paths(&dirs) {
             let data = std::fs::read(dir.join("0")).unwrap();
             let blob = std::fs::read(dir.join("1")).unwrap();
@@ -840,12 +840,12 @@ mod tests {
         }
     }
 
-    /// A decrypted PlayStation 5 `JSAV` (`CLANCY_TEST_JSAV`, a local file
+    /// A decrypted PlayStation 5 `JSAV` (`VODKA_TEST_JSAV`, a local file
     /// never copied into the repository) packs and unpacks to itself.
     #[test]
     #[ignore]
     fn a_real_jsav_round_trips() {
-        let jsav = std::fs::read(std::env::var("CLANCY_TEST_JSAV").expect("CLANCY_TEST_JSAV")).unwrap();
+        let jsav = std::fs::read(std::env::var("VODKA_TEST_JSAV").expect("VODKA_TEST_JSAV")).unwrap();
         let data = plain(&jsav, &Details::named("Test"), &placement(9)).unwrap();
         check(&data, &header_blob(&data)).unwrap();
         assert_eq!(unpack(&data).unwrap(), jsav);

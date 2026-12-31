@@ -643,10 +643,10 @@ mod tests {
         assert!(!windows_has("no-such-library.dll", &name("SetEvent")));
     }
 
-    /// The game's own: `CLANCY_NATIVE_TEST_PROGRAM=<its exe>`.
+    /// The game's own: `VODKA_NATIVE_TEST_PROGRAM=<its exe>`.
     #[test]
     #[ignore = "needs the game's exe"]
     fn the_games_exe_becomes_a_program_windows_maps() {
-        check(&std::fs::read(std::env::var("CLANCY_NATIVE_TEST_PROGRAM").unwrap()).unwrap());
+        check(&std::fs::read(std::env::var("VODKA_NATIVE_TEST_PROGRAM").unwrap()).unwrap());
     }
 }

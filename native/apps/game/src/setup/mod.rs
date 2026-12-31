@@ -114,7 +114,7 @@ pub fn compile(told: &Path, how: &str) -> i32 {
 
 /// The logs of the compiling before this: each process of it takes a name that is free.
 fn old_logs() {
-    let Some(log) = std::env::var_os("CLANCY_LOG_FILE").map(PathBuf::from) else { return };
+    let Some(log) = std::env::var_os("VODKA_LOG_FILE").map(PathBuf::from) else { return };
     let (Some(folder), Some(stem)) = (log.parent(), log.file_stem().and_then(|s| s.to_str())) else { return };
     for file in std::fs::read_dir(folder).into_iter().flatten().flatten() {
         if file.file_name().to_str().is_some_and(|name| name.strip_prefix(stem).is_some_and(|rest| rest.starts_with("-pipelines") && rest.ends_with(".log"))) {

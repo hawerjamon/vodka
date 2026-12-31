@@ -1,6 +1,6 @@
 //! Controllers that neither Windows shows as an Xbox pad nor [`crate::playstation`] reads: no-name USB pads, Logitech's in DirectInput mode,
 //! Nintendo's Switch Pro Controller over Bluetooth, 8BitDo's. Read through Windows' HID parser by the usages their descriptors give. No standard
-//! says which number is which button, so the layout goes by vendor; `CLANCY_PAD_BUTTONS` or the player's own map sets another. They do not
+//! says which number is which button, so the layout goes by vendor; `VODKA_PAD_BUTTONS` or the player's own map sets another. They do not
 //! rumble. Only where SDL does not read the pads ([`crate::sdl`]). (VODKA's `gameinput/generic.rs`, GPL-3.0-or-later, whose axes and order
 //! of buttons come from a contributor's `gameinput/hid.rs`.)
 
@@ -136,7 +136,7 @@ impl Layout {
         }
     }
 
-    /// `CLANCY_PAD_BUTTONS`: 12 button numbers, comma-separated, for A, B,
+    /// `VODKA_PAD_BUTTONS`: 12 button numbers, comma-separated, for A, B,
     /// X, Y, LB, RB, LT, RT, View, Menu, LS, RS (0 for none), and 4 more for
     /// up, down, left and right where the pad gives its D-pad as buttons, and
     /// 4 more for the extra buttons: paddle R1, L1, R2, L2 (an 8BitDo Ultimate 2: R4, L4, PR, PL).
@@ -154,7 +154,7 @@ impl Layout {
         Some(Layout(layout))
     }
 
-    /// As `CLANCY_PAD_BUTTONS` would give it.
+    /// As `VODKA_PAD_BUTTONS` would give it.
     fn text(&self) -> String {
         let end = if self.0[16..].iter().any(|&n| n != 0) {
             20
@@ -386,7 +386,7 @@ pub(super) fn state(shape: &Shape, raw: &Raw, layout: &Layout) -> PadState {
 }
 
 /// The buttons mapped in F1 > Controls > MAP CONTROLLER BUTTONS (kept in
-/// `controls.ini` as `pad_buttons`, the order of `CLANCY_PAD_BUTTONS`).
+/// `controls.ini` as `pad_buttons`, the order of `VODKA_PAD_BUTTONS`).
 static MAPPED: std::sync::RwLock<Option<Layout>> = std::sync::RwLock::new(None);
 
 /// Sets the F1 map (`None` or unreadable: none); read by every pad's next report.
@@ -395,27 +395,27 @@ pub(super) fn set_mapped(text: Option<&str>) {
     *MAPPED.write().unwrap_or_else(std::sync::PoisonError::into_inner) = layout;
 }
 
-/// The F1 map as `CLANCY_PAD_BUTTONS` would give it, if there is one.
+/// The F1 map as `VODKA_PAD_BUTTONS` would give it, if there is one.
 pub(super) fn mapped_text() -> Option<String> {
     MAPPED.read().unwrap_or_else(std::sync::PoisonError::into_inner).map(|l| l.text())
 }
 
-/// Twenty button numbers (0 none) in the order of `CLANCY_PAD_BUTTONS`, as its text.
+/// Twenty button numbers (0 none) in the order of `VODKA_PAD_BUTTONS`, as its text.
 pub(super) fn text_of(numbers: &[u16; 20]) -> String {
     Layout(*numbers).text()
 }
 
-/// `CLANCY_PAD_BUTTONS` as the environment gives it at the start: the layout,
+/// `VODKA_PAD_BUTTONS` as the environment gives it at the start: the layout,
 /// or `None` when unset; unreadable is warned about once and left out.
 fn from_env() -> Option<Layout> {
     static SET: std::sync::OnceLock<Option<Layout>> = std::sync::OnceLock::new();
     *SET.get_or_init(|| {
-        let text = std::env::var("CLANCY_PAD_BUTTONS").ok().filter(|t| !t.trim().is_empty())?;
+        let text = std::env::var("VODKA_PAD_BUTTONS").ok().filter(|t| !t.trim().is_empty())?;
         let layout = Layout::parse(&text);
         if layout.is_none() {
             tracing::warn!(
                 text,
-                "CLANCY_PAD_BUTTONS: not 12, 16 or 20 button numbers; the pad's own layout is used"
+                "VODKA_PAD_BUTTONS: not 12, 16 or 20 button numbers; the pad's own layout is used"
             );
         }
         layout
@@ -488,7 +488,7 @@ fn is_nintendo_pro(vendor: u16, product: u16) -> bool {
     vendor == 0x057E && product == 0x2009
 }
 
-/// The layout for a pad of this vendor: `CLANCY_PAD_BUTTONS`'s when set
+/// The layout for a pad of this vendor: `VODKA_PAD_BUTTONS`'s when set
 /// (and readable), else F1's map, else the vendor's.
 fn layout(vendor: u16) -> Layout {
     from_env()
@@ -535,7 +535,7 @@ mod host {
         /// `None` until the first report.
         state: Option<PadState>,
         /// The Stadia controller's ids: the Stadia reader's once STADIA
-        /// CONTROLLER is on (`CLANCY_HID_PADS`).
+        /// CONTROLLER is on (`VODKA_HID_PADS`).
         stadia: bool,
         /// A Switch Pro Controller: its face labels are Nintendo's.
         nintendo: bool,
@@ -801,7 +801,7 @@ mod host {
         }
         let (vendor, product) = (attributes.VendorID, attributes.ProductID);
         // Sony's pads are the PlayStation reader's, the Stadia controller
-        // the Stadia reader's while it is on (`CLANCY_HID_PADS`).
+        // the Stadia reader's while it is on (`VODKA_HID_PADS`).
         if Sony::of(vendor, product).is_some()
             || (crate::stadia::is_stadia_ids(vendor, product) && pads::stadia())
         {
@@ -923,7 +923,7 @@ mod host {
                 values = %shape.describe(),
                 buttons,
                 layout = %layout.text(),
-                "generic pad connected (CLANCY_PAD_BUTTONS sets another layout)"
+                "generic pad connected (VODKA_PAD_BUTTONS sets another layout)"
             );
             lock().push(Pad {
                 id,

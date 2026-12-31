@@ -151,7 +151,7 @@ mod tests {
         assert!(find(&Place { module: Some("D3D12Core.dll".into()), offset: 0x4f3fc13 }, None).is_none());
         assert!(find(&game(0x4f3fc14), None).is_none());
         // Our own code: its build only.
-        let ours = Place { module: Some("CLANCY.EXE".into()), offset: 0x556dac };
+        let ours = Place { module: Some("VODKA.EXE".into()), offset: 0x556dac };
         assert!(find(&ours, Some("v1.9.9")).is_some());
         assert!(find(&ours, Some("v1.9.9-amd")).is_some());
         assert!(find(&ours, Some("v1.9.91")).is_none());

@@ -471,7 +471,7 @@ pub(super) fn paint(v: &HubView, [w, h]: [u32; 2]) -> Option<super::Pane> {
 /// The build, the title, all progress at the right, and the tabs.
 fn head(p: &mut Paint, v: &HubView) {
     let (left, right) = (LIST.0, CARD.1);
-    let name = p.write(left, 74.0, BRAND, ACCENT, Align::Left, "CLANCY");
+    let name = p.write(left, 74.0, BRAND, ACCENT, Align::Left, "VODKA");
     p.write(left + name + 8.0, 74.0, ty(Face::Ui, 16.0, 400, 0.0, false), QUIET, Align::Left, env!("CARGO_PKG_VERSION"));
     let title = p.fit(TITLE, &v.title, LIST.1 - LIST.0);
     p.write(left - 2.0, 126.0, TITLE, WHITE, Align::Left, &title);
@@ -735,7 +735,7 @@ mod tests {
         }
     }
 
-    /// Whatever the picture's shape, the page covers it and nothing of the game shows through; `CLANCY_NATIVE_TEST_PICTURE` (a folder) keeps them.
+    /// Whatever the picture's shape, the page covers it and nothing of the game shows through; `VODKA_NATIVE_TEST_PICTURE` (a folder) keeps them.
     #[test]
     fn the_page_covers_pictures_of_every_shape() {
         for (name, size, prompts, empty) in [("teclas", [1920, 1080], Prompts::Keys, false), ("xbox", [1280, 800], Prompts::Xbox, false), ("larga", [3440, 1440], Prompts::PlayStation, false), ("vazia", [1280, 720], Prompts::Keys, true)] {
@@ -745,7 +745,7 @@ mod tests {
             };
             assert_eq!((pane.at, pane.size, pane.texels.len()), ([0, 0], size, (size[0] * size[1]) as usize));
             assert!(pane.texels.iter().all(|t| t >> 24 >= 254), "{name}");
-            if let Ok(folder) = std::env::var("CLANCY_NATIVE_TEST_PICTURE") {
+            if let Ok(folder) = std::env::var("VODKA_NATIVE_TEST_PICTURE") {
                 let head = format!("P6 {} {} 255\n", size[0], size[1]).into_bytes();
                 let bytes = head.into_iter().chain(pane.texels.iter().flat_map(|t| [(t >> 16) as u8, (t >> 8) as u8, *t as u8])).collect::<Vec<_>>();
                 std::fs::write(std::path::Path::new(&folder).join(format!("{name}.ppm")), bytes).unwrap();

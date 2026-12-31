@@ -1,19 +1,19 @@
 //! Three places where the title dies or never comes back, build 1.0.2.1 only. Each has its switch, on
 //! unless `0` or `off`.
 //!
-//! * `CLANCY_BROKEN_HALVES`: what was fixed to an object that breaks in two goes over to its other half.
+//! * `VODKA_BROKEN_HALVES`: what was fixed to an object that breaks in two goes over to its other half.
 //!   The title asks the first half's skeleton for the name of the bone it was fixed to, by the bone's
 //!   number, and the other half for the bone of that name. The skeleton is put together anew as the
 //!   object breaks, often of fewer pieces; the question does not compare the number with the count, so
 //!   one from before walks on into a piece that is gone (`0xc0000005` at title+0x4da10d5). It is
 //!   compared here. A number with no bone gets a bone of name 0, and a half with no skeleton knows no
 //!   bone: the title goes on to the next thing.
-//! * `CLANCY_LIST_SEARCH`: what a frame draws is in a table searched by number, groups of 16 places one
+//! * `VODKA_LIST_SEARCH`: what a frame draws is in a table searched by number, groups of 16 places one
 //!   after the other. A group with a place never used is the end, had the number been put in; one search
 //!   (for one thing, of a function that returns nothing) does not look for that and goes round for ever
 //!   where the number is not there (title+0x50eb750),
 //!   the frame waits for it, and the title ends itself 30 s later. It leaves by its own way out here.
-//! * `CLANCY_END_STOP`: as a session ends, a pool of the scripts' objects with some left in it is a stop
+//! * `VODKA_END_STOP`: as a session ends, a pool of the scripts' objects with some left in it is a stop
 //!   for a debugger (`int3` at title+0x3dde8ad), after which the title takes the pool down all the same.
 //!   Without a debugger that is a crash on the way out. The stop is a no-op here.
 //!
@@ -24,9 +24,9 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
 /// BLAKE3 of build 1.0.2.1's image, the only build the offsets below describe.
 const RETAIL_BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
-const HALVES: &str = "CLANCY_BROKEN_HALVES";
-const SEARCH: &str = "CLANCY_LIST_SEARCH";
-const STOP: &str = "CLANCY_END_STOP";
+const HALVES: &str = "VODKA_BROKEN_HALVES";
+const SEARCH: &str = "VODKA_LIST_SEARCH";
+const STOP: &str = "VODKA_END_STOP";
 
 /// Code of the title's at an offset, compared before anything is written.
 type Code = (usize, &'static [u8]);

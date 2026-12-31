@@ -1,9 +1,9 @@
-//! The monitor the game is shown on (`CLANCY_MONITOR`): by default the primary one, as
+//! The monitor the game is shown on (`VODKA_MONITOR`): by default the primary one, as
 //! Windows gives a new window; with a PC of two monitors or more, another, by its device name
 //! (`\\.\DISPLAY2`, as the launcher's picker passes it) or its number in Windows' list of
 //! monitors (`2`). The title's window is made in its work area (`vodka_hle` `lifecycle`),
 //! borderless and full screen follow the window there, and the size reported to the title
-//! (`CLANCY_DISPLAY_SIZE=host`, [`crate::dxgi`]) is its own.
+//! (`VODKA_DISPLAY_SIZE=host`, [`crate::dxgi`]) is its own.
 
 use std::sync::OnceLock;
 
@@ -23,13 +23,13 @@ pub struct Monitor {
     pub work: RECT,
 }
 
-/// The monitor `CLANCY_MONITOR` names, or `None`: unset, `primary`, `0` or a monitor that
+/// The monitor `VODKA_MONITOR` names, or `None`: unset, `primary`, `0` or a monitor that
 /// is not there (said once; the primary is used).
 pub fn chosen() -> Option<&'static Monitor> {
     static CHOSEN: OnceLock<Option<Monitor>> = OnceLock::new();
     CHOSEN
         .get_or_init(|| {
-            let asked = std::env::var("CLANCY_MONITOR").ok()?;
+            let asked = std::env::var("VODKA_MONITOR").ok()?;
             let asked = asked.trim();
             if asked.is_empty() || asked.eq_ignore_ascii_case("primary") || asked == "0" {
                 return None;
@@ -37,8 +37,8 @@ pub fn chosen() -> Option<&'static Monitor> {
             let all = monitors();
             let found = pick(&all, asked).cloned();
             match &found {
-                Some(m) => tracing::info!(asked, device = %m.device, width = m.area.right - m.area.left, height = m.area.bottom - m.area.top, "monitor: the game is shown on it (CLANCY_MONITOR)"),
-                None => tracing::warn!(asked, there = ?all.iter().map(|m| m.device.as_str()).collect::<Vec<_>>(), "monitor: CLANCY_MONITOR names no monitor here; the primary is used"),
+                Some(m) => tracing::info!(asked, device = %m.device, width = m.area.right - m.area.left, height = m.area.bottom - m.area.top, "monitor: the game is shown on it (VODKA_MONITOR)"),
+                None => tracing::warn!(asked, there = ?all.iter().map(|m| m.device.as_str()).collect::<Vec<_>>(), "monitor: VODKA_MONITOR names no monitor here; the primary is used"),
             }
             found
         })

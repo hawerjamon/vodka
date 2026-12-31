@@ -9,7 +9,7 @@
 //!   writes its key icons and its `truekeys.ini` (a newer version keeps the player's changed
 //!   lines), and its uninstall puts the game's files back.
 //! - With it in the game's folder, VODKA's own keyboard and mouse to controller mapping is off
-//!   for the game (`play`'s `CLANCY_CONTROLS=pad`): the two would answer the same keys. What the
+//!   for the game (`play`'s `VODKA_CONTROLS=pad`): the two would answer the same keys. What the
 //!   layer sends as a pad is then only a real controller's, so the file's `host_pad` is `keep`
 //!   (its default, `ignore`, would drop the controller).
 
@@ -165,9 +165,9 @@ mod tests {
 
     /// The real thing on a copy of the game: the release fetched and checked, set up, and said to be there.
     #[test]
-    #[ignore = "downloads the release and changes the game's folder in CLANCY_TEST_KEYS_GAME (a copy); its files go to CLANCY_TEST_KEYS_BIN"]
+    #[ignore = "downloads the release and changes the game's folder in VODKA_TEST_KEYS_GAME (a copy); its files go to VODKA_TEST_KEYS_BIN"]
     fn the_release_is_set_up_in_a_copy_of_the_game() {
-        let (bin, game) = (std::env::var_os("CLANCY_TEST_KEYS_BIN").unwrap(), std::env::var_os("CLANCY_TEST_KEYS_GAME").unwrap());
+        let (bin, game) = (std::env::var_os("VODKA_TEST_KEYS_BIN").unwrap(), std::env::var_os("VODKA_TEST_KEYS_GAME").unwrap());
         let (bin, game) = (Path::new(&bin), Path::new(&game));
         for line in install(bin, game, &Progress::default()).unwrap() {
             println!("{line}");

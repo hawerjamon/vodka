@@ -236,24 +236,24 @@ fn forwarder() {
     assert!(status.success(), "forward/nvngx.rs did not compile");
 }
 
-/// The names of what runs usually draw with (`render/usual.rs`, whose tests make the file): `usual.bin` beside this, or `CLANCY_NATIVE_USUAL=<file>`.
+/// The names of what runs usually draw with (`render/usual.rs`, whose tests make the file): `usual.bin` beside this, or `VODKA_NATIVE_USUAL=<file>`.
 fn usual() {
-    println!("cargo:rerun-if-env-changed=CLANCY_NATIVE_USUAL");
-    let names = match std::env::var_os("CLANCY_NATIVE_USUAL").filter(|file| !file.is_empty()).or_else(|| Some("usual.bin".into()).filter(|own| Path::new(own).is_file())) {
+    println!("cargo:rerun-if-env-changed=VODKA_NATIVE_USUAL");
+    let names = match std::env::var_os("VODKA_NATIVE_USUAL").filter(|file| !file.is_empty()).or_else(|| Some("usual.bin".into()).filter(|own| Path::new(own).is_file())) {
         Some(file) => {
             println!("cargo:rerun-if-changed={}", Path::new(&file).display());
-            std::fs::read(&file).unwrap_or_else(|e| panic!("CLANCY_NATIVE_USUAL: {}: {e}", Path::new(&file).display()))
+            std::fs::read(&file).unwrap_or_else(|e| panic!("VODKA_NATIVE_USUAL: {}: {e}", Path::new(&file).display()))
         }
         None => Vec::new(),
     };
-    assert!(names.len().is_multiple_of(16), "CLANCY_NATIVE_USUAL is no list of names");
+    assert!(names.len().is_multiple_of(16), "VODKA_NATIVE_USUAL is no list of names");
     std::fs::write(Path::new(&std::env::var_os("OUT_DIR").unwrap()).join("usual.bin"), names).expect("writing usual.bin");
 }
 
 fn main() {
     println!("cargo:rustc-check-cfg=cfg(vodka_profile_train)");
-    println!("cargo:rerun-if-env-changed=CLANCY_PROFILE_TRAIN");
-    if std::env::var("CLANCY_PROFILE_TRAIN").as_deref() == Ok("1") {
+    println!("cargo:rerun-if-env-changed=VODKA_PROFILE_TRAIN");
+    if std::env::var("VODKA_PROFILE_TRAIN").as_deref() == Ok("1") {
         println!("cargo:rustc-cfg=vodka_profile_train");
     }
     println!("cargo:rerun-if-changed=build.rs");

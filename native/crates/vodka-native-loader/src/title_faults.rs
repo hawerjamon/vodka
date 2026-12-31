@@ -1,6 +1,6 @@
 //! Places where the title's own code reads through nothing, or stops itself, on a PC and not on the console, and goes
-//! on with an answer the title has itself for "there is none" (Series X 1.0.2.1). On unless `CLANCY_FAULT_GUARD=0`;
-//! `CLANCY_FAULT_GUARD_SKIP` names those to leave alone.
+//! on with an answer the title has itself for "there is none" (Series X 1.0.2.1). On unless `VODKA_FAULT_GUARD=0`;
+//! `VODKA_FAULT_GUARD_SKIP` names those to leave alone.
 //!
 //! Most are a lookup whose result is tested everywhere but at one place, and an object that another thread takes away
 //! between the question and the use. On the console the threads keep other times, and freed memory keeps what it held.
@@ -120,7 +120,7 @@ enum Answer {
 }
 
 struct Place {
-    /// Its name in `CLANCY_FAULT_GUARD_SKIP`; places of one cause share it.
+    /// Its name in `VODKA_FAULT_GUARD_SKIP`; places of one cause share it.
     name: &'static str,
     /// The instruction that faults.
     at: usize,
@@ -389,7 +389,7 @@ static PLACES: [Place; 32] = [
         what: "the contexts of the frame's jobs were all taken: waited for one",
     },
     // The table of what a frame draws, looked in before it is made: no table, so nothing is found. (Where the table is
-    // there and the entry is not, `CLANCY_LIST_SEARCH` has the search end.)
+    // there and the entry is not, `VODKA_LIST_SEARCH` has the search end.)
     Place {
         name: "table",
         at: 0x50e_b81a,
@@ -664,12 +664,12 @@ pub fn title_fault_notice() -> Option<String> {
 mod tests {
     use super::*;
 
-    /// The program of the player's own copy (`CLANCY_GAME_DIR`), which is only read; without one the test is skipped.
+    /// The program of the player's own copy (`VODKA_GAME_DIR`), which is only read; without one the test is skipped.
     fn player_copy() -> Option<Vec<u8>> {
-        let folder = std::env::var_os("CLANCY_GAME_DIR").map(std::path::PathBuf::from);
+        let folder = std::env::var_os("VODKA_GAME_DIR").map(std::path::PathBuf::from);
         let file = folder.and_then(|folder| std::fs::read(folder.join("game_scarlett_master.exe")).ok());
         if file.is_none() {
-            println!("SKIP: no copy of the game at CLANCY_GAME_DIR");
+            println!("SKIP: no copy of the game at VODKA_GAME_DIR");
         }
         file
     }
@@ -1007,7 +1007,7 @@ mod tests {
         }
     }
 
-    /// The title's own code, in the player's copy (`CLANCY_GAME_DIR`): each place is in the code compared for it, as is
+    /// The title's own code, in the player's copy (`VODKA_GAME_DIR`): each place is in the code compared for it, as is
     /// where the title goes on, and both begin an instruction.
     #[test]
     fn the_places_are_the_titles() {
@@ -1044,7 +1044,7 @@ mod tests {
     /// through the handler the game runs with. In a process of its own, as the handler stays.
     #[test]
     fn the_title_s_own_lookup_goes_on_through_the_handler() {
-        const CHILD: &str = "CLANCY_TEST_FAULT_GUARD";
+        const CHILD: &str = "VODKA_TEST_FAULT_GUARD";
         use windows_sys::Win32::System::Memory::{
             MEM_COMMIT, MEM_RESERVE, PAGE_EXECUTE_READWRITE, PAGE_READWRITE, VirtualAlloc,
         };

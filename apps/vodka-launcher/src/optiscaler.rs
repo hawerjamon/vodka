@@ -680,10 +680,10 @@ mod tests {
     }
 
     /// The pinned archive, read as the install reads it, where it was downloaded by hand
-    /// (`CLANCY_OPTISCALER_7Z`); skipped otherwise.
+    /// (`VODKA_OPTISCALER_7Z`); skipped otherwise.
     #[test]
     fn the_pinned_archive_gives_every_file_with_its_sha() {
-        let Some(archive) = std::env::var_os("CLANCY_OPTISCALER_7Z").map(PathBuf::from) else { return };
+        let Some(archive) = std::env::var_os("VODKA_OPTISCALER_7Z").map(PathBuf::from) else { return };
         let dir = scratch("archive");
         let mut wanted: Vec<&str> = MEMBERS.iter().map(|m| m.from).collect();
         wanted.push(INI_FROM);

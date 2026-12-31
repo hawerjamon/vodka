@@ -311,10 +311,10 @@ fn append_to_log(text: &str) {
 }
 
 /// The release this executable was built as, as the run's log says it
-/// (`CLANCY_BUILD` at compile time, as `v1.2.4-amd`), else `v` and the
+/// (`VODKA_BUILD` at compile time, as `v1.2.4-amd`), else `v` and the
 /// workspace's version.
 fn build_name() -> &'static str {
-    match option_env!("CLANCY_BUILD") {
+    match option_env!("VODKA_BUILD") {
         Some(name) if !name.trim().is_empty() => name.trim(),
         _ => concat!("v", env!("CARGO_PKG_VERSION")),
     }
@@ -331,7 +331,7 @@ fn entry_head(now: u64, process: u32, build: &str) -> String {
 #[test]
 fn an_entry_names_its_build_after_the_time_and_process() {
     assert_eq!(entry_head(7, 42, "v1.9.6"), "unix time 7, process 42, build v1.9.6");
-    assert!(build_name().starts_with('v') || option_env!("CLANCY_BUILD").is_some());
+    assert!(build_name().starts_with('v') || option_env!("VODKA_BUILD").is_some());
 }
 
 /// The title's last lines of debug output, kept for crash reports.
@@ -693,12 +693,12 @@ fn writes_zero(record: &windows_sys::Win32::System::Diagnostics::Debug::EXCEPTIO
         && record.ExceptionInformation[1] == 0
 }
 
-/// `CLANCY_STACKS_AT_KILL=1`: on the first such write, every other thread's
+/// `VODKA_STACKS_AT_KILL=1`: on the first such write, every other thread's
 /// stack, to name what the frame loop was stuck in.
 fn stacks_at_kill() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     static DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-    *ON.get_or_init(|| std::env::var_os("CLANCY_STACKS_AT_KILL").is_some_and(|v| v == "1"))
+    *ON.get_or_init(|| std::env::var_os("VODKA_STACKS_AT_KILL").is_some_and(|v| v == "1"))
         && !DONE.swap(true, std::sync::atomic::Ordering::Relaxed)
 }
 

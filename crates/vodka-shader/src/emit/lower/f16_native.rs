@@ -1,4 +1,4 @@
-//! Wave 71 / 100B: opt-in SM 6.6 native `half` lowering (`CLANCY_NATIVE_F16=1`, default OFF).
+//! Wave 71 / 100B: opt-in SM 6.6 native `half` lowering (`VODKA_NATIVE_F16=1`, default OFF).
 //!
 //! Lowers scalar (`v_add_f16`, `v_sub_f16`, `v_subrev_f16`, `v_mul_f16`, `v_min_f16`,
 //! `v_max_f16`, `v_fma_f16`, `v_fmac_f16`, `v_cvt_f16_f32`, `v_cvt_f32_f16`) and
@@ -94,7 +94,7 @@ impl Lower<'_> {
         self.s.m.select(c, nan, quieted, u)
     }
 
-    /// Native `half` `fcmp` for `v_cmp_*_f16` / `v_cmpx_*_f16` under `CLANCY_NATIVE_F16=1`.
+    /// Native `half` `fcmp` for `v_cmp_*_f16` / `v_cmpx_*_f16` under `VODKA_NATIVE_F16=1`.
     pub(super) fn cmp_f16_native(&mut self, inst: &Inst, op: &str) -> Result<V, Why> {
         if op == "f" {
             return Ok(self.s.m.bool(false));
@@ -212,7 +212,7 @@ impl Lower<'_> {
     }
 
     /// Lowers `v_cvt_f16_f32` (`Cast::FpTrunc`) and `v_cvt_f32_f16` (`Cast::FpExt`)
-    /// natively in SM 6.6 `half` when `CLANCY_NATIVE_F16=1` and `!f16_nearest_on()`.
+    /// natively in SM 6.6 `half` when `VODKA_NATIVE_F16=1` and `!f16_nearest_on()`.
     /// Called from both `valu16_op` (`try_valu16_native`) and `lower_valu` (`v.opsel == 0`).
     pub(super) fn try_cvt_f16_native(
         &mut self,
@@ -258,7 +258,7 @@ impl Lower<'_> {
     }
 
     /// Hook called from `valu16_op`: lowers supported scalar f16 ops natively
-    /// when `CLANCY_NATIVE_F16=1`, `!f16_nearest_on()`, and `v.omod == 0`
+    /// when `VODKA_NATIVE_F16=1`, `!f16_nearest_on()`, and `v.omod == 0`
     /// (with `v_cvt_f16_f32` / `v_cvt_f32_f16` also handling `v.omod` in `f32`).
     pub(super) fn try_valu16_native(
         &mut self,
@@ -461,7 +461,7 @@ impl Lower<'_> {
     }
 
     /// Hook called from `packed16`: lowers supported packed f16 ops natively
-    /// when `CLANCY_NATIVE_F16=1`, `!f16_nearest_on()`, and `op` is float.
+    /// when `VODKA_NATIVE_F16=1`, `!f16_nearest_on()`, and `op` is float.
     pub(super) fn try_packed16_native(
         &mut self,
         inst: &Inst,
@@ -785,7 +785,7 @@ mod tests {
         assert_eq!(
             sfi0_flags(&dxil_off) & 0x4_0000,
             0,
-            "default (CLANCY_NATIVE_F16=0) must not set Native16BitOps"
+            "default (VODKA_NATIVE_F16=0) must not set Native16BitOps"
         );
         validate_dxil(&dxil_off);
 
@@ -796,7 +796,7 @@ mod tests {
         assert_ne!(
             sfi0_flags(&dxil_on) & 0x4_0000,
             0,
-            "CLANCY_NATIVE_F16=1 must set SFI0 Native16BitOps (0x4_0000)"
+            "VODKA_NATIVE_F16=1 must set SFI0 Native16BitOps (0x4_0000)"
         );
         validate_dxil(&dxil_on);
     }
@@ -878,7 +878,7 @@ mod tests {
         assert_ne!(
             sfi0_flags(&dxil_on) & 0x4_0000,
             0,
-            "v_min_f16/v_max_f16 under CLANCY_NATIVE_F16=1 must set SFI0 0x4_0000"
+            "v_min_f16/v_max_f16 under VODKA_NATIVE_F16=1 must set SFI0 0x4_0000"
         );
         validate_dxil(&dxil_on);
     }
@@ -926,7 +926,7 @@ mod tests {
         assert_ne!(
             sfi0_flags(&dxil_on) & 0x4_0000,
             0,
-            "v_pk_min_f16/v_pk_max_f16 under CLANCY_NATIVE_F16=1 must set SFI0 0x4_0000"
+            "v_pk_min_f16/v_pk_max_f16 under VODKA_NATIVE_F16=1 must set SFI0 0x4_0000"
         );
         validate_dxil(&dxil_on);
     }
@@ -980,7 +980,7 @@ mod tests {
         assert_ne!(
             sfi0_flags(&dxil_on) & 0x4_0000,
             0,
-            "v_cvt_f16_f32/v_cvt_f32_f16 under CLANCY_NATIVE_F16=1 must set SFI0 0x4_0000"
+            "v_cvt_f16_f32/v_cvt_f32_f16 under VODKA_NATIVE_F16=1 must set SFI0 0x4_0000"
         );
         validate_dxil(&dxil_on);
     }
@@ -1222,7 +1222,7 @@ mod tests {
             assert_ne!(
                 sfi0_flags(&s_on.dxil) & 0x4_0000,
                 0,
-                "{label} under CLANCY_NATIVE_F16=1 must set NATIVE_16BIT_OPS"
+                "{label} under VODKA_NATIVE_F16=1 must set NATIVE_16BIT_OPS"
             );
             validate_dxil(&s_off.dxil);
             validate_dxil(&s_on.dxil);

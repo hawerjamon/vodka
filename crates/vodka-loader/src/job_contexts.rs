@@ -22,7 +22,7 @@
 //! as before and the game ends there. The code is compared byte for byte
 //! before the wait is turned on, and again before each wait.
 //!
-//! `CLANCY_JOB_CONTEXT_WAIT=0` (read by the caller) leaves the `int3`.
+//! `VODKA_JOB_CONTEXT_WAIT=0` (read by the caller) leaves the `int3`.
 
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};
 use std::time::{Duration, Instant};
@@ -206,7 +206,7 @@ pub(crate) unsafe fn waited_for_a_context(info: *mut EXCEPTION_POINTERS) -> bool
                 tracing::warn!(
                     "job contexts: a batch of the game's frame jobs found every batch context taken (the game would end at \
                      title+{STOP:#x}); it waited {:.1} ms for one to come back and goes on ({n} times so far, the longest \
-                     {:.1} ms; said at the 1st, 2nd, 4th... time; CLANCY_JOB_CONTEXT_WAIT=0 ends the game there instead)",
+                     {:.1} ms; said at the 1st, 2nd, 4th... time; VODKA_JOB_CONTEXT_WAIT=0 ends the game there instead)",
                     took as f64 / 1000.0,
                     longest as f64 / 1000.0
                 );

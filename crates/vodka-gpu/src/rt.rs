@@ -109,11 +109,11 @@ use crate::askwhy::{Ask, Who};
 use crate::host::{HostList, host, transition};
 use crate::sparse::{Class, Span, Sparse};
 
-/// The pool's size, `CLANCY_RT_POSITIONS_MB` (MiB, 1 to 4095: a pool offset is a dword),
+/// The pool's size, `VODKA_RT_POSITIONS_MB` (MiB, 1 to 4095: a pool offset is a dword),
 /// default [`POOL_MB`]. The triangles alive are not known before a run counts them; the report
 /// says the pool's most used.
 fn pool_bytes() -> u64 {
-    let mb = std::env::var("CLANCY_RT_POSITIONS_MB")
+    let mb = std::env::var("VODKA_RT_POSITIONS_MB")
         .ok()
         .and_then(|v| v.trim().parse::<u64>().ok())
         .filter(|&mb| (1..4096).contains(&mb))
@@ -238,7 +238,7 @@ fn make_ready() -> Option<Ready> {
     let Some(copies) = make_copies(&host.device, size) else {
         tracing::warn!(
             mb = size >> 20,
-            "host ray tracing: the positions' pool or passes could not be made (its size: CLANCY_RT_POSITIONS_MB)"
+            "host ray tracing: the positions' pool or passes could not be made (its size: VODKA_RT_POSITIONS_MB)"
         );
         return None;
     };
@@ -276,7 +276,7 @@ enum CountsIn {
 }
 
 /// Where the counts buffer goes: the PC's memory where the CPU reads it (a diagnostics build)
-/// or where `CLANCY_RT_COUNTS=host` asks for it, else the card's.
+/// or where `VODKA_RT_COUNTS=host` asks for it, else the card's.
 fn counts_in(diagnostics: bool, asked: Option<&str>) -> CountsIn {
     if diagnostics || asked.is_some_and(|v| v.trim().eq_ignore_ascii_case("host")) {
         CountsIn::System
@@ -292,10 +292,10 @@ fn counts_in(diagnostics: bool, asked: Option<&str>) -> CountsIn {
 /// where none can be had.
 fn counts_buffer(host: &crate::host::Host) -> Option<(ID3D12Resource, *mut u8)> {
     let bytes = u64::from(COUNTS_DWORDS) * 4;
-    let place = counts_in(cfg!(feature = "diagnostics"), std::env::var("CLANCY_RT_COUNTS").ok().as_deref());
+    let place = counts_in(cfg!(feature = "diagnostics"), std::env::var("VODKA_RT_COUNTS").ok().as_deref());
     if place == CountsIn::Card {
         if let Some(counts) = host.uav_buffer(crate::hostmem::Pool::RayTracing, bytes) {
-            tracing::info!("host ray tracing: the counters in the card's memory (CLANCY_RT_COUNTS=host: the PC's)");
+            tracing::info!("host ray tracing: the counters in the card's memory (VODKA_RT_COUNTS=host: the PC's)");
             return Some((counts, std::ptr::null_mut()));
         }
         tracing::warn!("host ray tracing: no buffer in the card's memory for the counters; in the PC's memory");
@@ -307,16 +307,16 @@ fn counts_buffer(host: &crate::host::Host) -> Option<(ID3D12Resource, *mut u8)> 
     Some((counts, data))
 }
 
-/// `CLANCY_RT_NO_HITS=1`: the rays of the title's passes meet nothing, every instance of every
+/// `VODKA_RT_NO_HITS=1`: the rays of the title's passes meet nothing, every instance of every
 /// top level masked out. Reflections, bounced light and traced shadows go wrong or away; the
 /// structures are built and the passes run as ever. To tell whether a card that stops in the
 /// passes that trace stops in the tracing, and for a player to get past a place where it does.
 fn no_hits() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_RT_NO_HITS");
+        let on = vodka_core::switch::on("VODKA_RT_NO_HITS");
         if on {
-            tracing::warn!("host ray tracing: rays meet nothing (CLANCY_RT_NO_HITS): a test, the picture is wrong with it");
+            tracing::warn!("host ray tracing: rays meet nothing (VODKA_RT_NO_HITS): a test, the picture is wrong with it");
         }
         on
     })
@@ -329,20 +329,20 @@ const PERFORM_UPDATE: u32 = 0x20;
 
 /// Two tests for a card that stops in ray tracing, both off by default, applied to the flags
 /// of every build as its inputs are read ([`header`]), so its sizes and its build agree:
-/// `CLANCY_RT_NO_UPDATE=1` builds every structure whole where the title updates one in place
+/// `VODKA_RT_NO_UPDATE=1` builds every structure whole where the title updates one in place
 /// (`PERFORM_UPDATE` dropped; if the stops go, an update in place is what stops the card), and
-/// `CLANCY_RT_FAST_BUILD=1` asks the driver for `PREFER_FAST_BUILD` in place of
+/// `VODKA_RT_FAST_BUILD=1` asks the driver for `PREFER_FAST_BUILD` in place of
 /// `PREFER_FAST_TRACE`.
 fn test_flags(flags: u32) -> u32 {
     static ON: OnceLock<(bool, bool)> = OnceLock::new();
     let (no_update, fast_build) = *ON.get_or_init(|| {
-        let both = (vodka_core::switch::on("CLANCY_RT_NO_UPDATE"), vodka_core::switch::on("CLANCY_RT_FAST_BUILD"));
+        let both = (vodka_core::switch::on("VODKA_RT_NO_UPDATE"), vodka_core::switch::on("VODKA_RT_FAST_BUILD"));
         if both.0 {
-            tracing::warn!("host ray tracing: every structure update is a whole build (CLANCY_RT_NO_UPDATE): a test");
+            tracing::warn!("host ray tracing: every structure update is a whole build (VODKA_RT_NO_UPDATE): a test");
         }
         if both.1 {
             tracing::warn!(
-                "host ray tracing: structures built for a fast build, not a fast trace (CLANCY_RT_FAST_BUILD): a test"
+                "host ray tracing: structures built for a fast build, not a fast trace (VODKA_RT_FAST_BUILD): a test"
             );
         }
         both
@@ -1034,7 +1034,7 @@ fn the_removal_note_says_what_happened_and_how_long_before() {
     assert_eq!(none, "; ray tracing before the removal (recorded on the CPU): nothing; structures alive: the map was busy");
 }
 
-/// `CLANCY_RT_QUARANTINE_MS` (a test, 0 by default: off): a structure record the map lets go
+/// `VODKA_RT_QUARANTINE_MS` (a test, 0 by default: off): a structure record the map lets go
 /// of (ended by the title's free or by streamed memory taken back, replaced by a build, a copy
 /// or a compaction landing, refused) is kept this many milliseconds more before it is dropped,
 /// and with it what it holds: its range of a slab, the span of its bytes (its chunks stay
@@ -1045,12 +1045,12 @@ fn the_removal_note_says_what_happened_and_how_long_before() {
 fn quarantine_ms() -> u64 {
     static MS: OnceLock<u64> = OnceLock::new();
     *MS.get_or_init(|| {
-        let ms = quarantine_asked(std::env::var("CLANCY_RT_QUARANTINE_MS").ok().as_deref());
+        let ms = quarantine_asked(std::env::var("VODKA_RT_QUARANTINE_MS").ok().as_deref());
         if ms > 0 {
             tracing::warn!(
                 ms,
                 "host ray tracing: structure records let go are kept a while longer with what they hold \
-                 (CLANCY_RT_QUARANTINE_MS): a test"
+                 (VODKA_RT_QUARANTINE_MS): a test"
             );
         }
         ms
@@ -1668,12 +1668,12 @@ struct LivePage {
 }
 
 /// The pages in which a bottom level was mapped, taken out or put in another's place since
-/// [`live_by_pages`] last took them (`CLANCY_RT_LIVE_PAGES`). Written with the map locked for
+/// [`live_by_pages`] last took them (`VODKA_RT_LIVE_PAGES`). Written with the map locked for
 /// writing and taken with it locked for reading, so that no change is in the map and not here.
 /// Every such change, also one [`bottom`] calls none ([`BOTTOMS`] is not counted then, and
 /// [`live`] keeps its table): the pages made at the next count then name just what a whole
 /// table made at it would. Noted in every phase of a run that changes the switch
-/// (`CLANCY_AB`).
+/// (`VODKA_AB`).
 static PAGES_CHANGED: Mutex<BTreeSet<u64>> = Mutex::new(BTreeSet::new());
 
 /// A bottom level at `at` came, went or was replaced (the caller has the map locked for writing).
@@ -1739,7 +1739,7 @@ fn live_page<'a>(structures: impl Iterator<Item = (&'a u64, &'a Structure)>) -> 
 }
 
 /// [`live`], put together from the pages of the table made last, those a bottom level changed in
-/// since read from the map again (`CLANCY_RT_LIVE_PAGES`). As the title streams a world past,
+/// since read from the map again (`VODKA_RT_LIVE_PAGES`). As the title streams a world past,
 /// bottom levels come and go every frame, and the whole table is some ten thousand of them to
 /// read, with a reference more to each of their parts, while the map is locked. With no table
 /// kept (the first, or one [`let_go_stale_table`] took), every page is made.
@@ -1801,12 +1801,12 @@ fn live_by_pages(kept: &mut Option<(u64, Arc<Live>)>) -> Arc<Live> {
 }
 
 /// Whether the host's sweep lets go of a [`Live`] table no top level can use any more
-/// (`CLANCY_RT_TRIM_LIVE`, on unless `0`).
+/// (`VODKA_RT_TRIM_LIVE`, on unless `0`).
 fn trim_live_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var_os("CLANCY_RT_TRIM_LIVE").is_none() || vodka_core::switch::on("CLANCY_RT_TRIM_LIVE");
-        tracing::info!(on, "host ray tracing: a table of bottom levels left stale for a sweep is let go (CLANCY_RT_TRIM_LIVE)");
+        let on = std::env::var_os("VODKA_RT_TRIM_LIVE").is_none() || vodka_core::switch::on("VODKA_RT_TRIM_LIVE");
+        tracing::info!(on, "host ray tracing: a table of bottom levels left stale for a sweep is let go (VODKA_RT_TRIM_LIVE)");
         on
     })
 }
@@ -2060,22 +2060,22 @@ impl Dropped {
     }
 }
 
-/// `CLANCY_RT_DROP_CLEAR`: a ray-tracing dispatch dropped for the hold ([`rt_held`]) or for a
+/// `VODKA_RT_DROP_CLEAR`: a ray-tracing dispatch dropped for the hold ([`rt_held`]) or for a
 /// structure nothing has built ([`skip_unbuilt`]) has the texture views it would write cleared
 /// in its place, on the same list (`crate::draw`), so what the title's temporal passes read
 /// there is no ray-traced light rather than what the memory held before (coloured grain over
-/// the first picture after a load). On unless `CLANCY_RT_DROP_CLEAR=0`.
+/// the first picture after a load). On unless `VODKA_RT_DROP_CLEAR=0`.
 pub(crate) fn drop_clear_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
         // On unless turned off: only dropped dispatches are cleared, and a dispatch is dropped
         // by default on AMD cards only (unbuilt structures), where unwritten outputs showed as
         // coloured grain on the first picture after a load.
-        let on = std::env::var_os("CLANCY_RT_DROP_CLEAR").is_none() || vodka_core::switch::on("CLANCY_RT_DROP_CLEAR");
+        let on = std::env::var_os("VODKA_RT_DROP_CLEAR").is_none() || vodka_core::switch::on("VODKA_RT_DROP_CLEAR");
         tracing::info!(
             on,
             "host ray tracing: a dispatch dropped for the hold or for unbuilt structures has the textures it writes \
-             cleared in its place (CLANCY_RT_DROP_CLEAR)"
+             cleared in its place (VODKA_RT_DROP_CLEAR)"
         );
         on
     })
@@ -2196,7 +2196,7 @@ pub(crate) fn drop_cleared(hash: &str, views: u32, buffers: u32, unmade: u32) {
                     views,
                     buffers,
                     unmade,
-                    "host ray tracing: a dropped dispatch's texture outputs are cleared in its place (CLANCY_RT_DROP_CLEAR); \
+                    "host ray tracing: a dropped dispatch's texture outputs are cleared in its place (VODKA_RT_DROP_CLEAR); \
                      its buffer views are left as they were"
                 );
             } else {
@@ -2205,7 +2205,7 @@ pub(crate) fn drop_cleared(hash: &str, views: u32, buffers: u32, unmade: u32) {
                     buffers,
                     unmade,
                     "host ray tracing: a dropped dispatch has no texture output the host can clear, it is dropped as it was \
-                     (CLANCY_RT_DROP_CLEAR)"
+                     (VODKA_RT_DROP_CLEAR)"
                 );
             }
         }
@@ -2234,23 +2234,23 @@ fn in_structure_memory(at: u64) -> bool {
 /// ([`walks_unbuilt`]). On AMD's driver such a trace was seen not to end (the device removed,
 /// 0x887A0006, in the first frames of the world after the driver's cache was made again);
 /// what it would trace is not there, so nothing it would find is lost. Other cards keep the
-/// empty top level. `CLANCY_SKIP_UNBUILT_RT=1` or `0` says it for every card.
+/// empty top level. `VODKA_SKIP_UNBUILT_RT=1` or `0` says it for every card.
 fn skip_unbuilt() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
         let amd = host().is_some_and(|h| h.is_amd());
-        let on = skip_unbuilt_on(amd, std::env::var("CLANCY_SKIP_UNBUILT_RT").ok().as_deref());
-        tracing::info!(on, amd, "host ray tracing: dispatches over structures not built are dropped (CLANCY_SKIP_UNBUILT_RT)");
+        let on = skip_unbuilt_on(amd, std::env::var("VODKA_SKIP_UNBUILT_RT").ok().as_deref());
+        tracing::info!(on, amd, "host ray tracing: dispatches over structures not built are dropped (VODKA_SKIP_UNBUILT_RT)");
         on
     })
 }
 
-/// The frames traces are held for on AMD cards when `CLANCY_RT_HOLD_FRAMES` does not say
+/// The frames traces are held for on AMD cards when `VODKA_RT_HOLD_FRAMES` does not say
 /// ([`rt_hold_frames_for`]).
 const RT_HOLD_FRAMES_AMD: u64 = 60;
 
 /// The frames traces are held for once the world is entered ([`rt_held`]): as many as
-/// `CLANCY_RT_HOLD_FRAMES` says on any card (`0` none); another word asks for 60 on an AMD
+/// `VODKA_RT_HOLD_FRAMES` says on any card (`0` none); another word asks for 60 on an AMD
 /// card; unset, none. Held by default in 1.9.4 and 1.9.5: the dropped traces left the
 /// ray-traced light's buffers unwritten, so the first picture after a load showed coloured
 /// grain, and a card that was removed with them dropped was removed at the first real trace
@@ -2270,7 +2270,7 @@ fn rt_hold_step(start: &AtomicU64, now: u64, frames: u64) -> (bool, bool) {
     (now.saturating_sub(start.load(Ordering::Relaxed)) < frames, starts)
 }
 
-/// Whether a dispatch that traces rays is dropped now: only with `CLANCY_RT_HOLD_FRAMES`
+/// Whether a dispatch that traces rays is dropped now: only with `VODKA_RT_HOLD_FRAMES`
 /// ([`rt_hold_frames_for`]), in that many of the title's first frames that trace once the
 /// world is entered, once a run. Dropped traces leave the ray-traced light's buffers
 /// unwritten, which the title's temporal accumulation shows as coloured grain, so nothing is
@@ -2279,13 +2279,13 @@ fn rt_held() -> bool {
     static FRAMES: OnceLock<u64> = OnceLock::new();
     let frames = *FRAMES.get_or_init(|| {
         let amd = vodka_shader::emit::host_is_amd_now();
-        let frames = rt_hold_frames_for(amd, std::env::var("CLANCY_RT_HOLD_FRAMES").ok().as_deref());
+        let frames = rt_hold_frames_for(amd, std::env::var("VODKA_RT_HOLD_FRAMES").ok().as_deref());
         if frames != 0 {
             tracing::info!(
                 frames,
                 amd,
                 "host ray tracing: no rays traced in the first {frames} frames of the world, once a run \
-                 (CLANCY_RT_HOLD_FRAMES=0 traces them)"
+                 (VODKA_RT_HOLD_FRAMES=0 traces them)"
             );
         }
         frames
@@ -2342,12 +2342,12 @@ fn rt_hold_holds_once_the_world_is_entered_and_never_again() {
 const RT_GATHERS: [&str; 2] = ["3592426e3e9142d8", "b58eb3ca6ee46427"];
 
 /// Whether a dispatch of the compute program `hash` has a global UAV barrier before and after
-/// it (`crate::draw`): one of [`RT_GATHERS`], on an AMD card, unless `CLANCY_RT_GATHER_BARRIER=0`.
+/// it (`crate::draw`): one of [`RT_GATHERS`], on an AMD card, unless `VODKA_RT_GATHER_BARRIER=0`.
 /// Every write of the passes before is done when a gather starts, and its writes when the
 /// passes after it start. On AMD cards the device was seen removed (0x887A0006) on the way into
 /// the world, after the structures were first built (an RX 7900 GRE). This acts after the hold
-/// ([`rt_held`], `CLANCY_RT_HOLD_FRAMES`), whose dispatches never reach the card, and each can be
-/// turned off on its own. Other cards: never, `CLANCY_RT_GATHER_BARRIER` is not read.
+/// ([`rt_held`], `VODKA_RT_HOLD_FRAMES`), whose dispatches never reach the card, and each can be
+/// turned off on its own. Other cards: never, `VODKA_RT_GATHER_BARRIER` is not read.
 pub(crate) fn gather_barrier(hash: &str) -> bool {
     RT_GATHERS.contains(&hash) && gather_barrier_on()
 }
@@ -2357,19 +2357,19 @@ fn gather_barrier_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
         let amd = vodka_shader::emit::host_is_amd_now();
-        let on = amd && gather_barrier_for(std::env::var("CLANCY_RT_GATHER_BARRIER").ok().as_deref());
+        let on = amd && gather_barrier_for(std::env::var("VODKA_RT_GATHER_BARRIER").ok().as_deref());
         if amd {
             tracing::info!(
                 on,
                 "host ray tracing: a global UAV barrier before and after the ray-traced gathers' dispatches \
-                 (CLANCY_RT_GATHER_BARRIER=0 leaves them out)"
+                 (VODKA_RT_GATHER_BARRIER=0 leaves them out)"
             );
         }
         on
     })
 }
 
-/// [`gather_barrier_on`] on an AMD card, by `CLANCY_RT_GATHER_BARRIER`: on unless `0` or `off`.
+/// [`gather_barrier_on`] on an AMD card, by `VODKA_RT_GATHER_BARRIER`: on unless `0` or `off`.
 fn gather_barrier_for(asked: Option<&str>) -> bool {
     !matches!(asked.map(str::trim), Some("0" | "off"))
 }
@@ -2396,14 +2396,14 @@ fn rt_gather_barrier_by_program_and_switch() {
 /// and copied in the compacting mode into a range of their compacted size once the card has
 /// written it. A compacted structure is the same structure (D3D12: a compacting copy keeps
 /// what a trace finds), in less of the card's memory. Off on RX 9000 cards
-/// ([`compaction_asked`]); `CLANCY_RT_COMPACT_PREBUILT` 0 or 1 says it for any card.
+/// ([`compaction_asked`]); `VODKA_RT_COMPACT_PREBUILT` 0 or 1 says it for any card.
 fn compact_prebuilt_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let asked = std::env::var("CLANCY_RT_COMPACT_PREBUILT").ok();
+        let asked = std::env::var("VODKA_RT_COMPACT_PREBUILT").ok();
         let rdna4 = crate::amdgen::first_card_is_rdna4();
         let on = compaction_asked(asked.as_deref(), rdna4);
-        tracing::info!(on, rdna4, "host ray tracing: prebuilt structures compacted (CLANCY_RT_COMPACT_PREBUILT)");
+        tracing::info!(on, rdna4, "host ray tracing: prebuilt structures compacted (VODKA_RT_COMPACT_PREBUILT)");
         on
     })
 }
@@ -2623,7 +2623,7 @@ fn said_skipped(hash: &str, why: &str) {
         tracing::warn!(
             hash,
             why,
-            "host ray tracing: a dispatch over structures nothing has built is dropped (CLANCY_SKIP_UNBUILT_RT=0 runs it)"
+            "host ray tracing: a dispatch over structures nothing has built is dropped (VODKA_SKIP_UNBUILT_RT=0 runs it)"
         );
     }
 }
@@ -5744,7 +5744,7 @@ fn batch_needs_barrier(
 /// than a full build's, and without its own the structure was taken out until its next full
 /// build (missing from reflections and shadows meanwhile). Bounded per build, per call, and
 /// over every list not yet reset (smaller on a card under 10 GB); the buffers are the lists'
-/// and go back when each is reset, after it has run. `CLANCY_RT_OWN_SCRATCH=0` takes the
+/// and go back when each is reset, after it has run. `VODKA_RT_OWN_SCRATCH=0` takes the
 /// structure out as before.
 const OWN_SCRATCH_BUILD: u64 = 16 << 20;
 const OWN_SCRATCH_CALL: u64 = 64 << 20;
@@ -5754,13 +5754,13 @@ const OWN_SCRATCH_HELD_SMALL: u64 = 64 << 20;
 /// Bytes of own scratch the lists not yet reset hold ([`OwnScratch`]).
 static OWN_SCRATCH_OUT: AtomicU64 = AtomicU64::new(0);
 
-/// Whether a full build short of scratch may take the layer's own (`CLANCY_RT_OWN_SCRATCH`, on
+/// Whether a full build short of scratch may take the layer's own (`VODKA_RT_OWN_SCRATCH`, on
 /// unless `0`).
 fn own_scratch_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
         let on =
-            std::env::var_os("CLANCY_RT_OWN_SCRATCH").is_none() || vodka_core::switch::on("CLANCY_RT_OWN_SCRATCH");
+            std::env::var_os("VODKA_RT_OWN_SCRATCH").is_none() || vodka_core::switch::on("VODKA_RT_OWN_SCRATCH");
         tracing::info!(
             on,
             build_mb = OWN_SCRATCH_BUILD >> 20,
@@ -5768,7 +5768,7 @@ fn own_scratch_on() -> bool {
             held_mb = OWN_SCRATCH_HELD >> 20,
             held_small_card_mb = OWN_SCRATCH_HELD_SMALL >> 20,
             "host ray tracing: a bottom level's update made a full build that needs more scratch than the title \
-             gave it takes the layer's own (CLANCY_RT_OWN_SCRATCH)"
+             gave it takes the layer's own (VODKA_RT_OWN_SCRATCH)"
         );
         on
     })
@@ -5843,7 +5843,7 @@ fn said_short(own: bool, need: u64, range: u64) {
             held_mb = OWN_SCRATCH_OUT.load(Ordering::Relaxed) as f64 / (1 << 20) as f64,
             "host ray tracing: an update made a full build needs more scratch than the title gave it; with \
              own scratch it is built, else it is taken out until its next full build (said at the 1st, 2nd, \
-             4th, 8th... since the start; CLANCY_RT_OWN_SCRATCH)"
+             4th, 8th... since the start; VODKA_RT_OWN_SCRATCH)"
         );
     }
 }
@@ -6207,20 +6207,20 @@ void main(uint3 id : SV_DispatchThreadID) {
 /// Bytes of vertex format 16's header before the vertex buffer ([`POSITIONS`]).
 const HEADER: u64 = 32;
 
-/// `CLANCY_RT_BROKEN_POINTS` (read once), on by default on AMD cards: a packed vertex whose header is
+/// `VODKA_RT_BROKEN_POINTS` (read once), on by default on AMD cards: a packed vertex whose header is
 /// not loaded yet, and so gives no number, is written as zeros by [`POSITIONS`] in place of NaN. NaN
 /// makes its triangle inactive, and D3D12 lets no update of a structure turn a triangle on or off,
 /// which the header's arrival then does; with zeros it is active with no area, and no ray meets it.
 fn broken_are_points() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let name = "CLANCY_RT_BROKEN_POINTS";
+        let name = "VODKA_RT_BROKEN_POINTS";
         let on = if std::env::var_os(name).is_some() {
             vodka_core::switch::on(name)
         } else {
             crate::host::host().is_some_and(|h| h.is_amd())
         };
-        tracing::info!(on, "ray tracing: a packed vertex whose header is not loaded is a point (CLANCY_RT_BROKEN_POINTS; on for AMD cards)");
+        tracing::info!(on, "ray tracing: a packed vertex whose header is not loaded is a point (VODKA_RT_BROKEN_POINTS; on for AMD cards)");
         on
     })
 }
@@ -7380,7 +7380,7 @@ pub(crate) fn report(frames: f64) {
              the title's buffer: none named {:.2}, not memory the card owns {:.2}, smaller than the host's need \
              {:.2}, a host address not on 256 bytes {:.2} (all must be 0); updates made full builds short of \
              it built with the layer's own scratch {:.2} (none for the bound over the lists {:.2}, for want of a \
-             buffer {:.2}; {:.1} MB held now, CLANCY_RT_OWN_SCRATCH)",
+             buffer {:.2}; {:.1} MB held now, VODKA_RT_OWN_SCRATCH)",
             mb(arena_bytes),
             mb(other_bytes),
             per(C_BLOCKS_MADE),

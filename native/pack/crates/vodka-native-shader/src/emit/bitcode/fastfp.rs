@@ -1,4 +1,4 @@
-//! `CLANCY_FAST_FP` (`emit::fast_fp`): which f32 binary operations the writer gives LLVM's
+//! `VODKA_FAST_FP` (`emit::fast_fp`): which f32 binary operations the writer gives LLVM's
 //! `fast` flags. Everything but: what the position, depth, render-target and viewport index,
 //! clip and cull outputs are computed from (a pass that tests depth for equality needs the
 //! same bits every time), what an `fcmp ord`/`uno` or `isSpecialFloat` reads, quotients, and
@@ -28,7 +28,7 @@ fn mark(v: V, strict: &mut [bool], work: &mut Vec<u32>) {
 }
 
 impl Module {
-    /// `CLANCY_FAST_FP`: `fast` on the f32 binary operations outside
+    /// `VODKA_FAST_FP`: `fast` on the f32 binary operations outside
     /// [`Self::strict_fp_insts`] when the module is written.
     pub fn set_fast_fp(&mut self, on: bool) {
         self.fast_fp = on;
@@ -223,7 +223,7 @@ impl Module {
         self.class_inputs.push(v);
     }
 
-    /// `CLANCY_CLASS_CONE` (`emit::class_cone`), before any clean-up pass: takes the rule off
+    /// `VODKA_CLASS_CONE` (`emit::class_cone`), before any clean-up pass: takes the rule off
     /// each noted legacy product that no class test, NaN test or strict output is computed from.
     /// The plain product differs from it in two cases, and a factor is still compared with 0
     /// where the program can come to either ([`Reach`]), unless that factor cannot be 0: the

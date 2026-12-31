@@ -1,4 +1,4 @@
-//! A queue of their own for the presents of the layer's frame generation (`CLANCY_FG_SHOW_QUEUE`, on with an NVIDIA
+//! A queue of their own for the presents of the layer's frame generation (`VODKA_FG_SHOW_QUEUE`, on with an NVIDIA
 //! or AMD card on Windows since 2.2, off elsewhere, where it has not been tried).
 //!
 //! A swap chain's presents run in order on the queue it is made on. On the graphics queue a picture that is ready
@@ -60,13 +60,13 @@ pub(crate) enum On {
 
 static SWAP_CHAIN: AtomicU8 = AtomicU8::new(On::Another as u8);
 
-/// `CLANCY_FG_SHOW_QUEUE`, else whether the card is one it is on with. Read at the first present.
+/// `VODKA_FG_SHOW_QUEUE`, else whether the card is one it is on with. Read at the first present.
 pub(crate) fn asked() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
         let (nvidia, amd) = crate::dlssfg::card_maker();
         let default = (nvidia || amd) && !crate::host::on_wine();
-        says(std::env::var("CLANCY_FG_SHOW_QUEUE").ok().as_deref(), default)
+        says(std::env::var("VODKA_FG_SHOW_QUEUE").ok().as_deref(), default)
     })
 }
 
@@ -90,13 +90,13 @@ static GIVEN_UP: AtomicBool = AtomicBool::new(false);
 /// The swap chain could not be made on this queue; the caller makes it on the graphics queue.
 pub(crate) fn give_up(why: &windows::core::Error) {
     GIVEN_UP.store(true, Relaxed);
-    tracing::warn!(error = %why, "frame generation: no swap chain on the presents' own queue (CLANCY_FG_SHOW_QUEUE); they stay on the graphics queue");
+    tracing::warn!(error = %why, "frame generation: no swap chain on the presents' own queue (VODKA_FG_SHOW_QUEUE); they stay on the graphics queue");
 }
 
 /// The card has room for `sets` sets of pictures only, too few to show them from here: back to the graphics queue.
 pub(crate) fn no_room(sets: usize) {
     if !GIVEN_UP.swap(true, Relaxed) {
-        tracing::info!(sets, "frame generation: no room on the card for the pictures of the presents' own queue (CLANCY_FG_SHOW_QUEUE); back to the graphics queue");
+        tracing::info!(sets, "frame generation: no room on the card for the pictures of the presents' own queue (VODKA_FG_SHOW_QUEUE); back to the graphics queue");
     }
 }
 
@@ -117,7 +117,7 @@ fn made(device: &ID3D12Device) -> Option<&'static ID3D12CommandQueue> {
     let made = QUEUE.get_or_init(|| match make(device) {
         Ok(made) => Some(made),
         Err(e) => {
-            tracing::warn!(error = %e, "frame generation: no queue of its own for the presents (CLANCY_FG_SHOW_QUEUE); they stay on the graphics queue");
+            tracing::warn!(error = %e, "frame generation: no queue of its own for the presents (VODKA_FG_SHOW_QUEUE); they stay on the graphics queue");
             None
         }
     });
@@ -154,7 +154,7 @@ pub(crate) fn swap_chain_made(on: On) {
         *s.stand_in.lock().unwrap_or_else(|e| e.into_inner()) = None;
     }
     if on == On::Own {
-        tracing::info!("frame generation: the window's swap chain presents from a queue of its own (CLANCY_FG_SHOW_QUEUE)");
+        tracing::info!("frame generation: the window's swap chain presents from a queue of its own (VODKA_FG_SHOW_QUEUE)");
     }
 }
 

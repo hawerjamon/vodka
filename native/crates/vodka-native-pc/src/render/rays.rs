@@ -79,11 +79,11 @@ pub(super) struct Inputs {
     pub(super) at: u64,
 }
 
-/// `CLANCY_NATIVE_RENDER_TOP_BUILD=1` (a trial): structures of instances are built the way the engine asks for, fast to build.
+/// `VODKA_NATIVE_RENDER_TOP_BUILD=1` (a trial): structures of instances are built the way the engine asks for, fast to build.
 fn as_asked() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var("CLANCY_NATIVE_RENDER_TOP_BUILD").is_ok_and(|v| v.trim() == "1");
+        let on = std::env::var("VODKA_NATIVE_RENDER_TOP_BUILD").is_ok_and(|v| v.trim() == "1");
         if on {
             tracing::info!("PC renderer: structures of instances are built as the engine asks");
         }
@@ -91,12 +91,12 @@ fn as_asked() -> bool {
     })
 }
 
-/// `CLANCY_RT_FAST_UPDATES`, the classic renderer's switch: whether structures of geometry that are brought up to date later are built to be built
+/// `VODKA_RT_FAST_UPDATES`, the classic renderer's switch: whether structures of geometry that are brought up to date later are built to be built
 /// fast, not to be traced fast as the engine asks. By itself on Intel's cards but those of the first kind: an Arc B580 is reported to have stopped
 /// updating one made to be traced fast. What rays hit is the same.
 fn fast_updates() -> bool {
     static ASKED: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
-    super::card::for_intel(ASKED.get_or_init(|| std::env::var("CLANCY_RT_FAST_UPDATES").ok()).as_deref(), Intel::careful)
+    super::card::for_intel(ASKED.get_or_init(|| std::env::var("VODKA_RT_FAST_UPDATES").ok()).as_deref(), Intel::careful)
 }
 
 impl Inputs {
@@ -356,7 +356,7 @@ const DROPS_WAITING: usize = 4;
 struct Drops<T>(Option<(SyncSender<Vec<T>>, std::thread::JoinHandle<()>)>);
 
 impl<T: Send + 'static> Drops<T> {
-    /// `beside`: there is such a thread (`CLANCY_NATIVE_RAYS_DROP=0`: none, and all is freed where it is handed over).
+    /// `beside`: there is such a thread (`VODKA_NATIVE_RAYS_DROP=0`: none, and all is freed where it is handed over).
     fn new(beside: bool) -> Self {
         if !beside {
             return Drops(None);
@@ -432,9 +432,9 @@ unsafe impl Send for Rays {}
 // SAFETY: as above.
 unsafe impl Sync for Rays {}
 
-/// Whether new structures of files wait while the engine's room is full and the card is short of memory (`CLANCY_NATIVE_RAYS_WAIT=0`: none does).
+/// Whether new structures of files wait while the engine's room is full and the card is short of memory (`VODKA_NATIVE_RAYS_WAIT=0`: none does).
 pub(super) fn new_ones_wait() -> bool {
-    super::stays_on("CLANCY_NATIVE_RAYS_WAIT")
+    super::stays_on("VODKA_NATIVE_RAYS_WAIT")
 }
 
 /// What reads and writes structures, and what builds them, waits for what did before.
@@ -578,7 +578,7 @@ impl Rays {
             programs,
             frame: AtomicU64::new(0),
             old: Mutex::default(),
-            drops: Drops::new(super::stays_on("CLANCY_NATIVE_RAYS_DROP")),
+            drops: Drops::new(super::stays_on("VODKA_NATIVE_RAYS_DROP")),
             past: Mutex::default(),
             counts: Counts::default(),
         })
@@ -1079,7 +1079,7 @@ fn empty(device: &ID3D12Device, own: &ID3D12Device5, queue: &ID3D12CommandQueue,
             ScratchAccelerationStructureData: scratch.GetGPUVirtualAddress(),
         };
         if let Some(far) = &far {
-            tracing::info!("PC renderer: rays that have no scene walk one with a single triangle out of their reach (CLANCY_RT_EMPTY_TOP)");
+            tracing::info!("PC renderer: rays that have no scene walk one with a single triangle out of their reach (VODKA_RT_EMPTY_TOP)");
             far.build(&list);
         }
         list.BuildRaytracingAccelerationStructure(&desc, None);

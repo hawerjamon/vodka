@@ -625,7 +625,7 @@ fn write_zip_unique_with(
     }
 }
 /// The controls file vodka reads, the first of its places that is a file,
-/// in the order `gameinput::mouse` tries them: `CLANCY_CONTROLS_INI`
+/// in the order `gameinput::mouse` tries them: `VODKA_CONTROLS_INI`
 /// (`explicit`, trimmed), `<root>\controls.ini`,
 /// `<root>\data\7952987A\controls.ini`, `<bin>\controls.ini`, the working
 /// folder's (`cwd`), then the folder of the title's `settings.ini`
@@ -652,7 +652,7 @@ pub(crate) fn controls_file(
 
 /// The data folders to take each title's `crashes.log` and `settings.ini`
 /// from, with the folder name they get in the zip: the one vodka uses
-/// (`configured`, `vodka_core::Config`'s: `CLANCY_DATA_DIR`, else the user's
+/// (`configured`, `vodka_core::Config`'s: `VODKA_DATA_DIR`, else the user's
 /// folder) as `data`, and without the variable (`env_set`) the folder beside
 /// vodka as well, which the launchers point the variable at.
 pub(crate) fn data_dirs(configured: Option<PathBuf>, env_set: bool, root: &Path) -> Vec<(&'static str, PathBuf)> {
@@ -716,7 +716,7 @@ fn last_recipes(bytes: &[u8], most: usize) -> Option<Vec<u8>> {
 }
 
 /// The pipelines folders to look in, the one in use first: the folder
-/// `vodka run` takes, `CLANCY_PIPELINE_CACHE_DIR` (`env`) else
+/// `vodka run` takes, `VODKA_PIPELINE_CACHE_DIR` (`env`) else
 /// `pipeline_cache_dir` of the title's settings file (`setting`), read as
 /// run reads them (`vodka_core::config::pipelines_override`); then
 /// `pipelines` under the cache vodka uses (`cache`), and under the `cache`
@@ -801,11 +801,11 @@ pub fn run() -> Result<()> {
             add_file(name.to_owned(), &path);
         }
     }
-    // The data folder vodka uses, and whether `CLANCY_DATA_DIR` names it, read
+    // The data folder vodka uses, and whether `VODKA_DATA_DIR` names it, read
     // as vodka reads the variable (spaces and quotes trimmed, empty = unset).
     let configured = vodka_core::Config::load().ok().map(|c| c.data_dir);
-    let env_set = vodka_core::config::env_path("CLANCY_DATA_DIR").is_some();
-    let explicit = std::env::var("CLANCY_CONTROLS_INI").ok();
+    let env_set = vodka_core::config::env_path("VODKA_DATA_DIR").is_some();
+    let explicit = std::env::var("VODKA_CONTROLS_INI").ok();
     let cwd = std::env::current_dir().ok();
     let settings_dir = configured.as_ref().map(|d| d.join("7952987A"));
     if let Some(controls) =
@@ -842,7 +842,7 @@ pub fn run() -> Result<()> {
 
     // 4. the text files beside the compiled pipelines
     let cache = vodka_core::Config::load().ok().map(|c| c.cache_dir);
-    let env = std::env::var_os("CLANCY_PIPELINE_CACHE_DIR");
+    let env = std::env::var_os("VODKA_PIPELINE_CACHE_DIR");
     let setting = settings_dir
         .as_ref()
         .and_then(|d| vodka_hle::settings::layer_value(&d.join("settings.ini"), "pipeline_cache_dir"));
@@ -1211,7 +1211,7 @@ mod place_tests {
         dir
     }
 
-    /// The controls file vodka loads, in vodka's order: `CLANCY_CONTROLS_INI`,
+    /// The controls file vodka loads, in vodka's order: `VODKA_CONTROLS_INI`,
     /// beside the folder of `bin`, the title's data folder there, then `bin`.
     #[test]
     fn the_controls_file_is_the_one_vodka_reads() {
@@ -1266,7 +1266,7 @@ mod place_tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// Without `CLANCY_DATA_DIR` vodka keeps its data in the user's folder
+    /// Without `VODKA_DATA_DIR` vodka keeps its data in the user's folder
     /// (`vodka_core::Config`): that one is taken, and the folder beside vodka
     /// too, as the launchers use it. With the variable, that folder only.
     #[test]
@@ -1337,7 +1337,7 @@ mod contents_tests {
 
     /// The folder `vodka run` keeps pipelines in comes first however it was
     /// named: a quoted variable (cmd keeps the quotes of
-    /// `set CLANCY_PIPELINE_CACHE_DIR="D:\my pso"`), or the settings file's
+    /// `set VODKA_PIPELINE_CACHE_DIR="D:\my pso"`), or the settings file's
     /// `pipeline_cache_dir` when the variable is
     /// unset or blank; the variable wins over the file, `default` names none.
     #[test]

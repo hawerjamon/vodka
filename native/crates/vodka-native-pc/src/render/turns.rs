@@ -69,10 +69,10 @@ pub(super) struct Turns {
     holding: AtomicU64,
 }
 
-/// A test's: so long a job sleeps before it begins (`CLANCY_NATIVE_RENDER_LATE_FRAMES`, milliseconds).
+/// A test's: so long a job sleeps before it begins (`VODKA_NATIVE_RENDER_LATE_FRAMES`, milliseconds).
 fn asleep() -> Option<Duration> {
     static FOR: OnceLock<Option<Duration>> = OnceLock::new();
-    *FOR.get_or_init(|| std::env::var("CLANCY_NATIVE_RENDER_LATE_FRAMES").ok()?.trim().parse().ok().map(Duration::from_millis))
+    *FOR.get_or_init(|| std::env::var("VODKA_NATIVE_RENDER_LATE_FRAMES").ok()?.trim().parse().ok().map(Duration::from_millis))
 }
 
 impl Turns {

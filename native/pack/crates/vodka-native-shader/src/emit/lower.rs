@@ -483,7 +483,7 @@ struct Fixed<'a> {
     left: Vec<crate::ir::Left>,
     half_outputs: HashMap<u8, (bool, Option<u8>)>,
     writes_uavs: bool,
-    /// With `CLANCY_FAST_FP`: the program tests a float's class (`v_cmp_class_*`), so its
+    /// With `VODKA_FAST_FP`: the program tests a float's class (`v_cmp_class_*`), so its
     /// legacy multiplies keep their rule ([`Lower::legacy_mul`]).
     has_class_check: bool,
 }
@@ -754,7 +754,7 @@ struct Lower<'a> {
     tail: Vec<Option<usize>>,
     /// The program writes UAVs: barriers fence them too.
     writes_uavs: bool,
-    /// The program tests a float's class (`v_cmp_class_*`): with `CLANCY_FAST_FP` its
+    /// The program tests a float's class (`v_cmp_class_*`): with `VODKA_FAST_FP` its
     /// legacy multiplies keep their rule ([`Self::legacy_mul`]).
     has_class_check: bool,
     /// src0 of the current instruction as DPP fetched it.
@@ -764,7 +764,7 @@ struct Lower<'a> {
     console_lanes: bool,
     /// Mesh: the thread index in the group (made in the entry block).
     flat: Option<V>,
-    /// Mesh: where the program's own counts are and go (`CLANCY_MESH_EXACT`,
+    /// Mesh: where the program's own counts are and go (`VODKA_MESH_EXACT`,
     /// [`super::meshexact::plan`]); none where it declares its maxima.
     mesh_plan: Option<super::meshexact::Plan>,
     /// Mesh: the program's own vertex and primitive counts, once given to the host.
@@ -820,7 +820,7 @@ struct Lower<'a> {
     /// (the first, and how many per console wave), and the reads already fetched with an
     /// earlier one of their block, by IR block and machine offset ([`Self::lane_reads`]).
     batch_slots: Option<(u32, u32)>,
-    /// With `exchange` and `CLANCY_PAIRED_LANE_READS`: how far past a console wave's exchange dwords
+    /// With `exchange` and `VODKA_PAIRED_LANE_READS`: how far past a console wave's exchange dwords
     /// ([`Self::exchange_pair`]) its second pair lies ([`Self::exchange_two`]).
     second_pair: Option<u32>,
     lane_batch: HashMap<(usize, usize), V>,
@@ -2684,7 +2684,7 @@ pub(crate) fn resolve_host_float_bits(raw_bits: u32, is_nvidia: bool) -> u32 {
 }
 
 /// Bitmask of enabled host float fast-paths (bit 0: FMax/FMin, bit 1: legacy_mul,
-/// bit 2: med3 clamp). Opt-in on NVIDIA via `CLANCY_HOST_FLOAT=1` (or bitmask `1..7`);
+/// bit 2: med3 clamp). Opt-in on NVIDIA via `VODKA_HOST_FLOAT=1` (or bitmask `1..7`);
 /// defaults to `0` (off) so existing shader caches and default lowering stay unchanged.
 pub fn host_float_bits() -> u32 {
     #[cfg(test)]
@@ -2693,7 +2693,7 @@ pub fn host_float_bits() -> u32 {
     }
     static ASKED: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
     let bits = *ASKED.get_or_init(|| {
-        std::env::var("CLANCY_HOST_FLOAT").ok().and_then(|v| {
+        std::env::var("VODKA_HOST_FLOAT").ok().and_then(|v| {
             let s = v.trim();
             if s == "0" || s.eq_ignore_ascii_case("off") {
                 Some(0)
@@ -2714,8 +2714,8 @@ thread_local! {
     pub(super) static TEST_HOST_WAVE32: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
 }
 
-/// `CLANCY_CLAMP_HDR`: on by default on NVIDIA hosts ([`host_nvidia`]), off on other GPUs;
-/// `CLANCY_CLAMP_HDR=1|on|true` or `0|off|false` overrides (read once; any other value keeps
+/// `VODKA_CLAMP_HDR`: on by default on NVIDIA hosts ([`host_nvidia`]), off on other GPUs;
+/// `VODKA_CLAMP_HDR=1|on|true` or `0|off|false` overrides (read once; any other value keeps
 /// the host default). On pixel colour exports and `d16` float `image_store`s, replaces `NaN`
 /// with `0.0` and clamps to `[-60000.0, 60000.0]` so `R11G11B10_FLOAT` never overflows; on
 /// uncompressed float `image_store`s, scrubs arithmetic `NaN` to `0.0` and clamps `±Inf` to
@@ -2726,11 +2726,11 @@ pub fn clamp_hdr_enabled() -> bool {
         return on;
     }
     static ASKED: std::sync::OnceLock<Option<bool>> = std::sync::OnceLock::new();
-    let asked = *ASKED.get_or_init(|| clamp_hdr_asked(std::env::var("CLANCY_CLAMP_HDR").ok().as_deref()));
+    let asked = *ASKED.get_or_init(|| clamp_hdr_asked(std::env::var("VODKA_CLAMP_HDR").ok().as_deref()));
     asked.unwrap_or_else(host_nvidia)
 }
 
-/// `CLANCY_CLAMP_HDR` as an override: `None` (the host's default) unset or unread.
+/// `VODKA_CLAMP_HDR` as an override: `None` (the host's default) unset or unread.
 fn clamp_hdr_asked(value: Option<&str>) -> Option<bool> {
     let value = value?.trim();
     if ["1", "on", "true"].iter().any(|v| value.eq_ignore_ascii_case(v)) {
@@ -2770,7 +2770,7 @@ thread_local! {
 }
 
 /// Whether the host GPU is NVIDIA's: its graphics stages add the host's zero to their
-/// user-data rows (`super::shader::USER_ZERO` says why), and `CLANCY_HOST_FLOAT` acts only
+/// user-data rows (`super::shader::USER_ZERO` says why), and `VODKA_HOST_FLOAT` acts only
 /// there ([`host_float_bits`]).
 pub fn set_host_nvidia(nvidia: bool) {
     HOST_NVIDIA.store(nvidia, std::sync::atomic::Ordering::Relaxed);
@@ -3467,7 +3467,7 @@ impl<'a> Lower<'a> {
                 half: false,
             });
         }
-        // (`CLANCY_EARLY_DEPTH=0` takes it away, for tests: `super::early_depth_on`.)
+        // (`VODKA_EARLY_DEPTH=0` takes it away, for tests: `super::early_depth_on`.)
         if !quad_mask && super::early_depth_on() && early_depth(&x.native.io, &x.outputs) {
             s.flags |= flags::EARLY_DEPTH;
         }
@@ -5919,7 +5919,7 @@ impl<'a> Lower<'a> {
         let c = self.cur;
         let r = self.binary(if max { 35 } else { 36 }, a, b);
         // NVIDIA native FMax/FMin (ported from earlier forks 630bdb4 / 7ef45ba4).
-        // (`CLANCY_FAST_FP`: of two zeros, whichever the host gives.)
+        // (`VODKA_FAST_FP`: of two zeros, whichever the host gives.)
         if super::fast_fp() || host_float_bits() & 1 != 0 {
             return r;
         }
@@ -6189,7 +6189,7 @@ impl<'a> Lower<'a> {
         self.s.m.select(c, keep, r, t)
     }
 
-    /// `CLANCY_FAST_FP`: [`Self::f16_bits`] as one `legacyF32ToF16` (`f32tof16`), rounded
+    /// `VODKA_FAST_FP`: [`Self::f16_bits`] as one `legacyF32ToF16` (`f32tof16`), rounded
     /// as the host likes (toward zero on NVIDIA, also where the console rounds to nearest
     /// even), its own NaN and denormals.
     fn f16_legacy(&mut self, f: V) -> V {
@@ -6229,7 +6229,7 @@ impl<'a> Lower<'a> {
         (is_arith_nan, is_inf, flt_max)
     }
 
-    /// `CLANCY_CLAMP_HDR` (on by default on NVIDIA hosts, off elsewhere):
+    /// `VODKA_CLAMP_HDR` (on by default on NVIDIA hosts, off elsewhere):
     /// - When `clamp_fp16` is true (pixel colour exports and `d16` float `image_store`s):
     ///   replaces any `NaN` with `0.0` and clamps to `[-60000.0, 60000.0]` so
     ///   `R11G11B10_FLOAT` never overflows.
@@ -6299,7 +6299,7 @@ impl<'a> Lower<'a> {
         self.s.m.select(c, nan, least, median)
     }
 
-    /// `CLANCY_FAST_FP`: [`Self::med3`] without the NaN test; with two finite constants a
+    /// `VODKA_FAST_FP`: [`Self::med3`] without the NaN test; with two finite constants a
     /// clamp of the third (`saturate` for 0 and 1).
     fn med3_fast(&mut self, a: V, b: V, third: V) -> V {
         let k = |l: &Self, v: V| l.s.m.float_k(v).filter(|x| x.is_finite());
@@ -6350,7 +6350,7 @@ impl<'a> Lower<'a> {
     fn trig_turns(&mut self, x: V, cosine: bool) -> V {
         let c = self.cur;
         if super::fast_fp() {
-            // (`CLANCY_FAST_FP`: no zero passed through, no exact zero at a half or quarter
+            // (`VODKA_FAST_FP`: no zero passed through, no exact zero at a half or quarter
             // turn.)
             let whole = self.unary(26, x);
             let part = self.s.m.bin(c, Bin::Sub, x, whole);
@@ -6400,7 +6400,7 @@ impl<'a> Lower<'a> {
         if self.same_fsrc(inst, 0, 1) {
             return self.s.m.bin(c, Bin::Mul, a, a);
         }
-        // `CLANCY_FAST_FP`: a plain product where the program tests no float class and
+        // `VODKA_FAST_FP`: a plain product where the program tests no float class and
         // neither factor is made by an operation that gives infinities (0 times an
         // infinity must stay 0: the water foam's `log2(0)` path); elsewhere as below.
         if super::fast_fp()
@@ -6436,7 +6436,7 @@ impl<'a> Lower<'a> {
         let bz = self.s.m.cmp(c, pred::OEQ, b, zero);
         let z = self.s.m.bin(c, Bin::Or, az, bz);
         let r = self.s.m.select(c, z, zero, m);
-        // (`CLANCY_CLASS_CONE`: the clean-up takes the rule away where nothing needs it)
+        // (`VODKA_CLASS_CONE`: the clean-up takes the rule away where nothing needs it)
         self.s.m.note_product(r);
         r
     }
@@ -8125,7 +8125,7 @@ impl<'a> Lower<'a> {
         mine
     }
 
-    /// A packed texel and the predicate that selects its UAV at a format join (`CLANCY_RR=1`).
+    /// A packed texel and the predicate that selects its UAV at a format join (`VODKA_RR=1`).
     fn packed_word(&mut self, inst: &Inst, reg: u8, view: &Source) -> Option<(Value, Option<V>)> {
         if !self.rr_packed_word {
             return None;
@@ -9660,7 +9660,7 @@ impl<'a> Lower<'a> {
         }
     }
 
-    /// (`CLANCY_SMEM_VEC`) Loads `count` consecutive dwords from raw buffer `h` at byte offset
+    /// (`VODKA_SMEM_VEC`) Loads `count` consecutive dwords from raw buffer `h` at byte offset
     /// `addr` (plus optional `shift` via [`Self::shifted`]) in chunks of up to 4 dwords per
     /// `rawBufferLoad.f32` (`mask = (1 << len) - 1, align = 4`).
     fn raw_load_dwords(
@@ -14533,7 +14533,7 @@ impl<'a> Lower<'a> {
             }
             _ => return Err(inst.name()),
         };
-        // With CLANCY_RR=1, replace the title's irregular adaptive ray budget on opaque (layer 0)
+        // With VODKA_RR=1, replace the title's irregular adaptive ray budget on opaque (layer 0)
         // and glass (layer 1) with isotropic 2x2 block-stratified sub-sampling (uniform S_4
         // permutation per 2x2 block, refreshed every 4-frame cycle) driven by
         // `REFLECTION_KEEP_MASK` (bits 0..3 opaque count 1..=4, bits 4..7 glass count 1..=4; 0
@@ -18840,7 +18840,7 @@ mod int_image_load_tests {
         super::TEST_CLAMP_HDR.set(Some(true));
         let on = emit_interp_f16_ps(0, false, 0);
         super::TEST_CLAMP_HDR.set(was);
-        assert!(on.len() > off.len(), "CLANCY_CLAMP_HDR should emit NaN/clamp ops: {} vs {}", on.len(), off.len());
+        assert!(on.len() > off.len(), "VODKA_CLAMP_HDR should emit NaN/clamp ops: {} vs {}", on.len(), off.len());
         assert!(!has_float(&off, 60000.0f32.to_bits()), "off path should not emit +60000 clamp");
         assert!(has_float(&on, 60000.0f32.to_bits()), "on path should emit +60000 clamp");
         assert!(has_float(&on, (-60000.0f32).to_bits()), "on path should emit -60000 clamp");
@@ -19195,7 +19195,7 @@ mod int_image_load_tests {
         let readfirstlane_s2 = vop1(0x002, 2, 256 + 4);
         let handles = heap_handles_of_ps(readfirstlane_s2, true);
         assert!(!handles.is_empty() && handles.iter().all(|&(_, n)| n), "{handles:?}");
-        // CLANCY_SHADER_NONUNIFORM_HELPER=0: as before, uniform.
+        // VODKA_SHADER_NONUNIFORM_HELPER=0: as before, uniform.
         let handles = heap_handles_of_ps(readfirstlane_s2, false);
         assert!(!handles.is_empty() && handles.iter().all(|&(_, n)| !n), "{handles:?}");
         // `s2` a constant (32): the wave's one descriptor, a uniform handle, although the

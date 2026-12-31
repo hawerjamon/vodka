@@ -273,7 +273,7 @@ engine = Motor
 engine_note = Nativo: el juego se ejecuta como un programa de Windows. Normal: la traducción de las versiones anteriores. Las mismas partidas y ajustes en ambos. La primera vez, Nativo tarda unos minutos en prepararse.
 exposure = Exposición (EV)
 exposure_note = Imagen más clara o más oscura; doble clic: vuelve a 0
-extra = CLANCY_NOMBRE=valor; separadas por ;  (docs\\environment-variables.md)
+extra = VODKA_NOMBRE=valor; separadas por ;  (docs\\environment-variables.md)
 extra_title = Variables de entorno
 fg_backend = Backend de generación de fotogramas DLSS
 fg_backend_note = Requiere la generación de fotogramas DLSS; se aplica en el próximo inicio.
@@ -661,7 +661,7 @@ mods_folders = Carpetas de mods
 mods_folders_note = vodka.exe carga cada .dll y .asi de estas carpetas al iniciar el juego.\n{0}
 mods_folders_note_more = De dos archivos con el mismo nombre, el primero. Un mod desactivado aquí se renombra a .off.
 mods_load = Cargar mods
-mods_load_note = Desactivado: vodka.exe no carga ninguno de los mods de abajo (CLANCY_NO_MODS=1)
+mods_load_note = Desactivado: vodka.exe no carga ninguno de los mods de abajo (VODKA_NO_MODS=1)
 mods_none = No hay mods en estas carpetas. Pon el .dll o .asi de un mod en la primera (Abrir).
 mods_trust = Instala solo mods de fuentes en las que confíes: VODKA no puede responder por ellos.
 mods_trust_more = Un mod ejecuta su propio código dentro del juego, con tus permisos.
@@ -793,7 +793,7 @@ rr_rx9000_only = Solo en tarjetas AMD Radeon RX 9000: FSR Ray Regeneration no fu
 rt_omm = Opacity micromaps
 rt_omm_no = Necesita DirectX ray tracing 1.2 (GeForce RTX 40 o 50). El juego funciona igual sin ellos.
 rt_omm_note = Acelera el trazado de rayos en escenas con mucha vegetación, en las tarjetas compatibles.\nEl primer inicio vuelve a crear los pipelines de trazado de rayos.
-rt_omm_note_more = Activado por defecto en las tarjetas compatibles (DirectX ray tracing 1.2: GeForce RTX 40 o 50 con un controlador reciente); en otras tarjetas no hace nada. Desactivado por defecto en la RTX 30, que no tiene hardware para ello (CLANCY_RT_OMM=1 en Más variables, en Soporte, lo activa allí). Hojas, vallas y rejas tienen partes transparentes; sin micromaps, la tarjeta se detiene en cada rayo que las cruza para probar la textura. Con ellos, un mapa hecho una vez por objeto ya dice qué partes son sólidas y cuáles transparentes, y la tarjeta lo resuelve en su hardware de trazado de rayos: menos trabajo en las sombras y reflejos con trazado de rayos en escenas con mucha vegetación. Se lee al iniciar.
+rt_omm_note_more = Activado por defecto en las tarjetas compatibles (DirectX ray tracing 1.2: GeForce RTX 40 o 50 con un controlador reciente); en otras tarjetas no hace nada. Desactivado por defecto en la RTX 30, que no tiene hardware para ello (VODKA_RT_OMM=1 en Más variables, en Soporte, lo activa allí). Hojas, vallas y rejas tienen partes transparentes; sin micromaps, la tarjeta se detiene en cada rayo que las cruza para probar la textura. Con ellos, un mapa hecho una vez por objeto ya dice qué partes son sólidas y cuáles transparentes, y la tarjeta lo resuelve en su hardware de trazado de rayos: menos trabajo en las sombras y reflejos con trazado de rayos en escenas con mucha vegetación. Se lee al iniciar.
 rtss_note = El overlay de RivaTuner (MSI Afterburner) está abierto y OptiScaler está en la carpeta del juego: juntos han congelado la imagen cuando OptiScaler genera fotogramas. Cierra RivaTuner o, en él, pon vodka.exe con 'Application detection level' en 'None'.
 save_backup = Copia de seguridad de las partidas antes de jugar
 save_backup_note = Copia tus partidas guardadas antes de cada inicio y conserva las cinco últimas (unos pocos MB).

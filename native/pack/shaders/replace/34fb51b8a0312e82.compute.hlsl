@@ -30,10 +30,10 @@ cbuffer UserData : register(b0, space0)
     uint4 ud[2];
 };
 
-// With CLANCY_PACK_TABLES (the native renderer's pack): the views, constants and raw buffers at the registers `34fb51b8a0312e82.compute.tabled`
+// With VODKA_PACK_TABLES (the native renderer's pack): the views, constants and raw buffers at the registers `34fb51b8a0312e82.compute.tabled`
 // names, bound by the root signature; the words of how early a raw view begins are in a user-data dword, two bits each. Of three outputs only one or
 // two are there in a frame, so those stay in the heap, by table 1's list.
-#ifdef CLANCY_PACK_TABLES
+#ifdef VODKA_PACK_TABLES
 cbuffer Main : register(b128, space1) { uint4 cbMain_d_rows[33]; };
 uint4 cbMain_d(uint i) { return cbMain_d_rows[i]; }
 cbuffer Tonemap : register(b129, space1) { uint4 cbTonemap_d_rows[43]; };

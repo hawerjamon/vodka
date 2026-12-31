@@ -41,7 +41,7 @@
 //! apart with no padding, and read the item's block through it; a block's
 //! rows are a copy's, 256-byte aligned. Their three calls of the layout's
 //! initializer go through [`linear_layout_init`], which gives the layout
-//! the block's row and slice pitch where they differ (CLANCY_PHOTO_LAYOUT).
+//! the block's row and slice pitch where they differ (VODKA_PHOTO_LAYOUT).
 
 use std::sync::OnceLock;
 #[cfg(feature = "diagnostics")]
@@ -386,12 +386,12 @@ extern "system" fn free_copy_dest(item: u64) -> u64 {
 /// nothing.
 static PHOTO_LAYOUTS: AtomicBool = AtomicBool::new(false);
 
-/// CLANCY_PHOTO_LAYOUT: on unless set to an off word. Read once, logged.
+/// VODKA_PHOTO_LAYOUT: on unless set to an off word. Read once, logged.
 fn photo_layout_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var_os("CLANCY_PHOTO_LAYOUT").is_none() || vodka_core::switch::on("CLANCY_PHOTO_LAYOUT");
-        tracing::info!(on, "copies back: the phone photo readers read an item's block at its row pitch (CLANCY_PHOTO_LAYOUT)");
+        let on = std::env::var_os("VODKA_PHOTO_LAYOUT").is_none() || vodka_core::switch::on("VODKA_PHOTO_LAYOUT");
+        tracing::info!(on, "copies back: the phone photo readers read an item's block at its row pitch (VODKA_PHOTO_LAYOUT)");
         on
     })
 }
@@ -447,7 +447,7 @@ extern "system" fn linear_layout_init(layout: u64, desc: u64) -> u64 {
     }
 }
 
-/// CLANCY_PHOTO_DUMP: the block of the item whose description is at `desc`
+/// VODKA_PHOTO_DUMP: the block of the item whose description is at `desc`
 /// (item + 8), if it is a block of the layer's, written as the reader will
 /// read it (`crate::photodump`).
 ///

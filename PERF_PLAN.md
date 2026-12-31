@@ -6,20 +6,20 @@ memory, no loss of picture, every host.
 
 PC: Intel i5-13600KF, 32 GB, Radeon RX 7800 XT 16 GB, screen 2560x1440.
 The picture the user plays (`C:\dev\larp-run\run_base.ps1`): 2560x1440,
-the back buffer at the screen's size (`CLANCY_DISPLAY_SIZE=host`), FSR 4
+the back buffer at the screen's size (`VODKA_DISPLAY_SIZE=host`), FSR 4
 at the render size as anti-aliasing alone, 60 fps cap.
 
 ## How runs are measured
 
-- `CLANCY_METRICS=<csv>` (every build): a line a present with the frame
+- `VODKA_METRICS=<csv>` (every build): a line a present with the frame
   time, draws, committed memory and working set, the card's memory in use
   and its budget, the layer's account by pool, the heaps' free space,
   graphics pipelines kept and used lately. `tools/cmpm.py` sums it up.
-- `CLANCY_AB=<s>,<switch>`: switches that change while the title runs,
+- `VODKA_AB=<s>,<switch>`: switches that change while the title runs,
   compared in the same scene.
-- `CLANCY_INPUT_SCRIPT` with `h<seconds>` steps (from the end of the
+- `VODKA_INPUT_SCRIPT` with `h<seconds>` steps (from the end of the
   pipeline hold): the start screen pressed the same way every run.
-- `CLANCY_CARD_TIMES=1`: the card's time by program and the title's frame
+- `VODKA_CARD_TIMES=1`: the card's time by program and the title's frame
   by its threads' waits.
 - Idle runs are not one scene: the start picks the TV, the kitchen or the
   bathroom, and after some minutes the story moves on by itself (a street,
@@ -34,14 +34,14 @@ at the render size as anti-aliasing alone, 60 fps cap.
 | Upstream fixes (stability, picture) | ce33aec..d3f6496, 6b12c58..ef292b5 | 13 commits; checked in play |
 | Clippy clean | 32b9bec | 0 warnings both ways |
 | Measuring aids | f521e9c, 1ba0952 | metrics in release builds: a diagnostics build costs ~16 ms a frame (debug logging) |
-| `CLANCY_DISPLAY_SIZE=host` | fb43fd2 | the back buffer at the screen's size: a 1440p picture was stretched to 4K and shrunk back (soft) |
+| `VODKA_DISPLAY_SIZE=host` | fb43fd2 | the back buffer at the screen's size: a 1440p picture was stretched to 4K and shrunk back (soft) |
 | Larger view heap by default | fb8ef90 | the title's slots past 606,782 are its views, not the null view; same frame times, +0.4 GB card memory |
 | Layer memory account in the metrics | 41d8fec | |
 | Tiles in heaps of their own, 32 MB texture heaps | 2201598 | free space held in the card's heaps: layer 24% -> 20%, textures 36% -> 24%; ~0.5 GB given back |
-| `CLANCY_PIPELINES_ALL` (off) | 3bfc41d | all ~94,000 graphics pipelines made at the menu: fewer long frames, but +1 GB card memory, +5.6 GB committed, +58 s at the start |
+| `VODKA_PIPELINES_ALL` (off) | 3bfc41d | all ~94,000 graphics pipelines made at the menu: fewer long frames, but +1 GB card memory, +5.6 GB committed, +58 s at the start |
 | copy_runs sorted clusters | c1dfcc5 | same result (fuzz test); no change idle (copies 0 ms a frame there) |
-| Upstream merged up to 7643ba7 | (this merge) | 160 upstream commits since v1.1.0 in one three-way merge (base: v1.1.0 renamed): leaks (placed views, Built, PLACED_RAW, ownerless views), CPU (buffer objects once a submission, AVX2 changed runs, lock-free RangeSet, DirectStorage scratch), hitches (RT barriers, async sweep), card memory (staged views, kept mips cap), stability. Kept ours where both changed: the Darner mouse hook, the menu's borderless option, the AMD detection, CLANCY_DISPLAY_SIZE (before the upstream output mode), CLANCY_VIEW_HEAP modes. Lost: the FSR frame generation version pin. Not played yet. |
-| `CLANCY_KEEP_DRAWN_PIPELINES` on by default | df531fe | upstream 0ef11a7; an 18-min played session against a 15-min one without: frames over 100 ms 1.55 -> 1.17 a minute, P99 62.4 -> 62.0 ms, working set 13.1 -> 12.6 GB |
+| Upstream merged up to 7643ba7 | (this merge) | 160 upstream commits since v1.1.0 in one three-way merge (base: v1.1.0 renamed): leaks (placed views, Built, PLACED_RAW, ownerless views), CPU (buffer objects once a submission, AVX2 changed runs, lock-free RangeSet, DirectStorage scratch), hitches (RT barriers, async sweep), card memory (staged views, kept mips cap), stability. Kept ours where both changed: the Darner mouse hook, the menu's borderless option, the AMD detection, VODKA_DISPLAY_SIZE (before the upstream output mode), VODKA_VIEW_HEAP modes. Lost: the FSR frame generation version pin. Not played yet. |
+| `VODKA_KEEP_DRAWN_PIPELINES` on by default | df531fe | upstream 0ef11a7; an 18-min played session against a 15-min one without: frames over 100 ms 1.55 -> 1.17 a minute, P99 62.4 -> 62.0 ms, working set 13.1 -> 12.6 GB |
 
 ## Findings
 
@@ -64,13 +64,13 @@ at the render size as anti-aliasing alone, 60 fps cap.
   only (8 submissions a frame, none on a compute queue) and the card is
   97-99% busy (diagnostics run q2, 06/12). The frame is the card's work.
 - Host registers of the heaviest compute programs (Radeon GPU Analyzer,
-  gfx1101, the translations `vodka translate --list` with CLANCY_EMIT_DUMP
+  gfx1101, the translations `vodka translate --list` with VODKA_EMIT_DUMP
   writes; console registers from the same listing): several use 3-5x the
   console's VGPRs and spill, e.g. 39f0e9aeb156a61c (2.5 ms a frame) 49 ->
   256 VGPRs and 3.6 KB of scratch a lane, 689 KB of code (the console's is
   326 KB, mostly scalar code); 5cf00dc39042edaf 87 -> 256; 6697dff15287e544
   112 -> 256 + 2.3 KB scratch. Programs run as waves of 64 stay near the
-  console's count. Not the translator's clean-up passes (CLANCY_SHADER_OPT
+  console's count. Not the translator's clean-up passes (VODKA_SHADER_OPT
   without 64 or 16: same or worse), and not lane divergence: every lane-mask
   branch taken by the whole wave (an experiment, not kept) made it worse
   (5cf00dc39042edaf 25 KB of scratch).
@@ -101,14 +101,14 @@ at the render size as anti-aliasing alone, 60 fps cap.
   (`scratchpad/ab.py` "first 120 s", `windows.py` 30 s windows with draw
   counts; draws within ~10 % before trusting frame times).
 - Measured and decided on that window:
-  - `CLANCY_OPT_SKIP_UNTOUCHED_LISTS` (upstream d9645637): 39.1-40.6 ms a
+  - `VODKA_OPT_SKIP_UNTOUCHED_LISTS` (upstream d9645637): 39.1-40.6 ms a
     frame on, 35.5-36.4 off, same scene: off by default.
   - Fixed-function state dedup (upstream 54bf91a7): CPU preparing 3.3 to
     3.0 ms a frame: kept.
   - Allocator, 3 runs each: frame times the same; the system heap 0.7-1.0
     GB less commit than mimalloc: the system heap is the default again.
   - mimalloc's purge delay 0: 0.1-0.2 GB less working set only.
-- Card time by what ran (diagnostics, CLANCY_CARD_TIMES, 1440p native,
+- Card time by what ran (diagnostics, VODKA_CARD_TIMES, 1440p native,
   graphics queue 39.9 ms a frame): "between lists" 9.7 ms (271 stretches a
   frame), "a submission not yet sent" 6.9 ms, sent and not begun 1.9 +
   1.5 ms behind a copy-queue wait, lists of one submission 0.9 ms; then
@@ -124,24 +124,24 @@ at the render size as anti-aliasing alone, 60 fps cap.
   programs, FSR).
 - AMD shader compiler, first start after a translation change (RX 7800 XT):
   three forms make it take minutes a pipeline: the live-quads form
-  (`CLANCY_NO_LIVE_QUADS`, upstream's default `all` on AMD; 3,000 of 94,000
+  (`VODKA_NO_LIVE_QUADS`, upstream's default `all` on AMD; 3,000 of 94,000
   pipelines in 9 minutes with only three programs in that form) and
-  globally coherent UAVs (`CLANCY_COHERENT_VIEWS`, upstream's default on
+  globally coherent UAVs (`VODKA_COHERENT_VIEWS`, upstream's default on
   AMD; ~1,500 in 10 minutes). Both off by default here.
-  `CLANCY_LOOP_EXIT` and `CLANCY_JOIN_EDGES` (fewer VGPRs on AMD) stay on.
+  `VODKA_LOOP_EXIT` and `VODKA_JOIN_EDGES` (fewer VGPRs on AMD) stay on.
 
 ### 07/12 (batch 8, to 1.5.0)
 
 - First start after a translation change, offline (`vodka translate
   --pipelines`, 93,836 stored programs, empty caches, RX 7800 XT): 1.4.0
-  913 s, batch 8 470 s (CLANCY_HOST_AMD=1 translates as for an AMD card).
+  913 s, batch 8 470 s (VODKA_HOST_AMD=1 translates as for an AMD card).
   An in-game first start that looked slower (~9 min of compute pipelines)
   was a cold driver cache after the translation changed, not a regression.
 - Not widening lane-skipped compute programs on AMD (the AMD fork's fix of
-  an RX 9070 XT compiler crash) is the default; `CLANCY_AMD_WIDEN=1` widens
+  an RX 9070 XT compiler crash) is the default; `VODKA_AMD_WIDEN=1` widens
   as before. Translation time the same either way (53 s / 52 s).
 - FSR frame generation 2x, same apartment scene, 5.5 min each: through
-  AMD's swap chain (`CLANCY_FSR_FG_PROXY=1`) title 25.2 fps median, 49-54
+  AMD's swap chain (`VODKA_FSR_FG_PROXY=1`) title 25.2 fps median, 49-54
   pictures shown a second; on the layer's pacer 25.1 fps, 51-60 shown,
   between shown pictures median 19 ms, 95th percentile 21-25 ms. No errors
   either way. AMD's swap chain presents on its own thread, so its evenness
@@ -161,7 +161,7 @@ at the render size as anti-aliasing alone, 60 fps cap.
   (31 ms frames), 98-99 % by the layer's own clock (always something
   queued): the rest was queued work standing at waits. The graphics queue
   waited for the copy queue 8.6 times a frame, behind ~28 MB in ~3,600
-  copies of the fed graphics heap alone. CLANCY_FED_MAPPED (on): the fed
+  copies of the fed graphics heap alone. VODKA_FED_MAPPED (on): the fed
   heap in GPU_UPLOAD memory, written at the title's announcements; median
   the same, P95 37.3-39.2 -> 36.6 ms, P99 45.7-53.6 -> 43.3-44.4 ms,
   preparing 2.4 -> 1.4 ms, working set -0.4 GB, card memory +70 MB.
@@ -172,7 +172,7 @@ at the render size as anti-aliasing alone, 60 fps cap.
   nothing to trim there.
 - 8 GB cards: a save load crashed in the title's deadlock check; the
   streaming pause held the budget at the pool's use plus the card's room
-  (0 on a full card): fixed (CLANCY_STREAM_LOAN_PAST_ROOM), reproduced and
+  (0 on a full card): fixed (VODKA_STREAM_LOAN_PAST_ROOM), reproduced and
   verified with --card-budget 7275 --stream-budget 2425.
 - Final default runs: median 30.2-31.6 ms in a scene variant of ~2,110
   draws (29.6-29.9 at ~2,165), preparing 2.0-2.2 ms as before: no
@@ -188,13 +188,13 @@ at the render size as anti-aliasing alone, 60 fps cap.
   none), one RGB sample of the previous frame's colour copy (2da4beb3..,
   2560x1440 R11G11B10 with mips) after a gather of the water mask; the
   live-quads form and the first-lane heap index were ruled out.
-- Cause: CLANCY_ALIAS_SHARE (on for every card since 06/12 20:58). Two
+- Cause: VODKA_ALIAS_SHARE (on for every card since 06/12 20:58). Two
   pool members overlapped here as whole ranges where the title has them
   share any page; the colour copy, which lives into the next frame, shares
   13-99 % of its pages with nine members, and the water read their texels
-  back at its own edge. CLANCY_ALIAS_SHARE=0 and CLANCY_ALIAS_SHARE_MIN=1
+  back at its own edge. VODKA_ALIAS_SHARE=0 and VODKA_ALIAS_SHARE_MIN=1
   both: no dots (captures `cap-alias0`, `cap-smin1`, and the player's eye).
-- CLANCY_ALIAS_SHARE_MIN (default 1): members overlap only where the
+- VODKA_ALIAS_SHARE_MIN (default 1): members overlap only where the
   title shares all of the smaller one's pages. Shared memory at 1440p
   native: 1129 MB (0) -> 2045 MB (1); 3391 MB with no sharing. Limits
   between were tabled (0.5: 1219, 0.9: 1760) but none below 1 keeps the
@@ -216,7 +216,7 @@ at the render size as anti-aliasing alone, 60 fps cap.
   pool full, refusals) and not with 3000 MB; the automatic budget needs the
   memory above to fit (see Next).
 - A loan up to the card's room outside the streaming pause
-  (CLANCY_STREAM_LOAN_ROOM, tried 08/12): #19's RTX 4060 had ~1 GB free
+  (VODKA_STREAM_LOAN_ROOM, tried 08/12): #19's RTX 4060 had ~1 GB free
   with the pool refused at 2396 MB (1.5.1), but with MIN=1 the simulated
   8 GB card had none (the layer at 7652 MB of 7275): it never lent, the
   sound still stuttered a little. Not kept; worth trying again once the
@@ -224,7 +224,7 @@ at the render size as anti-aliasing alone, 60 fps cap.
 
 ### 08/12 night: where the card's time goes, and two tries
 
-- Card time by what ran (CLANCY_CARD_TIMES, release, the standard start,
+- Card time by what ran (VODKA_CARD_TIMES, release, the standard start,
   outdoor courtyard under the building (the standard start of the save template)): 26.2 ms a frame on the graphics queue. FSR 4 as
   native AA 2.2 ms; gaps between lists and submissions about 4.5 ms in all
   (between the ~211 lists of a submission 0.79 ms, ~3.7 us each; a
@@ -240,7 +240,7 @@ at the render size as anti-aliasing alone, 60 fps cap.
   card (fences a queue waits for) instead would take the bubbles out; the
   values are written by the title's own commands, not by fences, so this
   is a change of the queue design: the next big FPS item.
-- CLANCY_HOST_FLOAT bits 1-2 (exact legacy product and clamp forms) on
+- VODKA_HOST_FLOAT bits 1-2 (exact legacy product and clamp forms) on
   AMD: three runs each, alternating: medians 28.6/29.2/27.8 ms against
   29.1/28.6/27.3, no gain beyond the noise; reverted (612d924).
 - The white window in measuring runs: the title's window before its first
@@ -254,7 +254,7 @@ at the render size as anti-aliasing alone, 60 fps cap.
   MVFG 4x): slower since 1.5.5. Not a regression. Its own logs, same PC, same
   automatic stream budget (2455 MB): 1.5.1 17.1 fps, 1.5.6 17.7 (the title's
   frames in the world, median). Here, 1.5.1 against 1.5.7 with
-  --card-budget 7365 --stream-budget 2455 and CLANCY_ALIAS_SHARE_MIN=0
+  --card-budget 7365 --stream-budget 2455 and VODKA_ALIAS_SHARE_MIN=0
   (ab8-*, first 120 s in the world, two runs each): 28.4/28.2 fps against
   27.7/28.0, p95/p99 a little better on 1.5.7, about 200 MB less card
   memory. --card-budget only caps what the layer manages: the total still
@@ -268,7 +268,7 @@ at the render size as anti-aliasing alone, 60 fps cap.
 - The performance panel at the medium size (its sensors every 500 ms since
   1.5.5), ov-*: 29.1/26.0 fps against 27.2/25.9 off: no cost beyond the
   noise between rounds.
-- DirectStorage reads side by side (447b9cb1 ported, CLANCY_DSTORAGE_SIDE_BY_SIDE),
+- DirectStorage reads side by side (447b9cb1 ported, VODKA_DSTORAGE_SIDE_BY_SIDE),
   diagnostics build, the decompressed store empty at each start, ds-*:
   archive read per decoded request 0.077 / 0.292 ms on against 0.166 /
   0.169 off; time to the world and frame times the same. The standard
@@ -290,9 +290,9 @@ None gained, so none is kept (the cut rule); the patches are not committed.
   UAV barrier on everything, settles for a blocking fence wait, compare
   passes, host lists ended at a value write and the extra submission
   groups they make, and waits behind the layer's sends (tile mappings
-  included). So the "between lists" times of CLANCY_CARD_TIMES are mostly
+  included). So the "between lists" times of VODKA_CARD_TIMES are mostly
   the measurement's own, and the frame is the programs' time on the card.
-- CLANCY_KEEP_WORLD_LOAD=1 against 0 (kw-*, two pairs, release): the
+- VODKA_KEEP_WORLD_LOAD=1 against 0 (kw-*, two pairs, release): the
   world's first frame 1.35-1.37 s and one ~0.95 s a second later in all
   four (151 pipelines kept, the switch working); first 120 s median
   32.6/33.1 against 32.6/34.8 ms, p99 43.7/46.7 against 43.9/47.3. The
@@ -301,15 +301,15 @@ None gained, so none is kept (the cut rule); the patches are not committed.
   waves of 32 with 49 VGPRs), RGA gfx1101, three translator tries:
   - The return the loop limit left in its 832-block loop: the latch is
     reached through a block that only jumps, which folded_latch does not
-    follow. Following such runs (CLANCY_LOOP_EXIT_CHAIN) removed it:
+    follow. Following such runs (VODKA_LOOP_EXIT_CHAIN) removed it:
     256 VGPRs still, scratch 2,416 -> 2,368 B.
   - Undefined values in place of zero on joins' dead edges
-    (CLANCY_DEAD_UNDEF): validates in all 26,148 programs, changes none of
+    (VODKA_DEAD_UNDEF): validates in all 26,148 programs, changes none of
     the nine heaviest (39f0's 67 zero-fed phis are real zeros).
   - The translation round-tripped (dxil-spirv --force-precise, SPIRV-Cross,
     dxc), its bindings restored, as a replacement (rp-*): ISA 106k -> 34k
     instructions, v_readfirstlane 26,902 -> 2,142, s_xor 16,030 -> 190,
-    still 256 VGPRs, scratch 3,040 B. On the card (CLANCY_CARD_TIMES, 48
+    still 256 VGPRs, scratch 3,040 B. On the card (VODKA_CARD_TIMES, 48
     reports each) 0.913 ms a frame against the translation's 0.819: slower.
     The program is bound by its spills, not its instruction count.
 - clzero on this Intel host (the other session's rw-off-*): ~33,000 zeroing
@@ -335,7 +335,7 @@ within 0.6% (w64-a/b).
   it saves rests on upstream's 8 GB RX 6600 XT measure (~430 MB).
 - The ten compute programs whose 32-lane forms use about the registers of
   the 64-lane ones (the other session's RGA survey; none spills in either
-  form), CLANCY_WAVE32_PROGRAMS, w32-*/w64-*, release 1.6.0: 28.27/28.01
+  form), VODKA_WAVE32_PROGRAMS, w32-*/w64-*, release 1.6.0: 28.27/28.01
   fps median against 29.05/28.89 with the 64-lane forms, p99 47.6/45.3
   against 45.7/42.7: about 3% slower. Not kept.
 - Merging consecutive title submissions (one ExecuteCommandLists and one
@@ -371,18 +371,18 @@ within 0.6% (w64-a/b).
     modules; never seen in any other run here, the cause not found). No gain:
     reverted. The debug-layer run (it, two XMA threads) had 0 errors.
   - EcoQoS opt-out of the process (full CPU speed while in the background):
-    on by default, CLANCY_ECOQOS=1 to leave Windows its choice; for
+    on by default, VODKA_ECOQOS=1 to leave Windows its choice; for
     pipelines built while the player is Alt-Tabbed at the first load. Not
     measured (it changes nothing while the window is in front).
   - #3531: the water patch culling and the plane shot read idle LDS guarded
     (NVIDIA faults); only those two programs recompile.
   - #3828: the XMA frame cursor (no rescan of a packet's frame headers per
     read; the same output as the stateless walk, tested).
-  - #2458: XMA voices on two threads, CLANCY_XMA_WORKERS=2, off by default:
+  - #2458: XMA voices on two threads, VODKA_XMA_WORKERS=2, off by default:
     for slower processors; nothing to measure on this one.
 - 09/12, larp main carried: #4434 (pipeline workers pass over a graphics
   pipeline whose new shader another worker compiles first, both our lanes;
-  CLANCY_PIPELINE_SCAN=0 takes them in order; upstream measured -14% process
+  VODKA_PIPELINE_SCAN=0 takes them in order; upstream measured -14% process
   time on NVIDIA with a cold driver cache, not measured here: that needs the
   AMD driver's cache emptied), #4179 (typed buffer views checked against the
   device's format support), #4418, #3292, #3307. Debug-layer run up-debug:
@@ -390,8 +390,8 @@ within 0.6% (w64-a/b).
 - 09/12, 8 GB items, on an 8 GB card's limits (--card-budget
   7365 --stream-budget 2455), g8-*, diag build, the fixed start: the
   streamed textures kept apart by size, each class in heaps of its own size,
-  least-memory placement (CLANCY_TEXHEAP_SIZED), with the idle spare card heap
-  released at the target (CLANCY_SPARE_TRIM, 1-2 releases a run): texture
+  least-memory placement (VODKA_TEXHEAP_SIZED), with the idle spare card heap
+  released at the target (VODKA_SPARE_TRIM, 1-2 releases a run): texture
   heaps 968/992 MB with 165/222 MB free against 1120 MB with 353/636 MB free;
   the card's use 8461/8604 MB on average (peak 8554/8690) against 8612/8667
   (8672/8818); 17.7/18.2 fps median against 18.4/17.7, p99 119/119 ms against
@@ -426,10 +426,10 @@ within 0.6% (w64-a/b).
 - 09/12, correction: the frame does NOT wait for the CPU in a release
   build. The diag build's counters slow the CPU side so much that there the
   card is ~75% busy and the submitting thread spends ~20 ms a frame in
-  "card copies sent up"; in release (CLANCY_SUBMIT_TIMES, new, any build) a
+  "card copies sent up"; in release (VODKA_SUBMIT_TIMES, new, any build) a
   submission takes ~0.22 ms (texture_send 50 us, make_waiting 35, small_send
   34, preludes 33, execute 25, steps 20), ~2 ms a frame, and the card's time
-  (CLANCY_CARD_TIMES) is 34.0-34.2 ms a frame of a ~34.8 ms frame (28.7 fps):
+  (VODKA_CARD_TIMES) is 34.0-34.2 ms a frame of a ~34.8 ms frame (28.7 fps):
   the card is busy the whole frame. CPU-side work (#4477, #4178, recording
   cost) cannot move the frame rate on this PC; it may on 6-core CPUs.
   The card's frame, heaviest: FSR at native size 2.1 ms (the user's
@@ -437,7 +437,7 @@ within 0.6% (w64-a/b).
   not begun 0.85 ms (13.5 a frame), compute 191ecaed 1.3-1.7, 8bbcbda6 1.4,
   39f0 0.95, the draw 25ebc920+60aa3af5 0.88. Diag-build card shares are not
   to be used for "who waits for whom" again.
-- 09/12, the card's gaps in release (CLANCY_CARD_TIMES, a frame of ~34.8
+- 09/12, the card's gaps in release (VODKA_CARD_TIMES, a frame of ~34.8
   ms): lists of one submission 0.82 ms (211 boundaries, ~4 us each, the
   driver's), a submission sent and not begun 0.88 ms (behind a wait for the
   copy queue 0.40 in 5.5, with no wait 0.48 in 8: the card ran dry before the
@@ -479,7 +479,7 @@ goes in it together:
   an NVIDIA card (foliage, fences, clothes) before it goes in.
 - A Linux version (the user, 09/12): VODKA under Proton/Wine with
   vkd3d-proton. The code already has Wine paths (`host::on_wine`, the
-  sparse/tiled fallbacks, CLANCY_WINE_NO_SPARSE, LOOP_EXIT/JOIN_EDGES off
+  sparse/tiled fallbacks, VODKA_WINE_NO_SPARSE, LOOP_EXIT/JOIN_EDGES off
   under Wine), carried from the larp-amd base, never run here. To do: a
   Linux test machine (or a player who tests), a Linux zip (the same
   vodka.exe, a launch script for Proton/Wine in place of the Windows
@@ -532,7 +532,7 @@ goes in it together:
   grow and the waits compare with >= (the usual form between queues).
   First a diagnostics pass: the comparison codes and whether each
   address's values only grow, over a few minutes of play; then the switch
-  (CLANCY_FENCE_WAITS), A/B, and the debug layer run (barrier and fence
+  (VODKA_FENCE_WAITS), A/B, and the debug layer run (barrier and fence
   changes need zero errors).
 - 8 GB cards: the alias pool page by page as the console shares it (the
   0.9 GB MIN=1 costs), then the automatic stream budget near 3000 MB (sound

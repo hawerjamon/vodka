@@ -50,7 +50,7 @@ sevenz-rust2 = { version = "0.21.6", default-features = false }
 # Opus decoding for the console's audio decoder (BSD-3-Clause, pure Rust).
 opus-pure = "0.2.4"
 # BCPack decoding with AVX2 picked at run time (MIT OR Apache-2.0, pure
-# Rust, no dependencies), behind CLANCY_FAST_BCPACK; pinned: its tests in
+# Rust, no dependencies), behind VODKA_FAST_BCPACK; pinned: its tests in
 # vodka-formats compare this version's bytes with vodka's own decoder.
 fast-bcpack = "=0.2.0"
 # The `vodka` binary's global allocator (MIT; Microsoft's mimalloc, built

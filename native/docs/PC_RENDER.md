@@ -46,13 +46,13 @@ without it what the processor writes goes to the card by copies ("Memory", "With
 for as well: without it the game runs with ray tracing off ("Light without rays"). `vodka.exe` then makes programs in which every ray hits nothing
 (`nvidia-32-without-rays`), as such a card refuses one that traces, whatever else the program does.
 
-Where Windows or the driver has no such heaps, NVIDIA's driver may still make them through NVAPI (`cvv.rs`, setting `nvapi_cvv = on`, `CLANCY_CVV=1`; from the
+Where Windows or the driver has no such heaps, NVIDIA's driver may still make them through NVAPI (`cvv.rs`, setting `nvapi_cvv = on`, `VODKA_CVV=1`; from the
 next start). It is asked only if the setting is on, and is good enough if it shows the processor more than 256 MiB, which is what a card without resizable
 BAR shows. Those heaps then are what the renderer's memory for the processor is placed in. The log's `space:` line says how much of the
 card's memory the driver shows, and how much of that is free: a card can show less than it has.
 
-The device and the queue for graphics are made here, before anything asks for one, with the debug layer (`CLANCY_D3D12_DEBUG=1`) or the record of
-what the card is at (`CLANCY_D3D12_DRED=1`) in front of it if they are wanted.
+The device and the queue for graphics are made here, before anything asks for one, with the debug layer (`VODKA_D3D12_DEBUG=1`) or the record of
+what the card is at (`VODKA_D3D12_DRED=1`) in front of it if they are wanted.
 
 ## The device
 
@@ -83,7 +83,7 @@ engine lets go of its object (`Hears::gone`), and no thread has to look for thos
 `pace.rs`. The engine tells its device how long a frame is to be and waits for events: the beginning of a frame, which it only looks at, and the
 turn of the picture, for which it does wait before each present. One clock stands for both. It ticks once in the length of a frame, counted from
 its start, so being late once does not add up; an event happens once a tick; and what has happened since the last wait is not waited for again. The
-length is what the limit in the engine's settings says (`frame_rate`, `CLANCY_FRAME_RATE`), from the moment they become current, and not what the engine
+length is what the limit in the engine's settings says (`frame_rate`, `VODKA_FRAME_RATE`), from the moment they become current, and not what the engine
 asks for: that is whole refreshes of a screen of 60, and for the limit before the last change, because it asks before it takes over new settings.
 
 `stay_under_screen` (`frames.rs`) lowers that rate where the finished frames, generated ones too, would be more than the window's screen shows: a little
@@ -124,10 +124,10 @@ six frames after the last one went (frames that count, see below). It is card me
   of a frame at 2560x1440 (lists of culled things, cables).
   The engine forgets one thing: `+0x35A3B80` says a draw's block is done and then writes the draw's record of 92 bytes behind it. The function that puts
   the draw into a batch says so again; the record of a draw that goes into none stays in the caches, from where it reaches the console's memory by itself,
-  for the caches are small. We say it at the call (`draw_described`). `CLANCY_NATIVE_RENDER_CACHED_CHECK=1` finds such things: it keeps what was said, and
+  for the caches are small. We say it at the call (`draw_described`). `VODKA_NATIVE_RENDER_CACHED_CHECK=1` finds such things: it keeps what was said, and
   at each turn of the frame heaps looks whether what was written by the turn before has been said since, by whom how much, and now and then
   at all of the memory. What is left there are the links between the free pieces of the transforms' pools, which are the processor's own.
-  Of the lasting data hardly anything changes from one frame to the next (a contributor counted 0.3% on the street). With `CLANCY_CACHED_LASTING_DIFF=1` the
+  Of the lasting data hardly anything changes from one frame to the next (a contributor counted 0.3% on the street). With `VODKA_CACHED_LASTING_DIFF=1` the
   processor keeps what the card was given last and sends the lines that are others now. A block of 64 KiB that somebody was done with a piece of since then goes whole: his bytes went
   to the card without the processor's note of them. That is off: it sent 73% less, but to
   look for the changes took 0.3 ms a frame longer than to send all of it (the contributor's measurement, 0, 1, 1, 0 in one build). `=2` sends all and counts.
@@ -138,7 +138,7 @@ six frames after the last one went (frames that count, see below). It is card me
   or three frames before had left: arms without skin for single frames, and in the strand hair's programs numbers of descriptors that are none, which
   lost the device (an MMU fault, always at the same instruction). So what is to be copied is written down at the count, a job takes the oldest frame
   that is left, the counts reach the card's queue in their order, and a turn that would use a heap again before it was copied waits for that or does
-  it. `CLANCY_NATIVE_RENDER_LATE_FRAMES=<ms>` has every job come so much later, to see that it does no harm.
+  it. `VODKA_NATIVE_RENDER_LATE_FRAMES=<ms>` has every job come so much later, to see that it does no harm.
 * **The newest bytes win.** Of two that write a line back from a cache none can put old bytes over new ones; of two that copy, one can. The job copies the
   lasting data whole while threads go on with it, so it looks behind every 64 KiB whether somebody said meanwhile that a piece there is done, and
   copies those again.
@@ -147,19 +147,19 @@ six frames after the last one went (frames that count, see below). It is card me
   10 MiB a frame. Whoever submits lists lets their queue wait for what was written before, and a word the engine's processor says for a queue
   follows the copies too. What the processor writes all the time (the frames' data, tables of views, constants) lies in ordinary memory that the card
   reads over the bus. What it reads of a buffer it reads in the engine's own memory, where the copy came from; the log counts writes that came from
-  elsewhere. `CLANCY_NATIVE_RENDER_GPU_UPLOAD=0` without `nvapi_cvv` does the same on any card.
+  elsewhere. `VODKA_NATIVE_RENDER_GPU_UPLOAD=0` without `nvapi_cvv` does the same on any card.
   The part of the frames' data that the processor reads too, 100 MiB, has its like in the card's own memory (`mirror.rs`;
-  `CLANCY_NATIVE_RENDER_FRAMES_ON_CARD=0`: not). The copy beside the card stays: what the engine says it is done with goes there and is marked, in lines of
+  `VODKA_NATIVE_RENDER_FRAMES_ON_CARD=0`: not). The copy beside the card stays: what the engine says it is done with goes there and is marked, in lines of
   64 bytes, and the marked bytes go along with the next lists or the count of the frame, before either. All of it goes, not only what is another now:
   the card writes into the frames' heaps too, and lines left out because the processor had written the same before kept what the card had put there.
-  So have the pages that contexts fill while they record (constants, tables; `filled.rs`; `CLANCY_NATIVE_RENDER_PAGES_ON_CARD=0`: not), 27 MiB. Nobody
+  So have the pages that contexts fill while they record (constants, tables; `filled.rs`; `VODKA_NATIVE_RENDER_PAGES_ON_CARD=0`: not), 27 MiB. Nobody
   says of those what is done, but a context takes room in its page from the end downwards, and the card reads none of it before the segment is
   submitted: what was taken since the last segment's end goes along with this one's lists.
 * **Crawling** (`crawl.rs`): on a few PCs the card reads what the processor wrote into its memory in place hundreds of times too slowly: half a frame a second,
   1.9 s of the card's time a frame, nearly all of it in programs that read buffers. By copies the same PC had 54 frames a second. Nothing the card, its
   driver or Windows says tells such a PC apart, and why it is so is not known. So where the frames looked at (`clock.rs`) take the card 180 ms or more, and it is not more than a tenth over its memory, a
   note goes into `card-by-copies.txt` beside the settings, the player is asked to restart, and the next starts go by copies. If the card crawls by copies
-  too, the note says so and they are not tried again. It counts for this card, driver and Windows; `CLANCY_NATIVE_RENDER_GPU_UPLOAD` goes before it.
+  too, the note says so and they are not tried again. It counts for this card, driver and Windows; `VODKA_NATIVE_RENDER_GPU_UPLOAD` goes before it.
 * **Under Wine** Direct3D 12 is somebody else's, and tiles of a reserved buffer go another way through the driver than buffers of their own. Whether the
   card reads there what the processor wrote is looked at (`alike.rs`): once as the first frame is over, with memory that nobody else has, by each of a
   tile's 16 pages, through a window and as a buffer of its own ("at the start the card ..."); and later now and then in the memory in use. The log
@@ -185,7 +185,7 @@ six frames after the last one went (frames that count, see below). It is card me
   (`Views::settle`), and when a buffer takes the place the views written before are written again (`Views::moved`).
 * Until 12-23 the whole piece stayed shown for good: after a few changes of the lighting's settings its work buffers lay behind the bus, or partly nowhere,
   and the picture was blurred, dark, and took up to five times as long. The log's `space:` line counts what is named and which buffers lie with
-  others; `CLANCY_NATIVE_RENDER_SPACE=1` writes down each (`vtest\named_memory.py` reads that).
+  others; `VODKA_NATIVE_RENDER_SPACE=1` writes down each (`vtest\named_memory.py` reads that).
 * **Memory goes back.** Granules are dealt out of 1 MiB heaps, the first heaps first. Up to 48 MiB of empty heaps stay for reuse. The rest
   go back to the card after 300 empty frames or five seconds, or at once when the card's memory is short. Places in the windows still show a
   heap's tiles after their buffers went, so before a heap goes those are pointed at
@@ -379,7 +379,7 @@ Such a texture is written by nobody once it can be seen. It lies in the layout C
 loaded, once, and lets go of it; on the console the bytes are there by then. A tile copied from nothing stays empty (a patch of the sea was
 missing at the beach, in two visits of ten). So a slot says that something is coming (`Views::is_coming`), and a draw or dispatch that is about to
 read it waits (`Views::bring`), up to 50 ms, for one that is on its way; never for one that is not there at all.
-`CLANCY_NATIVE_RENDER_LATE_FILES=<ms>` makes all of them late, to see what depends on it.
+`VODKA_NATIVE_RENDER_LATE_FILES=<ms>` makes all of them late, to see what depends on it.
 
 What somebody waits for goes before everything that is not on its way to the card yet (`Card::first`), with what it builds on: whatever comes before it
 for the same handle, and whatever fills a texture it takes levels from. A list takes 16 MiB or 256 textures at most, and no textures move together
@@ -442,22 +442,22 @@ So it is told Windows for the driver (`drivers_own.rs`, on AMD's cards, not unde
 (`NtGdiDdDDICreateAllocation`), in this process. That call leads through here: what was not asked for as a resource (`CreateResource` is not set) is the
 driver's own, and gets the highest rank (`D3DKMTSetAllocationPriority`). On an RX 7800 XT the scratch memory of a queue is one such call for 128, 128 and 26 MiB.
 Measured without the game, 550 MiB over what Windows gives: 11 ms in 4 runs of 4, and 255 ms in 4 of 4 without it. In the game, on a card filled to the brim: 46 to 51
-frames a second in 4 runs of 4, where it fell to 11 and stayed there. `CLANCY_NATIVE_DRIVERS_OWN=0` turns it off.
+frames a second in 4 runs of 4, where it fell to 11 and stayed there. `VODKA_NATIVE_DRIVERS_OWN=0` turns it off.
 
 And `39f0e9aeb156a61c` needs none any more, others less ([MAKING_THE_PACK.md](MAKING_THE_PACK.md), "Eight cells in a loop", "Loops that leave by their own end").
 
-Three more switches are for tests alone (`probe.rs`): `CLANCY_NATIVE_PROBE=1` has a queue of its own read a stretch of every heap every five seconds and says which
-kinds lie outside, and `CLANCY_NATIVE_AWAY=<kind>[/n],...` makes memory of a kind (each n-th piece) beside the card (`whole`, `dealt`, `field`, `mapped`, `builds`,
-`written`). `CLANCY_NATIVE_CROWD=<MiB>,<from>,<to>,<MiB>[,<at>,<MiB>]` holds so much of the card for nothing between two seconds of the run, and the next number of it after
+Three more switches are for tests alone (`probe.rs`): `VODKA_NATIVE_PROBE=1` has a queue of its own read a stretch of every heap every five seconds and says which
+kinds lie outside, and `VODKA_NATIVE_AWAY=<kind>[/n],...` makes memory of a kind (each n-th piece) beside the card (`whole`, `dealt`, `field`, `mapped`, `builds`,
+`written`). `VODKA_NATIVE_CROWD=<MiB>,<from>,<to>,<MiB>[,<at>,<MiB>]` holds so much of the card for nothing between two seconds of the run, and the next number of it after
 that (from a later second on the last one): Windows then moves out what it moves out on the players' full cards. (Another program that does so loses its own memory first.)
 
 ## A limit for the card's memory
 
 By itself the renderer goes by what Windows gives the game of the card's memory, and keeps a part of that free (`SHORT`, `RESERVE`). `limit.rs` takes
-less than that as the whole: `CLANCY_CARD_BUDGET_MB`, or the menu's "Video memory limit" while the game runs. Everything that asks how much there is goes
+less than that as the whole: `VODKA_CARD_BUDGET_MB`, or the menu's "Video memory limit" while the game runs. Everything that asks how much there is goes
 by it: whether a card counts as a small one (at the start only), when textures of the files are taken away, the figures, the log.
 
-`CLANCY_RRB=1` (the menu's "Reverse ReBAR") is for a card that is too small for the textures of the files: when there is no more room, further heaps for
+`VODKA_RRB=1` (the menu's "Reverse ReBAR") is for a card that is too small for the textures of the files: when there is no more room, further heaps for
 them are made in the PC's memory, where the card reads them over the bus, instead of taking textures away. Only these textures go there: the card
 only samples them, and they are far more than anything else. As soon as there is room on the card for a heap, and 512 MiB beside it, one of those outside
 gives its textures back and they come again into the card. 2 GiB of the PC's memory stay free. The log's line of the files' textures ends with
@@ -465,7 +465,7 @@ gives its textures back and they come again into the card. 2 GiB of the PC's mem
 
 Without being asked the same happens while the game has more on the card than there is room for, by 64 MiB or more, once that has lasted three seconds: then as many of
 these textures go as it takes until 64 MiB are free, and they come back when there is room. Else Windows chooses what lies outside: on a player's card
-of 8 GB it took what the rays walk through, and a frame took 300 ms from then on. `CLANCY_CARD_RELIEF=0` turns that off. They come back as soon as 64 MiB more than they need are free, and what is surely over with (below) counts as free.
+of 8 GB it took what the rays walk through, and a frame took 300 ms from then on. `VODKA_CARD_RELIEF=0` turns that off. They come back as soon as 64 MiB more than they need are free, and what is surely over with (below) counts as free.
 
 ### Which textures go beside the card
 
@@ -486,7 +486,7 @@ One that nobody has is the coldest, one that a table shared by all passes has na
 - A hot one that has just come may take up to 32 MiB of what is to stay free. A cold one goes beside a full card while something hot lies there.
 
 The log's line says how much of what lies beside the card is hot, how much of it the engine wants at the finest level, and how many came back for
-colder ones. `CLANCY_CARD_RELIEF_COLD=0` chooses the emptiest heap, as before, and nothing changes places. What it brings in frames is not measured.
+colder ones. `VODKA_CARD_RELIEF_COLD=0` chooses the emptiest heap, as before, and nothing changes places. What it brings in frames is not measured.
 
 F3 names what nobody shows any more and only stays while there is room "KEPT FOR LATER", beside the files' textures. It fills a card up to 1 GiB below what
 Windows gives (one of 24 GB up to 3.3 GiB below), and goes first when anything needs the room; so it does not count where F3 decides whether to write the card's memory in red.
@@ -547,7 +547,7 @@ sides such a change costs the card 2.6 us, with the use named 0.5 us, whatever e
 ## The recorder
 
 `recorder.rs`: one for each context of the engine. It opens a list at the first command, compares the context with what the list has, and sets
-what differs. A draw waits for a pipeline that is not made yet, up to five seconds (`CLANCY_NATIVE_RENDER_WAIT=0` leaves it out instead): the engine draws
+what differs. A draw waits for a pipeline that is not made yet, up to five seconds (`VODKA_NATIVE_RENDER_WAIT=0` leaves it out instead): the engine draws
 many things once and keeps the result, and a draw that is left out is missing for good. The engine's own small object for a pipeline is made there and
 then as well: for nearly all it draws the engine would put that on a list for a thread of its own, and leave the draw out meanwhile. Where the driver has been at one pipeline for more than half a
 minute, no draw waits for that one any more: it may never be done with it, and every frame would wait its five seconds. What cannot be drawn is counted
@@ -562,7 +562,7 @@ each quad of pixels is drawn by the program's own form for it (stage `Quad`).
 ## Pipelines before play
 
 The engine creates every pipeline it has while it starts, some 84,000, and never says which it will draw with; it draws with a few thousand. The first
-compile of a pipeline takes the driver 100 to 400 ms, and with `CLANCY_NATIVE_RENDER_WAIT` a draw stands still that long: the first visit to a place
+compile of a pipeline takes the driver 100 to 400 ms, and with `VODKA_NATIVE_RENDER_WAIT` a draw stands still that long: the first visit to a place
 stuttered for half a minute. So, as other games of the PC do it, everything is compiled before play and kept:
 
 * **`compiled.rs`: what the driver made** (its "cached blob") is kept in `pipelines/pc/` of the cache folder: `pipelines.bin` with the blobs one
@@ -603,12 +603,12 @@ stuttered for half a minute. So, as other games of the PC do it, everything is c
   file anew in the order they say.)
 * **`usual.rs`: what runs usually draw with.** What a run draws with for the first time comes from disk in the middle of play, and may stand at the lock
   of Windows' file: up to 976 ms for one in a run of 12-24. But other runs were there before. So a build can carry the names of what those drew with whose
-  lists were there (`CLANCY_NATIVE_USUAL`, sixteen bytes each; the test `the_names_for_a_build` makes the file, what most runs have first), and a
+  lists were there (`VODKA_NATIVE_USUAL`, sixteen bytes each; the test `the_names_for_a_build` makes the file, what most runs have first), and a
   start makes these, too, behind what this PC drew with and within the same room, as far as they are on disk. Of the last 700 that run met, the
   lists of eight others had 656. To find 5,047 names in the lists takes 0.2 s.
 * **Not all stay.** The driver has 0.3 to 0.5 MB of ordinary memory for a state, none of the card's. The engine's 84,000 are out of the question, and all
   that was ever drawn with grows with every hour of play. So 4,096 stay at the most, 8,192 on a PC with 32 GB and 16,384 on one with more
-  (`CLANCY_NATIVE_RENDER_PIPELINES=<n>`): once a second
+  (`VODKA_NATIVE_RENDER_PIPELINES=<n>`): once a second
   (`Pipelines::turn`, the thread `pc-pipelines`) those nobody wanted for longest go, but none that a draw wanted within the last minute. When a
   draw wants one again it is made from disk, in two thousandths of a second. The driver does not give the memory back to Windows, but takes it for the
   next ones: 4,454 pipelines made one after the other took 1.1 GB when 1,000 could stay, and all of them together 2.0 (`ahead.rs` has the test that
@@ -659,12 +659,12 @@ stuttered for half a minute. So, as other games of the PC do it, everything is c
   * With less than a minute of one thread's work missing there is no window, unless it takes longer than six seconds. What this PC's own list has (below)
     is compiled beside the game, a few after each run.
   * The window stays until the game's own is in front: otherwise Windows gives the foreground to another program, and the game begins behind that one.
-  * `CLANCY_NATIVE_RENDER_COMPILE=<threads>` (1: all of the processor's but two) starts a process that only does this and ends, by hand as well.
-    `CLANCY_NATIVE_RENDER_PREPARE=0`: the start does not look. `later: <why>` is vodka.exe's: it looked just before, so this start and those the menu
+  * `VODKA_NATIVE_RENDER_COMPILE=<threads>` (1: all of the processor's but two) starts a process that only does this and ends, by hand as well.
+    `VODKA_NATIVE_RENDER_PREPARE=0`: the start does not look. `later: <why>` is vodka.exe's: it looked just before, so this start and those the menu
     makes after it do not, and the log says why; Preload shaders and Clear shaders do not heed it.
 
   `render.pipelines` is made on the player's PC at a start (`vodka pipeline-list <out>` by hand): from the list `vodka.exe` carries and those the runs
-  here wrote. The one it carries is handed in when it is built (`CLANCY_NATIVE_LIST`) and has the hashes of the programs and the states the engine draws
+  here wrote. The one it carries is handed in when it is built (`VODKA_NATIVE_LIST`) and has the hashes of the programs and the states the engine draws
   with, no program. `vodka pipeline-list <out> --carry --from <list>` makes it: each pipeline once, sorted, all padding nought. It has 99,168, and all of
   the 83,498 that the engine created in a run here (12-24). In a build without it the game has to have been in its world once; until then only the
   pipelines of compute are compiled before play. A run lists the shadow maps' pipelines of one map size alone. The
@@ -695,9 +695,9 @@ middle of play and had 3.6 GB less memory from then on; and it is of no use to u
 * the process that compiles says at its end which files these are, and the game deletes them before the driver has opened them there;
 * at every start the driver gets a small program to compile that it cannot know (`driver::wake`), so what it loads and opens, it does then.
 
-`CLANCY_NATIVE_RENDER_KEEP=0` does without all of this.
+`VODKA_NATIVE_RENDER_KEEP=0` does without all of this.
 
-**What a start costs can be tried** (`trial.rs`): with `CLANCY_NATIVE_RENDER_TRY=<folder>` the process of `CLANCY_NATIVE_RENDER_COMPILE` makes pipelines as a run does
+**What a start costs can be tried** (`trial.rs`): with `VODKA_NATIVE_RENDER_TRY=<folder>` the process of `VODKA_NATIVE_RENDER_COMPILE` makes pipelines as a run does
 instead, and writes how long each took into `trial.csv` there, and what it could keep of them into `trial.kept`. `_MOST=<n>`: so many of those drawn with
 (1,000); `_PART=<from>-<to>`: of the step's whole order, on all threads; `_FROM=<trial.kept>`: with the blobs of another trial (an empty file: with none);
 `_LIBRARY=write` or a file: with a library of Direct3D's; `_WAITS=0`: ends without waiting for the driver's own threads. It says nothing true about a first
@@ -769,13 +769,13 @@ functions of both kinds of contexts), `shaders/rays.hlsl`.
   built one of ours or that lies nowhere. The list of places tells: `all ones` is "no structure here", one less is "a structure without
   corners". It is marked when the memory of a structure that was given back goes, six frames later: the engine gives one back a frame or two after
   its last use, and the card may not have built that frame's list yet. (Until 12-24 it was marked at once: what the structure belonged to could be
-  missing from that frame's reflections.) With the crash record on (`CLANCY_D3D12_DRED=1`) each such instance is counted with its reason:
+  missing from that frame's reflections.) With the crash record on (`VODKA_D3D12_DRED=1`) each such instance is counted with its reason:
   there should be none.
 * **Addresses as numbers.** The 13 programs that trace also read their structure's address (they compare it to tell what a hit is in). The word
   comes out of the same view (`Source::Address`).
 
 A program names a structure by a view in a table; it is bound as a root view (`t248` and on). `rt_pack.py` of the notes puts these rows into the
-binding data. The setting `ray_tracing` = off (`CLANCY_RAY_TRACING`; `CLANCY_NATIVE_RENDER_RAYS=0` does the same) builds nothing: every structure is an empty one,
+binding data. The setting `ray_tracing` = off (`VODKA_RAY_TRACING`; `VODKA_NATIVE_RENDER_RAYS=0` does the same) builds nothing: every structure is an empty one,
 and the engine is told that one of geometry takes no memory, so it keeps none for them. It counts from the start of the program.
 
 **Programs written by hand take a table's word as a view's number** wherever they do not read constants with it. The binding data has to
@@ -786,7 +786,7 @@ Which entries those are is read out of the compiled program (`table_reads.py` be
 an entry counts as "a number only" when nothing asks for its top bit. All 64 programs of the game that trace rays are written by hand or converted and in the pack since render-4.pack, with them
 the six that do not convert at all (their data comes from their `.interface` files), so no program of the game is missing.
 
-What to look at when rays go wrong: `CLANCY_NATIVE_RENDER_LOOK=rays` with a `shot` keeps all structures of the frame, each one's life (`-past.txt`), the lists of
+What to look at when rays go wrong: `VODKA_NATIVE_RENDER_LOOK=rays` with a `shot` keeps all structures of the frame, each one's life (`-past.txt`), the lists of
 instances and the corners.
 
 ## Light the player leaves out
@@ -812,8 +812,8 @@ passes of ours follow right behind them in the same list; with rays on none of t
 | measures light at places (a phone's screen has its light from there) | no less than three times the light around | |
 | makes a mirror's mask, then draws the sky into the mirror's view | the light around on the colours of what the mirror shows | `mirror_light` (1) |
 
-The settings count from the next frame on; their variables are `CLANCY_AMBIENT`, `CLANCY_PROBE_NEUTRAL`, `CLANCY_AMBIENT_AIR`, `CLANCY_AMBIENT_SPECULAR` and
-`CLANCY_MIRROR_AMBIENT`, with any number. Water keeps the sky it reflects. The log says once for each program
+The settings count from the next frame on; their variables are `VODKA_AMBIENT`, `VODKA_PROBE_NEUTRAL`, `VODKA_AMBIENT_AIR`, `VODKA_AMBIENT_SPECULAR` and
+`VODKA_MIRROR_AMBIENT`, with any number. Water keeps the sky it reflects. The log says once for each program
 `light estimate: follows the engine's program that Resolves, 2560x1440, at 0.8`; if a program takes the depth from the heap by its number instead of
 at a register, as ours for AMD's cards does, it is looked for among those numbers too; if something is not where it is looked for, the reason is among those
 of the line of counts and the engine's light stays.
@@ -884,17 +884,17 @@ size the engine does not have gets into its list of sizes (`engine/shapes.rs`).
 
 ### HDR
 
-`render/hdr.rs`. The engine asks once, as it starts, whether its picture goes out in high dynamic range. With the setting `hdr` (`CLANCY_HDR`; off by
+`render/hdr.rs`. The engine asks once, as it starts, whether its picture goes out in high dynamic range. With the setting `hdr` (`VODKA_HDR`; off by
 itself) and HDR on in Windows for the screen the window is on, it is told so, with the screen's darkest and brightest. Then the window's buffers are
 HDR10 (ten bits a colour, PQ, BT.2020) until the program ends. Otherwise nothing changes, and the log says why. Windows' own switch is never touched.
-`CLANCY_HDR_PAPER_WHITE` (80 to 500 nits, 150 by itself; the menu changes it at once) is how bright the interface's white is, `CLANCY_HDR_MAX_NITS` stands for the screen's brightest,
-`CLANCY_HDR_MIN_NITS` (0.0001 to 10) for its darkest.
+`VODKA_HDR_PAPER_WHITE` (80 to 500 nits, 150 by itself; the menu changes it at once) is how bright the interface's white is, `VODKA_HDR_MAX_NITS` stands for the screen's brightest,
+`VODKA_HDR_MIN_NITS` (0.0001 to 10) for its darkest.
 
 ### Reflex
 
 `render/reflex.rs`. On an NVIDIA card the driver may hold the engine's thread before each tick of the game until the card can take the frame the tick
 makes, and it is told where a frame's simulation, its lists and its present begin and end. The frame's number goes from the tick over the turn of the
-frame heaps and the thread that draws to the one that feeds the card. The setting `reflex` (off, on, boost; `CLANCY_REFLEX`) counts at once. The log says
+frame heaps and the thread that draws to the one that feeds the card. The setting `reflex` (off, on, boost; `VODKA_REFLEX`) counts at once. The log says
 how often and how long a tick waited, and how many presents had a tick's number.
 
 While we make pictures between the engine's, the driver takes each present of the window for a frame: it reckons with half of one and never holds a tick.
@@ -932,7 +932,7 @@ that changes, but not for a cutscene.
 
 The test `generated_pictures_come_evenly_on_a_busy_card` measures it: with 26 ms of work a frame and the processor two frames ahead, half of the pictures
 came right behind the one before when all went by one queue, and none do now. (Copies are its work, not the game's own drawing.) Half of the work is
-programs of 5 ms each, or of `CLANCY_NATIVE_DLSSG_LONG`. On an NVIDIA card at 6x with 38 ms a frame, the middle eight of ten pictures came so far apart:
+programs of 5 ms each, or of `VODKA_NATIVE_DLSSG_LONG`. On an NVIDIA card at 6x with 38 ms a frame, the middle eight of ten pictures came so far apart:
 
 | pieces of | drawn at their time | drawn ahead |
 |---|---|---|
@@ -945,11 +945,11 @@ The log says it every ten seconds (`even.rs`), and for how many pictures the car
 ### Frame generation through Streamline
 
 `render/streamline.rs`. DLSS's pictures come from our own path (`dlssg.rs`, shown by a thread of ours: `screen_generated.rs`) or from NVIDIA's Streamline, which
-makes them and sees to their times at the window's present. F1's row "Frame generation pacing" (`fg_backend`, `CLANCY_FG_BACKEND`) says which, from the next
+makes them and sees to their times at the window's present. F1's row "Frame generation pacing" (`fg_backend`, `VODKA_FG_BACKEND`) says which, from the next
 start on. It is settled once, before the card is opened, because Streamline has to be there by then; never do both make pictures.
 
 * Automatic: Streamline on an RTX 40 or 50, if DLSS frame generation is on and the upscaler is not off at the start, and `sl.interposer.dll`, `sl.common.dll`,
-  `sl.dlss_g.dll`, `sl.reflex.dll`, `sl.pcl.dll` and `nvngx_dlssg.dll` are there, Streamline's five signed. They are looked for where `CLANCY_STREAMLINE_DIR`
+  `sl.dlss_g.dll`, `sl.reflex.dll`, `sl.pcl.dll` and `nvngx_dlssg.dll` are there, Streamline's five signed. They are looked for where `VODKA_STREAMLINE_DIR`
   says or in `streamline` beside `vodka.exe`, then where DLSS's libraries are (`nvidia_files.rs`). Else ours. Ours too with the RTX 40's unlocker on (Streamline
   stays at 2x with it), with Frame Warp on, and under Wine.
 * `streamline`: tried on any NVIDIA card. `vodka`: ours, and nothing of Streamline is loaded.
@@ -979,13 +979,13 @@ library that is neither Windows' nor NVIDIA's own as it signed it: overlays, and
 the engine's picture before the interface and the panels are laid over it; its answer lies in a texture of ours, which the present draws in the picture's
 place. It needs the frame's depth and movements: they are copied where the engine calls its upscaler (`neural::copied`, `neural::recorded`), so there is
 nothing for it while the engine's own upscaler makes the picture. NVIDIA's `nvngx_dlssnr.dll` is the player's: it is looked for (`render/nvidia_files.rs`)
-where `CLANCY_DLSS_PATH` says, in `dlss` beside the program, beside the program, and in the folder `vodka get-dlss` fills; a signed one goes first.
+where `VODKA_DLSS_PATH` says, in `dlss` beside the program, beside the program, and in the folder `vodka get-dlss` fills; a signed one goes first.
 With frame generation on, it comes first: the pictures between are made of its answer (`screen_generated.rs`), and both use one copy of depth and movements.
 If the card's device is lost after the model has worked, the next start turns the option off and says so in the log and the settings' menu. (Not if the report of the lost card names a program that another option brings: then that option goes back to its default instead. So far that is `rt_local_shadows`, whose two programs for the shadows of hair the card was lost at.)
 If file, card or driver will not do, the log has one line that says which, and the picture stays as it is.
 The file of the same name that VODKA's releases come with is refused by NGX, so it is called past NGX (`render/neural_direct.rs`), as VODKA does. It is
 looked for in the folders above, then in the game's folder beside `vodka.exe` and in `dlss5-compat` there. The calls go through `vodka_nvngx.dll`, which
-the program has in it and writes beside itself. `CLANCY_DLSS5_DIRECT=0` leaves that file out.
+the program has in it and writes beside itself. `VODKA_DLSS5_DIRECT=0` leaves that file out.
 
 ### Panels
 
@@ -998,9 +998,9 @@ something on it changes, the figures twice a second at most. While none is open,
 The figures look as VODKA's do (`panels/overlay/`). They come from the frames' times, from `render/figures.rs` (what the renderer counts, the card's
 memory by what it is for, what the picture is made with) and from Windows. The bar "HELD UP" is what `render/slow.rs` notes, for each frame and all threads
 together, so it is no part of the frame's time as VODKA's bar of phases is. Not shown, since nothing here knows it: the milliseconds the card was busy,
-what a frame copied, the card's temperature. `CLANCY_PANEL_CORNER` (`top-left`, `top-right`, `bottom-left`, `bottom-right`; else `panel_side`),
-`CLANCY_PANEL_OPACITY` and `CLANCY_PANEL_COLOR` (the one line's shade), `CLANCY_PANEL_SMALL_DETAIL=0` (only how fast), `CLANCY_PANEL_SEE` (percent one sees through
-the whole one's ground), `CLANCY_UI_PCT` (its scale), and `CLANCY_PANEL_<part>=0` for `FPS`, `GAME`, `PICTURE`, `GPU`, `MEMORY`, `CPU`, `SPECS`, `GRAPHS`
+what a frame copied, the card's temperature. `VODKA_PANEL_CORNER` (`top-left`, `top-right`, `bottom-left`, `bottom-right`; else `panel_side`),
+`VODKA_PANEL_OPACITY` and `VODKA_PANEL_COLOR` (the one line's shade), `VODKA_PANEL_SMALL_DETAIL=0` (only how fast), `VODKA_PANEL_SEE` (percent one sees through
+the whole one's ground), `VODKA_UI_PCT` (its scale), and `VODKA_PANEL_<part>=0` for `FPS`, `GAME`, `PICTURE`, `GPU`, `MEMORY`, `CPU`, `SPECS`, `GRAPHS`
 (`COST=1`: what the panel costs) are VODKA's options; `overlay::set` changes them while the game runs, by the names in VODKA's menu.
 
 The keys come from the window (`panels::message`, before the input side sees them), pads are read by the thread while the menu is open, and the game
@@ -1025,12 +1025,12 @@ was of each kind. All threads count together, so it can be more than the frame t
 
 A frame of the world over 50 ms has a line at once, `long frame <n>`: the longest wait of each kind and how many there were, what is left unexplained
 when the usual time and the longest of all are taken away, the card's memory against its budget, and how much the driver's own threads work (they compile
-again what it learnt: `CLANCY_NATIVE_RENDER_LEARN=0`). Then what the PC did meanwhile: the longest of the engine's last ticks and how much of it its thread was
+again what it learnt: `VODKA_NATIVE_RENDER_LEARN=0`). Then what the PC did meanwhile: the longest of the engine's last ticks and how much of it its thread was
 at work (`tick.rs`), and (`meanwhile.rs`) how many processors this program and all others had, the pages Windows put in place for it and what it read. Many
 pages at once mean memory that was taken away or is new; a tick mostly not at work waited for somebody. `compiling programs`: a pipeline that was not on disk; `programs from disk that stood still`: Windows'
 lock; `lines for the log`: the many lines every 300 frames.
 
-If next to nothing is there, the engine itself was slow. `CLANCY_NATIVE_RENDER_LOOKS=1` shows with what (`render/looks.rs`): a thread waits for the next picture,
+If next to nothing is there, the engine itself was slow. `VODKA_NATIVE_RENDER_LOOKS=1` shows with what (`render/looks.rs`): a thread waits for the next picture,
 and when that is late it looks at the stacks of all threads, every eight milliseconds until the picture is there. Each is stopped for some microseconds
 then; in usual frames nobody is, but for one look every three seconds to compare with. The log has the stacks by numbers.
 
@@ -1044,10 +1044,10 @@ may make the same one at once; the first in stays), and each of the engine's sha
 
 ## Looking at it
 
-* Every `CLANCY_NATIVE_RENDER_EVERY` frames (300) each part writes a line of counts. What was refused, and why, is in the first and the last line.
+* Every `VODKA_NATIVE_RENDER_EVERY` frames (300) each part writes a line of counts. What was refused, and why, is in the first and the last line.
 * F2, F9 and the menu say how busy the card is: the driver's word, or how much of a usual frame the graphics queue worked on our lists (`work.rs`),
   whichever is more. A pause makes the driver's far too little. Lists have that clock only while one of these is open.
-* `CLANCY_NATIVE_RENDER_TIMES=1`: the card's own time for each program, target and kind of work (`clock.rs`); `=2` names more. Without it eight frames of every
+* `VODKA_NATIVE_RENDER_TIMES=1`: the card's own time for each program, target and kind of work (`clock.rs`); `=2` names more. Without it eight frames of every
   3,600 are looked at, and the log says "the card's time per frame over 8 frames": a session that gets slower can be held against its own beginning.
   Eight are looked at as well once 20 in a row took 150 ms or more (or five a second or more), at most every five minutes: at half a frame a second the
   3,600th never came.
@@ -1055,14 +1055,14 @@ may make the same one at once; the first in stays), and each of the engine's sha
 * "the card worked 28.3 ms for a frame" in the regular lines (`work.rs`): with a limit of the frame rate, a card that needs longer and longer shows in nothing else.
 * `shot` also writes `<shot>-list.txt`: each draw and dispatch with its programs and what was bound, the order the lists ran in (`RAN`) and what was
   left out (`LEFT OUT`). `t2.5=` is entry 5 of the table in slot 2; `n2.5=` one a program takes by its number alone.
-* `CLANCY_NATIVE_RENDER_LOOK=<hash>+<hash>` with a `shot`: `<shot>-look.txt` says from where in the engine such a program was called (`called from`), and has
+* `VODKA_NATIVE_RENDER_LOOK=<hash>+<hash>` with a `shot`: `<shot>-look.txt` says from where in the engine such a program was called (`called from`), and has
   the buffers it read, word by word; `<shot>-tex<n>.bin` is each
   of our textures it named, whole: `HTEX`, then width, height, depth, format, bytes of a row and rows as words, then the rows.
   Its buffers are there as they were right behind the call, in `<shot>-<program>-<entry>.buf`.
   The word `rays` among the hashes keeps all that rays can hit: each list of instances (`-top-<address>.bin`, 64 bytes an instance), every
   structure's line (`-structures.txt`), what became of each since the start (`-past.txt`), the corners of every triangle (`-corners.bin`) and
   where each structure's are (`-places.bin`).
-* `CLANCY_D3D12_DRED=1` (by itself in the one start after a lost card, where a frame takes the card about a fifth longer, without the slow look at ray lists, not under Wine, where the record stays empty and each draw takes four times as long; `0`: never): when the card is lost, the host's failure line says which command of which of our lists it was at, by name (an indirect one with the size the card read for it), and what other list (the window's, Streamline's) it stopped in (`crash.rs`:
+* `VODKA_D3D12_DRED=1` (by itself in the one start after a lost card, where a frame takes the card about a fifth longer, without the slow look at ray lists, not under Wine, where the record stays empty and each draw takes four times as long; `0`: never): when the card is lost, the host's failure line says which command of which of our lists it was at, by name (an indirect one with the size the card read for it), and what other list (the window's, Streamline's) it stopped in (`crash.rs`:
   a marker in front of every draw, dispatch and build), and the address it could not read, if it kept one, with what lies there and what went
   lately. (Windows' system log has the driver's own record beside it, source `nvlddmkm`: the same `ESR` address in two losses is the same
   instruction.) With it the lists of instances are also gone through on the processor, slowly, and the first bad instance of each kind is
@@ -1084,54 +1084,54 @@ may make the same one at once; the first in stays), and each of the engine's sha
 
 | switch | |
 |---|---|
-| `CLANCY_NATIVE_RENDER_PACK=<file>` | the finished programs, with the list of the engine's pipelines beside them (`.pipelines`); without it `render.pack` beside the program |
-| `CLANCY_NATIVE_RENDER_COMPILE=<threads>` | compiles every pipeline that is not kept yet, and ends; the title does not run |
-| `CLANCY_NATIVE_RENDER_PREPARE=0` | the start does not look whether pipelines are missing, and compiles none before play |
-| `CLANCY_NATIVE_RENDER_KEEP=0` | compiled pipelines are neither kept nor used from disk |
-| `CLANCY_NATIVE_RENDER_PIPELINES=<n>` | so many pipeline states stay at the most, whatever memory the PC has (few of them: a test of taking away and making again) |
-| `CLANCY_CARD_BUDGET_MB=<n>` | the game takes no more of the card's memory than this (4096, 6144, 8192, 10240, 12288) |
-| `CLANCY_RRB=1` | textures of the files that the card has no room for lie in the PC's memory |
-| `CLANCY_PIPELINE_RELEASE=0` | no pipeline state is taken away while the game runs, however many there are |
-| `CLANCY_FOG_FILTER=1` | the pattern in fog and smoke is evened out (`smooth/fog.rs`) |
-| `CLANCY_WATER_FILTER=1` | what water mirrors is gathered from its rays (`smooth/water.rs`) |
-| `CLANCY_WHAT_LIMITS_FPS=1` | the panel that says what limits the frames (F2) is there from the start |
-| `CLANCY_NATIVE_RENDER_LEARN=0` | tells the driver every second that what it learnt about the programs is of no use any more, so that it compiles none again beside the game (`driver.rs`) |
-| `CLANCY_NATIVE_SCALE=<0.2 to 1>` | how much of the output's width and height the title draws itself under its own upscaler (`scale.rs`). Its own is two thirds: 1706x960 for 2560x1440. 1 draws every pixel |
-| `CLANCY_NATIVE_RENDER_FRAMES_ON_CARD=0` | by copies, the card reads the frames' data that the processor reads too over the bus, and not in its own memory (`mirror.rs`); the pages of the next line too |
-| `CLANCY_NATIVE_RENDER_PAGES_ON_CARD=0` | by copies, the card reads the pages that contexts fill while they record over the bus, and not in its own memory (`filled.rs`) |
-| `CLANCY_NATIVE_RENDER_SHORTCUTS=0` | a format's family is looked for in a list each time, and materials' constants are marked as taken 16 bytes at a time, not by a table and by whole words (`decode.rs`, `pool.rs`; the results are the same) |
-| `CLANCY_STICKY_KEYS=0` | Windows' shortcuts of Sticky, Toggle and Filter Keys stay on while the game is in front (`system/shortcuts.rs`) |
-| `CLANCY_NATIVE_DLSS_MASK=0` | DLSS is not told where the picture of now counts for more (the engine's mask of what is seen through and of particles) |
-| `CLANCY_FSR_FG_HOLD_FRAMES=<n>` | so many of the world's first frames, after the start or a loading screen, go without generated pictures of FSR's or XeSS's (120 on AMD's and Intel's cards under Windows, else none; 0: none) |
-| `CLANCY_RT_FAST_UPDATES=1`, `0` | structures of geometry that are brought up to date later are built to be built fast (usual on Intel's cards but the Arc A series), or as the engine asks |
-| `CLANCY_NATIVE_RENDER_GPU_UPLOAD=0` | Windows is taken not to have heaps of the card's that the processor writes, to try those of NVIDIA's driver (`CLANCY_CVV=1`), or copies in their place |
-| `CLANCY_COPY_QUEUE_BARRIER=0`, `1` | lists on a queue that only copies have no barrier in them, and what builds on something they copied goes into a list handed in after them (`files_card.rs`, `Card::next`; `carry.rs`, `Carrier::send`), or they have one before it. By itself `0` on AMD's cards under Windows, where such a barrier is known to have stopped the card (`0x887A0006`), `1` on every other card and under Wine |
-| `CLANCY_VSYNC=1` | every present waits for the screen's refresh (as `sync_interval`) |
-| `CLANCY_NO_TEARING=1` | presents are left to the desktop, which shows them with the refresh; pictures of Streamline's frame generation wait for the refresh, where it says that they can |
-| `CLANCY_PERF_OVERLAY=simple`, `=full` | the figures (F3, F9) are there from the start |
-| `CLANCY_ANISO=<0 to 16>`, `CLANCY_ANISOTROPY`, `CLANCY_ANISO_ALL=1` | samples for surfaces seen at a slant (0: the engine's own); the same from the launcher; also where the engine's sampler asks for one alone |
-| `CLANCY_NATIVE_RENDER_WAIT=0` | a draw whose pipeline is not made yet is left out instead of waiting up to 5 s |
-| `CLANCY_NATIVE_RENDER_RAYS=0` | no structures for rays are built: all are empty |
-| `CLANCY_NATIVE_RAYS_WAIT=0` | new structures of files come into the frame however full the engine's room for structures is, also on a card that is short of memory, as they did (`rays_turns.rs`) |
-| `CLANCY_NATIVE_RAYS_PACK` | `1`: structures of files are made smaller after they are built, on any card; `0`: on none. By itself on cards of up to 9 GiB (`rays_packed.rs`) |
-| `CLANCY_NATIVE_RAYS_STEADY=0` | the engine's room for structures shrinks by what was given back and waits for some frames, as on the console (`hooks_rays.rs`, `keep_room`) |
-| `CLANCY_NATIVE_BUILDS_ROOM_MB=<n>` | each context that records has so many MiB (up to 256, made a power of two) for the builds of structures for rays to work in, at first; without it 32, and 8 on a card with at most 9 GiB (there are eight contexts: 64 MiB of the card and not 256). A build that needs more gets it (`structures.rs`) |
-| `CLANCY_NATIVE_RENDER_TIMES=1`, `=2`, `=0` | the card's clock for all frames, or for none (else a few of every 3,600) |
-| `CLANCY_NATIVE_RENDER_TIMES_NAMED=<n>` | how many kinds of work it names (36, and 14 kinds of draws) |
-| `CLANCY_NATIVE_RENDER_TOP_BUILD=1` | a trial: structures of instances are built as the engine asks (fast to build), not to be traced fast |
-| `CLANCY_CACHED_LASTING_DIFF=1` | the lasting data is sent to the card only where it changed, not whole every frame (to compare) |
-| `CLANCY_NATIVE_RENDER_CACHED_CHECK=1` | looks for what the engine wrote into memory it shares with the card and never said it is done with (slow) |
-| `CLANCY_NATIVE_RENDER_LOOK=<hash>+<hash>+rays` | with a `shot`: what these programs were given, word by word, what they wrote, and all that rays can hit |
-| `CLANCY_D3D12_DEBUG=1` | the debug layer of Direct3D (very slow) |
-| `CLANCY_MESH_REST=1` | no mesh pipeline stays bound in front of work that is no draw, to try it on a card that stops; off by itself |
-| `CLANCY_D3D12_DRED=1` | when the card is lost: which command of which list it was at, by name, and of what size an indirect draw or dispatch was; every instance of a ray list is looked at (slow) |
-| `CLANCY_NATIVE_RENDER_SWAP=<folder>` | `<hash>.<stage>.dxil` in it run in the place of the pack's |
-| `CLANCY_NATIVE_KILL_BY_DEPTH=<0 or 1>` | RX 7000 cards: which pixel programs behind a mesh program leave pixels out by a depth of 0 and not by `discard`, where such cards stop; without it those players' cards stopped in, `1` all that can, `0` none |
-| `CLANCY_NATIVE_RENDER_EVERY=<frames>` | how often the counts are logged |
-| `CLANCY_NATIVE_RENDER_LATE_FILES=<ms>` | every texture of the files comes so much later (to find work that does not wait for one) |
-| `CLANCY_NATIVE_RENDER_LATE_FRAMES=<ms>` | the data of every frame is copied so much later (to find work that does not wait for it) |
-| `CLANCY_NATIVE_RENDER_LOOKS=1` | while a long frame goes on, the log gets the stacks of all threads ("Long frames") |
-| `CLANCY_NATIVE_RENDER_WATCH=<width>x<height>x<format>` | logs every call, in every frame, that writes a texture of this size and format of the card's |
+| `VODKA_NATIVE_RENDER_PACK=<file>` | the finished programs, with the list of the engine's pipelines beside them (`.pipelines`); without it `render.pack` beside the program |
+| `VODKA_NATIVE_RENDER_COMPILE=<threads>` | compiles every pipeline that is not kept yet, and ends; the title does not run |
+| `VODKA_NATIVE_RENDER_PREPARE=0` | the start does not look whether pipelines are missing, and compiles none before play |
+| `VODKA_NATIVE_RENDER_KEEP=0` | compiled pipelines are neither kept nor used from disk |
+| `VODKA_NATIVE_RENDER_PIPELINES=<n>` | so many pipeline states stay at the most, whatever memory the PC has (few of them: a test of taking away and making again) |
+| `VODKA_CARD_BUDGET_MB=<n>` | the game takes no more of the card's memory than this (4096, 6144, 8192, 10240, 12288) |
+| `VODKA_RRB=1` | textures of the files that the card has no room for lie in the PC's memory |
+| `VODKA_PIPELINE_RELEASE=0` | no pipeline state is taken away while the game runs, however many there are |
+| `VODKA_FOG_FILTER=1` | the pattern in fog and smoke is evened out (`smooth/fog.rs`) |
+| `VODKA_WATER_FILTER=1` | what water mirrors is gathered from its rays (`smooth/water.rs`) |
+| `VODKA_WHAT_LIMITS_FPS=1` | the panel that says what limits the frames (F2) is there from the start |
+| `VODKA_NATIVE_RENDER_LEARN=0` | tells the driver every second that what it learnt about the programs is of no use any more, so that it compiles none again beside the game (`driver.rs`) |
+| `VODKA_NATIVE_SCALE=<0.2 to 1>` | how much of the output's width and height the title draws itself under its own upscaler (`scale.rs`). Its own is two thirds: 1706x960 for 2560x1440. 1 draws every pixel |
+| `VODKA_NATIVE_RENDER_FRAMES_ON_CARD=0` | by copies, the card reads the frames' data that the processor reads too over the bus, and not in its own memory (`mirror.rs`); the pages of the next line too |
+| `VODKA_NATIVE_RENDER_PAGES_ON_CARD=0` | by copies, the card reads the pages that contexts fill while they record over the bus, and not in its own memory (`filled.rs`) |
+| `VODKA_NATIVE_RENDER_SHORTCUTS=0` | a format's family is looked for in a list each time, and materials' constants are marked as taken 16 bytes at a time, not by a table and by whole words (`decode.rs`, `pool.rs`; the results are the same) |
+| `VODKA_STICKY_KEYS=0` | Windows' shortcuts of Sticky, Toggle and Filter Keys stay on while the game is in front (`system/shortcuts.rs`) |
+| `VODKA_NATIVE_DLSS_MASK=0` | DLSS is not told where the picture of now counts for more (the engine's mask of what is seen through and of particles) |
+| `VODKA_FSR_FG_HOLD_FRAMES=<n>` | so many of the world's first frames, after the start or a loading screen, go without generated pictures of FSR's or XeSS's (120 on AMD's and Intel's cards under Windows, else none; 0: none) |
+| `VODKA_RT_FAST_UPDATES=1`, `0` | structures of geometry that are brought up to date later are built to be built fast (usual on Intel's cards but the Arc A series), or as the engine asks |
+| `VODKA_NATIVE_RENDER_GPU_UPLOAD=0` | Windows is taken not to have heaps of the card's that the processor writes, to try those of NVIDIA's driver (`VODKA_CVV=1`), or copies in their place |
+| `VODKA_COPY_QUEUE_BARRIER=0`, `1` | lists on a queue that only copies have no barrier in them, and what builds on something they copied goes into a list handed in after them (`files_card.rs`, `Card::next`; `carry.rs`, `Carrier::send`), or they have one before it. By itself `0` on AMD's cards under Windows, where such a barrier is known to have stopped the card (`0x887A0006`), `1` on every other card and under Wine |
+| `VODKA_VSYNC=1` | every present waits for the screen's refresh (as `sync_interval`) |
+| `VODKA_NO_TEARING=1` | presents are left to the desktop, which shows them with the refresh; pictures of Streamline's frame generation wait for the refresh, where it says that they can |
+| `VODKA_PERF_OVERLAY=simple`, `=full` | the figures (F3, F9) are there from the start |
+| `VODKA_ANISO=<0 to 16>`, `VODKA_ANISOTROPY`, `VODKA_ANISO_ALL=1` | samples for surfaces seen at a slant (0: the engine's own); the same from the launcher; also where the engine's sampler asks for one alone |
+| `VODKA_NATIVE_RENDER_WAIT=0` | a draw whose pipeline is not made yet is left out instead of waiting up to 5 s |
+| `VODKA_NATIVE_RENDER_RAYS=0` | no structures for rays are built: all are empty |
+| `VODKA_NATIVE_RAYS_WAIT=0` | new structures of files come into the frame however full the engine's room for structures is, also on a card that is short of memory, as they did (`rays_turns.rs`) |
+| `VODKA_NATIVE_RAYS_PACK` | `1`: structures of files are made smaller after they are built, on any card; `0`: on none. By itself on cards of up to 9 GiB (`rays_packed.rs`) |
+| `VODKA_NATIVE_RAYS_STEADY=0` | the engine's room for structures shrinks by what was given back and waits for some frames, as on the console (`hooks_rays.rs`, `keep_room`) |
+| `VODKA_NATIVE_BUILDS_ROOM_MB=<n>` | each context that records has so many MiB (up to 256, made a power of two) for the builds of structures for rays to work in, at first; without it 32, and 8 on a card with at most 9 GiB (there are eight contexts: 64 MiB of the card and not 256). A build that needs more gets it (`structures.rs`) |
+| `VODKA_NATIVE_RENDER_TIMES=1`, `=2`, `=0` | the card's clock for all frames, or for none (else a few of every 3,600) |
+| `VODKA_NATIVE_RENDER_TIMES_NAMED=<n>` | how many kinds of work it names (36, and 14 kinds of draws) |
+| `VODKA_NATIVE_RENDER_TOP_BUILD=1` | a trial: structures of instances are built as the engine asks (fast to build), not to be traced fast |
+| `VODKA_CACHED_LASTING_DIFF=1` | the lasting data is sent to the card only where it changed, not whole every frame (to compare) |
+| `VODKA_NATIVE_RENDER_CACHED_CHECK=1` | looks for what the engine wrote into memory it shares with the card and never said it is done with (slow) |
+| `VODKA_NATIVE_RENDER_LOOK=<hash>+<hash>+rays` | with a `shot`: what these programs were given, word by word, what they wrote, and all that rays can hit |
+| `VODKA_D3D12_DEBUG=1` | the debug layer of Direct3D (very slow) |
+| `VODKA_MESH_REST=1` | no mesh pipeline stays bound in front of work that is no draw, to try it on a card that stops; off by itself |
+| `VODKA_D3D12_DRED=1` | when the card is lost: which command of which list it was at, by name, and of what size an indirect draw or dispatch was; every instance of a ray list is looked at (slow) |
+| `VODKA_NATIVE_RENDER_SWAP=<folder>` | `<hash>.<stage>.dxil` in it run in the place of the pack's |
+| `VODKA_NATIVE_KILL_BY_DEPTH=<0 or 1>` | RX 7000 cards: which pixel programs behind a mesh program leave pixels out by a depth of 0 and not by `discard`, where such cards stop; without it those players' cards stopped in, `1` all that can, `0` none |
+| `VODKA_NATIVE_RENDER_EVERY=<frames>` | how often the counts are logged |
+| `VODKA_NATIVE_RENDER_LATE_FILES=<ms>` | every texture of the files comes so much later (to find work that does not wait for one) |
+| `VODKA_NATIVE_RENDER_LATE_FRAMES=<ms>` | the data of every frame is copied so much later (to find work that does not wait for it) |
+| `VODKA_NATIVE_RENDER_LOOKS=1` | while a long frame goes on, the log gets the stacks of all threads ("Long frames") |
+| `VODKA_NATIVE_RENDER_WATCH=<width>x<height>x<format>` | logs every call, in every frame, that writes a texture of this size and format of the card's |
 
 ## Its neighbours
 
@@ -1148,7 +1148,7 @@ may make the same one at once; the first in stays), and each of the engine's sha
 | `pictures.rs` | pictures of the window for whoever asks |
 | `libraries.rs` | what the game asks of the console's graphics libraries: the device, sizes of structures, the few that have a meaning here |
 | `driver_profile.rs` | NVIDIA's profile for the program: room for all of its shaders; how busy the card is |
-| `driver_room.rs` | the start's question for that room, as only an administrator may change it: once (`nv-heap-declined` in VODKA's folder; again if nobody answered), and the game begins again after a yes; `CLANCY_NV_HEAP_OFFER=0`: never |
+| `driver_room.rs` | the start's question for that room, as only an administrator may change it: once (`nv-heap-declined` in VODKA's folder; again if nobody answered), and the game begins again after a yes; `VODKA_NV_HEAP_OFFER=0`: never |
 | `src/panels/` | what of ours lies over a picture |
 
 ## Upscalers
@@ -1158,22 +1158,22 @@ list of ours where they stand.
 
 | Setting | Environment | What it does |
 |---|---|---|
-| `upscaler` | `CLANCY_UPSCALER` | `dlss`, `fsr`, or `off` for the engine's own (then `CLANCY_NATIVE_SCALE` says how large it draws). Not set: DLSS where the card has it, else FSR where its library is there, else the engine's own. `CLANCY_UPSCALER=off` loads nothing of NVIDIA's or AMD's at all |
-| `upscaler_mode` | `CLANCY_UPSCALER_SCALE` | how much of the output's width and height is drawn: `quality` (two thirds) if not set |
-| `ray_reconstruction` | `CLANCY_RR` | DLSS takes the noise out of traced light too (`rr.rs`): `off` if not set |
-| `rr_preset` | `CLANCY_RR_PRESET` | the model for that, a letter: the library's own choice if not set |
-| `rr_raw` | `CLANCY_RR_RAW` | from the next start, with that: the five programs behind the reflections in their raw forms (`render.raw.pack`: random numbers of its own for every pixel and frame, no ray left out), and the picture cleaned for the library (`rr/light.rs`): `off` if not set |
-| `dlss_preset` | `CLANCY_DLSS_PRESET` | DLSS's model, a letter: M if not set, and K at the full size |
-| `fsr4_int8` | `CLANCY_FSR4_INT8` | from the next start: FSR with the player's `amd_fidelityfx_upscaler_dx12.dll` in `fsr4-int8` in the VODKA folder (`CLANCY_HOME`, else `%LOCALAPPDATA%\vodka`), in a copy of AMD's folder, whichever of those below that is |
-| `upscaler_sharpening` | `CLANCY_SHARPENING` | how much the picture is sharpened after it (`sharpen.rs`), 0 to 1: 0.2 if not set. Nothing with the engine's own |
-| `upscaler_sharpener` | `CLANCY_SHARPENER` | with what after DLSS: `rcas` or `cas` |
+| `upscaler` | `VODKA_UPSCALER` | `dlss`, `fsr`, or `off` for the engine's own (then `VODKA_NATIVE_SCALE` says how large it draws). Not set: DLSS where the card has it, else FSR where its library is there, else the engine's own. `VODKA_UPSCALER=off` loads nothing of NVIDIA's or AMD's at all |
+| `upscaler_mode` | `VODKA_UPSCALER_SCALE` | how much of the output's width and height is drawn: `quality` (two thirds) if not set |
+| `ray_reconstruction` | `VODKA_RR` | DLSS takes the noise out of traced light too (`rr.rs`): `off` if not set |
+| `rr_preset` | `VODKA_RR_PRESET` | the model for that, a letter: the library's own choice if not set |
+| `rr_raw` | `VODKA_RR_RAW` | from the next start, with that: the five programs behind the reflections in their raw forms (`render.raw.pack`: random numbers of its own for every pixel and frame, no ray left out), and the picture cleaned for the library (`rr/light.rs`): `off` if not set |
+| `dlss_preset` | `VODKA_DLSS_PRESET` | DLSS's model, a letter: M if not set, and K at the full size |
+| `fsr4_int8` | `VODKA_FSR4_INT8` | from the next start: FSR with the player's `amd_fidelityfx_upscaler_dx12.dll` in `fsr4-int8` in the VODKA folder (`VODKA_HOME`, else `%LOCALAPPDATA%\vodka`), in a copy of AMD's folder, whichever of those below that is |
+| `upscaler_sharpening` | `VODKA_SHARPENING` | how much the picture is sharpened after it (`sharpen.rs`), 0 to 1: 0.2 if not set. Nothing with the engine's own |
+| `upscaler_sharpener` | `VODKA_SHARPENER` | with what after DLSS: `rcas` or `cas` |
 
 The first two count while the game runs: once a choice has stood for 1.2 s and the world is there, the engine is asked for its frame reset, which makes its
-targets anew; the log says `upscaler: from now on ...` when it did. `CLANCY_DLSS_PATH`, or the folder `dlss` beside the program, has `nvngx_dlss.dll`. AMD's `amd_fidelityfx_loader_dx12.dll` and
-`amd_fidelityfx_upscaler_dx12.dll` are taken from the first folder with both (`fsr_files.rs`): the one `CLANCY_FSR_PATH` names, `fsr` beside the program, `fsr` beside
+targets anew; the log says `upscaler: from now on ...` when it did. `VODKA_DLSS_PATH`, or the folder `dlss` beside the program, has `nvngx_dlss.dll`. AMD's `amd_fidelityfx_loader_dx12.dll` and
+`amd_fidelityfx_upscaler_dx12.dll` are taken from the first folder with both (`fsr_files.rs`): the one `VODKA_FSR_PATH` names, `fsr` beside the program, `fsr` beside
 `vodka.exe` (one folder above `native`), and what `vodka get-fsr` fetches, `amd-fidelityfx` in the VODKA folder, once all three of its files are there. The log names
 the folders it passed by, or, where there is none, all it looked in. AMD's library records with the older kind of barriers, so what it reads leaves home for
-`SHADER_RESOURCE` and what it writes for `UNORDERED_ACCESS`, and all of it is at home again behind it. (With `CLANCY_FSR_PATH` and `CLANCY_NATIVE_D3D_DEBUG=1` a test has AMD's library do that
+`SHADER_RESOURCE` and what it writes for `UNORDERED_ACCESS`, and all of it is at home again behind it. (With `VODKA_FSR_PATH` and `VODKA_NATIVE_D3D_DEBUG=1` a test has AMD's library do that
 under Direct3D's debug layer: no complaint on an NVIDIA card. FSR 4, which wants a card of AMD's, was not tested so.) FSR sharpens by itself, with the same strength.
 
 Ray Reconstruction wants `nvngx_dlssd.dll` beside `nvngx_dlss.dll`. Older fetches of `vodka get-dlss` lack it; the driver may have models of its own instead. If the
@@ -1210,7 +1210,7 @@ What the model gets besides, each found by a program of the engine's and each by
 * **How mirrored things move by themselves** (`rr/objects.rs`, `rr_objects.hlsl`): the ray's hit names an instance of the scene it was traced in; where that
   instance stood in the scene before is added to the above. The last four scenes are kept for it, on the card.
 * **Water** (`rr/water.rs`, `rr_water.hlsl`): the same guides as for glass, for its surface. Glass before water goes over it. The log: `knows of water`.
-* **Light under skin** (`rr/skin.rs`, `rr_skin.hlsl`), only with `CLANCY_RR_SSS_GUIDE=1`: the engine lays its scattering over the lit picture in draws of their own. How bright the picture is
+* **Light under skin** (`rr/skin.rs`, `rr_skin.hlsl`), only with `VODKA_RR_SSS_GUIDE=1`: the engine lays its scattering over the lit picture in draws of their own. How bright the picture is
   is measured before the first and behind the last of them, and the difference goes to DLSS. The log: `knows of skin`. By itself it is left out, and
   nothing is measured: with it DLSS takes the detail of skin for such light and smooths it away, and beards, pores and tattoos are gone.
 * **Raw reflections** (`rr_raw`, "Beer RR", off by default). Five programs run in another form while the engine's filters are off
@@ -1229,18 +1229,18 @@ What the model gets besides, each found by a program of the engine's and each by
 
 Not here, though Classic has it: the smudges of glass, and how many rays a point gets by how far away or rough it is.
 Classic changes the engine's own programs for those as it translates them with Ray Reconstruction on. The pack is made without that, once for every player. For
-the smudges the same converter would do it here too: with `CLANCY_RR=1` 151 pixel programs come out otherwise (all pass the validator), and three replacements
+the smudges the same converter would do it here too: with `VODKA_RR=1` 151 pixel programs come out otherwise (all pass the validator), and three replacements
 of ours do not fit any more. So it takes a second, small pack for Ray Reconstruction, or every player's pack made anew; and the renderer would have to give
 those programs a place to write to, which is nought now, and hand it to DLSS.
 
 ## Generated pictures
 
-`frame_generation` (`CLANCY_FRAME_GENERATION`) says how many there are to each of the engine's frames, `frame_generator` (`CLANCY_FRAME_GENERATOR`) who makes
+`frame_generation` (`VODKA_FRAME_GENERATION`) says how many there are to each of the engine's frames, `frame_generator` (`VODKA_FRAME_GENERATOR`) who makes
 them. Both count while the game runs.
 
 | | `dlss` | `fsr` | `xess` |
 |---|---|---|---|
-| Made by | `nvngx_dlssg.dll`, looked for where DLSS's libraries are (`dlssg.rs`) | `amd_fidelityfx_framegeneration_dx12.dll` beside AMD's other two, in the folder those are taken from (`fsr_generated.rs`) | `libxess_fg.dll` with `libxell.dll`: `CLANCY_XESS_PATH`, `xess` beside the program or `vodka.exe`, or what `vodka get-xess` fetches (`xess.rs`) |
+| Made by | `nvngx_dlssg.dll`, looked for where DLSS's libraries are (`dlssg.rs`) | `amd_fidelityfx_framegeneration_dx12.dll` beside AMD's other two, in the folder those are taken from (`fsr_generated.rs`) | `libxess_fg.dll` with `libxell.dll`: `VODKA_XESS_PATH`, `xess` beside the program or `vodka.exe`, or what `vodka get-xess` fetches (`xess.rs`) |
 | Cards | those the driver offers it for | those AMD's library has a version for: the log's line `FSR: ready` names them | any the library takes; on those that are not Intel's it makes one picture |
 | To a frame | as many as the driver says, at most 5 | 1 | as many as its swap chain says, at most 3 |
 
@@ -1258,7 +1258,7 @@ the reason in the log; the other goes on only if none was named. A size a librar
   library is told of the frames in Reflex's place, and holds a tick of the game back before it reads the pads: the line "XeLL: N sleeps before a tick" says for how long. It is
   only taken by name. Frame Warp stands aside and `sync_interval` does not count. With black
   beside the picture in the window it is told where the picture lies, and leaves the rest as it is.
-* `CLANCY_FG_RECT=<top>,<bottom>` (pixels, or `%` of the height) has FSR make only what is between those rows, for a picture with bars.
+* `VODKA_FG_RECT=<top>,<bottom>` (pixels, or `%` of the height) has FSR make only what is between those rows, for a picture with bars.
 * FSR gets each frame's depth as the camera of the frame before saw it (`shaders/earlier_depth.hlsl`). It takes a place to have been as far away in the last frame as
   in this one. The road that comes out from under a car driving on is nearer than the car by then, so for FSR it had been before the car, and the car's back was drawn on
   it a second time. What stands still was where the two cameras say; what moved otherwise by its movement keeps its depth. Without a camera before it, it is the frame's own.
@@ -1267,15 +1267,15 @@ the reason in the log; the other goes on only if none was named. A size a librar
   this the last picture is kept (8 MB at 1920x1080).
 * Frame Warp stands aside while FSR makes them.
 
-Tested for FSR: what the library is given, and, where `CLANCY_FSR_PATH` names a folder with it, that AMD's library puts a square that moves in the middle of its way and draws no
-second car on the road under one, and (`CLANCY_NATIVE_DLSSG=fsr`) that a window nobody sees gets its pictures between ours. That was on an NVIDIA card, not in HDR.
+Tested for FSR: what the library is given, and, where `VODKA_FSR_PATH` names a folder with it, that AMD's library puts a square that moves in the middle of its way and draws no
+second car on the road under one, and (`VODKA_NATIVE_DLSSG=fsr`) that a window nobody sees gets its pictures between ours. That was on an NVIDIA card, not in HDR.
 
-Tested for XeSS, with Intel's files of SDK 3.0.2 (`CLANCY_NATIVE_DLSSG=xess`, `CLANCY_XESS_PATH`), on an NVIDIA card: that a window nobody sees gets a picture to each of ours but the
+Tested for XeSS, with Intel's files of SDK 3.0.2 (`VODKA_NATIVE_DLSSG=xess`, `VODKA_XESS_PATH`), on an NVIDIA card: that a window nobody sees gets a picture to each of ours but the
 first after a pause, with black beside it too, that it can be chosen and left, and that Windows' debug layer has nothing to say. Not in HDR, and not on Intel's or AMD's cards.
 
 ## Frame Warp
 
-`warp.rs`, for `frame_warp = on` (`CLANCY_FRAME_WARP=1`), on cards that have DLSS. Right before a picture is shown it is turned to where the camera looks by
+`warp.rs`, for `frame_warp = on` (`VODKA_FRAME_WARP=1`), on cards that have DLSS. Right before a picture is shown it is turned to where the camera looks by
 then. The player's own `nvngx_latewarp.dll`, version 310, does it; it is looked for where DLSS's libraries are.
 
 * Whether the player looks through the camera is known from the game's own look function, whoever turns it: `mouselook.rs` watches it. While
@@ -1284,14 +1284,14 @@ then. The player's own `nvngx_latewarp.dll`, version 310, does it; it is looked 
   how much a count of the mouse turns the camera is checked against the camera itself, and until that is known nothing is turned. The stick is read once a
   frame, while a frame's camera is noted as its lists are written, so between two cameras there are none, one or two readings: the stick's mean is over the
   time that was read. (Taken over the time between cameras, the turn jumped between nothing and all of it from picture to picture: up to a degree.)
-* `frame_warp_reach` (`CLANCY_FRAME_WARP_MAX_DEG`) is the most a picture is turned, 1.9 degrees if not set: from 2 on NVIDIA's library works another way, which can
+* `frame_warp_reach` (`VODKA_FRAME_WARP_MAX_DEG`) is the most a picture is turned, 1.9 degrees if not set: from 2 on NVIDIA's library works another way, which can
   leave holes.
 * `warp_edges.hlsl` lays 96 mirrored pixels around the picture, so that the strip a turn brings into view shows something.
 * The interface and the panels are laid over it afterwards and stay where they are. At 3840x2160 the engine draws its interface into the picture: there it turns too.
 * With DLSS frame generation the engine's picture is turned before the others are made from it, only about the eye, and `warp_field.hlsl` writes for DLSS where
   everything went. If DLSS refuses that, pictures of that size are not turned any more. Streamline is told the same. With FSR's nothing is turned.
 
-`CLANCY_FRAME_WARP_...`, for trying: `WITH_FG=0` (not with generated pictures), `FG_FIELD=0` (DLSS is not told), `EDGE_PAD=<0 to 256>`, `ORBIT` and `PITCH` (the
+`VODKA_FRAME_WARP_...`, for trying: `WITH_FG=0` (not with generated pictures), `FG_FIELD=0` (DLSS is not told), `EDGE_PAD=<0 to 256>`, `ORBIT` and `PITCH` (the
 camera behind a person moves as it turns), `INPUT_DELAY_MS`, `TRACE=1` (every turn in the log). The log says `Frame Warp: turns the pictures now` at the
 first one, and with the figures how many there were and how it stands. Nobody has yet seen the game run with it.
 

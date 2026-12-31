@@ -125,10 +125,10 @@ fn what_is_handed_over_is_written() {
 
 /// Textures the versions before this one unpacked are found by the same key, and unpacking them here gives the same bytes. Nothing is written.
 #[test]
-#[ignore = "needs the game's folder (CLANCY_NATIVE_TEST_GAME) and one with textures kept earlier (CLANCY_NATIVE_TEST_UNPACKED)"]
+#[ignore = "needs the game's folder (VODKA_NATIVE_TEST_GAME) and one with textures kept earlier (VODKA_NATIVE_TEST_UNPACKED)"]
 fn earlier_versions_kept_the_same() {
     let from = |name: &str| std::path::PathBuf::from(std::env::var(name).unwrap());
-    let (game, kept) = (from("CLANCY_NATIVE_TEST_GAME"), from("CLANCY_NATIVE_TEST_UNPACKED"));
+    let (game, kept) = (from("VODKA_NATIVE_TEST_GAME"), from("VODKA_NATIVE_TEST_UNPACKED"));
     let index = std::fs::read(kept.join("index.bin")).unwrap();
     let data = std::fs::File::open(kept.join("data.bin")).unwrap();
     assert_eq!(index[..START], start());

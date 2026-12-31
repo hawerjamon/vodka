@@ -10,7 +10,7 @@
 //! a car that stands still can leave its puddle and come back with the traffic near the camera. Low has room for 1,048,576 corners, Medium and High for
 //! three times that, Ultra for six. The engine makes its two buffers from the same number right after [`SETUP`]: 40 MiB more.
 //!
-//! `CLANCY_NATIVE_RT_ROOM=0`: all as the engine has it; `1`: levels 1 and 2 get more on every card. (Origin: NOTICE.md.)
+//! `VODKA_NATIVE_RT_ROOM=0`: all as the engine has it; `1`: levels 1 and 2 get more on every card. (Origin: NOTICE.md.)
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 
 const SETUP: usize = 0x0325_E740;
@@ -117,7 +117,7 @@ unsafe extern "system" fn setup(level: u32) {
     let base = IMAGE.load(Ordering::Acquire);
     // SAFETY: the engine function whose call site we replaced.
     let original: unsafe extern "system" fn(u32) = unsafe { std::mem::transmute(base + SETUP) };
-    let is_roomy = roomy(level, crate::render::card_memory(), std::env::var("CLANCY_NATIVE_RT_ROOM").ok().as_deref());
+    let is_roomy = roomy(level, crate::render::card_memory(), std::env::var("VODKA_NATIVE_RT_ROOM").ok().as_deref());
     // SAFETY: `base + WAY` is a byte of the engine's, by contract of [`install`].
     unsafe { sized(level, is_roomy, (base + WAY) as *mut u8, |lvl| original(lvl)) };
     if is_roomy {
@@ -142,7 +142,7 @@ unsafe extern "system" fn setup(level: u32) {
 /// # Safety
 /// The program of this build is mapped at `base` and nothing of it runs yet.
 pub(in crate::render) unsafe fn install(base: usize) -> Result<(), String> {
-    if std::env::var("CLANCY_NATIVE_RT_ROOM").is_ok_and(|v| matches!(v.trim(), "0" | "off")) {
+    if std::env::var("VODKA_NATIVE_RT_ROOM").is_ok_and(|v| matches!(v.trim(), "0" | "off")) {
         return Ok(());
     }
     let at = base + CALL;

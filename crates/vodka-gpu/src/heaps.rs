@@ -47,7 +47,7 @@
 //! heap let go and made again soon after, over and over, is a slow frame each
 //! time for no memory gained. So once a kind makes a heap within
 //! [`REMADE_WITHIN_MS`] of letting one go, its empty heap stays for
-//! [`KEEP_FOR_MS`] ([`Churn`], `CLANCY_HEAP_KEEP`).
+//! [`KEEP_FOR_MS`] ([`Churn`], `VODKA_HEAP_KEEP`).
 //!
 //! **The lock.** `POOLS` protects the table of heaps and their free pieces.
 //! The driver call that makes a heap is made with no lock held; the heap is
@@ -83,7 +83,7 @@ const SMALL_CARD: u64 = 10 << 30;
 static SIZE: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
 
 /// The heap size for a card of `dedicated` bytes of its own memory (0: unknown) and a size asked
-/// for in `CLANCY_HEAP_MB` (MB; 32 to 512, a multiple of 32, else not asked).
+/// for in `VODKA_HEAP_MB` (MB; 32 to 512, a multiple of 32, else not asked).
 fn heap_size_for(dedicated: u64, asked: Option<u64>) -> u64 {
     match asked.filter(|mb| (32..=512).contains(mb) && mb.is_multiple_of(32)) {
         Some(mb) => mb << 20,
@@ -92,7 +92,7 @@ fn heap_size_for(dedicated: u64, asked: Option<u64>) -> u64 {
     }
 }
 
-/// Settles the heaps' size once, at the first heap, by the device's card: `CLANCY_HEAP_MB=<MB>`,
+/// Settles the heaps' size once, at the first heap, by the device's card: `VODKA_HEAP_MB=<MB>`,
 /// else [`SMALL_CARD_HEAP`] on a card under [`SMALL_CARD`], else [`HEAP_DEFAULT`]. A heap goes
 /// back only once every piece in it is free, so heaps hold free space where pieces of short and
 /// long life share them (a drive through the world left 1.2 GB free in 32 heaps of 128 MB);
@@ -107,7 +107,7 @@ fn size_heaps(device: &ID3D12Device) {
                 .and_then(|a| a.GetDesc())
                 .map_or(0, |d| d.DedicatedVideoMemory as u64)
         };
-        let asked = std::env::var("CLANCY_HEAP_MB").ok().and_then(|v| v.trim().parse::<u64>().ok());
+        let asked = std::env::var("VODKA_HEAP_MB").ok().and_then(|v| v.trim().parse::<u64>().ok());
         let size = heap_size_for(dedicated, asked);
         tracing::info!(mb = size >> 20, card_mb = dedicated >> 20, "placed buffers: heaps of this size");
         size
@@ -136,7 +136,7 @@ const _: () = assert!(SMALL_HEAPS_TILES.is_multiple_of(STEP));
 /// card's use is past its budget a quiet empty card heap goes after one sweep, not
 /// [`QUIET_SWEEPS`] ([`sweeps_to_go`]). On by default since 1.11 (8 GB simulation with the
 /// system's budget cut, four runs a side: the largest excess over the budget 405 MB against
-/// 592, frame rate, P99 and long frames alike); `CLANCY_SMALL_HEAPS=0` turns it off. Off until
+/// 592, frame rate, P99 and long frames alike); `VODKA_SMALL_HEAPS=0` turns it off. Off until
 /// the card is known; settled once it is.
 fn small_heaps() -> bool {
     static ASKED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
@@ -144,12 +144,12 @@ fn small_heaps() -> bool {
     if let Some(&on) = ON.get() {
         return on;
     }
-    if !*ASKED.get_or_init(|| std::env::var_os("CLANCY_SMALL_HEAPS").is_none() || vodka_core::switch::on("CLANCY_SMALL_HEAPS")) {
+    if !*ASKED.get_or_init(|| std::env::var_os("VODKA_SMALL_HEAPS").is_none() || vodka_core::switch::on("VODKA_SMALL_HEAPS")) {
         return false;
     }
     let Some(small) = crate::cardmem::small_card() else { return false };
     *ON.get_or_init(|| {
-        tracing::info!(on = small, small_card = small, "placed buffers: smaller card heaps on a small card (CLANCY_SMALL_HEAPS)");
+        tracing::info!(on = small, small_card = small, "placed buffers: smaller card heaps on a small card (VODKA_SMALL_HEAPS)");
         small
     })
 }
@@ -194,7 +194,7 @@ pub(crate) enum Kind {
 }
 
 /// The kind reserved buffers' tiles are taken from (`crate::sparse`): heaps
-/// of their own ([`Kind::CardTiles`]); with `CLANCY_TILE_HEAPS=0` the card's
+/// of their own ([`Kind::CardTiles`]); with `VODKA_TILE_HEAPS=0` the card's
 /// heaps every other placed buffer shares, as before. A tile chunk is of one size
 /// and lives while the structure or geometry it backs does; the buffers cut
 /// beside it (ray tracing's scratch, decoded inputs, indirect arguments) are
@@ -204,8 +204,8 @@ pub(crate) enum Kind {
 pub(crate) fn tiles_kind() -> Kind {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     let on = *ON.get_or_init(|| {
-        let on = std::env::var("CLANCY_TILE_HEAPS").map_or(true, |v| v.trim() != "0");
-        tracing::info!(on, "placed buffers: reserved buffers' tiles in heaps of their own (CLANCY_TILE_HEAPS)");
+        let on = std::env::var("VODKA_TILE_HEAPS").map_or(true, |v| v.trim() != "0");
+        tracing::info!(on, "placed buffers: reserved buffers' tiles in heaps of their own (VODKA_TILE_HEAPS)");
         on
     });
     if on { Kind::CardTiles } else { Kind::Card }
@@ -331,13 +331,13 @@ fn second_kept(on_card: bool) -> &'static AtomicBool {
     &SECOND_KEPT[usize::from(on_card)]
 }
 
-/// Whether heaps that were remade are kept: `CLANCY_HEAP_KEEP`, on unless
+/// Whether heaps that were remade are kept: `VODKA_HEAP_KEEP`, on unless
 /// set to an off word.
 fn keeps_remade() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var_os("CLANCY_HEAP_KEEP").is_none() || vodka_core::switch::on("CLANCY_HEAP_KEEP");
-        tracing::info!(on, "placed buffers: an empty heap of a kind whose heaps are made again soon after they go is kept (CLANCY_HEAP_KEEP)");
+        let on = std::env::var_os("VODKA_HEAP_KEEP").is_none() || vodka_core::switch::on("VODKA_HEAP_KEEP");
+        tracing::info!(on, "placed buffers: an empty heap of a kind whose heaps are made again soon after they go is kept (VODKA_HEAP_KEEP)");
         on
     })
 }
@@ -492,7 +492,7 @@ fn take(device: &ID3D12Device, kind: Kind, len: u64) -> Option<(ID3D12Heap, usiz
 const UPLOAD_GATE: &str = "heaps of upload memory";
 
 /// Whether heaps of `kind` are made by one thread at a time and ahead
-/// (`crate::ahead`, `CLANCY_UPLOAD_AHEAD`): upload memory's.
+/// (`crate::ahead`, `VODKA_UPLOAD_AHEAD`): upload memory's.
 fn gated(kind: Kind) -> bool {
     kind == Kind::Upload && crate::ahead::on()
 }
@@ -745,10 +745,10 @@ fn after_sweep(count: u8, empty: bool) -> u8 {
     if empty { count.saturating_add(1) } else { 0 }
 }
 
-/// Whether [`let_go_quiet_spares`] runs; CLANCY_SPARE_TRIM=0 keeps the spares.
+/// Whether [`let_go_quiet_spares`] runs; VODKA_SPARE_TRIM=0 keeps the spares.
 fn quiet_spares_go() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| !std::env::var("CLANCY_SPARE_TRIM").is_ok_and(|v| v.trim() == "0"))
+    *ON.get_or_init(|| !std::env::var("VODKA_SPARE_TRIM").is_ok_and(|v| v.trim() == "0"))
 }
 
 /// From the host's sweep, once a second: each card heap's quiet count moves on,
@@ -814,12 +814,12 @@ pub(crate) fn let_go_quiet_spares() {
         if gone.is_some() {
             let n = QUIET_SPARES_GONE.fetch_add(1, Ordering::Relaxed) + 1;
             if on_card {
-                tracing::debug!(kind, gone = n, "placed buffers: a quiet spare card heap let go (CLANCY_SPARE_TRIM)");
+                tracing::debug!(kind, gone = n, "placed buffers: a quiet spare card heap let go (VODKA_SPARE_TRIM)");
             } else {
                 tracing::debug!(
                     kind,
                     gone = n,
-                    "placed buffers: a quiet spare heap in the PC's memory let go (CLANCY_SPARE_TRIM, CLANCY_LOW_RAM)"
+                    "placed buffers: a quiet spare heap in the PC's memory let go (VODKA_SPARE_TRIM, VODKA_LOW_RAM)"
                 );
             }
         }
@@ -1175,7 +1175,7 @@ mod size_tests {
         for kind in [Kind::Upload, Kind::ReadBack, Kind::Shared] {
             assert_eq!(sized_for(kind, SMALL_CARD_HEAP, true), SMALL_CARD_HEAP);
         }
-        // Never larger than the heaps' size asked for (`CLANCY_HEAP_MB=32`).
+        // Never larger than the heaps' size asked for (`VODKA_HEAP_MB=32`).
         assert_eq!(sized_for(Kind::Card, 32 << 20, true), 32 << 20);
         assert_eq!(sized_for(Kind::CardTiles, 32 << 20, true), 16 << 20);
         // Still the largest piece a buffer is cut from.

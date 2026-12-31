@@ -7,7 +7,7 @@ use crate::render::pipelines::tests::compiled as program;
 use crate::render::testgpu::Gpu;
 
 /// The other process of [`another_process_compiles_what_is_missing`]: its folder.
-const OTHER: &str = "CLANCY_NATIVE_TEST_COMPILES";
+const OTHER: &str = "VODKA_NATIVE_TEST_COMPILES";
 
 #[test]
 fn nothing_is_missing_only_for_what_was_looked_at() {
@@ -25,7 +25,7 @@ fn nothing_is_missing_only_for_what_was_looked_at() {
     ready(b"a card").say(None).unwrap();
     assert!(ready(b"a card").is() && !ready(b"another driver").is());
     // Windows keeps its half for one path, however that is written.
-    assert!(from(r"d:\games\vi\CLANCY.exe", b"a card").is() && !from(r"D:\Games\Other\vodka.exe", b"a card").is());
+    assert!(from(r"d:\games\vi\VODKA.exe", b"a card").is() && !from(r"D:\Games\Other\vodka.exe", b"a card").is());
     // More is kept than then: that is as good. Less: somebody deleted it.
     file(compiled::LIST, 64 + 2 * 48);
     assert!(ready(b"a card").is());
@@ -290,7 +290,7 @@ fn another_process_compiles_what_is_missing() {
 #[test]
 fn a_pipeline_the_driver_crashes_on_does_not_stop_the_others() {
     use crate::render::broken::tests::{CRASHES, ONCE, TAKEN, crash_on_purpose};
-    const OF: &str = "CLANCY_NATIVE_TEST_CRASHING";
+    const OF: &str = "VODKA_NATIVE_TEST_CRASHING";
     const ALL: u64 = 12;
     let Some(gpu) = Gpu::get() else { return };
     let open = |folder: &Path| Compiled::open(folder, compiled::card(&gpu.device).unwrap()).unwrap();
@@ -372,9 +372,9 @@ fn a_pipeline_the_driver_crashes_on_does_not_stop_the_others() {
     let _ = std::fs::remove_dir_all(&folder);
 }
 
-/// What it costs to have the engine's pipelines compiled: one line for each of some of them, in the file `CLANCY_NATIVE_TEST_COSTS`. For the order they are
+/// What it costs to have the engine's pipelines compiled: one line for each of some of them, in the file `VODKA_NATIVE_TEST_COSTS`. For the order they are
 /// compiled in, and for saying how long it takes. It tells nothing in a program the driver already keeps something for: start it under a new name.
-/// `CLANCY_NATIVE_TEST_HOW`: `random` (so many as `CLANCY_NATIVE_TEST_COUNT`), or `same` (some of each pixel program's, one after another).
+/// `VODKA_NATIVE_TEST_HOW`: `random` (so many as `VODKA_NATIVE_TEST_COUNT`), or `same` (some of each pixel program's, one after another).
 #[test]
 #[ignore = "a measurement"]
 fn what_a_pipeline_costs() {
@@ -401,9 +401,9 @@ fn what_a_pipeline_costs() {
         seed ^= seed << 17;
         (seed % n as u64) as usize
     };
-    let most: usize = variable("CLANCY_NATIVE_TEST_COUNT").and_then(|n| n.parse().ok()).unwrap_or(1500);
+    let most: usize = variable("VODKA_NATIVE_TEST_COUNT").and_then(|n| n.parse().ok()).unwrap_or(1500);
     // Groups: the pipelines of one are compiled one after another.
-    let groups: Vec<Vec<usize>> = if variable("CLANCY_NATIVE_TEST_HOW").as_deref() == Some("same") {
+    let groups: Vec<Vec<usize>> = if variable("VODKA_NATIVE_TEST_HOW").as_deref() == Some("same") {
         let mut of = std::collections::BTreeMap::<u64, Vec<usize>>::new();
         all.iter().enumerate().filter_map(|(i, p)| Some((p.pixel?, i))).for_each(|(p, i)| of.entry(p).or_default().push(i));
         let mut many: Vec<_> = of.into_values().filter(|g| g.len() >= 6).collect();
@@ -434,7 +434,7 @@ fn what_a_pipeline_costs() {
     });
     let lines = lock(&lines).join("\n");
     println!("{} compiled in {:.1} s with {threads} threads", lines.lines().count() - 1, began.elapsed().as_secs_f64());
-    if let Some(file) = variable("CLANCY_NATIVE_TEST_COSTS") {
+    if let Some(file) = variable("VODKA_NATIVE_TEST_COSTS") {
         std::fs::write(file, lines).unwrap();
     }
     println!("kept beside it: {:?}", driver::files());
@@ -467,7 +467,7 @@ fn a_new_beginning_takes_away_only_what_can_be_compiled_again() {
 /// what the player says themself always counts.
 #[test]
 fn a_new_beginning_is_not_kept_from_looking() {
-    const AT: &str = "CLANCY_NATIVE_TEST_AGAIN";
+    const AT: &str = "VODKA_NATIVE_TEST_AGAIN";
     let Some(at) = std::env::var_os(AT).map(PathBuf::from) else {
         for (anew, asked, stays) in [("clear", "later: no room", false), ("look", "later: ", false), ("", "later: no room", true), ("clear", "0", true)] {
             let at = std::env::temp_dir().join(format!("vodka-look-{}", std::process::id()));
@@ -488,12 +488,12 @@ fn a_new_beginning_is_not_kept_from_looking() {
 }
 
 /// Whether a process that has the driver's files open already finds what another one compiles meanwhile: how long it takes it to make those, against what
-/// it took to compile them. `CLANCY_NATIVE_TEST_EVERY`: another number for each run (what was compiled once is no measure any more).
+/// it took to compile them. `VODKA_NATIVE_TEST_EVERY`: another number for each run (what was compiled once is no measure any more).
 #[test]
 #[ignore = "a measurement: needs the game's programs and a number no run had before"]
 fn what_another_process_compiles_is_found_by_one_that_runs_already() {
     let gpu = Gpu::get().expect("a card");
-    let every: usize = std::env::var("CLANCY_NATIVE_TEST_EVERY").expect("CLANCY_NATIVE_TEST_EVERY").parse().unwrap();
+    let every: usize = std::env::var("VODKA_NATIVE_TEST_EVERY").expect("VODKA_NATIVE_TEST_EVERY").parse().unwrap();
     let engine = real().with_extension("pipelines");
     let folder = test_folder("beside");
     std::fs::create_dir_all(&folder).unwrap();
@@ -522,7 +522,7 @@ fn what_another_process_compiles_is_found_by_one_that_runs_already() {
     let (whole, files) = by_another(other, BELOW_NORMAL_PRIORITY_CLASS, &mut |_| true).unwrap();
     println!("another process: {whole}, {:.1} s; {}", began.elapsed().as_secs_f64(), files.join("; "));
     // (Only the first look counts: behind it this process has compiled them itself.)
-    if std::env::var_os("CLANCY_NATIVE_TEST_WITHOUT").is_none() {
+    if std::env::var_os("VODKA_NATIVE_TEST_WITHOUT").is_none() {
         own(&list, Some(&folder.join("kept")), "compiled by the other one, with what it kept");
     } else {
         own(&list, None, "compiled by the other one, without what it kept");
@@ -530,14 +530,14 @@ fn what_another_process_compiles_is_found_by_one_that_runs_already() {
     let _ = std::fs::remove_dir_all(&folder);
 }
 
-/// How much of what a process compiled the driver still has afterwards. `CLANCY_NATIVE_TEST_STEPS`: processes one after another, `;` between them, each
+/// How much of what a process compiled the driver still has afterwards. `VODKA_NATIVE_TEST_STEPS`: processes one after another, `;` between them, each
 /// `<how it ends>,<seconds it waits before>,<threads>,<which list>`; `quiet` ends in good order, `gone` as the game ends itself, `amid` so too, but in the middle of it (and says
 /// nothing). One with `+` in front
 /// runs beside the next one, which begins a second later. Each says how many it had to compile.
 #[test]
 #[ignore = "a measurement: needs the game's programs and lists no run had before"]
 fn what_is_left_of_a_process_that_ends_itself() {
-    const STEP: &str = "CLANCY_NATIVE_TEST_STEP";
+    const STEP: &str = "VODKA_NATIVE_TEST_STEP";
     if let Ok(step) = std::env::var(STEP) {
         let [what, waits, threads, every] = step.split(',').collect::<Vec<_>>().try_into().unwrap();
         let gpu = Gpu::get().expect("a card");
@@ -578,7 +578,7 @@ fn what_is_left_of_a_process_that_ends_itself() {
         String::from_utf8_lossy(&said.stdout).lines().filter_map(|l| l.find("STEP").map(|at| l[at..].to_owned())).for_each(|l| println!("{l}"));
     };
     let mut beside = Vec::new();
-    for step in std::env::var("CLANCY_NATIVE_TEST_STEPS").unwrap().split(';') {
+    for step in std::env::var("VODKA_NATIVE_TEST_STEPS").unwrap().split(';') {
         if let Some(step) = step.strip_prefix('+') {
             beside.push(start(step));
             std::thread::sleep(Duration::from_secs(1));
@@ -589,14 +589,14 @@ fn what_is_left_of_a_process_that_ends_itself() {
     }
 }
 
-/// How many pipelines of the engine's list are of each kind of [`in_order`], for a PC that drew with those of `CLANCY_NATIVE_TEST_DRAWN`, and their work.
+/// How many pipelines of the engine's list are of each kind of [`in_order`], for a PC that drew with those of `VODKA_NATIVE_TEST_DRAWN`, and their work.
 #[test]
 #[ignore = "counts: needs the game's programs and a list of what was drawn with"]
 fn how_many_are_wanted_how_much() {
     let gpu = Gpu::get().expect("a card");
     let pack = Arc::new(Pack::open(&real()).unwrap());
     let pipelines = Pipelines::with(&gpu.device, pack, 0, None).unwrap();
-    let drawn = super::super::ahead::tests::drew(&std::fs::read(std::env::var("CLANCY_NATIVE_TEST_DRAWN").unwrap()).unwrap());
+    let drawn = super::super::ahead::tests::drew(&std::fs::read(std::env::var("VODKA_NATIVE_TEST_DRAWN").unwrap()).unwrap());
     let listed = created::pipelines(&real().with_extension("pipelines")).unwrap();
     for drawn in [Vec::new(), drawn] {
         println!("drawn with: {} ({} by the quad mask)", drawn.len(), drawn.iter().filter(|(_, quad)| *quad).count());
@@ -613,7 +613,7 @@ fn how_many_are_wanted_how_much() {
     }
 }
 
-/// What a run drew with (`CLANCY_NATIVE_TEST_DRAWN`, but for the first `CLANCY_NATIVE_TEST_HAD` of it, which the PC had before) that the menu had not waited for.
+/// What a run drew with (`VODKA_NATIVE_TEST_DRAWN`, but for the first `VODKA_NATIVE_TEST_HAD` of it, which the PC had before) that the menu had not waited for.
 #[test]
 #[ignore = "counts: needs the game's programs and a list of what was drawn with"]
 fn what_a_run_met_that_was_not_made() {
@@ -621,8 +621,8 @@ fn what_a_run_met_that_was_not_made() {
     let pipelines = Pipelines::with(&gpu.device, Arc::new(Pack::open(&real()).unwrap()), 0, None).unwrap();
     let var = |name: &str| std::env::var(name).unwrap();
     let list = real().with_extension("pipelines");
-    let drew = super::super::ahead::tests::drew(&std::fs::read(var("CLANCY_NATIVE_TEST_DRAWN")).unwrap());
-    let mut before = drew[..var("CLANCY_NATIVE_TEST_HAD").parse::<usize>().unwrap()].to_vec();
+    let drew = super::super::ahead::tests::drew(&std::fs::read(var("VODKA_NATIVE_TEST_DRAWN")).unwrap());
+    let mut before = drew[..var("VODKA_NATIVE_TEST_HAD").parse::<usize>().unwrap()].to_vec();
     before.extend(super::super::usual::wanted(&[list.clone()], &before));
     let seen: HashSet<u64> = before.iter().flat_map(|(of, _)| programs(of)).collect();
     let wanted = in_order(created::pipelines(&list).unwrap(), before);
@@ -642,8 +642,8 @@ fn what_a_run_met_that_was_not_made() {
     println!("drawn with {}; not made: {n:?}", drew.len());
     lines.sort_by_key(|l| std::cmp::Reverse(l.0));
     lines.iter().take(14).for_each(|l| println!("  {l:?}"));
-    // The compute programs the other engine's runs dispatched (`CLANCY_NATIVE_TEST_DISPATCHED`: its lists of keys, joined in one file).
-    let keys: HashSet<String> = std::fs::read_to_string(var("CLANCY_NATIVE_TEST_DISPATCHED")).unwrap().lines().map(str::to_owned).collect();
+    // The compute programs the other engine's runs dispatched (`VODKA_NATIVE_TEST_DISPATCHED`: its lists of keys, joined in one file).
+    let keys: HashSet<String> = std::fs::read_to_string(var("VODKA_NATIVE_TEST_DISPATCHED")).unwrap().lines().map(str::to_owned).collect();
     let other: HashSet<u64> = wanted
         .iter()
         .filter_map(|(_, w)| w.0.compute)

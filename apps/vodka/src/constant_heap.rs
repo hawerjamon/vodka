@@ -18,10 +18,10 @@
 //! kernel, which fails without a fault where a page is gone. The count runs
 //! on the copy, and is used only once the globals read the same after the
 //! copy and at the next count, so a count of memory the teardown let go of
-//! says nothing. `CLANCY_CONSTANT_HEAP_WATCH=0` turns it off.
+//! says nothing. `VODKA_CONSTANT_HEAP_WATCH=0` turns it off.
 //!
 //! Where the heap has no room, a block comes from its tail ([`tail`],
-//! `CLANCY_CONSTANT_HEAP_TAIL`): the lines say how much of the tail is in
+//! `VODKA_CONSTANT_HEAP_TAIL`): the lines say how much of the tail is in
 //! use, which the bitmap does not show.
 
 mod overflow;
@@ -31,7 +31,7 @@ use std::time::{Duration, Instant};
 
 use vodka_game::hooks::ConstantHeap;
 
-const SWITCH: &str = "CLANCY_CONSTANT_HEAP_WATCH";
+const SWITCH: &str = "VODKA_CONSTANT_HEAP_WATCH";
 
 /// How often the bitmap is counted, and how often a line says what the
 /// counts were.
@@ -268,7 +268,7 @@ fn plausible(g: &Globals) -> bool {
 }
 
 /// Starts the watch on the image at `base` whose original BLAKE3 is
-/// `blake3_hex`, unless `CLANCY_CONSTANT_HEAP_WATCH` turns it off or the
+/// `blake3_hex`, unless `VODKA_CONSTANT_HEAP_WATCH` turns it off or the
 /// build is not one we have the heap's globals for. Call before the title
 /// runs.
 pub fn watch(blake3_hex: &str, base: usize) {
@@ -305,7 +305,7 @@ pub fn watch(blake3_hex: &str, base: usize) {
 /// that is not the heap's.
 fn no_room(tail: bool) -> &'static str {
     if tail {
-        "a block the heap has no room for comes from its tail (CLANCY_CONSTANT_HEAP_TAIL)"
+        "a block the heap has no room for comes from its tail (VODKA_CONSTANT_HEAP_TAIL)"
     } else {
         "the title's allocator, with no room, hands out memory that is not the heap's"
     }

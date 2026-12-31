@@ -1,5 +1,5 @@
 //! A tail for the title's heap of per-instance shader constants
-//! (`CLANCY_CONSTANT_HEAP_TAIL`, on by default since 2.0, `0` off): room
+//! (`VODKA_CONSTANT_HEAP_TAIL`, on by default since 2.0, `0` off): room
 //! for the blocks the heap has none for.
 //!
 //! A far camera with a narrow field of view (a scope, binoculars, the
@@ -46,7 +46,7 @@ use vodka_game::subrender::Site;
 
 use super::overflow::{Overflow, STEP, UNIT};
 
-pub(crate) const SWITCH: &str = "CLANCY_CONSTANT_HEAP_TAIL";
+pub(crate) const SWITCH: &str = "VODKA_CONSTANT_HEAP_TAIL";
 
 /// The bytes the last graphics arena is asked larger than the title makes
 /// it: 32 MiB, near twice the heap.
@@ -157,7 +157,7 @@ fn publish(overflow: &Overflow) {
 /// What [`install`] does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Decision {
-    /// `CLANCY_CONSTANT_HEAP_TAIL` off.
+    /// `VODKA_CONSTANT_HEAP_TAIL` off.
     Off,
     /// A build we have no sites for.
     Unknown,
@@ -645,7 +645,7 @@ unsafe fn hook(base: usize, t: &ConstantHeapTail) -> Result<(), String> {
 }
 
 /// Gives the title's constant heap its tail in the image at `base` whose
-/// original BLAKE3 is `blake3_hex`, unless `CLANCY_CONSTANT_HEAP_TAIL` is
+/// original BLAKE3 is `blake3_hex`, unless `VODKA_CONSTANT_HEAP_TAIL` is
 /// off (on by default since 2.0): every site compared first, nothing
 /// written where one differs or with the switch off. Call before the title
 /// runs.

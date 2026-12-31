@@ -1,4 +1,4 @@
-//! The idle making of pipelines from their blobs (`CLANCY_PSO_IDLE_HYDRATE`,
+//! The idle making of pipelines from their blobs (`VODKA_PSO_IDLE_HYDRATE`,
 //! off; `1` turns it on, and only on a PC of more than 32 GiB): graphics
 //! pipelines made at the menu for their blob and let go
 //! ([`Pending::release_if_unasked`]) are made again from their blob on disk
@@ -40,10 +40,10 @@ fn left_out(armed: bool, steady: usize) -> bool {
     armed && steady < 2
 }
 
-/// `CLANCY_PSO_IDLE_HYDRATE`. Read once.
+/// `VODKA_PSO_IDLE_HYDRATE`. Read once.
 fn switch_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| vodka_core::switch::on("CLANCY_PSO_IDLE_HYDRATE"))
+    *ON.get_or_init(|| vodka_core::switch::on("VODKA_PSO_IDLE_HYDRATE"))
 }
 
 /// Whether the game is in play a while and no pipeline is waited for, queued or
@@ -90,7 +90,7 @@ impl Pass {
         if !enabled(total_ram_gib(), switch_on()) || keep_graphics_pipelines() {
             return None;
         }
-        tracing::info!("pipelines: idle making of released ones from their blobs armed (CLANCY_PSO_IDLE_HYDRATE)");
+        tracing::info!("pipelines: idle making of released ones from their blobs armed (VODKA_PSO_IDLE_HYDRATE)");
         Some(Pass { pending: None, next: Instant::now() + RETRY, remaining: BLOB_BYTES, kept: 0 })
     }
 
@@ -129,7 +129,7 @@ impl Pass {
         if pending.len() > MOST_ATTEMPTS {
             pending.drain(..pending.len() - MOST_ATTEMPTS);
         }
-        tracing::info!(candidates = pending.len(), "pipelines: idle making of released ones from their blobs (CLANCY_PSO_IDLE_HYDRATE)");
+        tracing::info!(candidates = pending.len(), "pipelines: idle making of released ones from their blobs (VODKA_PSO_IDLE_HYDRATE)");
         self.pending = Some(pending);
         false
     }
@@ -166,7 +166,7 @@ impl Pass {
             drop(_held);
             self.kept += 1;
             if self.kept.is_power_of_two() {
-                tracing::info!(kept = self.kept, blob_mb = (BLOB_BYTES - self.remaining) >> 20, "pipelines: made idle from their blobs and kept (CLANCY_PSO_IDLE_HYDRATE)");
+                tracing::info!(kept = self.kept, blob_mb = (BLOB_BYTES - self.remaining) >> 20, "pipelines: made idle from their blobs and kept (VODKA_PSO_IDLE_HYDRATE)");
             }
             return;
         }

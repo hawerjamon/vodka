@@ -3,7 +3,7 @@
 //! the buttons numbered as Android's. They do not rumble here. Only where SDL does not read the pads ([`crate::sdl`]). (VODKA's
 //! `gameinput/stadia.rs`, GPL-3.0-or-later.)
 //!
-//! `CLANCY_PAD_LOG=1` says every change of the buttons with the raw usages held.
+//! `VODKA_PAD_LOG=1` says every change of the buttons with the raw usages held.
 
 use std::sync::{Mutex, Once};
 use std::time::Duration;
@@ -95,7 +95,7 @@ fn reader() {
 /// not parse is ignored.
 fn read_reports(pad: &Pad, until: Option<std::time::Instant>) {
     let mut buf = vec![0u8; pad.input_len.max(64)];
-    let log = std::env::var_os("CLANCY_PAD_LOG").is_some_and(|v| v != "0");
+    let log = std::env::var_os("VODKA_PAD_LOG").is_some_and(|v| v != "0");
     let mut last: Option<PadState> = None;
     let mut last_usages: Vec<u16> = Vec::new();
     loop {

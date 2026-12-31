@@ -324,11 +324,11 @@ mod tests {
         }
     }
 
-    /// The very programs, as `<hash>.bin` in the folder `CLANCY_TEST_STRANDS` names: both take the rule and are translated, with one word more each.
+    /// The very programs, as `<hash>.bin` in the folder `VODKA_TEST_STRANDS` names: both take the rule and are translated, with one word more each.
     #[test]
     #[ignore = "wants the title's programs"]
     fn both_programs_take_it() {
-        let folder = std::path::PathBuf::from(std::env::var_os("CLANCY_TEST_STRANDS").unwrap());
+        let folder = std::path::PathBuf::from(std::env::var_os("VODKA_TEST_STRANDS").unwrap());
         for hash in [STRANDS, BLUR] {
             let bytes = std::fs::read(folder.join(format!("{hash:016x}.bin"))).unwrap();
             let c = Container::parse(&bytes).unwrap();

@@ -1,4 +1,4 @@
-//! Priority inheritance for a few of the layer's locks (`CLANCY_LOCK_BOOST`,
+//! Priority inheritance for a few of the layer's locks (`VODKA_LOCK_BOOST`,
 //! off by default).
 //!
 //! A lock of the layer's that a frame waits behind may be held by a thread
@@ -25,7 +25,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicI32, AtomicIsize, AtomicU8, AtomicU64, Ordering};
 
 /// The switch.
-const SWITCH: &str = "CLANCY_LOCK_BOOST";
+const SWITCH: &str = "VODKA_LOCK_BOOST";
 
 /// Read once: 0 unread, 1 off, 2 on.
 static ON: AtomicU8 = AtomicU8::new(0);

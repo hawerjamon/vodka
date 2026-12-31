@@ -1,5 +1,5 @@
 //! The title's stuck weather, build 1.0.2.1 only: the settings'
-//! `weather_fix` row (`CLANCY_WEATHER_FIX`).
+//! `weather_fix` row (`VODKA_WEATHER_FIX`).
 //!
 //! The title picks each in-game day's weather from the active cycle of the
 //! active season set (winter, spring, summer, autumn; two cycles each).
@@ -77,7 +77,7 @@ use crate::rain;
 
 mod keep;
 
-/// Whether the fix is on where the settings file and `CLANCY_WEATHER_FIX`
+/// Whether the fix is on where the settings file and `VODKA_WEATHER_FIX`
 /// say nothing: `vodka_game::settings::WEATHER_FIX_ON`, the one place it
 /// is decided. An `off` or an `on` in the file or the variable is kept to.
 pub const DEFAULT_ON: bool = vodka_game::settings::WEATHER_FIX_ON;
@@ -218,7 +218,7 @@ thread_local! {
     static RETURNS: RefCell<Vec<u64>> = const { RefCell::new(Vec::new()) };
 }
 
-/// The option's value (`crate::settings`: the file, or `CLANCY_WEATHER_FIX`,
+/// The option's value (`crate::settings`: the file, or `VODKA_WEATHER_FIX`,
 /// which wins); `None` is its default. A change in the menu holds from the
 /// next look; a season already set stays.
 pub fn set(on: Option<bool>) {
@@ -279,7 +279,7 @@ unsafe extern "C" fn on_flags_cleared(_regs: *mut Regs) {
 /// `base` is the mapped title image of `size` bytes; no title thread runs
 /// yet.
 pub unsafe fn install(blake3_hex: &str, base: usize, size: usize) {
-    let asked = [!off_by("CLANCY_WEATHER_FIX"), !off_by("CLANCY_RAIN_FIX")];
+    let asked = [!off_by("VODKA_WEATHER_FIX"), !off_by("VODKA_RAIN_FIX")];
     // SAFETY: the caller's promise.
     let [weather, rain] = unsafe { place(asked, blake3_hex, base, size) };
     if weather == PLACED_YES && on() {
@@ -305,7 +305,7 @@ fn off_word(value: &str) -> bool {
 /// As [`install`].
 unsafe fn place(asked: [bool; 2], blake3_hex: &str, base: usize, size: usize) -> [u8; 2] {
     if asked == [false; 2] {
-        tracing::info!("weather fix, rain fix: off (CLANCY_WEATHER_FIX=0, CLANCY_RAIN_FIX=0), nothing placed");
+        tracing::info!("weather fix, rain fix: off (VODKA_WEATHER_FIX=0, VODKA_RAIN_FIX=0), nothing placed");
         return [PLACED_NOT_ASKED; 2];
     }
     if !blake3_hex.eq_ignore_ascii_case(RETAIL_BUILD) {
@@ -2084,12 +2084,12 @@ mod tests {
         }
     }
 
-    /// Against the title itself: `CLANCY_TITLE_EXE` its executable, whose
+    /// Against the title itself: `VODKA_TITLE_EXE` its executable, whose
     /// sections are laid out as the loader does. Read, never run.
     #[test]
-    #[ignore = "reads the title's executable (CLANCY_TITLE_EXE)"]
+    #[ignore = "reads the title's executable (VODKA_TITLE_EXE)"]
     fn every_checked_byte_is_the_titles() {
-        let path = std::env::var_os("CLANCY_TITLE_EXE").expect("CLANCY_TITLE_EXE");
+        let path = std::env::var_os("VODKA_TITLE_EXE").expect("VODKA_TITLE_EXE");
         let file = std::fs::read(path).expect("the title's executable");
         let u32_of = |at: usize| u32_at(&file, at) as usize;
         let pe = u32_of(0x3c);

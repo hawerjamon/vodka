@@ -1,5 +1,5 @@
 //! Whether this card's own 16-bit float operations may take the place of the translation's
-//! 32-bit forms of them (`CLANCY_NATIVE_F16=1` on an AMD card): asked of the card itself when
+//! 32-bit forms of them (`VODKA_NATIVE_F16=1` on an AMD card): asked of the card itself when
 //! its device is made, before anything is translated (`vodka_shader::emit::f16_check` has the
 //! programs and the numbers).
 //!
@@ -36,13 +36,13 @@ pub(crate) fn run(device: &ID3D12Device) {
         Ok(results) => tracing::info!(
             results,
             ms,
-            "shader translation: 16-bit float operations are the card's own (CLANCY_NATIVE_F16=1): it gave the bits of \
+            "shader translation: 16-bit float operations are the card's own (VODKA_NATIVE_F16=1): it gave the bits of \
              the 32-bit forms in every one"
         ),
         Err(why) => tracing::warn!(
             why = %why,
             ms,
-            "shader translation: 16-bit float operations stay in 32 bits, as without CLANCY_NATIVE_F16: the card's own \
+            "shader translation: 16-bit float operations stay in 32 bits, as without VODKA_NATIVE_F16: the card's own \
              did not pass the check"
         ),
     }

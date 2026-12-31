@@ -13,7 +13,7 @@
 //! (the title may write other bytes at the same address). A decode that
 //! failed is never kept.
 //!
-//! How much: `CLANCY_INFLATE_CACHE_MB`, by default by the PC's memory
+//! How much: `VODKA_INFLATE_CACHE_MB`, by default by the PC's memory
 //! ([`default_mb`]): none under 15 GiB (a PC sold with 16 GB reports 15),
 //! 192 MB to 23 GiB, 512 MB to 47 GiB, 768 MB above. Under the layer's
 //! memory pressure (`vodka_gpu::memory_pressure`: Windows' commit headroom,
@@ -50,7 +50,7 @@ const MOST_ENTRIES: usize = 4096;
 /// would push many others out.
 const SMALLEST: u32 = 4096;
 const LARGEST: u32 = 4 << 20;
-/// The most `CLANCY_INFLATE_CACHE_MB` is taken as, whatever the PC's memory
+/// The most `VODKA_INFLATE_CACHE_MB` is taken as, whatever the PC's memory
 /// ([`most_mb`]).
 const MOST_MB: usize = 2048;
 
@@ -298,7 +298,7 @@ fn most_mb(ram_gib: Option<u64>) -> usize {
     twentieth.clamp(1024, MOST_MB)
 }
 
-/// `CLANCY_INFLATE_CACHE_MB` as `asked` on a PC with `ram_gib`: a whole
+/// `VODKA_INFLATE_CACHE_MB` as `asked` on a PC with `ram_gib`: a whole
 /// number of MB (`0`: off; at most [`most_mb`]), else [`default_mb`].
 fn decide_mb(asked: Option<&str>, ram_gib: Option<u64>) -> (usize, Why) {
     match asked.map(str::trim).filter(|v| !v.is_empty()) {
@@ -318,12 +318,12 @@ fn cache() -> Option<&'static Cache> {
     static CACHE: OnceLock<Option<Cache>> = OnceLock::new();
     CACHE
         .get_or_init(|| {
-            let asked = std::env::var("CLANCY_INFLATE_CACHE_MB").ok();
+            let asked = std::env::var("VODKA_INFLATE_CACHE_MB").ok();
             // Tests go through the cache whatever the memory of the PC that runs them.
             let ram_gib = if cfg!(test) { Some(64) } else { super::total_ram_gib() };
             let (mb, why) = decide_mb(asked.as_deref(), ram_gib);
             if why == Why::Unreadable {
-                tracing::warn!(value = asked.as_deref().unwrap_or(""), "dstorage: CLANCY_INFLATE_CACHE_MB is not a number of MB; the default for this PC's memory is used");
+                tracing::warn!(value = asked.as_deref().unwrap_or(""), "dstorage: VODKA_INFLATE_CACHE_MB is not a number of MB; the default for this PC's memory is used");
             }
             tracing::info!(
                 mb,
@@ -333,7 +333,7 @@ fn cache() -> Option<&'static Cache> {
                     Why::Capped => "asked for more; held to a twentieth of the PC's memory (1 to 2 GB)",
                     Why::PcMemory | Why::Unreadable => "by the PC's memory (none under 15 GiB)",
                 },
-                "dstorage: decoded zlib kept in memory for requests asked again (CLANCY_INFLATE_CACHE_MB; half while \
+                "dstorage: decoded zlib kept in memory for requests asked again (VODKA_INFLATE_CACHE_MB; half while \
                  Windows' commit headroom or the PC's free memory is tight, none while critical)"
             );
             if mb == 0 {

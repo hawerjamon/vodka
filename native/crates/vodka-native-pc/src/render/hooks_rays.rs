@@ -384,7 +384,7 @@ pub(super) fn hooks() -> Vec<Hook> {
 
 static ROOM_IS_KEPT: AtomicBool = AtomicBool::new(false);
 
-/// The engine's room for structures is as large in every frame (`CLANCY_NATIVE_RAYS_STEADY=0`: as the engine has it).
+/// The engine's room for structures is as large in every frame (`VODKA_NATIVE_RAYS_STEADY=0`: as the engine has it).
 ///
 /// It takes off what was given back and waits for some frames, as on a console that is still in the same memory. Here nearly all of it is of files, whose
 /// structures have memory of ours, and what the engine deals out by itself never filled a quarter of its stretch. So nothing but harm came of it: whenever
@@ -419,7 +419,7 @@ pub(super) unsafe fn install(base: usize) -> Result<(), String> {
         if let Err(why) = super::super::rays::room::install(base) {
             tracing::warn!("PC renderer: structures for rays keep the engine's room: {why}");
         }
-        if super::super::stays_on("CLANCY_NATIVE_RAYS_STEADY")
+        if super::super::stays_on("VODKA_NATIVE_RAYS_STEADY")
             && let Err(why) = keep_room(base)
         {
             tracing::warn!("PC renderer: the room for structures shrinks by what was given back: {why}");

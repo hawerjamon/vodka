@@ -332,7 +332,7 @@ mod tests {
     use crate::render::pack::{Pack, tests::real};
     use crate::render::testgpu::Gpu;
 
-    const ASKED: &str = "CLANCY_NATIVE_TEST_PLACES";
+    const ASKED: &str = "VODKA_NATIVE_TEST_PLACES";
     /// Somebody else's samplers.
     const OTHERS: [Words; 2] = [[0x15, 1, 1, 1, 0, 1, 1, 0, 0, 0x4000_0000], [0x15, 4, 4, 4, 0, 1, 1, 0, 0, 0x4000_0000]];
 
@@ -349,7 +349,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs a pack (`CLANCY_NATIVE_TEST_PACK`)"]
+    #[ignore = "needs a pack (`VODKA_NATIVE_TEST_PACK`)"]
     fn the_games_programs_have_no_other_samplers() {
         let pack = Pack::open(&real()).unwrap();
         let mut each = [0; ORDER.len()];

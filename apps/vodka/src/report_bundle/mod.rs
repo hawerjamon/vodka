@@ -92,7 +92,7 @@ pub(crate) fn run(args: Args) -> Result<()> {
     let data_dirs: Vec<PathBuf> = match &args.data {
         Some(dir) => vec![dir.clone()],
         None => {
-            let env_set = vodka_core::config::env_path("CLANCY_DATA_DIR").is_some();
+            let env_set = vodka_core::config::env_path("VODKA_DATA_DIR").is_some();
             let configured = config.as_ref().map(|c| c.data_dir.clone());
             crate::ziplogs::data_dirs(configured, env_set, &root).into_iter().map(|(_, d)| d).collect()
         }
@@ -211,7 +211,7 @@ pub(crate) fn run(args: Args) -> Result<()> {
 
     // The settings.
     let settings = title_dir.as_ref().map(|d| d.join("settings.ini")).filter(|p| p.is_file());
-    let explicit = std::env::var("CLANCY_CONTROLS_INI").ok();
+    let explicit = std::env::var("VODKA_CONTROLS_INI").ok();
     let cwd = std::env::current_dir().ok();
     let controls = crate::ziplogs::controls_file(explicit.as_deref(), &root, &bin_dir, cwd.as_deref(), title_dir.as_deref());
 

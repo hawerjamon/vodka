@@ -88,7 +88,7 @@ pub(crate) fn stand_in_for(p: &HostProfile) {
     emit::set_host_rdna2(p.rdna2);
     emit::set_host_nvidia(p.nvidia);
     // (a card that passed the check of its 16-bit operations: read only where
-    // `CLANCY_NATIVE_F16` asks for them, `--switches`)
+    // `VODKA_NATIVE_F16` asks for them, `--switches`)
     emit::set_host_half_checked(p.amd);
     emit::set_single_return(false);
     vodka_hle::translate_as_host(p.views - 1);
@@ -100,12 +100,12 @@ pub(crate) fn stand_in_for(p: &HostProfile) {
 /// key only the programs they change.
 fn translation_variables() -> impl Iterator<Item = &'static str> {
     vodka_shader::SWITCHES.iter().chain(vodka_shader::LATER_SWITCHES).copied().chain([
-        "CLANCY_TABLE_CBV",
-        "CLANCY_CLAMP_HDR",
-        "CLANCY_NO_LIVE_QUADS",
-        "CLANCY_RT_OMM",
-        "CLANCY_RT_OMM_REPLACE",
-        "CLANCY_HOST_FLOAT",
+        "VODKA_TABLE_CBV",
+        "VODKA_CLAMP_HDR",
+        "VODKA_NO_LIVE_QUADS",
+        "VODKA_RT_OMM",
+        "VODKA_RT_OMM_REPLACE",
+        "VODKA_HOST_FLOAT",
     ])
 }
 
@@ -317,7 +317,7 @@ pub fn run(
         if dir.canonicalize().is_ok_and(|d| d.ends_with("crates/vodka-shader/translation")) {
             bail!("--switches compares, it makes no release's manifest: give a folder of its own with --dir");
         }
-        let asked = std::env::vars().filter(|(name, _)| name.starts_with("CLANCY_"));
+        let asked = std::env::vars().filter(|(name, _)| name.starts_with("VODKA_"));
         println!("switches     {}", asked.map(|(name, value)| format!("{name}={value}")).collect::<Vec<_>>().join(" "));
     } else if !set.is_empty() {
         bail!("unset {set:?} first: every profile is checked with the translator's defaults");
@@ -471,7 +471,7 @@ mod tests {
         for name in vodka_shader::SWITCHES.iter().chain(vodka_shader::LATER_SWITCHES) {
             assert!(refused.contains(name), "{name}");
         }
-        for name in ["CLANCY_TABLE_CBV", "CLANCY_NATIVE_F16", "CLANCY_AMD_LEGACY_MUL_MIN", "CLANCY_MESH_COUNTS"] {
+        for name in ["VODKA_TABLE_CBV", "VODKA_NATIVE_F16", "VODKA_AMD_LEGACY_MUL_MIN", "VODKA_MESH_COUNTS"] {
             assert!(refused.contains(name), "{name}");
         }
     }

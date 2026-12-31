@@ -22,7 +22,7 @@ pub fn begin() -> usize {
     // (Before anybody else is given an address.)
     render::space::keep_low();
     vodka_native_core::logging::init();
-    tracing::info!("the game's PC version, build {}", option_env!("CLANCY_BUILD_ID").unwrap_or(env!("CARGO_PKG_VERSION")));
+    tracing::info!("the game's PC version, build {}", option_env!("VODKA_BUILD_ID").unwrap_or(env!("CARGO_PKG_VERSION")));
     let why = match std::panic::catch_unwind(set_up) {
         Ok(Ok(Some(entry))) => return entry,
         // (It was started to do something for the game, and that is done.)
@@ -72,7 +72,7 @@ impl Folders {
         // The game's folder is the one named, else that of the program.
         let game = config.game_dir.clone().unwrap_or_else(|| program.clone());
         if !game.join(title::PROGRAM).is_file() {
-            return Err(format!("the game's files are not in {} (CLANCY_GAME_DIR names their folder)", game.display()));
+            return Err(format!("the game's files are not in {} (VODKA_GAME_DIR names their folder)", game.display()));
         }
         let data = config.data_subdir(&format!("{:08X}", title::ID)).map_err(said)?;
         Ok(Folders { game, program, own: data.clone(), data, cache: config })
@@ -109,13 +109,13 @@ fn room_for_textures(free: u64, there: u64) -> u64 {
 
 /// The game as the system is told of it.
 fn game(at: &Folders) -> Result<Game, String> {
-    // The engine has its settings for two consoles, and asks which of them it is on: the larger one's are the usual, `CLANCY_CONSOLE=series-s` asks for
+    // The engine has its settings for two consoles, and asks which of them it is on: the larger one's are the usual, `VODKA_CONSOLE=series-s` asks for
     // the smaller one's, which cost less.
-    let small = variable("CLANCY_CONSOLE").is_some_and(|which| which.trim().eq_ignore_ascii_case("series-s"));
+    let small = variable("VODKA_CONSOLE").is_some_and(|which| which.trim().eq_ignore_ascii_case("series-s"));
     // The add-ons the player has, as they name them.
-    let owned = variable("CLANCY_OWNED").or_else(|| variable("CLANCY_XSTORE_LOCAL_DURABLE_IDS")).unwrap_or_default();
+    let owned = variable("VODKA_OWNED").or_else(|| variable("VODKA_XSTORE_LOCAL_DURABLE_IDS")).unwrap_or_default();
     // (Or all of them, or some more, by the menu's row and VODKA's variable.)
-    let console = variable("CLANCY_DLC_OWNED").unwrap_or_default();
+    let console = variable("VODKA_DLC_OWNED").unwrap_or_default();
     let console = match console.trim().to_ascii_lowercase().as_str() {
         "0" | "off" | "false" | "no" => String::new(),
         "1" | "on" | "true" | "yes" | "all" => system::EVERY_ADD_ON.to_owned(),
@@ -123,7 +123,7 @@ fn game(at: &Folders) -> Result<Game, String> {
     };
     // Textures are kept as they are once unpacked, up to so many bytes.
     let textures = at.made("dstorage")?;
-    let gigabytes = variable("CLANCY_DSTORAGE_CACHE_GB").and_then(|text| text.trim().parse::<u64>().ok());
+    let gigabytes = variable("VODKA_DSTORAGE_CACHE_GB").and_then(|text| text.trim().parse::<u64>().ok());
     let room = gigabytes.map_or_else(|| room_for_textures(system::free_on(&textures), std::fs::metadata(textures.join("data.bin")).map_or(0, |m| m.len())), |n| n.saturating_mul(1 << 30));
     tracing::info!("textures are kept unpacked in {} up to {} MiB", textures.display(), room >> 20);
     Ok(Game {
@@ -141,14 +141,14 @@ fn game(at: &Folders) -> Result<Game, String> {
         messages: |window, message, wparam, lparam| vodka_native_input::window_message(window as isize, message, wparam, lparam),
         stop: vodka_native_input::shut_down,
         says: vodka_native_sound::line,
-        stream_budget: variable("CLANCY_STREAM_BUDGET_MB").and_then(|text| text.trim().parse::<u64>().ok()).map(|mb| mb << 20),
+        stream_budget: variable("VODKA_STREAM_BUDGET_MB").and_then(|text| text.trim().parse::<u64>().ok()).map(|mb| mb << 20),
     })
 }
 
-/// The process before the desktop's other programs, where the launcher asks for it (`CLANCY_PRIORITY=above_normal`).
+/// The process before the desktop's other programs, where the launcher asks for it (`VODKA_PRIORITY=above_normal`).
 fn priority() {
     use windows_sys::Win32::System::Threading::{ABOVE_NORMAL_PRIORITY_CLASS, GetCurrentProcess, SetPriorityClass};
-    if variable("CLANCY_PRIORITY").is_some_and(|which| which.trim().eq_ignore_ascii_case("above_normal")) {
+    if variable("VODKA_PRIORITY").is_some_and(|which| which.trim().eq_ignore_ascii_case("above_normal")) {
         // SAFETY: a plain question about this process.
         let done = unsafe { SetPriorityClass(GetCurrentProcess(), ABOVE_NORMAL_PRIORITY_CLASS) } != 0;
         tracing::info!("the process has a priority above normal: {done}");
@@ -181,7 +181,7 @@ fn set_up() -> Result<Option<usize>, String> {
     let mut at = Folders::find()?;
     tracing::info!("the game's files: {}; the player's: {}; what can be made again: {}", at.game.display(), at.data.display(), at.cache.cache_dir.display());
     let places = render::Places {
-        programs: variable("CLANCY_NATIVE_RENDER_PACK").map_or_else(|| at.program.join("render.pack"), PathBuf::from),
+        programs: variable("VODKA_NATIVE_RENDER_PACK").map_or_else(|| at.program.join("render.pack"), PathBuf::from),
         pipelines: at.made("pipelines")?,
     };
     if let Some(threads) = render::only_compiles() {
@@ -238,7 +238,7 @@ fn set_up() -> Result<Option<usize>, String> {
         advice::begins();
         achievements::install(base);
         achievements::pause::install(base);
-        // (Only with `CLANCY_SCENE`: a test's.)
+        // (Only with `VODKA_SCENE`: a test's.)
         scene::install(base, image.info(), &game.temporary);
         system::install(title::BUILD, base, game)?;
         #[cfg(feature = "bench-remote")]
@@ -252,7 +252,7 @@ fn set_up() -> Result<Option<usize>, String> {
     }
     let libraries = system::libraries();
     let programs: Vec<_> = std::iter::once((title::PROGRAM, &image)).chain(libraries.iter().map(|(name, library)| (&**name, library))).collect();
-    // (Only with `CLANCY_NATIVE_CENSUS`.)
+    // (Only with `VODKA_NATIVE_CENSUS`.)
     system::census::install(&programs)?;
     priority();
     mods::script_host(base, image.info().size_of_image);
@@ -264,18 +264,18 @@ fn set_up() -> Result<Option<usize>, String> {
 
 /// Known faults of the game's own code, which goes on with an answer of its own. Nothing of the game is changed.
 fn title_faults(base: usize) {
-    if variable("CLANCY_FAULT_GUARD").is_some_and(|on| ["0", "off", "false", "no"].contains(&on.trim())) {
-        return tracing::info!("the game's own known faults are left to crash (CLANCY_FAULT_GUARD)");
+    if variable("VODKA_FAULT_GUARD").is_some_and(|on| ["0", "off", "false", "no"].contains(&on.trim())) {
+        return tracing::info!("the game's own known faults are left to crash (VODKA_FAULT_GUARD)");
     }
-    let skip = variable("CLANCY_FAULT_GUARD_SKIP").unwrap_or_default();
+    let skip = variable("VODKA_FAULT_GUARD_SKIP").unwrap_or_default();
     let (on, unknown) = vodka_native_loader::enable_title_faults(title::BUILD, base, &skip);
     if !unknown.is_empty() {
-        tracing::warn!("CLANCY_FAULT_GUARD_SKIP: no guard has the name {}", unknown.join(", "));
+        tracing::warn!("VODKA_FAULT_GUARD_SKIP: no guard has the name {}", unknown.join(", "));
     }
     if !on {
         return tracing::warn!("the game's own known faults are left to crash: another program");
     }
-    tracing::info!("the game's own known faults are answered (CLANCY_FAULT_GUARD=0: not)");
+    tracing::info!("the game's own known faults are answered (VODKA_FAULT_GUARD=0: not)");
     // (The handler only counts.)
     let say = || loop {
         std::thread::sleep(std::time::Duration::from_secs(5));
@@ -293,20 +293,20 @@ fn crashes(at: &Folders, base: usize) {
     vodka_native_loader::report_crashes();
     vodka_native_loader::dump_stacks_on_schedule();
     vodka_native_loader::log_crashes_to(at.data.join("crashes.log"));
-    if variable("CLANCY_PARACHUTE_GUARD").is_some_and(|on| on.trim() == "1") {
+    if variable("VODKA_PARACHUTE_GUARD").is_some_and(|on| on.trim() == "1") {
         // (A mission in which the engine reads past the end of what a parachute has.)
         let on = vodka_native_loader::enable_parachute_guard(title::BUILD, base);
         tracing::info!("the parachute mission's guard is {}", if on { "on" } else { "not for this program" });
     }
     // (A mission's script that calls on something already gone.)
     let on = vodka_native_loader::answer_gone_objects(base);
-    tracing::info!("a script's call on an object that is gone is {}", if on { "answered (CLANCY_SCRIPT_NULL=0: not)" } else { "left to crash" });
+    tracing::info!("a script's call on an object that is gone is {}", if on { "answered (VODKA_SCRIPT_NULL=0: not)" } else { "left to crash" });
     // (A mission's script that lets go of what it never had, a search that finds no model, a number no table has.)
     let on = vodka_native_loader::guard_scripts(base);
-    tracing::info!("a script's clean-up and a search without their data are {}", if on { "answered (CLANCY_SCRIPT_NULL=0: not)" } else { "left to crash" });
+    tracing::info!("a script's clean-up and a search without their data are {}", if on { "answered (VODKA_SCRIPT_NULL=0: not)" } else { "left to crash" });
     // (A draw whose pass has no pipeline.)
     let on = vodka_native_loader::leave_out_empty_draws(base);
-    tracing::info!("a draw without a pipeline is {}", if on { "left out (CLANCY_NATIVE_EMPTY_DRAWS=0: not)" } else { "left to crash" });
+    tracing::info!("a draw without a pipeline is {}", if on { "left out (VODKA_NATIVE_EMPTY_DRAWS=0: not)" } else { "left to crash" });
     // (A frame so long that its jobs find the ones before still at work.)
     if !vodka_native_loader::wait_for_contexts(base) {
         tracing::warn!("jobs that find no context free are left to crash: another program");

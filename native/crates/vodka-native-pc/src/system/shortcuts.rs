@@ -6,7 +6,7 @@
 //!
 //! A feature that is in use is left alone, shortcut and all. So are a shortcut already off and a change made meanwhile. Nothing is saved: the change is
 //! for this Windows session, and the registry is only read. A game killed from outside puts nothing back; the next run sees Windows' settings differ from
-//! the saved ones by the shortcuts alone, and restores the saved ones. `CLANCY_STICKY_KEYS=0` leaves them to Windows. (Origin: NOTICE.md.)
+//! the saved ones by the shortcuts alone, and restores the saved ones. `VODKA_STICKY_KEYS=0` leaves them to Windows. (Origin: NOTICE.md.)
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard, OnceLock, TryLockError};
 use std::time::Duration;
@@ -110,7 +110,7 @@ fn held() -> Option<MutexGuard<'static, Held>> {
 /// The game's window comes to the front, or is there no longer. (Any number of times; the window's own thread.)
 pub(crate) fn in_front(is: bool) {
     static WANTED: OnceLock<bool> = OnceLock::new();
-    if !*WANTED.get_or_init(|| crate::engine::stays_on("CLANCY_STICKY_KEYS")) || ENDED.load(Ordering::SeqCst) {
+    if !*WANTED.get_or_init(|| crate::engine::stays_on("VODKA_STICKY_KEYS")) || ENDED.load(Ordering::SeqCst) {
         return;
     }
     let Some(mut held) = held() else { return };
@@ -120,7 +120,7 @@ pub(crate) fn in_front(is: bool) {
     let names = set_aside(&system::Windows, &mut held);
     static SAID: AtomicBool = AtomicBool::new(false);
     if !names.is_empty() && !SAID.swap(true, Ordering::Relaxed) {
-        tracing::info!("keyboard: the shortcuts of {} are off while the game is in front, such as Shift pressed five times (CLANCY_STICKY_KEYS=0: not)", names.join(", "));
+        tracing::info!("keyboard: the shortcuts of {} are off while the game is in front, such as Shift pressed five times (VODKA_STICKY_KEYS=0: not)", names.join(", "));
     }
 }
 

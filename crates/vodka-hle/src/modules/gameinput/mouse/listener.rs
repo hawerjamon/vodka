@@ -1,4 +1,4 @@
-//! The mouse's raw motion taken as it comes, on a thread of its own (`CLANCY_MOUSE_THREAD`, on; `0`: by the game's
+//! The mouse's raw motion taken as it comes, on a thread of its own (`VODKA_MOUSE_THREAD`, on; `0`: by the game's
 //! window, as before).
 //!
 //! The title empties its window once a frame, on its render thread, as that thread begins a frame; it asks for its look
@@ -36,13 +36,13 @@ const START: Duration = Duration::from_millis(500);
 /// When the [`MOVED`] under way was posted (milliseconds of the system's clock; 0: none is).
 static TOLD_AT: AtomicU64 = AtomicU64::new(0);
 
-/// The window that takes the mouse's reports, its thread started at the first call; 0 where `CLANCY_MOUSE_THREAD` is
+/// The window that takes the mouse's reports, its thread started at the first call; 0 where `VODKA_MOUSE_THREAD` is
 /// off or the thread could not start.
 pub(super) fn window() -> usize {
     static STARTED: OnceLock<usize> = OnceLock::new();
     *STARTED.get_or_init(|| {
-        if !vodka_core::switch::on_by_default("CLANCY_MOUSE_THREAD") {
-            tracing::info!("mouse: its motion comes with the game's window's messages, once a frame (CLANCY_MOUSE_THREAD=0)");
+        if !vodka_core::switch::on_by_default("VODKA_MOUSE_THREAD") {
+            tracing::info!("mouse: its motion comes with the game's window's messages, once a frame (VODKA_MOUSE_THREAD=0)");
             return 0;
         }
         let (made, window) = std::sync::mpsc::sync_channel(1);
@@ -51,7 +51,7 @@ pub(super) fn window() -> usize {
         if window == 0 {
             tracing::warn!("mouse: no thread of its own could start; its motion comes with the game's window's messages, once a frame");
         } else {
-            tracing::info!("mouse: its motion is taken as it comes, on a thread of its own (CLANCY_MOUSE_THREAD=0: once a frame, with the game's window's messages)");
+            tracing::info!("mouse: its motion is taken as it comes, on a thread of its own (VODKA_MOUSE_THREAD=0: once a frame, with the game's window's messages)");
         }
         window
     })

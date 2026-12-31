@@ -180,7 +180,7 @@ pub extern "system" fn CreateWindowExA(
 /// chain stretches).
 fn fit(parent: HWND, x: i32, y: i32, width: i32, height: i32) -> (i32, i32, i32, i32) {
     let mut area = RECT::default();
-    // The monitor `CLANCY_MONITOR` names: the window goes to its work area, centred, even
+    // The monitor `VODKA_MONITOR` names: the window goes to its work area, centred, even
     // when it fits (borderless and full screen then follow it there).
     let chosen = if parent.is_null() { vodka_gpu::monitor::chosen() } else { None };
     let known = if let Some(m) = chosen {
@@ -273,11 +273,11 @@ fn hook(hwnd: HWND) {
 
 /// Detaches the Windows IME from `hwnd` so CJK input methods (MS Pinyin,
 /// Sogou, etc.) never pop up candidate boxes or intercept WASD/Shift keys
-/// during gameplay. Opt out with `CLANCY_IME_DETACH=0`.
+/// during gameplay. Opt out with `VODKA_IME_DETACH=0`.
 fn detach_ime(hwnd: HWND) {
     static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     let enabled = *ENABLED.get_or_init(|| {
-        std::env::var("CLANCY_IME_DETACH").ok().as_deref().map(str::trim) != Some("0")
+        std::env::var("VODKA_IME_DETACH").ok().as_deref().map(str::trim) != Some("0")
     });
     if !enabled || hwnd.is_null() {
         return;
@@ -444,7 +444,7 @@ const END_DEADLINE: Duration = Duration::from_secs(14);
 
 /// Set in the environment of a relaunched `vodka`: an inherited handle
 /// of the process it replaces.
-const RELAUNCHED_FROM: &str = "CLANCY_RELAUNCHED_FROM";
+const RELAUNCHED_FROM: &str = "VODKA_RELAUNCHED_FROM";
 
 /// Starts `vodka` again with `args` (after the title has suspended); the
 /// new process waits until this one has ended.
@@ -517,7 +517,7 @@ fn end() {
     std::thread::spawn(move || {
         vodka_tracy::thread_name("vodka: end cleanup");
         // Updates the title submitted are written on a thread of ours
-        // (`CLANCY_ASYNC_SAVES`): written before the process ends.
+        // (`VODKA_ASYNC_SAVES`): written before the process ends.
         super::xgamesave::wait_for_writes();
         *at.lock().unwrap_or_else(|e| e.into_inner()) = "releasing the pads' triggers and rumble";
         // Release any stiff DualSense triggers and stop pad rumble before terminating.

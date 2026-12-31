@@ -112,7 +112,7 @@ pub(in crate::panels) fn paint(says: &Says, k: f32, most: u32) -> Canvas {
     let k = k.min(most as f32 / (MOST + 2.0 * PAD)).max(0.5);
     let wide = |t: Type, text: &str| if text.is_empty() { 0.0 } else { measure(t.at(k), text) / k };
     let brand_x = if says.dot == Dot::None { 0.0 } else { DOT + 7.0 };
-    let title_x = brand_x + wide(BRAND, "CLANCY") + 8.0;
+    let title_x = brand_x + wide(BRAND, "VODKA") + 8.0;
     // (The percent keeps its room as it grows.)
     let percent_w = if says.percent.is_empty() { 0.0 } else { 6.0 + wide(PERCENT, "100%") };
     let right_w = if says.count.is_empty() { 0.0 } else { GAP + wide(COUNT, &says.count) + percent_w };
@@ -137,7 +137,7 @@ pub(in crate::panels) fn paint(says: &Says, k: f32, most: u32) -> Canvas {
     if let Some(colour) = dot {
         c.round_rect((left * k, (baseline - 5.0 - DOT / 2.0) * k, DOT * k, DOT * k), DOT * k / 2.0, colour, 1.0);
     }
-    write(&mut c, left + brand_x, baseline, BRAND, ACCENT, Align::Left, "CLANCY");
+    write(&mut c, left + brand_x, baseline, BRAND, ACCENT, Align::Left, "VODKA");
     write(&mut c, left + title_x, baseline, TITLE, WHITE, Align::Left, &fit(&says.title, inner - title_x - right_w, &|s| wide(TITLE, s)));
     write(&mut c, right, baseline, PERCENT, LABEL, Align::Right, &says.percent);
     let behind = if says.percent.is_empty() { 0.0 } else { wide(PERCENT, &says.percent) + 6.0 };
@@ -215,7 +215,7 @@ mod tests {
     /// To be looked at.
     #[test]
     fn pictures() {
-        let Ok(folder) = std::env::var("CLANCY_NATIVE_TEST_CARDS") else { return };
+        let Ok(folder) = std::env::var("VODKA_NATIVE_TEST_CARDS") else { return };
         let folder = std::path::Path::new(&folder);
         let cards = [
             ("problem", notice("The game's textures and the card's memory do not fit together: textures may stay blurred for a while. In F10, lower the texture detail by one level.")),

@@ -74,7 +74,7 @@ impl InTurn {
 }
 
 /// Whether the draws of a mesh program go one after the other: these two on an RX 7000 under Windows, where such draws are reported to stop the card. The
-/// picture is the same. `CLANCY_NATIVE_PLANTS_IN_TURN`: `0` never, `1` on any card.
+/// picture is the same. `VODKA_NATIVE_PLANTS_IN_TURN`: `0` never, `1` on any card.
 fn in_turn(mesh: Option<u64>) -> InTurn {
     let turn = match mesh {
         Some(PLANTS_THROWN_UP) => InTurn::Every,
@@ -82,7 +82,7 @@ fn in_turn(mesh: Option<u64>) -> InTurn {
         _ => return InTurn::No,
     };
     static SWITCH: OnceLock<Option<bool>> = OnceLock::new();
-    let asked = *SWITCH.get_or_init(|| match std::env::var("CLANCY_NATIVE_PLANTS_IN_TURN").ok()?.trim() {
+    let asked = *SWITCH.get_or_init(|| match std::env::var("VODKA_NATIVE_PLANTS_IN_TURN").ok()?.trim() {
         "0" => Some(false),
         "1" => Some(true),
         _ => None,
@@ -389,7 +389,7 @@ mod turn_tests {
     /// The draws of two mesh programs wait on an RX 7000 alone: all of the plants', and of the cables' shadows the first eight of a list, then one in eight.
     #[test]
     fn plants_and_cables_shadows_are_drawn_in_turn_on_an_rx_7000() {
-        if std::env::var_os("CLANCY_NATIVE_PLANTS_IN_TURN").is_some() || crate::panels::on_wine() {
+        if std::env::var_os("VODKA_NATIVE_PLANTS_IN_TURN").is_some() || crate::panels::on_wine() {
             return;
         }
         let said = |card| {

@@ -105,9 +105,9 @@
 
 static uint _167;
 
-// With CLANCY_PACK_TABLES (the native renderer's pack): the views, constants and raw buffers at the registers `b1eb5db361c10621.compute.tabled`
+// With VODKA_PACK_TABLES (the native renderer's pack): the views, constants and raw buffers at the registers `b1eb5db361c10621.compute.tabled`
 // names, bound by the root signature; the words of how early a raw view begins are in a user-data dword, two bits each.
-#ifdef CLANCY_PACK_TABLES
+#ifdef VODKA_PACK_TABLES
 cbuffer UserData : register(b0, space0) { uint4 ud[3]; };
 cbuffer C_0_5696 : register(b128, space1) { uint4 c_0_5696[9]; };
 cbuffer C_1_320 : register(b129, space1) { uint4 c_1_320[10]; };

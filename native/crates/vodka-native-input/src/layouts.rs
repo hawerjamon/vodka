@@ -22,7 +22,7 @@ pub enum Layout {
 type Rows = &'static [(&'static str, &'static str)];
 
 /// VODKA's own layout. (Which rows a player changed is seen by it.)
-const CLANCY: Rows = &[
+const VODKA: Rows = &[
     ("move_up", "W"), ("move_down", "S"), ("move_left", "A"), ("move_right", "D"),
     ("look_up", "none"), ("look_down", "none"), ("look_left", "none"), ("look_right", "none"),
     ("shoot_key", "Mouse1"), ("aim_key", "Mouse2"), ("sprint", "Shift"), ("reload", "R"), ("jump", "Space"),
@@ -172,14 +172,14 @@ pub(crate) fn rows(said: &Said) -> Vec<(&'static str, String)> {
     match said.get("profile").and_then(|name| Layout::parse(name)) {
         Some(Layout::Usual) => {
             let changed: Said = MADE_OF.iter().flat_map(|(_, parts)| *parts)
-                .filter(|names| said_of(said, names).is_some_and(|is| !same(&is, &row_of(CLANCY, names).unwrap_or_default())))
+                .filter(|names| said_of(said, names).is_some_and(|is| !same(&is, &row_of(VODKA, names).unwrap_or_default())))
                 .flat_map(|names| names.iter().filter_map(|&name| said.get_key_value(name)))
                 .map(|(name, value)| (name.clone(), value.clone()))
                 .collect();
             if changed.is_empty() {
                 return Vec::new();
             }
-            let mut lines = composed(&changed, CLANCY);
+            let mut lines = composed(&changed, VODKA);
             lines.retain(|(line, _)| {
                 let parts = MADE_OF.iter().find(|(name, _)| name == line).map(|(_, parts)| *parts);
                 parts.is_none_or(|parts| parts.iter().any(|names| said_of(&changed, names).is_some()))
@@ -266,7 +266,7 @@ mod tests {
         for (line, _) in MADE_OF {
             assert!(CONTROLS.iter().any(|m| m.key == *line), "{line}");
         }
-        for (row, value) in [CLANCY, CLASSIC, MODERN].into_iter().flatten() {
+        for (row, value) in [VODKA, CLASSIC, MODERN].into_iter().flatten() {
             assert!(MADE_OF.iter().flat_map(|(_, parts)| *parts).any(|names| names.contains(row)), "{row}");
             assert!(no_key(value) || value.split(',').all(|name| key(name).is_some()), "{row} = {value}");
         }

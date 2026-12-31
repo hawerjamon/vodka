@@ -46,7 +46,7 @@ mod ahead;
 pub use ahead::late as upload_ahead_late;
 mod metrics;
 pub use metrics::{note_aim, on as metrics_on};
-/// Processor time and bytes in the places whose switches are compared (`CLANCY_CPU_COUNTS`).
+/// Processor time and bytes in the places whose switches are compared (`VODKA_CPU_COUNTS`).
 pub mod cpucounts;
 pub mod streamwait;
 mod submitzones;
@@ -106,7 +106,7 @@ pub mod bvh;
 pub mod dlss;
 pub mod dlssd;
 pub mod dlssfg;
-/// DLSS INT8: the runtime package loaded before Streamline and NGX (`CLANCY_DLSS_INT8`).
+/// DLSS INT8: the runtime package loaded before Streamline and NGX (`VODKA_DLSS_INT8`).
 pub mod dlssint8;
 pub mod gbuffer;
 pub mod latewarp;
@@ -297,7 +297,7 @@ pub use watch::{
     title_memory_view_again, title_memory_view_call, title_memory_view_cut, title_memory_view_short,
 };
 
-/// Whether `switch` is on now, if it is one of those `CLANCY_AB` turns on and
+/// Whether `switch` is on now, if it is one of those `VODKA_AB` turns on and
 /// off while the title runs (`ab`): `None` when it is not one of them, and the
 /// switch then goes by its own variable.
 pub fn switched(switch: &str) -> Option<bool> {

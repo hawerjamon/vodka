@@ -2243,12 +2243,12 @@ impl Recorder {
     }
 
     /// The card's address of a copy of an entry's constants with noughts behind them up to byte `end`, made once a list, for a program that reads so
-    /// far: the console gives noughts there, and a root view of a PC's card whatever lies there. 0: only the card has them. `CLANCY_CBV_PAD=0`: they
+    /// far: the console gives noughts there, and a root view of a PC's card whatever lies there. 0: only the card has them. `VODKA_CBV_PAD=0`: they
     /// are read as they lie.
     #[cold]
     unsafe fn longer(&mut self, n: usize, i: usize, entry: u32, end: u32) -> u64 {
         static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        if !*ON.get_or_init(|| !std::env::var("CLANCY_CBV_PAD").is_ok_and(|v| matches!(v.trim(), "0" | "off"))) {
+        if !*ON.get_or_init(|| !std::env::var("VODKA_CBV_PAD").is_ok_and(|v| matches!(v.trim(), "0" | "off"))) {
             return 0;
         }
         // SAFETY: the caller's: a record the engine wrote, and bytes the card would read.

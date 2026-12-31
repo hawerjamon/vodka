@@ -1,5 +1,5 @@
-#ifndef CLANCY_LIGHT_NEARBY_INCLUDED
-#define CLANCY_LIGHT_NEARBY_INCLUDED
+#ifndef VODKA_LIGHT_NEARBY_INCLUDED
+#define VODKA_LIGHT_NEARBY_INCLUDED
 
 // For the program that gathers the indirect light over the frames (34fb51b8a0312e82), whose views and samplers these name as it does.
 //

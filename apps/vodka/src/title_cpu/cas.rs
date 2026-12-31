@@ -1,4 +1,4 @@
-//! `CLANCY_TITLE_CAS_ADD`: the title moves a count of its graphics context
+//! `VODKA_TITLE_CAS_ADD`: the title moves a count of its graphics context
 //! (the word `[context+0x12198]` points to, in steps of 0x4000000) up and
 //! down at 44 places, each a loop that reads the word, exchanges it with
 //! `lock cmpxchg` for the word plus or minus the step, and goes round again
@@ -14,11 +14,11 @@
 //! 1.0.2.1 (the tests count them in a copy of it); each is compared byte for
 //! byte with [`SITES`] and rewritten from its own instructions (decoded,
 //! each instruction checked to be the one expected), all of them or none.
-//! On by default; `CLANCY_TITLE_CAS_ADD=0` leaves the title's loops.
+//! On by default; `VODKA_TITLE_CAS_ADD=0` leaves the title's loops.
 
 use iced_x86::{Code, Decoder, DecoderOptions, Instruction, Mnemonic, Register};
 
-pub(super) const SWITCH: &str = "CLANCY_TITLE_CAS_ADD";
+pub(super) const SWITCH: &str = "VODKA_TITLE_CAS_ADD";
 
 /// The step the loops add or take away.
 const STEP: i64 = 0x0400_0000;
@@ -385,7 +385,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_loops_are_every_such_loop_of_the_build_and_its_bytes() {
         let base = crate::title_exe::mapped();
         for &(rva, old) in &SITES {

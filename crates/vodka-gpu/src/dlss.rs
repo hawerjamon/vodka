@@ -1,5 +1,5 @@
 //! NVIDIA DLSS or AMD FSR in place of the title's FidelityFX upscaler
-//! (on by default; `CLANCY_UPSCALER=off` leaves the title as it is).
+//! (on by default; `VODKA_UPSCALER=off` leaves the title as it is).
 //!
 //! The title calls FidelityFX through four imports of
 //! `amd_fidelityfx_loader_xbox.dll`; `apps/vodka` puts [`create_context`],
@@ -41,7 +41,7 @@
 //! render thread at its frame's begin, the request is there at the first test.
 //!
 //! A change between DLSS, FSR and DittoSR that keeps the render size takes
-//! no frame reset ([`in_place`], `CLANCY_UPSCALER_LIVE`): what the title is
+//! no frame reset ([`in_place`], `VODKA_UPSCALER_LIVE`): what the title is
 //! answered with changes at the render thread's frame begin, and each
 //! context of the title's makes the new upscaler's side at its next
 //! dispatch ([`Context::follow`]), whose history starts there. The title
@@ -68,10 +68,10 @@ use crate::object::This;
 
 /// The title's upscaler is answered by DLSS or FSR where the host has one
 /// (checked when the title loads; with neither, the title keeps its own).
-/// `CLANCY_UPSCALER=off` (or `0`, its number) leaves the title's own, unhooked.
+/// `VODKA_UPSCALER=off` (or `0`, its number) leaves the title's own, unhooked.
 pub fn wanted() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| wanted_for(std::env::var("CLANCY_UPSCALER").ok().as_deref()))
+    *ON.get_or_init(|| wanted_for(std::env::var("VODKA_UPSCALER").ok().as_deref()))
 }
 
 /// [`wanted`] for the variable's value: every value but `off` or `0`, the
@@ -214,7 +214,7 @@ fn maker_upscaler(nvidia: bool, amd: bool, dlss_ready: bool, fsr_ready: bool) ->
 }
 
 /// What a change of the upscaler while the title runs does
-/// (`CLANCY_UPSCALER_LIVE`).
+/// (`VODKA_UPSCALER_LIVE`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Live {
     /// `0`: every change waits for the next start.
@@ -234,7 +234,7 @@ enum Live {
 /// is the default now.
 fn parse_live(value: Option<&std::ffi::OsStr>) -> Live {
     match vodka_core::switch::word_in(
-        "CLANCY_UPSCALER_LIVE",
+        "VODKA_UPSCALER_LIVE",
         value,
         &["0", "off", "false", "no", "1", "on", "true", "yes", "upscalers", "reset"],
     ) {
@@ -247,10 +247,10 @@ fn parse_live(value: Option<&std::ffi::OsStr>) -> Live {
 fn live_mode() -> Live {
     static MODE: OnceLock<Live> = OnceLock::new();
     *MODE.get_or_init(|| {
-        let mode = parse_live(std::env::var_os("CLANCY_UPSCALER_LIVE").as_deref());
+        let mode = parse_live(std::env::var_os("VODKA_UPSCALER_LIVE").as_deref());
         tracing::info!(
             ?mode,
-            "upscaler: what a change while the title runs does (CLANCY_UPSCALER_LIVE): All, a change between DLSS, \
+            "upscaler: what a change while the title runs does (VODKA_UPSCALER_LIVE): All, a change between DLSS, \
              FSR and DittoSR at once and the others (the mode, to or from off) by the title's frame reset while it \
              is steady; Upscalers, the others at the next start; Off, all at the next start"
         );
@@ -258,7 +258,7 @@ fn live_mode() -> Live {
     })
 }
 
-/// `CLANCY_UPSCALER_LIVE` (on unless `0`): a change between DLSS, FSR and
+/// `VODKA_UPSCALER_LIVE` (on unless `0`): a change between DLSS, FSR and
 /// DittoSR that keeps the render size is made by the layer while the title
 /// runs, without the title's frame reset (module comment). `0` leaves every
 /// change of the upscaler to the next start, as before. Read once.
@@ -268,7 +268,7 @@ pub fn live_change() -> bool {
 
 /// Whether the changes that take the title's frame reset (the render size,
 /// to or from the title's own upscaler) are made while it runs: by default
-/// (`CLANCY_UPSCALER_LIVE` unset or on), where the title's state can be
+/// (`VODKA_UPSCALER_LIVE` unset or on), where the title's state can be
 /// read ([`reset_watched`]) and its pass callback is guarded
 /// ([`pass_states_guarded`]). The request is then raised only while the
 /// title is steady ([`render_frame_begins`]).
@@ -283,13 +283,13 @@ fn reset_could_be_live() -> bool {
 
 /// Whether the changes that take the title's frame reset (the mode, to or from the title's own
 /// upscaler, to or from XeSS) wait for the next start because the card is AMD's
-/// (`CLANCY_AMD_UPSCALER_AT_START`), where they would otherwise be made while the title runs
+/// (`VODKA_AMD_UPSCALER_AT_START`), where they would otherwise be made while the title runs
 /// ([`reset_live`]). For the settings menu, which says why.
 pub fn reset_held_on_amd() -> bool {
     reset_could_be_live() && amd_reset_at_start()
 }
 
-/// `CLANCY_AMD_UPSCALER_AT_START` (on unless `0`, `off`, `false` or `no`): on an AMD card a change
+/// `VODKA_AMD_UPSCALER_AT_START` (on unless `0`, `off`, `false` or `no`): on an AMD card a change
 /// of the upscaler that takes the title's frame reset waits for the next start. In players' logs,
 /// 5 of 9 removals of the device on AMD cards came 1 to 3 s after such a change was taken at the
 /// title's frame reset while it ran. A change between FSR and DittoSR at the same render size
@@ -298,11 +298,11 @@ fn amd_reset_at_start() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     amd_host()
         && *ON.get_or_init(|| {
-            let on = amd_hold_asked(std::env::var_os("CLANCY_AMD_UPSCALER_AT_START").as_deref());
+            let on = amd_hold_asked(std::env::var_os("VODKA_AMD_UPSCALER_AT_START").as_deref());
             if on {
                 tracing::info!(
                     "upscaler: on this AMD card a change of the mode, or to or from the title's own upscaler or XeSS, \
-                     waits for the next start (CLANCY_AMD_UPSCALER_AT_START)"
+                     waits for the next start (VODKA_AMD_UPSCALER_AT_START)"
                 );
             }
             on
@@ -321,9 +321,9 @@ fn amd_host() -> bool {
     }
 }
 
-/// A `CLANCY_AMD_UPSCALER_AT_START` value: off for `0`, `off`, `false` or `no`, on otherwise.
+/// A `VODKA_AMD_UPSCALER_AT_START` value: off for `0`, `off`, `false` or `no`, on otherwise.
 fn amd_hold_asked(value: Option<&std::ffi::OsStr>) -> bool {
-    vodka_core::switch::word_in("CLANCY_AMD_UPSCALER_AT_START", value, &["0", "off", "false", "no", "1", "on", "true", "yes"])
+    vodka_core::switch::word_in("VODKA_AMD_UPSCALER_AT_START", value, &["0", "off", "false", "no", "1", "on", "true", "yes"])
         .is_none_or(|w| !["0", "off", "false", "no"].iter().any(|off| off.eq_ignore_ascii_case(w)))
 }
 
@@ -749,22 +749,22 @@ const SETTLE_DEFAULT_MS: u64 = 1200;
 /// What is asked and since when, for [`settled`]: the render thread's.
 static SETTLING: Mutex<Option<(u64, std::time::Instant)>> = Mutex::new(None);
 
-/// `CLANCY_UPSCALER_SETTLE_MS`, read once: how long what is asked must stay
+/// `VODKA_UPSCALER_SETTLE_MS`, read once: how long what is asked must stay
 /// the same before the frame reset is asked for it ([`SETTLE_DEFAULT_MS`]
 /// unset or not a number; `0` asks at once, as before).
 fn settle_time() -> std::time::Duration {
     static MS: OnceLock<u64> = OnceLock::new();
     let ms = *MS.get_or_init(|| {
-        let ms = settle_ms(std::env::var("CLANCY_UPSCALER_SETTLE_MS").ok().as_deref());
+        let ms = settle_ms(std::env::var("VODKA_UPSCALER_SETTLE_MS").ok().as_deref());
         if ms != SETTLE_DEFAULT_MS {
-            tracing::info!(ms, "upscaler: the frame reset is asked for once the choice has stayed this long (CLANCY_UPSCALER_SETTLE_MS)");
+            tracing::info!(ms, "upscaler: the frame reset is asked for once the choice has stayed this long (VODKA_UPSCALER_SETTLE_MS)");
         }
         ms
     });
     std::time::Duration::from_millis(ms)
 }
 
-/// A `CLANCY_UPSCALER_SETTLE_MS` value: whole milliseconds (spaces around
+/// A `VODKA_UPSCALER_SETTLE_MS` value: whole milliseconds (spaces around
 /// them left out, at most 10 s), [`SETTLE_DEFAULT_MS`] for none or anything else.
 fn settle_ms(value: Option<&str>) -> u64 {
     value.and_then(|v| v.trim().parse::<u64>().ok()).map_or(SETTLE_DEFAULT_MS, |ms| ms.min(10_000))
@@ -792,7 +792,7 @@ fn settled(
 /// raised, here and on this thread so that the frame's end finds it at its
 /// first test (module comment), and at every frame until the reset has
 /// taken it; once what is asked has stayed the same for
-/// `CLANCY_UPSCALER_SETTLE_MS` ([`settled`]), so that a walk through the
+/// `VODKA_UPSCALER_SETTLE_MS` ([`settled`]), so that a walk through the
 /// menu's modes asks for one reset and not one a step.
 ///
 /// A change the layer makes by itself ([`in_place`]) is taken here instead,
@@ -819,7 +819,7 @@ pub fn render_frame_begins() {
                 to = name(upscaler_of(asked)),
                 scale = f32::from_bits(asked as u32),
                 "upscaler: changed while the title runs, without its frame reset; its context takes the new one at \
-                 its next dispatch (CLANCY_UPSCALER_LIVE)"
+                 its next dispatch (VODKA_UPSCALER_LIVE)"
             );
         }
         return;
@@ -1076,7 +1076,7 @@ const SR_IDLE_GRACE: [u32; 3] = [180, 600, 1800];
 const SR_REMADE_TO_KEEP: usize = 3;
 const SR_REMADE_WINDOW: std::time::Duration = std::time::Duration::from_secs(60);
 
-/// `CLANCY_DLSS_SR_BACKOFF` (read once): on unless `0`, `off`, `false` or `no`. On, the idle
+/// `VODKA_DLSS_SR_BACKOFF` (read once): on unless `0`, `off`, `false` or `no`. On, the idle
 /// SR feature waits [`SR_IDLE_GRACE`] frames of ray reconstruction before it goes, longer
 /// after each time it had to be made again, and is kept once made again
 /// [`SR_REMADE_TO_KEEP`] times in a minute ([`SrBackoff`]); off, it goes after
@@ -1084,11 +1084,11 @@ const SR_REMADE_WINDOW: std::time::Duration = std::time::Duration::from_secs(60)
 fn sr_backoff_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = sr_backoff_asked(std::env::var("CLANCY_DLSS_SR_BACKOFF").ok().as_deref());
+        let on = sr_backoff_asked(std::env::var("VODKA_DLSS_SR_BACKOFF").ok().as_deref());
         tracing::info!(
             on,
             "DLSS: back-off for letting go of the idle Super Resolution under Ray Reconstruction \
-             (CLANCY_DLSS_SR_BACKOFF)"
+             (VODKA_DLSS_SR_BACKOFF)"
         );
         on
     })
@@ -1687,10 +1687,10 @@ fn export(module: usize, name: &std::ffi::CStr) -> Result<usize, String> {
     }
 }
 
-/// The model folder (`CLANCY_DLSS_PATH`), or `dlss\` beside `vodka.exe` if present:
+/// The model folder (`VODKA_DLSS_PATH`), or `dlss\` beside `vodka.exe` if present:
 /// NGX looks for its models there after the program's own folder.
 pub(crate) fn model_folder() -> Option<String> {
-    folder_of(std::env::var("CLANCY_DLSS_PATH").ok()).or_else(|| {
+    folder_of(std::env::var("VODKA_DLSS_PATH").ok()).or_else(|| {
         std::env::current_exe()
             .ok()
             .and_then(|e| e.parent().map(|d| d.join("dlss")))
@@ -1715,14 +1715,14 @@ fn a_variable_that_is_unset_empty_or_blank_names_no_folder() {
     assert_eq!(folder_of(named.clone()), named);
 }
 
-/// NGX's own log lines (`CLANCY_DLSS_LOG=1`).
+/// NGX's own log lines (`VODKA_DLSS_LOG=1`).
 unsafe extern "C" fn ngx_log(message: *const u8, _level: u32, _feature: i32) {
     if message.is_null() {
         return;
     }
     // SAFETY: NGX passes a terminated string, valid for the call.
     let text = unsafe { std::ffi::CStr::from_ptr(message.cast()) };
-    // This callback is registered only when CLANCY_DLSS_LOG=1. Keep it at INFO
+    // This callback is registered only when VODKA_DLSS_LOG=1. Keep it at INFO
     // so an opt-in NGX capture is available in ordinary release builds too;
     // the release logging cap intentionally filters DEBUG events.
     tracing::info!(
@@ -1754,7 +1754,7 @@ fn probe(allocate: GetParams, destroy: DestroyParams) -> Option<Layout> {
     None
 }
 
-/// The preset NGX is asked when `CLANCY_DLSS_PRESET` names none: K before
+/// The preset NGX is asked when `VODKA_DLSS_PRESET` names none: K before
 /// Ada (RTX 20/30), M from Ada on and on any other adapter.
 fn default_preset(arch: crate::mfg::Arch) -> u32 {
     use crate::mfg::Arch;
@@ -1765,8 +1765,8 @@ fn default_preset(arch: crate::mfg::Arch) -> u32 {
 }
 
 /// Whether Ultra Performance asks preset L: on RTX 40/50 (FP8 tensor math,
-/// which L is made for), when `CLANCY_DLSS_PRESET` names no preset and
-/// `CLANCY_DLSS_ULTRA_PERFORMANCE_L` is not off.
+/// which L is made for), when `VODKA_DLSS_PRESET` names no preset and
+/// `VODKA_DLSS_ULTRA_PERFORMANCE_L` is not off.
 fn ultra_performance_l(arch: crate::mfg::Arch, named: bool, value: Option<&str>) -> bool {
     use crate::mfg::Arch;
     matches!(arch, Arch::Ada | Arch::Blackwell)
@@ -1780,17 +1780,17 @@ fn mode_preset(preset: u32, ultra_performance_l: bool, quality: i32) -> u32 {
     if ultra_performance_l && quality == 3 { PRESET_L } else { preset }
 }
 
-/// The preset asked (`CLANCY_DLSS_PRESET`: a letter or the number), else
-/// `default`, and whether `CLANCY_DLSS_PRESET` named it. Read once, at NGX's
+/// The preset asked (`VODKA_DLSS_PRESET`: a letter or the number), else
+/// `default`, and whether `VODKA_DLSS_PRESET` named it. Read once, at NGX's
 /// start: a value it does not know is said once.
 fn preset(default: u32) -> (u32, bool) {
-    let value = std::env::var("CLANCY_DLSS_PRESET").ok();
+    let value = std::env::var("VODKA_DLSS_PRESET").ok();
     let named = value.as_deref().is_some_and(|v| !v.trim().is_empty());
     match parse_preset(value.as_deref(), default) {
         Ok(preset) => (preset, named),
         Err(v) => {
             tracing::warn!(
-                "CLANCY_DLSS_PRESET=\"{v}\" is no preset NGX has (A to O, or 0 to 15): \
+                "VODKA_DLSS_PRESET=\"{v}\" is no preset NGX has (A to O, or 0 to 15): \
                  preset {} is asked",
                 preset_name(default)
             );
@@ -1799,7 +1799,7 @@ fn preset(default: u32) -> (u32, bool) {
     }
 }
 
-/// `CLANCY_DLSS_PRESET`'s value as NGX's preset number: `A`..`O` are 1..15,
+/// `VODKA_DLSS_PRESET`'s value as NGX's preset number: `A`..`O` are 1..15,
 /// and a number is taken as it is if NGX has it (0, its default, to 15).
 /// Unset or blank is `default`; anything else is the trimmed value, refused.
 fn parse_preset(value: Option<&str>, default: u32) -> Result<u32, &str> {
@@ -1883,7 +1883,7 @@ pub fn prepare() -> Result<String, String> {
             .map(|p| Box::leak(wide(p).into_boxed_slice()).as_ptr())
             .collect(),
     );
-    let log = std::env::var_os("CLANCY_DLSS_LOG").is_some_and(|v| v == "1");
+    let log = std::env::var_os("VODKA_DLSS_LOG").is_some_and(|v| v == "1");
     let info: &'static CommonInfo = Box::leak(Box::new(CommonInfo {
         paths: if paths.is_empty() { std::ptr::null() } else { paths.as_ptr() },
         path_count: paths.len() as u32,
@@ -1939,19 +1939,19 @@ pub fn prepare() -> Result<String, String> {
             "DLSS is not available (SuperSampling.Available {available:?}, FeatureInitResult {}; \
              model folder {})",
             init_result_text(init_result),
-            model.as_deref().unwrap_or("none: CLANCY_DLSS_PATH unset")
+            model.as_deref().unwrap_or("none: VODKA_DLSS_PATH unset")
         ));
     }
     let arch = crate::mfg::arch();
     let (preset, named) = preset(default_preset(arch));
     let source = match (named, arch) {
-        (true, _) => "CLANCY_DLSS_PRESET",
+        (true, _) => "VODKA_DLSS_PRESET",
         (false, crate::mfg::Arch::AmpereTuring) => "default for RTX 20/30",
         (false, _) => "default",
     };
     let ultra_performance_l =
-        ultra_performance_l(arch, named, std::env::var("CLANCY_DLSS_ULTRA_PERFORMANCE_L").ok().as_deref());
-    let negate_jitter = parse_negate_jitter(std::env::var("CLANCY_DLSS_JITTER").ok().as_deref());
+        ultra_performance_l(arch, named, std::env::var("VODKA_DLSS_ULTRA_PERFORMANCE_L").ok().as_deref());
+    let negate_jitter = parse_negate_jitter(std::env::var("VODKA_DLSS_JITTER").ok().as_deref());
     let _ = NGX.set(Ngx {
         capability: get_capability,
         allocate,
@@ -1969,16 +1969,16 @@ pub fn prepare() -> Result<String, String> {
         "NGX core {core}, model folder {}, preset {} ({source}){}, parameter maps with {}{}",
         model.as_deref().unwrap_or("none (the program's own)"),
         preset_name(preset),
-        if ultra_performance_l { ", L in Ultra Performance (CLANCY_DLSS_ULTRA_PERFORMANCE_L)" } else { "" },
+        if ultra_performance_l { ", L in Ultra Performance (VODKA_DLSS_ULTRA_PERFORMANCE_L)" } else { "" },
         layout.name,
-        if negate_jitter { ", jitter negated (CLANCY_DLSS_JITTER=negate)" } else { "" }
+        if negate_jitter { ", jitter negated (VODKA_DLSS_JITTER=negate)" } else { "" }
     ))
 }
 
-/// `CLANCY_DLSS_JITTER=negate`, as [`vodka_core::switch::word`] reads it.
+/// `VODKA_DLSS_JITTER=negate`, as [`vodka_core::switch::word`] reads it.
 fn parse_negate_jitter(value: Option<&str>) -> bool {
     let value = value.map(std::ffi::OsStr::new);
-    vodka_core::switch::word_in("CLANCY_DLSS_JITTER", value, &["negate"]).is_some()
+    vodka_core::switch::word_in("VODKA_DLSS_JITTER", value, &["negate"]).is_some()
 }
 
 /// The title's mode pick went through the detour: `picked` is what the
@@ -2051,7 +2051,7 @@ const PAUSE_US: u64 = 1_000_000;
 /// When an upscaler's history was last added to (DLSS's evaluations, FSR's
 /// dispatches the runtime recorded), on the host's monotonic clock
 /// ([`crate::host::now_us`]): the first dispatch more than [`PAUSE_US`]
-/// later restarts it (`CLANCY_UPSCALER_PAUSE_RESET`, on unless `0`). Holds
+/// later restarts it (`VODKA_UPSCALER_PAUSE_RESET`, on unless `0`). Holds
 /// the microseconds plus one; zero for never.
 #[derive(Default)]
 pub(crate) struct LastRun(AtomicU64);
@@ -2075,14 +2075,14 @@ fn stale_at(stamp: u64, now_us: u64) -> bool {
     stamp != 0 && now_us.saturating_sub(stamp - 1) > PAUSE_US
 }
 
-/// `CLANCY_UPSCALER_PAUSE_RESET` (on unless `0`): DLSS's and FSR's history
+/// `VODKA_UPSCALER_PAUSE_RESET` (on unless `0`): DLSS's and FSR's history
 /// restarts after a pause ([`LastRun`]). Read once.
 fn pause_reset() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var_os("CLANCY_UPSCALER_PAUSE_RESET").is_none()
-            || vodka_core::switch::on("CLANCY_UPSCALER_PAUSE_RESET");
-        tracing::info!(on, "upscaler: the history restarts after more than a second unused (CLANCY_UPSCALER_PAUSE_RESET)");
+        let on = std::env::var_os("VODKA_UPSCALER_PAUSE_RESET").is_none()
+            || vodka_core::switch::on("VODKA_UPSCALER_PAUSE_RESET");
+        tracing::info!(on, "upscaler: the history restarts after more than a second unused (VODKA_UPSCALER_PAUSE_RESET)");
         on
     })
 }
@@ -2128,7 +2128,7 @@ struct Context {
     /// For FSR or DittoSR: the runtime's side ([`crate::fsr`]); none, for
     /// DLSS. Taken by a copy for each query and dispatch ([`Context::fsr`]).
     fsr: Mutex<Option<crate::fsr::Context>>,
-    /// Optional DLSS Ray Reconstruction feature (`CLANCY_DLSS_RR=1`).
+    /// Optional DLSS Ray Reconstruction feature (`VODKA_DLSS_RR=1`).
     rr_feature: Mutex<Option<Arc<crate::dlssd::Feature>>>,
     /// Last refused RR create request `(render, output, auto_exposure)`.
     rr_refused: Mutex<Option<([u32; 2], [u32; 2], bool)>>,
@@ -2142,7 +2142,7 @@ struct Context {
     sr_has_feature: AtomicBool,
     /// Consecutive successful DLSS-RR evaluations (hysteresis before releasing idle SR).
     rr_streak: AtomicU32,
-    /// When the idle SR feature goes under RR (`CLANCY_DLSS_SR_BACKOFF`).
+    /// When the idle SR feature goes under RR (`VODKA_DLSS_SR_BACKOFF`).
     sr_backoff: Mutex<SrBackoff>,
     /// For XeSS: its context, made at the first dispatch ([`crate::xess`]).
     xess: crate::xess::Side,
@@ -3006,13 +3006,13 @@ static RR_LAST_FRAME: AtomicU64 = AtomicU64::new(0);
 /// second at 60 frames a second.
 const RR_RUN_FRAMES: u64 = 60;
 
-/// `CLANCY_DLSS_RR_SHARPEN`: whether the sharpening runs after ray
+/// `VODKA_DLSS_RR_SHARPEN`: whether the sharpening runs after ray
 /// reconstruction too (unset or `1`, as before); `0` leaves its frames, and
 /// a frame of super resolution's inside its run, unsharpened (NVIDIA asks
 /// for no sharpening with it).
 fn rr_sharpened() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| rr_sharpened_by(std::env::var("CLANCY_DLSS_RR_SHARPEN").ok().as_deref()))
+    *ON.get_or_init(|| rr_sharpened_by(std::env::var("VODKA_DLSS_RR_SHARPEN").ok().as_deref()))
 }
 
 fn rr_sharpened_by(value: Option<&str>) -> bool {
@@ -3322,12 +3322,12 @@ pub unsafe extern "system" fn dispatch(context: *mut *mut c_void, desc: *const u
                             times = SR_REMADE_TO_KEEP,
                             within_s = SR_REMADE_WINDOW.as_secs(),
                             "DLSS: Super Resolution was made again after idle releases under Ray Reconstruction too \
-                             often: it is kept from now on while the card's memory allows (CLANCY_DLSS_SR_BACKOFF)"
+                             often: it is kept from now on while the card's memory allows (VODKA_DLSS_SR_BACKOFF)"
                         ),
                         Some(SrRemade::Longer(grace)) => tracing::debug!(
                             grace_frames = grace,
                             "DLSS: Super Resolution made again after an idle release: the next waits longer \
-                             (CLANCY_DLSS_SR_BACKOFF)"
+                             (VODKA_DLSS_SR_BACKOFF)"
                         ),
                         None => {}
                     }
@@ -3740,7 +3740,7 @@ pub(crate) fn report(frames: f64) {
     let pre = pre.map_or("none".to_owned(), |(p, bad)| format!("{}..{}, {bad} not finite", p[0], p[1]));
     let fsr = crate::fsr::report(frames);
     tracing::debug!(
-        "  upscaler (CLANCY_UPSCALER) per frame: DLSS {:.2} evaluated, {:.2} failed, {:.2} resets, {:.2} dispatches \
+        "  upscaler (VODKA_UPSCALER) per frame: DLSS {:.2} evaluated, {:.2} failed, {:.2} resets, {:.2} dispatches \
          with nothing recorded (no host list or resource), {:.2} without an exposure texture; {fsr}; queries {:.2} \
          phase counts, {:.2} jitters, {:.2} memory, {:.2} other; jitter passed {jitter}; pre-exposure passed {pre}; \
          last render {}x{}, output {}x{}; since the start {} DLSS features made, {} released, {} mode picks answered \
@@ -3776,7 +3776,7 @@ mod live_change_tests {
         amd_hold_asked, in_place, in_play, parse_live, unsteady,
     };
 
-    /// `CLANCY_AMD_UPSCALER_AT_START` is on unless an off word says otherwise.
+    /// `VODKA_AMD_UPSCALER_AT_START` is on unless an off word says otherwise.
     #[test]
     fn the_amd_hold_is_on_unless_said_off() {
         let at = |v: &str| amd_hold_asked(Some(std::ffi::OsStr::new(v)));

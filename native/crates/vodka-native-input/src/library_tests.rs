@@ -316,7 +316,7 @@ fn only_who_has_both_places_brings_controls() {
 fn controls_of_somebody_else_win_over_all_of_ours() {
     if crate::alone(
         concat!(module_path!(), "::controls_of_somebody_else_win_over_all_of_ours"),
-        &[("CLANCY_NATIVE_CONTROLS", &" ExTeRnAl "), ("CLANCY_MNK", &"1"), ("CLANCY_NO_PADS", &"0")],
+        &[("VODKA_NATIVE_CONTROLS", &" ExTeRnAl "), ("VODKA_MNK", &"1"), ("VODKA_NO_PADS", &"0")],
     ) {
         assert!(controls_are_a_mods() && !crate::mnk::enabled());
         assert!(crate::mnk::aim_settings().is_none() && !crate::pads::left_out());

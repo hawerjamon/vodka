@@ -7,7 +7,7 @@
 //! with the virtual specular motion vectors while the smudges move with the glass pane, so DLSS-RR
 //! blurs the reflected trees wherever smudges cover the glass.
 //!
-//! When `CLANCY_RR=1`, this pass matches two structural families of dual-source forward RT glass
+//! When `VODKA_RR=1`, this pass matches two structural families of dual-source forward RT glass
 //! pixel shaders:
 //! 1. Standard forward glass (`v_fma_f32(dmul, albedo, spec)` followed by `v_mul_legacy_f32` fade).
 //! 2. Breakable / crack-capable glass (`v_mul_legacy_f32(dmul, albedo)` accumulated by `v_fmac_f32`,

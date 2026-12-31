@@ -379,7 +379,7 @@ impl Reads {
     fn new(threads: usize, store: Option<Store>) -> Reads {
         let tables = Tables::builtin().inspect_err(|why| tracing::error!("files: no packed texture can be read: {why:?}")).ok();
         Reads {
-            lanes: Mutex::new(Lanes { most: background(threads, crate::render::stays_on("CLANCY_NATIVE_FILES_AHEAD")), ..Default::default() }),
+            lanes: Mutex::new(Lanes { most: background(threads, crate::render::stays_on("VODKA_NATIVE_FILES_AHEAD")), ..Default::default() }),
             more: Condvar::new(),
             help: Condvar::new(),
             help_from: threads * 4,

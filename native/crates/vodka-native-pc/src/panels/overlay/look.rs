@@ -6,13 +6,13 @@ use super::super::page::Colour;
 
 /// The parts of the whole panel that can be left out, by their variables and the menu's names.
 const PARTS: [(&str, &str); 7] = [
-    ("CLANCY_PANEL_FPS", "stats_fps"),
-    ("CLANCY_PANEL_PICTURE", "stats_picture"),
-    ("CLANCY_PANEL_GPU", "stats_gpu"),
-    ("CLANCY_PANEL_MEMORY", "stats_memory"),
-    ("CLANCY_PANEL_CPU", "stats_cpu"),
-    ("CLANCY_PANEL_SPECS", "stats_specs"),
-    ("CLANCY_PANEL_GRAPHS", "stats_graphs"),
+    ("VODKA_PANEL_FPS", "stats_fps"),
+    ("VODKA_PANEL_PICTURE", "stats_picture"),
+    ("VODKA_PANEL_GPU", "stats_gpu"),
+    ("VODKA_PANEL_MEMORY", "stats_memory"),
+    ("VODKA_PANEL_CPU", "stats_cpu"),
+    ("VODKA_PANEL_SPECS", "stats_specs"),
+    ("VODKA_PANEL_GRAPHS", "stats_graphs"),
 ];
 
 /// One of them, by its place in [`PARTS`].
@@ -29,11 +29,11 @@ pub(super) enum Part {
 
 /// The rest: variables and names.
 const OTHERS: [(&str, &str); 5] = [
-    ("CLANCY_PANEL_CORNER", "panel_corner"),
-    ("CLANCY_PANEL_OPACITY", "panel_opacity"),
-    ("CLANCY_PANEL_COLOR", "panel_color"),
-    ("CLANCY_PANEL_SMALL_DETAIL", "panel_small_detail"),
-    ("CLANCY_UI_PCT", "ui_pct"),
+    ("VODKA_PANEL_CORNER", "panel_corner"),
+    ("VODKA_PANEL_OPACITY", "panel_opacity"),
+    ("VODKA_PANEL_COLOR", "panel_color"),
+    ("VODKA_PANEL_SMALL_DETAIL", "panel_small_detail"),
+    ("VODKA_UI_PCT", "ui_pct"),
 ];
 
 /// The colours of the small one's shade, at its corners (top left, top right, bottom left, bottom right); the first is the usual one.
@@ -145,7 +145,7 @@ mod tests {
     #[test]
     fn options_come_from_the_start_and_from_the_menu() {
         assert_eq!(Look::of(|_| None), Look::default());
-        let says = [("CLANCY_PANEL_CORNER", "bottom-right"), ("CLANCY_PANEL_OPACITY", "75"), ("CLANCY_PANEL_GRAPHS", "0")];
+        let says = [("VODKA_PANEL_CORNER", "bottom-right"), ("VODKA_PANEL_OPACITY", "75"), ("VODKA_PANEL_GRAPHS", "0")];
         let mut look = Look::of(|name| says.iter().find(|s| s.0 == name).map(|s| s.1.to_owned()));
         assert_eq!((look.corner, look.opacity, look.percent), (Some([true, true]), 0.75, None));
         assert!(!look.has(Part::Graphs) && look.has(Part::Fps));

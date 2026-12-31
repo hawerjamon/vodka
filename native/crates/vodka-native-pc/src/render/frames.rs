@@ -266,7 +266,7 @@ pub(super) fn shown() {
     }
 }
 
-/// `CLANCY_FRAME_TIMES=<file>`: a line for each picture the window shows: milliseconds since the first, how long it took, all draws so far, whether the
+/// `VODKA_FRAME_TIMES=<file>`: a line for each picture the window shows: milliseconds since the first, how long it took, all draws so far, whether the
 /// world is drawn and whether the player sits in a vehicle. For comparing two builds.
 fn each(now: Instant, drawn: u64) {
     use std::io::Write;
@@ -279,8 +279,8 @@ fn each(now: Instant, drawn: u64) {
     static LINES: Mutex<Option<Option<Lines>>> = Mutex::new(None);
     let mut lines = LINES.lock().unwrap_or_else(PoisonError::into_inner);
     let lines = lines.get_or_insert_with(|| {
-        let path = std::env::var_os("CLANCY_FRAME_TIMES").filter(|path| !path.is_empty())?;
-        let file = std::fs::File::create(&path).inspect_err(|e| tracing::warn!("CLANCY_FRAME_TIMES: {}: {e}", path.display())).ok()?;
+        let path = std::env::var_os("VODKA_FRAME_TIMES").filter(|path| !path.is_empty())?;
+        let file = std::fs::File::create(&path).inspect_err(|e| tracing::warn!("VODKA_FRAME_TIMES: {}: {e}", path.display())).ok()?;
         let mut to = std::io::BufWriter::new(file);
         writeln!(to, "time_ms,frame_ms,draws,world,driving").ok()?;
         Some(Lines { to, first: now, last: now, written: now })

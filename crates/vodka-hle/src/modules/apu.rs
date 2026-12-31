@@ -7,12 +7,12 @@
 //! (activate, process, reset, deactivate) and dequeues one result per
 //! command. We decode each command when it is queued, so its result is ready
 //! at once; the order of results is the order of commands. With
-//! `CLANCY_AUDIO_DECODE_THREAD=1` ([`decode_thread`]) commands run on decoder
+//! `VODKA_AUDIO_DECODE_THREAD=1` ([`decode_thread`]) commands run on decoder
 //! threads of ours instead, as the console's decoder works beside the title's
 //! CPU, and a result is "pending" until its command has run. A packet that
 //! follows the same packets as one decoded before since its decoder's reset
 //! takes that one's samples, bit for bit, on a weak processor
-//! (`CLANCY_OPUS_CACHE`, [`kept`]).
+//! (`VODKA_OPUS_CACHE`, [`kept`]).
 #![allow(non_snake_case)]
 #![allow(clippy::not_unsafe_ptr_arg_deref)]
 
@@ -199,7 +199,7 @@ unsafe impl Send for Job {}
 /// The decoder threads of [`decode_thread`].
 const DECODE_THREADS: usize = 4;
 
-/// `CLANCY_AUDIO_DECODE_THREAD=1`: commands (Opus decoding, rate conversion)
+/// `VODKA_AUDIO_DECODE_THREAD=1`: commands (Opus decoding, rate conversion)
 /// run on [`DECODE_THREADS`] threads of ours ([`decode_priority`]), not on
 /// the title's mixer thread when it queues them; a stream's commands all go
 /// to one thread, in order, and results still come out in the order of
@@ -213,13 +213,13 @@ const DECODE_THREADS: usize = 4;
 /// run, the sound kept 92 to 100 % of real time against 68 to 100 %, and the
 /// title never asked for a result
 /// still being decoded. On by default since 1.7 (a player's radio stuttered
-/// while driving and stopped with it on); `CLANCY_AUDIO_DECODE_THREAD=0`
+/// while driving and stopped with it on); `VODKA_AUDIO_DECODE_THREAD=0`
 /// keeps the commands on the mixer thread (credits in NOTICE).
 fn decode_thread() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
         // Unit tests drive the decoder's commands in line unless they ask for the threads.
-        let on = match std::env::var("CLANCY_AUDIO_DECODE_THREAD").as_deref().map(str::trim) {
+        let on = match std::env::var("VODKA_AUDIO_DECODE_THREAD").as_deref().map(str::trim) {
             Ok("0") => false,
             Ok("1") => true,
             _ => !cfg!(test),
@@ -228,7 +228,7 @@ fn decode_thread() -> bool {
             tracing::info!(
                 threads = DECODE_THREADS,
                 "audio decoder: commands run on decoder threads of ours, not on the title's mixer thread \
-                 (CLANCY_AUDIO_DECODE_THREAD; =0 turns it off)"
+                 (VODKA_AUDIO_DECODE_THREAD; =0 turns it off)"
             );
         }
         on
@@ -826,7 +826,7 @@ impl Converter {
     }
 }
 
-/// `CLANCY_VOICE_LOG=<ms>`: every `ms`, a line per active stream with the
+/// `VODKA_VOICE_LOG=<ms>`: every `ms`, a line per active stream with the
 /// frames decoded for it since it was activated (`None`: deactivated).
 #[cfg(feature = "diagnostics")]
 fn opus_log(connection: *const Connection, stream: usize, frames: Option<u32>) {
@@ -1445,7 +1445,7 @@ mod tests {
         assert_eq!(XApuDisconnect(handle), S_OK);
     }
 
-    /// `CLANCY_AUDIO_DECODE_THREAD`: results come back pending until run, in
+    /// `VODKA_AUDIO_DECODE_THREAD`: results come back pending until run, in
     /// command order, the same as run at once, and disconnect waits for
     /// them.
     #[test]

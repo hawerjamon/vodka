@@ -10,7 +10,7 @@
 //!
 //! Only in the crash report of a fault that ends the run, inside the title's image, at most
 //! [`CHECKS`] times a run: the file is read with buffers on the stack (two small reads), and
-//! nothing else costs anything. `CLANCY_CODE_FLIP=0` turns it off.
+//! nothing else costs anything. `VODKA_CODE_FLIP=0` turns it off.
 
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
@@ -56,11 +56,11 @@ struct Code {
 
 static IMAGE: OnceLock<Image> = OnceLock::new();
 
-/// `CLANCY_CODE_FLIP` as read from `value`: on unless an off word.
+/// `VODKA_CODE_FLIP` as read from `value`: on unless an off word.
 fn wanted(value: Option<&std::ffi::OsStr>) -> bool {
     const WORDS: [&str; 8] = ["0", "off", "false", "no", "1", "on", "true", "yes"];
     !matches!(
-        vodka_core::switch::word_in("CLANCY_CODE_FLIP", value, &WORDS),
+        vodka_core::switch::word_in("VODKA_CODE_FLIP", value, &WORDS),
         Some("0" | "off" | "false" | "no")
     )
 }
@@ -79,7 +79,7 @@ fn code_of(sections: &[SectionInfo]) -> Vec<Code> {
 
 /// The title's image was mapped at `base` from the file at `path` (`crate::windows::load`).
 pub(crate) fn image_mapped(base: usize, info: &ImageInfo, path: &Path) {
-    if !wanted(std::env::var_os("CLANCY_CODE_FLIP").as_deref()) {
+    if !wanted(std::env::var_os("VODKA_CODE_FLIP").as_deref()) {
         return;
     }
     let _ = IMAGE.set(Image {
@@ -222,7 +222,7 @@ fn page_written(address: usize) -> Option<bool> {
 
 /// The crash report's lines for a fault at `at`, which ends the run (`crate::crash`): what the
 /// code around it is against the file. Nothing outside the title's image, where the bytes
-/// cannot be read, after [`CHECKS`] or with `CLANCY_CODE_FLIP=0`.
+/// cannot be read, after [`CHECKS`] or with `VODKA_CODE_FLIP=0`.
 pub(crate) fn report_lines(at: usize) -> Vec<String> {
     static DONE: AtomicU32 = AtomicU32::new(0);
     let Some(image) = IMAGE.get() else {

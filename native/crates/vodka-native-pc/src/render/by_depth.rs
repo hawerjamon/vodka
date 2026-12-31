@@ -11,7 +11,7 @@
 //!
 //! By itself only the programs of [`STOPPED`] run so: scenery that fades from one level of detail to the next. With *greater* a surface that lies
 //! exactly on another one fails the test and stays black, as skin did over what was drawn before it, so not every program can have this form.
-//! `CLANCY_NATIVE_KILL_BY_DEPTH=1` takes all of them, `0` none.
+//! `VODKA_NATIVE_KILL_BY_DEPTH=1` takes all of them, `0` none.
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
@@ -56,7 +56,7 @@ enum Takes {
 }
 
 impl Takes {
-    /// By what `CLANCY_NATIVE_KILL_BY_DEPTH` says.
+    /// By what `VODKA_NATIVE_KILL_BY_DEPTH` says.
     fn of(said: Option<&str>) -> Self {
         match said.map(|v| v.trim().to_ascii_lowercase()).as_deref() {
             Some("1" | "on" | "true" | "all") => Self::All,
@@ -73,7 +73,7 @@ impl Takes {
 /// Takes what the card is spared into `programs` and their state: a word for the change, for the name the pipeline is kept under.
 pub(super) fn spare(pack: &Pack, programs: &mut Programs, state: Option<&mut Graphics>) -> &'static str {
     static TAKES: OnceLock<Takes> = OnceLock::new();
-    let takes = *TAKES.get_or_init(|| Takes::of(std::env::var("CLANCY_NATIVE_KILL_BY_DEPTH").ok().as_deref()));
+    let takes = *TAKES.get_or_init(|| Takes::of(std::env::var("VODKA_NATIVE_KILL_BY_DEPTH").ok().as_deref()));
     spare_with(pack, programs, state, takes)
 }
 

@@ -1,5 +1,5 @@
 //! Keeping less of what the layer holds for speed on a PC with little
-//! memory (`CLANCY_LOW_RAM`).
+//! memory (`VODKA_LOW_RAM`).
 //!
 //! The layer keeps memory it is done with for a while, so that the next ask
 //! finds it made: host copies of title memory nothing asked for in the last
@@ -20,14 +20,14 @@
 //! - the compiled pipelines held in the process are capped at 256 MB, not
 //!   1 GB.
 //!
-//! With the mode off (more than 16 GiB of memory, `CLANCY_LOW_RAM=0`, or a
+//! With the mode off (more than 16 GiB of memory, `VODKA_LOW_RAM=0`, or a
 //! PC whose memory cannot be asked) none of that changes.
 //!
 //! Whatever the mode, the same look sets the commit pressure ([`Commit`],
-//! `CLANCY_COMMIT_PRESSURE`, on by default): with little commit headroom
+//! `VODKA_COMMIT_PRESSURE`, on by default): with little commit headroom
 //! left, the mip textures kept for speed (`crate::mips`) are held to half
 //! their ceiling or none, and the empty texture heaps kept
-//! (`CLANCY_TEXHEAP_KEEP_EMPTY`) to their floor (`crate::cardmem`). With
+//! (`VODKA_TEXHEAP_KEEP_EMPTY`) to their floor (`crate::cardmem`). With
 //! both off, no commit headroom is asked for.
 
 use std::sync::OnceLock;
@@ -64,9 +64,9 @@ const TIGHT_IDLE_MS: u64 = 2_000;
 /// Why the mode is on or off.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Why {
-    /// `CLANCY_LOW_RAM=1`.
+    /// `VODKA_LOW_RAM=1`.
     AskedOn,
-    /// `CLANCY_LOW_RAM=0`.
+    /// `VODKA_LOW_RAM=0`.
     AskedOff,
     /// Unset: the PC has [`SMALL_PC_GIB`] or less.
     SmallPc,
@@ -80,8 +80,8 @@ impl Why {
     /// The reason in the start line.
     fn text(self) -> &'static str {
         match self {
-            Why::AskedOn => "asked (CLANCY_LOW_RAM=1)",
-            Why::AskedOff => "asked off (CLANCY_LOW_RAM=0)",
+            Why::AskedOn => "asked (VODKA_LOW_RAM=1)",
+            Why::AskedOff => "asked off (VODKA_LOW_RAM=0)",
             Why::SmallPc => "16 GiB of physical memory or less",
             Why::LargePc => "more than 16 GiB of physical memory",
             Why::Unknown => "the physical memory could not be read",
@@ -89,7 +89,7 @@ impl Why {
     }
 }
 
-/// The mode for `CLANCY_LOW_RAM`'s value (`asked`) and the PC's physical
+/// The mode for `VODKA_LOW_RAM`'s value (`asked`) and the PC's physical
 /// memory in whole GiB (`ram_gib`): `1` (also `on`, `true`, `yes`) on, `0`
 /// (also `off`, `false`, `no`) off; unset, empty, `auto` or anything else
 /// by the memory.
@@ -111,14 +111,14 @@ fn decide(asked: Option<&str>, ram_gib: Option<u64>) -> (bool, Why) {
 pub(crate) fn on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let asked = std::env::var("CLANCY_LOW_RAM").ok();
+        let asked = std::env::var("VODKA_LOW_RAM").ok();
         let ram_gib = crate::pipeline::total_ram_gib();
         let (on, why) = decide(asked.as_deref(), ram_gib);
         tracing::info!(
             on,
             why = why.text(),
             ram_gib = ?ram_gib,
-            "memory: low-RAM mode (CLANCY_LOW_RAM; on: idle host copies of title memory, spare heaps in the PC's \
+            "memory: low-RAM mode (VODKA_LOW_RAM; on: idle host copies of title memory, spare heaps in the PC's \
              memory and pipelines held in the process are kept shorter or fewer)"
         );
         on
@@ -175,10 +175,10 @@ pub(crate) fn look() {
                 left_now_mib,
                 floor_mib = TIGHT_HEADROOM >> 20,
                 left_now_floor_mib = TIGHT_LEFT_NOW >> 20,
-                "memory: Windows commit headroom is low (CLANCY_LOW_RAM); idle host copies of title memory let go after 2 s"
+                "memory: Windows commit headroom is low (VODKA_LOW_RAM); idle host copies of title memory let go after 2 s"
             );
         } else {
-            tracing::debug!(headroom_mib, left_now_mib, "memory: Windows commit headroom is low again (CLANCY_LOW_RAM)");
+            tracing::debug!(headroom_mib, left_now_mib, "memory: Windows commit headroom is low again (VODKA_LOW_RAM)");
         }
     }
 }
@@ -462,19 +462,19 @@ impl Commit {
 static COMMIT: AtomicU8 = AtomicU8::new(Commit::Normal as u8);
 
 /// The commit pressure at the last look: [`Commit::Normal`] with
-/// `CLANCY_COMMIT_PRESSURE` off or before a look. One relaxed load, for the
+/// `VODKA_COMMIT_PRESSURE` off or before a look. One relaxed load, for the
 /// once-a-frame looks at the kept textures and heaps.
 pub(crate) fn commit() -> Commit {
     Commit::from_stored(COMMIT.load(Relaxed))
 }
 
 /// Whether the commit pressure cuts what is kept for speed
-/// (`CLANCY_COMMIT_PRESSURE`): on unless `0`; under Wine off unless `1`,
+/// (`VODKA_COMMIT_PRESSURE`): on unless `0`; under Wine off unless `1`,
 /// its commit figures not being Windows'. Read once, said at info.
 fn commit_cut_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let name = "CLANCY_COMMIT_PRESSURE";
+        let name = "VODKA_COMMIT_PRESSURE";
         let wine = crate::host::on_wine();
         let on = commit_cut_for(std::env::var_os(name).map(|_| vodka_core::switch::on(name)), wine);
         tracing::info!(
@@ -503,7 +503,7 @@ fn note_commit(headroom: u64, left_now: u64) {
     tracing::info!(
         headroom_mib = headroom >> 20,
         left_now_mib = left_now >> 20,
-        "memory: commit pressure {was:?} to {now:?} (CLANCY_COMMIT_PRESSURE); {}",
+        "memory: commit pressure {was:?} to {now:?} (VODKA_COMMIT_PRESSURE); {}",
         now.action()
     );
 }

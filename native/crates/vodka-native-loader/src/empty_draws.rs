@@ -1,5 +1,5 @@
 //! A draw of the title's whose pass has no pipeline (build b99f876b), left out instead of ending the game. On by default,
-//! `CLANCY_NATIVE_EMPTY_DRAWS=0` leaves the crash.
+//! `VODKA_NATIVE_EMPTY_DRAWS=0` leaves the crash.
 //!
 //! The title draws a mesh pass by pass (`+0x4e7e620`): it takes the pass's pipeline from its effect's list and compares it with the bound one, to
 //! see what has to be set again. Whether there is one at all it looks at for the bound one alone. An empty place in the list ended the game there
@@ -28,7 +28,7 @@ static LEFT_OUT: AtomicU64 = AtomicU64::new(0);
 
 /// Has such draws left out in the title mapped at `base`, the build these places are of; whether it does.
 pub fn leave_out_empty_draws(base: usize) -> bool {
-    let wanted = std::env::var_os("CLANCY_NATIVE_EMPTY_DRAWS").is_none_or(|v| v != "0");
+    let wanted = std::env::var_os("VODKA_NATIVE_EMPTY_DRAWS").is_none_or(|v| v != "0");
     let on = wanted && base != 0 && is_the_build(base);
     TITLE.store(if on { base } else { 0 }, Relaxed);
     on
@@ -49,7 +49,7 @@ pub(crate) fn recover(record: &EXCEPTION_RECORD, ctx: &mut CONTEXT) -> bool {
     }
     let n = LEFT_OUT.fetch_add(1, Relaxed) + 1;
     if n.is_power_of_two() {
-        tracing::warn!("a draw of the title's without a pipeline is left out ({n} so far; CLANCY_NATIVE_EMPTY_DRAWS=0 leaves the crash)");
+        tracing::warn!("a draw of the title's without a pipeline is left out ({n} so far; VODKA_NATIVE_EMPTY_DRAWS=0 leaves the crash)");
     }
     true
 }
@@ -98,11 +98,11 @@ mod tests {
         assert!(!recover_at(base, &[0, 0x79], &mut ctx));
     }
 
-    /// The places are the title's: with its program at hand (`CLANCY_TEST_TITLE`).
+    /// The places are the title's: with its program at hand (`VODKA_TEST_TITLE`).
     #[test]
     #[ignore = "needs the prepared program of the game"]
     fn the_places_are_in_the_title() {
-        let file = std::fs::read(std::env::var_os("CLANCY_TEST_TITLE").expect("CLANCY_TEST_TITLE names the program")).unwrap();
+        let file = std::fs::read(std::env::var_os("VODKA_TEST_TITLE").expect("VODKA_TEST_TITLE names the program")).unwrap();
         let word = |at: usize| u32::from_le_bytes(file[at..at + 4].try_into().unwrap()) as usize;
         let pe = word(0x3c);
         let (count, options) = (usize::from(file[pe + 6]), usize::from(u16::from_le_bytes([file[pe + 20], file[pe + 21]])));

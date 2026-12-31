@@ -228,11 +228,11 @@ mod tests {
         assert!(SPARED.iter().all(|rva| places.contains(rva)));
     }
 
-    /// `CLANCY_NATIVE_TEST_PROGRAM=<the game's exe>`: each begins as the table says, and is a function's beginning.
+    /// `VODKA_NATIVE_TEST_PROGRAM=<the game's exe>`: each begins as the table says, and is a function's beginning.
     #[test]
     #[ignore = "needs the game's program"]
     fn the_table_is_the_programs() {
-        let file = std::fs::read(std::env::var_os("CLANCY_NATIVE_TEST_PROGRAM").expect("CLANCY_NATIVE_TEST_PROGRAM")).unwrap();
+        let file = std::fs::read(std::env::var_os("VODKA_NATIVE_TEST_PROGRAM").expect("VODKA_NATIVE_TEST_PROGRAM")).unwrap();
         let info = vodka_native_pe::ImageInfo::parse(&file).unwrap();
         for Service { rva, entry, .. } in services() {
             let section = info.sections.iter().find(|s| (s.rva..s.rva + s.virtual_size).contains(&(rva as u32))).unwrap();

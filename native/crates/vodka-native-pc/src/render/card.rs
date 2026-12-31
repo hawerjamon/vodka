@@ -143,10 +143,10 @@ fn radeon_under_windows() -> bool {
 /// Whether lists for a queue that only copies have barriers in them: the files' textures ([`super::files_card`]), and what the processor writes where that
 /// goes by copies ([`super::carry`]). Not with AMD's own driver: a global one on such a queue is known to have stopped its cards (`0x887A0006`). What has to
 /// be behind something else is in a list handed in after that one's then: Direct3D has all of the first be done and seen before the second begins.
-/// `CLANCY_COPY_QUEUE_BARRIER` (`0`, `1`) says otherwise on any card.
+/// `VODKA_COPY_QUEUE_BARRIER` (`0`, `1`) says otherwise on any card.
 pub(super) fn copy_barriers() -> bool {
     static ASKED: OnceLock<Option<String>> = OnceLock::new();
-    copy_barriers_for(ASKED.get_or_init(|| std::env::var("CLANCY_COPY_QUEUE_BARRIER").ok()).as_deref(), radeon_under_windows())
+    copy_barriers_for(ASKED.get_or_init(|| std::env::var("VODKA_COPY_QUEUE_BARRIER").ok()).as_deref(), radeon_under_windows())
 }
 
 /// [`copy_barriers`] with the switch saying `asked`, with AMD's own driver (`amds`) or not.
@@ -228,8 +228,8 @@ fn memory_for(own: u64, half: u64, shares: bool) -> u64 {
     if shares { own.max(half / 3 * 2) } else { own }
 }
 
-/// `CLANCY_CARD_SIZE_MB`, for tests: a card with `own` bytes counts as one of so many MiB wherever its size decides something. It never counts as larger.
-/// (`CLANCY_CARD_BUDGET_MB` alone limits what is used: the room for rays and all else that goes by [`small`] stays a large card's.)
+/// `VODKA_CARD_SIZE_MB`, for tests: a card with `own` bytes counts as one of so many MiB wherever its size decides something. It never counts as larger.
+/// (`VODKA_CARD_BUDGET_MB` alone limits what is used: the room for rays and all else that goes by [`small`] stays a large card's.)
 fn counted_as(own: u64, said: Option<&str>) -> u64 {
     said.and_then(|v| v.trim().parse::<u64>().ok()).filter(|&mib| mib > 0).map_or(own, |mib| own.min(mib.saturating_mul(1 << 20)))
 }
@@ -289,7 +289,7 @@ fn is_short(was: bool, used: u64, room: u64) -> bool {
 }
 
 /// Makes something that takes memory of the card's. If there is none to be had, `give` gives back what nobody uses and it is tried once more; all
-/// others give back theirs in the next frames. (`CLANCY_NATIVE_MEMORY_AGAIN=0`: once is enough.)
+/// others give back theirs in the next frames. (`VODKA_NATIVE_MEMORY_AGAIN=0`: once is enough.)
 pub(super) fn again<T>(mut make: impl FnMut() -> windows::core::Result<T>, give: impl FnOnce()) -> windows::core::Result<T> {
     static ON: OnceLock<bool> = OnceLock::new();
     static SAID: AtomicU32 = AtomicU32::new(0);
@@ -297,7 +297,7 @@ pub(super) fn again<T>(mut make: impl FnMut() -> windows::core::Result<T>, give:
     const NONE: [u32; 3] = [0x8007_000e, 0x8007_0008, 0x8007_05af];
     let first = make();
     let Err(why) = &first else { return first };
-    let on = || *ON.get_or_init(|| !std::env::var("CLANCY_NATIVE_MEMORY_AGAIN").is_ok_and(|v| matches!(v.trim(), "0" | "off")));
+    let on = || *ON.get_or_init(|| !std::env::var("VODKA_NATIVE_MEMORY_AGAIN").is_ok_and(|v| matches!(v.trim(), "0" | "off")));
     if !NONE.contains(&(why.code().0 as u32)) || !on() {
         return first;
     }
@@ -407,7 +407,7 @@ fn cards() -> Result<Vec<(IDXGIAdapter1, DXGI_ADAPTER_DESC1)>, String> {
 /// The card the player chose, by its number among [`listed`]; nought: none.
 static CHOSEN: AtomicUsize = AtomicUsize::new(0);
 /// The same for another process that is to use the same one.
-pub(super) const CHOSEN_BY: &str = "CLANCY_ADAPTER";
+pub(super) const CHOSEN_BY: &str = "VODKA_ADAPTER";
 
 pub(super) fn choose(which: Option<usize>) {
     CHOSEN.store(which.unwrap_or(0), Relaxed);
@@ -461,16 +461,16 @@ pub(super) fn memory_of_the_first() -> u64 {
     in_turn().ok().and_then(|all| all.first().map(|(_, said)| said.DedicatedVideoMemory as u64)).unwrap_or(0)
 }
 
-/// What is to watch over the device has to be there before it: the debug layer (`CLANCY_D3D12_DEBUG`) and the record of what the card was at when
-/// it stopped (`CLANCY_D3D12_DRED`, [`crash`]). Both cost speed.
+/// What is to watch over the device has to be there before it: the debug layer (`VODKA_D3D12_DEBUG`) and the record of what the card was at when
+/// it stopped (`VODKA_D3D12_DRED`, [`crash`]). Both cost speed.
 fn watched() {
     // SAFETY: plain calls, before there is a device.
     unsafe {
-        if std::env::var_os("CLANCY_D3D12_DEBUG").is_some() {
+        if std::env::var_os("VODKA_D3D12_DEBUG").is_some() {
             let mut layer: Option<ID3D12Debug> = None;
             match D3D12GetDebugInterface(&mut layer) {
                 Ok(()) => layer.iter().for_each(|l| l.EnableDebugLayer()),
-                Err(e) => tracing::warn!(error = %e, "PC renderer: there is no debug layer of Direct3D on this PC (CLANCY_D3D12_DEBUG)"),
+                Err(e) => tracing::warn!(error = %e, "PC renderer: there is no debug layer of Direct3D on this PC (VODKA_D3D12_DEBUG)"),
             }
         }
         if crash::watched() {
@@ -481,9 +481,9 @@ fn watched() {
                         r.SetAutoBreadcrumbsEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
                     }
                     r.SetPageFaultEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
-                    tracing::info!("PC renderer: Windows writes down what the card does, for a crash of it (CLANCY_D3D12_DRED)");
+                    tracing::info!("PC renderer: Windows writes down what the card does, for a crash of it (VODKA_D3D12_DRED)");
                 }),
-                Err(e) => tracing::warn!(error = %e, "PC renderer: there is no record of what the card does (CLANCY_D3D12_DRED)"),
+                Err(e) => tracing::warn!(error = %e, "PC renderer: there is no record of what the card does (VODKA_D3D12_DRED)"),
             }
         }
     }
@@ -516,7 +516,7 @@ fn hear(device: &ID3D12Device) {
             let _ = std::panic::catch_unwind(|| tracing::warn!("PC renderer: Direct3D's debug layer ({}): {text}", id.0));
         }
     }
-    if std::env::var_os("CLANCY_D3D12_DEBUG").is_some()
+    if std::env::var_os("VODKA_D3D12_DEBUG").is_some()
         && let Ok(messages) = device.cast::<ID3D12InfoQueue1>()
     {
         let mut kept = 0;
@@ -609,21 +609,21 @@ pub(super) fn make() -> Result<(), String> {
             tracing::info!("PC renderer: one of AMD's cards ({kind:?}, {:#06x}): made for with the care its driver wants", said.DeviceId);
         }
         if !copy_barriers() {
-            tracing::info!("PC renderer: copies that build on one another are handed in one after the other, with no barrier (CLANCY_COPY_QUEUE_BARRIER)");
+            tracing::info!("PC renderer: copies that build on one another are handed in one after the other, with no barrier (VODKA_COPY_QUEUE_BARRIER)");
         }
         let _ = RDNA4.get_or_init(|| said.VendorId == 0x1002 && matches!(said.DeviceId, 0x7500..=0x75ff));
         if let Some(kind) = *INTEL.get_or_init(|| Intel::of(said.VendorId, said.DeviceId).filter(|_| !crate::panels::on_wine())) {
             tracing::info!("PC renderer: one of Intel's cards ({kind:?}, {:#06x}): made for with the care its driver wants", said.DeviceId);
         }
         if *BLACKWELL.get_or_init(|| said.VendorId == 0x10DE && super::mfg::classify_adapter_description(&name) == super::mfg::Arch::Blackwell) {
-            tracing::info!("PC renderer: NVIDIA Blackwell (RTX 50) detected: glass pass aad44729dfb5ab59 left out by default (CLANCY_RTX50_SKIP_GLASS=0 keeps it)");
+            tracing::info!("PC renderer: NVIDIA Blackwell (RTX 50) detected: glass pass aad44729dfb5ab59 left out by default (VODKA_RTX50_SKIP_GLASS=0 keeps it)");
         }
         // SAFETY: a plain query with the structure it is for.
         let shares = unsafe { asked::<D3D12_FEATURE_DATA_ARCHITECTURE>(&device, D3D12_FEATURE_ARCHITECTURE) }.UMA.as_bool();
         let whole = memory_for(said.DedicatedVideoMemory as u64, said.SharedSystemMemory as u64, shares);
-        let memory = counted_as(whole, std::env::var("CLANCY_CARD_SIZE_MB").ok().as_deref());
+        let memory = counted_as(whole, std::env::var("VODKA_CARD_SIZE_MB").ok().as_deref());
         if memory != whole {
-            tracing::warn!("PC renderer: the card counts as one of {} MiB (CLANCY_CARD_SIZE_MB)", memory >> 20);
+            tracing::warn!("PC renderer: the card counts as one of {} MiB (VODKA_CARD_SIZE_MB)", memory >> 20);
         }
         if shares {
             tracing::info!("PC renderer: the card shares the PC's memory: {} MiB of it count as the card's", memory >> 20);

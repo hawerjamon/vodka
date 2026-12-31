@@ -1386,18 +1386,18 @@ impl Module {
         depth
     }
 
-    /// Whether `CLANCY_WAVE_UNIFORM_OPT` is on for this module, and whether
+    /// Whether `VODKA_WAVE_UNIFORM_OPT` is on for this module, and whether
     /// its host is NVIDIA's.
     pub(super) fn lean_wave_uniform_mode(&self) -> (bool, bool) {
         (wave_uniform_opt(), crate::emit::lower::host_nvidia())
     }
 
-    /// Whether the passes of `CLANCY_ABI_WIDE_LOADS` run on this module.
+    /// Whether the passes of `VODKA_ABI_WIDE_LOADS` run on this module.
     fn lean_abi_wide(&self) -> bool {
         abi_wide_loads()
     }
 
-    /// Whether the passes of `CLANCY_GFX_REG_OPT` run on this module: a pixel
+    /// Whether the passes of `VODKA_GFX_REG_OPT` run on this module: a pixel
     /// program's, with the switch on.
     fn lean_gfx_reg(&self) -> bool {
         !self.no_helper_lanes && gfx_reg_opt()
@@ -6263,7 +6263,7 @@ impl Module {
 
     /// (12-19, M5 step 4) Whether `i` reads, through a heap handle at one of
     /// the fixed view-heap slots of the direct table decode
-    /// (`CLANCY_DIRECT_TABLES`, `emit::direct`), the fed heap view that holds
+    /// (`VODKA_DIRECT_TABLES`, `emit::direct`), the fed heap view that holds
     /// the game's own descriptor records or one of the card-side directories
     /// the decode reads its keys from.
     ///

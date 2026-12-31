@@ -167,10 +167,10 @@ unsafe impl Send for Mapped {}
 // SAFETY: as above.
 unsafe impl Sync for Mapped {}
 
-/// `CLANCY_NATIVE_RENDER_NOTHING_BY_KIND=0`: views of nothing that programs write to are views of a texture or a buffer to read, as they were.
+/// `VODKA_NATIVE_RENDER_NOTHING_BY_KIND=0`: views of nothing that programs write to are views of a texture or a buffer to read, as they were.
 fn by_kind() -> bool {
     static IS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *IS.get_or_init(|| std::env::var("CLANCY_NATIVE_RENDER_NOTHING_BY_KIND").map_or(true, |v| v.trim() != "0"))
+    *IS.get_or_init(|| std::env::var("VODKA_NATIVE_RENDER_NOTHING_BY_KIND").map_or(true, |v| v.trim() != "0"))
 }
 
 /// A heap by its numbers.
@@ -879,10 +879,10 @@ impl Views {
 
     /// Constants that no view of constants can show here, as bytes to read: what the programs take a slot for that has a stride. (The colours to
     /// choose at the barber's and the small pictures in the shops have such: nothing but noughts were read, and one row of a picture was all of it.)
-    /// `CLANCY_CONSTANTS_AS_BYTES=0`: they show nothing, as they did.
+    /// `VODKA_CONSTANTS_AS_BYTES=0`: they show nothing, as they did.
     fn bytes_of_constants(&self, slot: u32, address: u64, size: u32) -> bool {
         static ON: OnceLock<bool> = OnceLock::new();
-        if !*ON.get_or_init(|| !std::env::var("CLANCY_CONSTANTS_AS_BYTES").is_ok_and(|v| matches!(v.trim(), "0" | "off"))) {
+        if !*ON.get_or_init(|| !std::env::var("VODKA_CONSTANTS_AS_BYTES").is_ok_and(|v| matches!(v.trim(), "0" | "off"))) {
             return false;
         }
         let Some((window, at)) = self.space.place_of_any(address) else { return false };

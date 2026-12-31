@@ -1,4 +1,4 @@
-//! DualSense haptics (`CLANCY_DS_HAPTICS`, default on when a PlayStation
+//! DualSense haptics (`VODKA_DS_HAPTICS`, default on when a PlayStation
 //! controller is detected; `0` disables): the PS5 build's haptic sounds, played
 //! on the controller's actuators.
 //!
@@ -21,7 +21,7 @@
 //!
 //! Gain: the title's audio settings give the group `Haptics_PS5_Gain`
 //! (+20 dB) on the PS5 and `Haptics_XBOX_Gain` (0 dB) on the Xbox; the read of
-//! the Xbox name is pointed at the PS5's. `CLANCY_HAPTICS_GAIN_DB` adds to it
+//! the Xbox name is pointed at the PS5's. `VODKA_HAPTICS_GAIN_DB` adds to it
 //! (0 by default).
 //!
 //! The title listens to the same group for an Xbox pad's grips: a meter
@@ -46,7 +46,7 @@
 //!
 //! Over Bluetooth there is no such endpoint: `bluetooth` sends both in the
 //! pad's reports.
-//! `CLANCY_HAPTICS_LOG=1` logs the group's state once and the levels and frame
+//! `VODKA_HAPTICS_LOG=1` logs the group's state once and the levels and frame
 //! counts every few seconds.
 
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
@@ -720,20 +720,20 @@ fn linear_gain(db: f32) -> Option<f32> {
     db.is_finite().then(|| 10f32.powf(db.clamp(*GAIN_DB_RANGE.start(), *GAIN_DB_RANGE.end()) / 20.0))
 }
 
-/// The start gain from `CLANCY_HAPTICS_GAIN_DB`'s text: [`DEFAULT_GAIN_DB`]
+/// The start gain from `VODKA_HAPTICS_GAIN_DB`'s text: [`DEFAULT_GAIN_DB`]
 /// when it is unset or not a number, and clamped, so a
 /// value such as `40` cannot turn every effect into a clipped full-strength
 /// buzz.
 fn gain_from_text(text: Option<&str>) -> f32 {
     let db = text.and_then(|v| v.trim().parse::<f32>().ok()).filter(|db| db.is_finite());
     if let Some(db) = db.filter(|db| !GAIN_DB_RANGE.contains(db)) {
-        tracing::warn!(db, "CLANCY_HAPTICS_GAIN_DB is outside -24..+24 dB; clamped");
+        tracing::warn!(db, "VODKA_HAPTICS_GAIN_DB is outside -24..+24 dB; clamped");
     }
     db.and_then(linear_gain).unwrap_or_else(|| 10f32.powf(DEFAULT_GAIN_DB / 20.0))
 }
 
 fn gain_from_env() -> f32 {
-    gain_from_text(std::env::var("CLANCY_HAPTICS_GAIN_DB").ok().as_deref())
+    gain_from_text(std::env::var("VODKA_HAPTICS_GAIN_DB").ok().as_deref())
 }
 
 /// The `PadHaptics` group, once the title has made it.
@@ -854,7 +854,7 @@ unsafe fn take(group: usize, feedback: super::Feedback) {
 }
 
 /// Starts the WASAPI player thread once (at startup when a DualSense is
-/// present or `CLANCY_DS_HAPTICS=1`, or later when one connects after launch).
+/// present or `VODKA_DS_HAPTICS=1`, or later when one connects after launch).
 /// The mixer's frames are taken only once it has an output open.
 fn start_player() {
     if STOPPING.load(Ordering::Acquire) || PLAYER_STARTED.swap(true, Ordering::AcqRel) {
@@ -877,7 +877,7 @@ fn start_player() {
             20.0 * f32::from_bits(GAIN.load(Ordering::Relaxed)).log10()
         ),
         log = LOG.load(Ordering::Relaxed),
-        "haptics: the PadHaptics submix goes to the DualSense's actuators (CLANCY_DS_HAPTICS, CLANCY_HAPTICS_GAIN_DB, CLANCY_HAPTICS_LOG)"
+        "haptics: the PadHaptics submix goes to the DualSense's actuators (VODKA_DS_HAPTICS, VODKA_HAPTICS_GAIN_DB, VODKA_HAPTICS_LOG)"
     );
 }
 
@@ -1045,7 +1045,7 @@ pub(super) unsafe fn patch_gain(base: usize, size: usize) -> Result<(), String> 
 
 /// Puts the hook in front of the mixer's output step and starts the player
 /// when enabled (on by default when a DualSense is detected or
-/// connects later; `CLANCY_DS_HAPTICS=0` disables it). `exact`: the whole image
+/// connects later; `VODKA_DS_HAPTICS=0` disables it). `exact`: the whole image
 /// is the build all of it was read in.
 ///
 /// # Safety
@@ -1054,23 +1054,23 @@ pub(super) unsafe fn apply_asked(base: usize, size: usize, exact: bool) {
     use windows_sys::Win32::System::Memory::{
         MEM_COMMIT, MEM_RESERVE, PAGE_EXECUTE_READWRITE, VirtualAlloc, VirtualProtect,
     };
-    let setting = parse_haptics_setting(std::env::var("CLANCY_DS_HAPTICS").ok().as_deref());
+    let setting = parse_haptics_setting(std::env::var("VODKA_DS_HAPTICS").ok().as_deref());
     match hook_disabled_by(setting, super::playstation::mode) {
         Some(HookDisabledBy::Haptics) => {
-            tracing::debug!("haptics: disabled by CLANCY_DS_HAPTICS=0");
+            tracing::debug!("haptics: disabled by VODKA_DS_HAPTICS=0");
             return;
         }
         Some(HookDisabledBy::DualSense) => {
-            tracing::debug!("haptics: skipped because CLANCY_DUALSENSE=0");
+            tracing::debug!("haptics: skipped because VODKA_DUALSENSE=0");
             return;
         }
         // No pad is ever open then ([`LOST`]).
         None if super::playstation::mode() == super::playstation::Mode::Off => {
-            tracing::warn!("haptics: CLANCY_DUALSENSE=0 opens no DualSense, so none are played; restore Auto for DualSense and restart");
+            tracing::warn!("haptics: VODKA_DUALSENSE=0 opens no DualSense, so none are played; restore Auto for DualSense and restart");
         }
         None => {}
     }
-    LOG.store(super::playstation::env_flag("CLANCY_HAPTICS_LOG"), Ordering::Relaxed);
+    LOG.store(super::playstation::env_flag("VODKA_HAPTICS_LOG"), Ordering::Relaxed);
     if OUTPUT_STEP + OUTPUT_PROLOGUE.len() > size {
         return;
     }
@@ -1144,7 +1144,7 @@ pub(super) unsafe fn apply_asked(base: usize, size: usize, exact: bool) {
         start_player();
     } else {
         tracing::info!(
-            "haptics: mixer hook ready in standby (will start automatically when a DualSense connects; CLANCY_DS_HAPTICS=0 disables)"
+            "haptics: mixer hook ready in standby (will start automatically when a DualSense connects; VODKA_DS_HAPTICS=0 disables)"
         );
     }
 }
@@ -1166,7 +1166,7 @@ unsafe fn install_parts(base: usize, size: usize) {
     // SAFETY: as this function's contract.
     match unsafe { super::speaker::install(base, size) } {
         Ok(()) => tracing::info!(
-            "controller speaker: ready (phone, calls and police radio play on a DualSense; CLANCY_DS_SPEAKER=both adds the main output, 0 disables)"
+            "controller speaker: ready (phone, calls and police radio play on a DualSense; VODKA_DS_SPEAKER=both adds the main output, 0 disables)"
         ),
         Err(why) => tracing::warn!("controller speaker: not installed: {why}"),
     }
@@ -1676,7 +1676,7 @@ mod player {
     }
 }
 
-/// Hooks the mixer when `CLANCY_DS_HAPTICS` is on (default on when a PlayStation
+/// Hooks the mixer when `VODKA_DS_HAPTICS` is on (default on when a PlayStation
 /// controller is detected; `0` disables), once, in the main image.
 ///
 /// # Safety
@@ -1717,7 +1717,7 @@ mod tests {
         };
         let want = |on| follow_pad(|| WANTED.store(on, Ordering::Release));
         *lock() = Some(Ring::new(8));
-        // Nothing yet; then turned on without a pad (`CLANCY_DS_HAPTICS=1`).
+        // Nothing yet; then turned on without a pad (`VODKA_DS_HAPTICS=1`).
         assert!(!hooked());
         want(true);
         assert!(!hooked() && !playing());
@@ -1782,12 +1782,12 @@ mod tests {
 
         // Isolate title settings, the audio ring and the live trigger gate
         // from the other tests. This fixture opens no hardware devices.
-        const CHILD: &str = "CLANCY_TEST_CONTROLLER_FEEDBACK";
+        const CHILD: &str = "VODKA_TEST_CONTROLLER_FEEDBACK";
         if std::env::var_os(CHILD).is_none() {
             let output = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", std::thread::current().name().unwrap(), "--nocapture"])
                 .env(CHILD, "1")
-                .env("CLANCY_DS_TRIGGERS", "1")
+                .env("VODKA_DS_TRIGGERS", "1")
                 .output()
                 .unwrap();
             let stdout = String::from_utf8_lossy(&output.stdout);
@@ -1940,7 +1940,7 @@ mod tests {
     #[test]
     fn explicit_haptics_skips_dualsense_mode_lookup() {
         let mode = || -> super::super::playstation::Mode {
-            panic!("only Auto should consult CLANCY_DUALSENSE")
+            panic!("only Auto should consult VODKA_DUALSENSE")
         };
         assert_eq!(
             hook_disabled_by(HapticsSetting::Off, mode),
@@ -1955,7 +1955,7 @@ mod tests {
         assert_eq!(parse_haptics_setting(Some("")), HapticsSetting::Auto);
         assert_eq!(parse_haptics_setting(Some("   ")), HapticsSetting::Auto);
         assert_eq!(parse_haptics_setting(Some("0")), HapticsSetting::Off);
-        // Windows cmd `set CLANCY_DS_HAPTICS=0 && ...` leaves a trailing space.
+        // Windows cmd `set VODKA_DS_HAPTICS=0 && ...` leaves a trailing space.
         assert_eq!(parse_haptics_setting(Some("0 ")), HapticsSetting::Off);
         assert_eq!(parse_haptics_setting(Some(" off ")), HapticsSetting::Off);
         assert_eq!(parse_haptics_setting(Some("FALSE")), HapticsSetting::Off);

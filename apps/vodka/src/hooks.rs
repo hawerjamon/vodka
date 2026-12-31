@@ -18,7 +18,7 @@ static WAKE_HITS: AtomicU64 = AtomicU64::new(0);
 static TIMEOUT_HITS: AtomicU64 = AtomicU64::new(0);
 static TIMEOUTS: AtomicU64 = AtomicU64::new(0);
 
-/// Installs the native fence wait on the supported retail build unless disabled via CLANCY_OPT_FENCE_WAIT=0.
+/// Installs the native fence wait on the supported retail build unless disabled via VODKA_OPT_FENCE_WAIT=0.
 pub fn fence_wait(blake3_hex: &str, base: usize) {
     if !vodka_hle::opt_fence_wait() {
         return;
@@ -1370,7 +1370,7 @@ extern "system" fn phase_invoke(phase: usize) -> u64 {
     result
 }
 
-/// In a build that is a profiler's client or when `CLANCY_CARD_TIMES=1` sums
+/// In a build that is a profiler's client or when `VODKA_CARD_TIMES=1` sums
 /// GPU time by render phase: detours the title's call of a render phase in
 /// the image at `base`, if it is a build we have it for, so the zones of
 /// the card's time are grouped by the phase whose work they are. Call
@@ -1539,7 +1539,7 @@ thread_local! {
     /// a block's setter may bind another block.
     static GLOBAL_TABLE_INSIDE: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
-/// With `CLANCY_GLOBAL_TABLE_LOCKS`, in place of that lock: which thread rewrites which block's
+/// With `VODKA_GLOBAL_TABLE_LOCKS`, in place of that lock: which thread rewrites which block's
 /// table. (Without it, only what it notes of the setters that bind other blocks, for the counts.)
 static GLOBAL_TABLE_WRITERS: Writers<GLOBAL_TABLES_MOST> = Writers::new(crate::tablewriters::STUCK);
 /// More than the title's blocks (62); a block past them, which the title does not have, would
@@ -1622,7 +1622,7 @@ fn global_table_bound<const N: usize>(context: u64, block: u64) -> u64 {
 }
 
 /// [`global_table_bound`]'s first bind of block `index` in a frame by [`crate::tablewriters`]
-/// (`CLANCY_GLOBAL_TABLE_LOCKS`): where the block's setter binds no other, only a thread that
+/// (`VODKA_GLOBAL_TABLE_LOCKS`): where the block's setter binds no other, only a thread that
 /// comes for this block's table waits for the one that rewrites it.
 fn global_table_by_table(index: usize, bind: impl FnOnce() -> u64) -> u64 {
     let written = || {
@@ -1669,7 +1669,7 @@ fn global_table_by_table(index: usize, bind: impl FnOnce() -> u64) -> u64 {
             tracing::error!(
                 block = index,
                 "global tables: two threads that rewrite tables waited for each other for {} s and one went on; the \
-                 tables are written one at a time from now on (please report it; CLANCY_GLOBAL_TABLE_LOCKS=0 avoids it)",
+                 tables are written one at a time from now on (please report it; VODKA_GLOBAL_TABLE_LOCKS=0 avoids it)",
                 crate::tablewriters::STUCK.as_secs()
             );
             cpucounts::add(cpucounts::N::TableStuck, 1);
@@ -2363,7 +2363,7 @@ extern "system" fn fsr_render_size(fsr: usize, width: *mut i32, height: *mut i32
 
 /// Detours only `frame_upscaler_pick_mode` in the image at `base` so that
 /// Series S falls back from FidelityFX (7) to the title's own TAA2 (6)
-/// when no PC upscaler is active (`CLANCY_UPSCALER=off` or none ready).
+/// when no PC upscaler is active (`VODKA_UPSCALER=off` or none ready).
 pub fn upscaler_mode_pick_only(base: usize, mode: &vodka_game::hooks::UpscalerMode) -> bool {
     if PICK_MODE.load(Ordering::Acquire) != 0 {
         return true;
@@ -2389,7 +2389,7 @@ pub fn upscaler_mode_pick_only(base: usize, mode: &vodka_game::hooks::UpscalerMo
 }
 
 /// Detours the title's upscaler pick in the image at `base` so that the
-/// FidelityFX path is taken (`CLANCY_UPSCALER`), and that path's render size;
+/// FidelityFX path is taken (`VODKA_UPSCALER`), and that path's render size;
 /// false if not placed, which leaves the pick as it was. Call before the
 /// title runs.
 pub fn upscaler_mode(base: usize, mode: &vodka_game::hooks::UpscalerMode) -> bool {
@@ -2401,7 +2401,7 @@ pub fn upscaler_mode(base: usize, mode: &vodka_game::hooks::UpscalerMode) -> boo
     // `base`, and no title code runs yet.
     match unsafe { vodka_loader::detour(base + f.rva, f.entry, f.rip_relative, entry, &FSR_RENDER_SIZE) } {
         Ok(()) => tracing::debug!(
-            "hook: frame_upscaler_fsr_render_size at title+{:#x} (CLANCY_UPSCALER): the settings' part of the output size",
+            "hook: frame_upscaler_fsr_render_size at title+{:#x} (VODKA_UPSCALER): the settings' part of the output size",
             f.rva
         ),
         Err(e) => {
@@ -2417,7 +2417,7 @@ pub fn upscaler_mode(base: usize, mode: &vodka_game::hooks::UpscalerMode) -> boo
     match unsafe { vodka_loader::detour(base + f.rva, f.entry, f.rip_relative, entry, &PICK_MODE) } {
         Ok(()) => {
             tracing::debug!(
-                "hook: frame_upscaler_pick_mode at title+{:#x} (CLANCY_UPSCALER): the FidelityFX path, answered by DLSS or FSR",
+                "hook: frame_upscaler_pick_mode at title+{:#x} (VODKA_UPSCALER): the FidelityFX path, answered by DLSS or FSR",
                 f.rva
             );
             // The frame reset last: a change of the settings while the
@@ -2431,7 +2431,7 @@ pub fn upscaler_mode(base: usize, mode: &vodka_game::hooks::UpscalerMode) -> boo
                     watch_reset(base, &mode.reset_watch);
                     guard_pass_states(base, &mode.pass_states);
                     tracing::debug!(
-                        "hook: frame_reset_cb_output_render_size at title+{:#x} (CLANCY_UPSCALER): the settings' \
+                        "hook: frame_reset_cb_output_render_size at title+{:#x} (VODKA_UPSCALER): the settings' \
                          upscaler and render size taken at the title's frame reset",
                         f.rva
                     );
@@ -2758,10 +2758,10 @@ extern "system" fn early_upload(context: usize, table: usize, buffer: usize) -> 
 /// a build we have them for: the load workers' pool phase one at a time, the entity scan passing
 /// over a slot with no object, and the early constants upload waiting for its ring pool. Each
 /// is checked against the image's bytes first and placed or not on its own.
-/// `CLANCY_TITLE_GUARDS=0` places none. Call before the title runs.
+/// `VODKA_TITLE_GUARDS=0` places none. Call before the title runs.
 pub fn title_guards(blake3_hex: &str, base: usize) {
-    if std::env::var("CLANCY_TITLE_GUARDS").is_ok_and(|v| matches!(v.trim(), "0" | "off")) {
-        tracing::info!("title guards: off (CLANCY_TITLE_GUARDS=0)");
+    if std::env::var("VODKA_TITLE_GUARDS").is_ok_and(|v| matches!(v.trim(), "0" | "off")) {
+        tracing::info!("title guards: off (VODKA_TITLE_GUARDS=0)");
         return;
     }
     let Some(g) = vodka_game::hooks::hooks(blake3_hex).and_then(|h| h.title_guards.as_ref()) else {
@@ -2799,7 +2799,7 @@ pub fn title_guards(blake3_hex: &str, base: usize) {
     tracing::info!("title guards: {}", if placed.is_empty() { "none placed".to_owned() } else { placed.join(", ") });
 }
 
-/// With `CLANCY_HAIR_TILE_SHADOWS` on (off by default), writes bit 28 into every strand-hair
+/// With `VODKA_HAIR_TILE_SHADOWS` on (off by default), writes bit 28 into every strand-hair
 /// draw's flags in the image at `base` (`vodka_game::hooks::Hooks::hair_tile_shadows`), if it is
 /// a build we have it for and the block's bytes are the table's: the sun's tiled shadows then send
 /// the hair's tiles to the hair programs whatever `rt_local_shadows` is, and hair lit from behind
@@ -2807,11 +2807,11 @@ pub fn title_guards(blake3_hex: &str, base: usize) {
 /// so the local lights' ray-traced shadows they also turn on are untouched; the box list the bit
 /// adds to is bounded by the title (a box is dropped when it is full). Call before the title runs.
 pub fn hair_tile_shadows(blake3_hex: &str, base: usize) {
-    if !vodka_core::switch::on("CLANCY_HAIR_TILE_SHADOWS") {
+    if !vodka_core::switch::on("VODKA_HAIR_TILE_SHADOWS") {
         return;
     }
     let Some(p) = vodka_game::hooks::hooks(blake3_hex).and_then(|h| h.hair_tile_shadows.as_ref()) else {
-        tracing::warn!("hook: none for this build (hair tile shadows): CLANCY_HAIR_TILE_SHADOWS does nothing");
+        tracing::warn!("hook: none for this build (hair tile shadows): VODKA_HAIR_TILE_SHADOWS does nothing");
         return;
     };
     // SAFETY: the table is for this exact image (its hash), mapped at `base`, and no title code
@@ -2819,7 +2819,7 @@ pub fn hair_tile_shadows(blake3_hex: &str, base: usize) {
     // byte, the bytes written are whole instructions over whole instructions ending in a jump
     // to where the block ends, and the rest of it is written back as it was.
     match unsafe { vodka_loader::patch(base + p.rva, p.old, p.new) } {
-        Ok(()) => tracing::info!("hook: hair goes to the hair tile shadows whatever rt_local_shadows is (CLANCY_HAIR_TILE_SHADOWS)"),
+        Ok(()) => tracing::info!("hook: hair goes to the hair tile shadows whatever rt_local_shadows is (VODKA_HAIR_TILE_SHADOWS)"),
         Err(e) => tracing::warn!("hook: hair tile shadows at title+{:#x} not patched: {e}", p.rva),
     }
 }
@@ -2926,7 +2926,7 @@ pub fn rain_height_range(blake3_hex: &str, base: usize) {
 /// Detours the title's settings apply and its settings manager's update
 /// in the image at `base`, if it is a build we have them for: the layer's
 /// settings (the settings file and the menu, `vodka_hle::settings`,
-/// among them the frame-rate cap of `CLANCY_FRAME_RATE`) reach the title
+/// among them the frame-rate cap of `VODKA_FRAME_RATE`) reach the title
 /// at its own points. Call before the title runs, after the settings are
 /// loaded.
 pub fn settings(blake3_hex: &str, base: usize) {

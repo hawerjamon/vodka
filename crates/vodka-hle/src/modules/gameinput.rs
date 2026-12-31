@@ -4,7 +4,7 @@
 //! while none is connected, the keyboard drives one
 //! stand-in gamepad (`FALLBACK_BUTTONS`). The keyboard is a device of its own
 //! too. A poll thread turns host state into readings (a new one per change)
-//! and runs device callbacks on connect and disconnect. `CLANCY_INPUT_SCRIPT`
+//! and runs device callbacks on connect and disconnect. `VODKA_INPUT_SCRIPT`
 //! plays a script of presses on host slot 0 (`script`).
 #![allow(non_snake_case)]
 // Title code calls these through the objects, passing pointers the real API
@@ -41,7 +41,7 @@ pub fn playstation_pad_present() -> bool {
 }
 
 /// Whether PlayStation capacitive touchpad world-map navigation should keep
-/// the `mapmouse` camera hooks installed even under `CLANCY_CONTROLS=pad`.
+/// the `mapmouse` camera hooks installed even under `VODKA_CONTROLS=pad`.
 pub(crate) fn playstation_touchpad_map_enabled() -> bool {
     playstation::touchpad_map_enabled()
 }
@@ -252,7 +252,7 @@ impl PadState {
 }
 
 /// The kind of device the player used last, for prompts that follow it
-/// (`CLANCY_PROMPTS=auto`).
+/// (`VODKA_PROMPTS=auto`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LastInput {
     /// A key, a mouse button or a mouse movement.
@@ -340,7 +340,7 @@ const STEAM_DECK: u16 = 0x1205;
 const STEAM_VIRTUAL: u16 = 0x11FF;
 
 /// The kind of pad a USB vendor and product id name, for the prompts that
-/// follow the device used (`CLANCY_PROMPTS=auto`); `None` for any other
+/// follow the device used (`VODKA_PROMPTS=auto`); `None` for any other
 /// pad. `on_steam_deck` ([`on_steam_deck`]): Steam Input's own pad counts
 /// as the Deck's controls, which it stands for there.
 pub fn pad_kind(vendor: u16, product: u16, on_steam_deck: bool) -> Option<LastInput> {
@@ -366,7 +366,7 @@ pub fn on_steam_deck() -> bool {
 
 /// The PlayStation pad connected now, read from the HID device paths
 /// alone, for the prompts at the start: a DualSense before a DualShock 4
-/// when both are; `None` with none (or with `CLANCY_DUALSENSE=0`).
+/// when both are; `None` with none (or with `VODKA_DUALSENSE=0`).
 pub fn playstation_pad_kind() -> Option<LastInput> {
     playstation::present_kind().map(|sony| match sony {
         playstation::Sony::DualSense => LastInput::PlayStationPad,
@@ -1166,7 +1166,7 @@ impl Hub {
             let mut source = lock(&self.source);
             let wait = asked.elapsed();
             let mut pads: [_; PADS] = std::array::from_fn(|slot| source.pad(slot));
-            // `CLANCY_TRAINER=1`: publish host pad buttons to Z-ROX's shared page and hold menu buttons while open.
+            // `VODKA_TRAINER=1`: publish host pad buttons to Z-ROX's shared page and hold menu buttons while open.
             let all_buttons = pads.iter().flatten().fold(0u32, |b, p| b | p.buttons);
             let held_by_trainer = menu_share::exchange(all_buttons);
             if held_by_trainer != 0 {
@@ -1275,7 +1275,7 @@ impl State {
             aim |= pad.is_some_and(|p| p.left_trigger > 0.5);
             self.update(devices, slot, pad.map(Value::Pad), now, &mut events);
         }
-        // The title's aim, for the measuring aid's `aim` column (`CLANCY_METRICS`):
+        // The title's aim, for the measuring aid's `aim` column (`VODKA_METRICS`):
         // on foot only. In a seat the left trigger is the brake or reverse
         // (the keyboard's move-down key presses it there) and in flight the
         // throttle. The seat is read only while the trigger is held.
@@ -2198,7 +2198,7 @@ mod host {
 
 }
 
-/// `CLANCY_TRAINER=1` (off by default): a page shared with a mod menu running inside the title
+/// `VODKA_TRAINER=1` (off by default): a page shared with a mod menu running inside the title
 /// (the Z-ROX trainer). We publish the host pads' buttons there, and while the menu says it is
 /// open, the buttons that drive it (D-pad, A, B, LB, RB) are held back from the title, so they
 /// move the menu and not the game. The menu writes a heartbeat; one that stops (the menu gone)
@@ -2240,7 +2240,7 @@ mod menu_share {
         let page = unsafe { &*(at as *const Page) };
         page.version.store(1, Ordering::Relaxed);
         page.magic.store(MAGIC, Ordering::Release);
-        tracing::info!("trainer menu page mapped (CLANCY_TRAINER=1)");
+        tracing::info!("trainer menu page mapped (VODKA_TRAINER=1)");
         Some(page)
     }
 

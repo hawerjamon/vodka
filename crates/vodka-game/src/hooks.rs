@@ -381,7 +381,7 @@ pub struct RangeAllocator {
     pub head_b: usize,
 }
 
-/// The title's pick of its upscaler (`CLANCY_UPSCALER`, `vodka_gpu::dlss`).
+/// The title's pick of its upscaler (`VODKA_UPSCALER`, `vodka_gpu::dlss`).
 #[derive(Debug, Clone, Copy)]
 pub struct UpscalerMode {
     /// `frame_upscaler_pick_mode() -> u32`: 7 (FidelityFX) when the device
@@ -794,7 +794,7 @@ pub struct StreamPager {
     /// `(free_bytes >> 16) as i32` free 64 KiB pages at `[job + 0x24]`, which
     /// a later `shl eax, 0x10` makes bytes again in 32 bits. Detoured only to
     /// clamp that count when the pool is raised past the title's budget
-    /// (`vodka_gpu::pager::clamp_free_bytes`, `CLANCY_STREAM_POOL_12G`).
+    /// (`vodka_gpu::pager::clamp_free_bytes`, `VODKA_STREAM_POOL_12G`).
     pub mip_job_alloc: Function,
     /// Offsets in the image of `g_xmem_pager_lock` and the functions that
     /// take and give it.
@@ -1499,15 +1499,15 @@ pub struct Hooks {
     /// `old` is the whole block that composes the bit, up to its `jmp` to
     /// where both paths meet; `new` writes the bit whatever the three bytes
     /// say and jumps there, the block's other bytes left as they were
-    /// (`apps/vodka` `hooks::hair_tile_shadows`, `CLANCY_HAIR_TILE_SHADOWS`).
+    /// (`apps/vodka` `hooks::hair_tile_shadows`, `VODKA_HAIR_TILE_SHADOWS`).
     pub hair_tile_shadows: Option<Load>,
     /// The queue the render thread hands its parallel render phases to the
     /// recording threads through (`apps/vodka` `phase_order`,
-    /// `CLANCY_SUBRENDER_ORDER` and `CLANCY_SUBRENDER_BOOST`).
+    /// `VODKA_SUBRENDER_ORDER` and `VODKA_SUBRENDER_BOOST`).
     pub phase_order: Option<PhaseOrder>,
     /// The heap the title takes per-instance shader constants from, read
-    /// by `apps/vodka` `constant_heap` (`CLANCY_CONSTANT_HEAP_WATCH`), and
-    /// the code its tail changes (`CLANCY_CONSTANT_HEAP_TAIL`).
+    /// by `apps/vodka` `constant_heap` (`VODKA_CONSTANT_HEAP_WATCH`), and
+    /// the code its tail changes (`VODKA_CONSTANT_HEAP_TAIL`).
     pub constant_heap: Option<ConstantHeap>,
 }
 

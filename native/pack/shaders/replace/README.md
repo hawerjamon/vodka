@@ -4,7 +4,7 @@ HLSL of our own for title programs whose translation is the wrong shape: written
 the translation (below, "From a translation"). Each file here,
 `<hash>.<stage>.hlsl`, compiles to `target/shader-replace/<hash>.<stage>.dxil`; every run uses the compiled
 container in place of the translator's code for that program. The layer finds that folder from its executable's
-place (or `shader-replace` beside it, a distribution's), and `CLANCY_SHADER_REPLACE=<folder, as a Windows path>`
+place (or `shader-replace` beside it, a distribution's), and `VODKA_SHADER_REPLACE=<folder, as a Windows path>`
 names another. The mechanism, the folder's lookup and what it checks: `crates/vodka-gpu/src/shader_replace.rs`.
 
 - `<hash>`: the program's 16 lower-case hex digits as the layer's log prints them (`hash=` in "first bind",
@@ -27,7 +27,7 @@ the descriptor heap layout.
 
 ## Views at registers, for the native renderer's pack
 
-`<hash>.<stage>.tabled` beside a source says that it can also be compiled with `CLANCY_PACK_TABLES`: its views, constants and raw
+`<hash>.<stage>.tabled` beside a source says that it can also be compiled with `VODKA_PACK_TABLES`: its views, constants and raw
 buffers are then at registers the root signature serves, in place of the descriptor heap. The file lists those registers as the
 translator chooses them for the program; `crates/vodka-native-pack` compiles this form too, takes it for NVIDIA's cards and refuses it where the
 translation has something else at one of them. VODKA's own renderer compiles the source without it.
@@ -57,9 +57,9 @@ s0..s-1 space0
 ```
 
 To see it before writing anything, put the translator's own output for the program in a folder of its own under the
-replacement's name (it is saved by `CLANCY_SHADER_SAVE=<dir>` as `<hash>.<stage>.dxil`) and translate the
+replacement's name (it is saved by `VODKA_SHADER_SAVE=<dir>` as `<hash>.<stage>.dxil`) and translate the
 program's console container offline
-with that folder named: `CLANCY_SHADER_REPLACE=<folder> vodka translate <hash>.<stage>.cdxil
+with that folder named: `VODKA_SHADER_REPLACE=<folder> vodka translate <hash>.<stage>.cdxil
 --pipelines --list`. The translated program's DXIL, disassembled, shows how it
 reads each binding.
 
@@ -158,7 +158,7 @@ samplers from the console's sampler words. One the translation uses for comparis
 ## Root constant buffers
 
 On NVIDIA cards the translator binds, for a program's tables, the constant views it reads most and the tables'
-lists as root constant buffers (`HostShader::rooted`: `CLANCY_ROOT_CONSTANTS`, `CLANCY_ROOT_LISTS`). A replacement
+lists as root constant buffers (`HostShader::rooted`: `VODKA_ROOT_CONSTANTS`, `VODKA_ROOT_LISTS`). A replacement
 reads them through `t252` and `t253` as above, and its program is translated without them, unless it has a second
 form beside it:
 
@@ -180,8 +180,8 @@ The build compiles it to `rooted/<hash>.<stage>.dxil` (and `rooted/heap-2097152/
 translator chooses exactly the buffers the file names, in that order, and declares all it binds. In every other case
 (another card, a switch that is off, a change of the translator's choice, which the log says, or a pipeline
 without room for them) the plain replacement is used, with a translation made without root constant buffers.
-`CLANCY_ROOT_REPLACED=0` leaves these forms out. Change both sources of a program together: a test compares them.
-`CLANCY_ROOTED_SAVED=<folder of .cdxil files>` with the test
+`VODKA_ROOT_REPLACED=0` leaves these forms out. Change both sources of a program together: a test compares them.
+`VODKA_ROOTED_SAVED=<folder of .cdxil files>` with the test
 `saved_programs_are_translated_with_the_buffers_their_sidecars_name` (`crates/vodka-gpu`) says what the translator
 chooses.
 

@@ -1,6 +1,6 @@
 //! XStore as an offline console answers it: the game's own licence is
 //! local and active (a full, owned game); durables are owned only when
-//! listed in `store.owned` (`vodka.toml` / `CLANCY_OWNED`); what
+//! listed in `store.owned` (`vodka.toml` / `VODKA_OWNED`); what
 //! needs the store service (catalog, consumables, purchase and update
 //! pages, collection ids, update checks) fails with the documented store
 //! network error.

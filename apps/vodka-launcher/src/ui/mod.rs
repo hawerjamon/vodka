@@ -2623,7 +2623,7 @@ impl App {
                 }
                 if play::has_xess(self.root.layer.as_ref()) {
                     // 2x to 4x on every card: off Intel's own the layer makes 3x and 4x
-                    // (`CLANCY_XESS_FG_UNLOCK`; where it cannot, the run stays at 2x and F10 says so).
+                    // (`VODKA_XESS_FG_UNLOCK`; where it cannot, the run stays at 2x and F10 says so).
                     // An older vodka.exe has 2x alone; until it has said, all are offered, so
                     // that a page drawn meanwhile keeps the one chosen.
                     let most = if self.caps.is_none() || self.has_cap(caps::XESS_MFG) { 4 } else { 2 };

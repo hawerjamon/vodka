@@ -266,7 +266,7 @@ pub const UPSCALER_OWN_AT_START: &str = "a change to or from the title's own ups
 
 /// Why, on an AMD card, a change of the upscaler that takes the title's frame reset (the mode, to
 /// or from the title's own upscaler, to or from XeSS) waits for the next start
-/// (`vodka_gpu::dlss::reset_held_on_amd`, `CLANCY_AMD_UPSCALER_AT_START`): in players' logs, 5 of
+/// (`vodka_gpu::dlss::reset_held_on_amd`, `VODKA_AMD_UPSCALER_AT_START`): in players' logs, 5 of
 /// 9 removals of the device on AMD cards came 1 to 3 s after such a change. FSR and DittoSR at the
 /// same mode still change at once.
 pub const UPSCALER_AMD_AT_START: &str = "on AMD cards the title's frame reset for this change was followed by the card's removal; FSR and DittoSR change among themselves at once";
@@ -457,7 +457,7 @@ pub const SETTINGS: &[Setting] = &[
             c("it", 10.0),
         ],
         when: When::Now,
-        env: Some("CLANCY_LANGUAGE"),
+        env: Some("VODKA_LANGUAGE"),
     },
     Setting {
         key: "resolution",
@@ -491,7 +491,7 @@ pub const SETTINGS: &[Setting] = &[
             c("3840x1080", size(3840, 1080)),
         ],
         when: When::Start("the title makes its window and back buffers at this size once, at start"),
-        env: Some("CLANCY_RESOLUTION"),
+        env: Some("VODKA_RESOLUTION"),
     },
     Setting {
         key: "frame_rate",
@@ -504,17 +504,17 @@ pub const SETTINGS: &[Setting] = &[
         target: field(0x660, Kind::U32),
         choices: &[c("30", 30.0), c("40", 40.0), c("60", 60.0), c("120", 120.0), c("240", 240.0)],
         when: When::Now,
-        env: Some("CLANCY_FRAME_RATE"),
+        env: Some("VODKA_FRAME_RATE"),
     },
     Setting {
         key: "upscaler",
         page: Page::Picture,
         label: "Upscaler",
-        about: "What upscales the picture: NVIDIA DLSS, AMD FSR (FSR 4 on the AMD cards that have it, else FSR 3.1) or DittoSR (its folder dittosr beside vodka.exe, or CLANCY_DITTOSR_PATH), in place of the title's own, which renders at two thirds of the output size (off). Or Intel XeSS (experimental, any card; its libxess.dll in the folder xess beside vodka.exe, or CLANCY_XESS_PATH).",
+        about: "What upscales the picture: NVIDIA DLSS, AMD FSR (FSR 4 on the AMD cards that have it, else FSR 3.1) or DittoSR (its folder dittosr beside vodka.exe, or VODKA_DITTOSR_PATH), in place of the title's own, which renders at two thirds of the output size (off). Or Intel XeSS (experimental, any card; its libxess.dll in the folder xess beside vodka.exe, or VODKA_XESS_PATH).",
         target: Target::Upscaler,
         choices: &[c("off", 0.0), c("dlss", 1.0), c("fsr", 2.0), c("dittosr", 3.0), c("xess", 4.0)],
         when: When::Start(UPSCALER_AT_START),
-        env: Some("CLANCY_UPSCALER"),
+        env: Some("VODKA_UPSCALER"),
     },
     Setting {
         key: "upscaler_mode",
@@ -531,7 +531,7 @@ pub const SETTINGS: &[Setting] = &[
             c("ultra performance", 1.0 / 3.0),
         ],
         when: When::Start(UPSCALER_AT_START),
-        env: Some("CLANCY_UPSCALER_SCALE"),
+        env: Some("VODKA_UPSCALER_SCALE"),
     },
     Setting {
         key: "fsr4_model",
@@ -539,10 +539,10 @@ pub const SETTINGS: &[Setting] = &[
         label: "FSR 4 model (experimental)",
         about: "Experimental: which of the FSR 4 models in AMD's library upscales the picture. The default leaves AMD's own pick for the card and changes nothing. Lite, INT8 for RX 6000 and INT8 take different card time. They were not tried on an RX 6000 card, and their pictures were not compared side by side. AMD RX 6000, RX 7000 and RX 9000 cards, while FSR 4 runs.",
         target: Target::Fsr4Model,
-        // The texts CLANCY_FSR4_MODEL takes.
+        // The texts VODKA_FSR4_MODEL takes.
         choices: &[c("int8", 1.0), c("int8-rdna2", 2.0), c("lite", 3.0)],
         when: When::Start(FSR4_MODEL_AT_START),
-        env: Some("CLANCY_FSR4_MODEL"),
+        env: Some("VODKA_FSR4_MODEL"),
     },
     Setting {
         key: "dlss_rr",
@@ -552,7 +552,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::DlssRr,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_DLSS_RR"),
+        env: Some("VODKA_DLSS_RR"),
     },
     Setting {
         key: "dlss_stabilise",
@@ -562,7 +562,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::DlssStabilise,
         choices: &[c("off", 0.0), c("notch", 1.0), c("temporal", 2.0), c("on", 3.0)],
         when: When::Now,
-        env: Some("CLANCY_DLSS_STABILISE"),
+        env: Some("VODKA_DLSS_STABILISE"),
     },
     Setting {
         key: "fsr_ray_regen",
@@ -572,7 +572,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::FsrRayRegen,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_FSR_RAY_REGEN"),
+        env: Some("VODKA_FSR_RAY_REGEN"),
     },
     Setting {
         key: "neural_rendering",
@@ -582,7 +582,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::NeuralRendering,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_NEURAL_RENDERING"),
+        env: Some("VODKA_NEURAL_RENDERING"),
     },
     Setting {
         key: "title_denoisers",
@@ -597,7 +597,7 @@ pub const SETTINGS: &[Setting] = &[
             c("off", 3.0),
         ],
         when: When::Start("title denoiser patches are applied once at startup before the title runs"),
-        env: Some("CLANCY_TITLE_DENOISERS"),
+        env: Some("VODKA_TITLE_DENOISERS"),
     },
     Setting {
         key: "upscaler_sharpening",
@@ -619,7 +619,7 @@ pub const SETTINGS: &[Setting] = &[
             c("1", 1.0),
         ],
         when: When::Now,
-        env: Some("CLANCY_SHARPENING"),
+        env: Some("VODKA_SHARPENING"),
     },
     Setting {
         key: "hud_placement",
@@ -629,7 +629,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::HudPlacement,
         choices: &[c("centered", 0.0), c("screen edges", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_HUD_PLACEMENT"),
+        env: Some("VODKA_HUD_PLACEMENT"),
     },
     Setting {
         key: "hud_scale",
@@ -639,7 +639,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::HudScale,
         choices: &[c("50%", 0.5), c("75%", 0.75), c("100%", 1.0), c("125%", 1.25), c("150%", 1.5)],
         when: When::Now,
-        env: Some("CLANCY_HUD_SCALE"),
+        env: Some("VODKA_HUD_SCALE"),
     },
     Setting {
         key: "ultrawide_menus",
@@ -649,7 +649,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::UltrawideMenus,
         choices: SWITCH,
         when: When::Start(ULTRAWIDE_MENUS_AT_START),
-        env: Some("CLANCY_UW_MENUS"),
+        env: Some("VODKA_UW_MENUS"),
     },
     Setting {
         key: "exposure",
@@ -673,7 +673,7 @@ pub const SETTINGS: &[Setting] = &[
             c("+2.0", 2.0),
         ],
         when: When::Now,
-        env: Some("CLANCY_EXPOSURE"),
+        env: Some("VODKA_EXPOSURE"),
     },
     Setting {
         key: "hdr",
@@ -683,7 +683,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::HdrOutput,
         choices: SWITCH,
         when: When::Start("the display is told to the title, and the swap chain's colour space chosen, once at start"),
-        env: Some("CLANCY_HDR"),
+        env: Some("VODKA_HDR"),
     },
     Setting {
         key: "hdr_paper_white",
@@ -716,7 +716,7 @@ pub const SETTINGS: &[Setting] = &[
             c("500", 500.0),
         ],
         when: When::Now,
-        env: Some("CLANCY_HDR_PAPER_WHITE"),
+        env: Some("VODKA_HDR_PAPER_WHITE"),
     },
     Setting {
         key: "hdr_peak_nits",
@@ -755,7 +755,7 @@ pub const SETTINGS: &[Setting] = &[
             c("4000", 4000.0),
         ],
         when: When::Start("the display is told to the title once, at start"),
-        env: Some("CLANCY_HDR_MAX_NITS"),
+        env: Some("VODKA_HDR_MAX_NITS"),
     },
     Setting {
         key: "frame_generation",
@@ -765,7 +765,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::FrameGeneration,
         choices: &[c("off", 0.0), c("2x", 1.0), c("3x", 2.0), c("4x", 3.0), c("5x", 4.0), c("6x", 5.0)],
         when: When::Now,
-        env: Some("CLANCY_FRAME_GENERATION"),
+        env: Some("VODKA_FRAME_GENERATION"),
     },
     Setting {
         key: "frame_generator",
@@ -775,7 +775,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::FrameGenerator,
         choices: &[c("dlss", 1.0), c("fsr", 2.0), c("mvfg", 3.0), c("ditto", 4.0), c("xess", 5.0)],
         when: When::Now,
-        env: Some("CLANCY_FRAME_GENERATOR"),
+        env: Some("VODKA_FRAME_GENERATOR"),
     },
     Setting {
         key: "reflex",
@@ -785,7 +785,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Reflex,
         choices: &[c("off", 0.0), c("on", 1.0), c("boost", 2.0)],
         when: When::Now,
-        env: Some("CLANCY_REFLEX"),
+        env: Some("VODKA_REFLEX"),
     },
     Setting {
         key: "reflex_warp",
@@ -795,7 +795,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::ReflexWarp,
         choices: &[c("off", 0.0), c("on", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_REFLEX_WARP"),
+        env: Some("VODKA_REFLEX_WARP"),
     },
     Setting {
         key: "antilag2",
@@ -805,7 +805,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::AntiLag2,
         choices: &[c("off", 0.0), c("on", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_ANTILAG2"),
+        env: Some("VODKA_ANTILAG2"),
     },
     Setting {
         key: "texture_detail",
@@ -815,7 +815,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::TextureDetail,
         choices: &[c("full", 0.0), c("1 level down", 1.0), c("2 levels down", 2.0)],
         when: When::Now,
-        env: Some("CLANCY_TEXTURE_DETAIL"),
+        env: Some("VODKA_TEXTURE_DETAIL"),
     },
     Setting {
         key: "nvapi_cvv",
@@ -825,7 +825,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::NvapiCvv,
         choices: &[c("off", 0.0), c("on", 1.0)],
         when: When::Start("host GPU upload buffers are chosen once at device startup"),
-        env: Some("CLANCY_CVV"),
+        env: Some("VODKA_CVV"),
     },
     Setting {
         key: "first_person",
@@ -835,7 +835,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::FirstPerson,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_FIRST_PERSON"),
+        env: Some("VODKA_FIRST_PERSON"),
     },
     fov("fov_third_on_foot", "FOV: third person, on foot", "Width of the view behind the character on foot, in horizontal degrees at 16:9. Default is the title's own. Game build 1.0.2.1 only. The number is exact for the title's normal view; where its camera is wider or tighter, so is yours.", FovView::ThirdOnFoot),
     fov("fov_third_vehicle", "FOV: third person, vehicle", "Width of the view behind a vehicle you are in, in horizontal degrees at 16:9. Default is the title's own. Game build 1.0.2.1 only. The number is exact for the title's normal view; where its camera is wider or tighter, so is yours.", FovView::ThirdVehicle),
@@ -849,7 +849,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::WeatherFix,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_WEATHER_FIX"),
+        env: Some("VODKA_WEATHER_FIX"),
     },
     Setting {
         key: "rain_fix",
@@ -859,7 +859,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::RainFix,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_RAIN_FIX"),
+        env: Some("VODKA_RAIN_FIX"),
     },
     Setting {
         key: "gi_after_ultra",
@@ -869,7 +869,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::GiAfterUltra,
         choices: SWITCH,
         when: When::Start(GI_AFTER_ULTRA_AT_START),
-        env: Some("CLANCY_GI_AFTER_ULTRA"),
+        env: Some("VODKA_GI_AFTER_ULTRA"),
     },
     Setting {
         key: "crowd_density",
@@ -879,7 +879,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Crowd,
         choices: &[c("25%", 0.25), c("50%", 0.5), c("75%", 0.75), c("100%", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_CROWD_DENSITY"),
+        env: Some("VODKA_CROWD_DENSITY"),
     },
     Setting {
         key: "traffic_density",
@@ -889,7 +889,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Traffic,
         choices: &[c("25%", 0.25), c("50%", 0.5), c("75%", 0.75), c("100%", 1.0)],
         when: When::Now,
-        env: Some("CLANCY_TRAFFIC_DENSITY"),
+        env: Some("VODKA_TRAFFIC_DENSITY"),
     },
     Setting {
         key: "vsync",
@@ -899,7 +899,7 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::VSync,
         choices: SWITCH,
         when: When::Now,
-        env: Some("CLANCY_VSYNC"),
+        env: Some("VODKA_VSYNC"),
     },
     Setting {
         key: "vignette",
@@ -1145,7 +1145,7 @@ mod gi_after_ultra_tests {
     #[test]
     fn gi_after_ultra_is_a_switch_off_by_default_read_at_start() {
         let s = SETTINGS.iter().find(|s| s.key == "gi_after_ultra").expect("gi_after_ultra is no option");
-        assert_eq!((s.target, s.env), (Target::GiAfterUltra, Some("CLANCY_GI_AFTER_ULTRA")));
+        assert_eq!((s.target, s.env), (Target::GiAfterUltra, Some("VODKA_GI_AFTER_ULTRA")));
         assert_eq!(s.choices.iter().map(|c| (c.text, c.value)).collect::<Vec<_>>(), [("off", 0.0), ("on", 1.0)]);
         assert!(matches!(s.when, When::Start(_)));
         assert!(!s.target.in_block());
@@ -1161,8 +1161,8 @@ mod weather_fix_tests {
     #[test]
     fn the_weather_and_rain_fixes_are_switches_of_the_menu_the_file_and_their_variables() {
         for (key, target, env) in [
-            ("weather_fix", Target::WeatherFix, "CLANCY_WEATHER_FIX"),
-            ("rain_fix", Target::RainFix, "CLANCY_RAIN_FIX"),
+            ("weather_fix", Target::WeatherFix, "VODKA_WEATHER_FIX"),
+            ("rain_fix", Target::RainFix, "VODKA_RAIN_FIX"),
         ] {
             let s = SETTINGS.iter().find(|s| s.key == key).expect("no option");
             assert_eq!((s.target, s.env), (target, Some(env)));
@@ -1231,16 +1231,16 @@ mod picture_effect_tests {
     #[test]
     fn the_hdr_rows_are_the_variables_and_their_ranges() {
         let hdr = option("hdr");
-        assert_eq!((hdr.target, hdr.env), (Target::HdrOutput, Some("CLANCY_HDR")));
+        assert_eq!((hdr.target, hdr.env), (Target::HdrOutput, Some("VODKA_HDR")));
         assert!(matches!(hdr.when, When::Start(_)));
         assert_eq!(hdr.target.layer_default(), Some("off"));
         let white = option("hdr_paper_white");
-        assert_eq!((white.target, white.env, white.when), (Target::HdrPaperWhite, Some("CLANCY_HDR_PAPER_WHITE"), When::Now));
+        assert_eq!((white.target, white.env, white.when), (Target::HdrPaperWhite, Some("VODKA_HDR_PAPER_WHITE"), When::Now));
         assert!(white.choices.iter().all(|c| (80.0..=500.0).contains(&c.value)));
         // The default the layer has with nothing set is among the choices.
         assert!(white.choices.iter().any(|c| c.value == 150.0));
         let peak = option("hdr_peak_nits");
-        assert_eq!((peak.target, peak.env), (Target::HdrPeakNits, Some("CLANCY_HDR_MAX_NITS")));
+        assert_eq!((peak.target, peak.env), (Target::HdrPeakNits, Some("VODKA_HDR_MAX_NITS")));
         assert!(matches!(peak.when, When::Start(_)));
         assert!(peak.choices.iter().all(|c| (200.0..=10_000.0).contains(&c.value)));
         for s in [hdr, white, peak] {
@@ -1319,7 +1319,7 @@ mod ultrawide_menus_tests {
     #[test]
     fn the_ultrawide_menus_are_a_switch_read_at_start_and_on_by_default() {
         let s = SETTINGS.iter().find(|s| s.key == "ultrawide_menus").expect("ultrawide_menus is no option");
-        assert_eq!((s.target, s.env), (Target::UltrawideMenus, Some("CLANCY_UW_MENUS")));
+        assert_eq!((s.target, s.env), (Target::UltrawideMenus, Some("VODKA_UW_MENUS")));
         assert_eq!(s.choices.iter().map(|c| (c.text, c.value)).collect::<Vec<_>>(), [("off", 0.0), ("on", 1.0)]);
         // The title sizes its interface once, before it runs.
         assert_eq!(s.when, When::Start(super::ULTRAWIDE_MENUS_AT_START));

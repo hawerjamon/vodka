@@ -136,20 +136,20 @@ const OWN: u64 = LARGE / 2;
 const CHUNK: u64 = 4 << 20;
 
 /// The bytes of a large buffer that get their memory together: [`CHUNK`], or the MB
-/// `CLANCY_GEOMETRY_CHUNK_MB` names (`1`, `2` or `4`; off, that is 4, unless set). A chunk no
+/// `VODKA_GEOMETRY_CHUNK_MB` names (`1`, `2` or `4`; off, that is 4, unless set). A chunk no
 /// longer held by any piece is unmapped, but one a single small piece still holds keeps all of
 /// its memory: smaller chunks give more of the memory of released pieces back, for more mapping
 /// operations on the graphics queue. For cards of 8 GB, where streamed geometry is the second
 /// largest pool past the budget (700-800 MB of the card's 7.4-7.6 GB in a run at their limits);
 /// not yet measured. Read once, at the first large buffer. Unset, 2 MB on a small card with
-/// `CLANCY_SMALL_CARD_PACK` on (its default since 2.0; `crate::cardmem::small_card_pack`), settled once the card is
+/// `VODKA_SMALL_CARD_PACK` on (its default since 2.0; `crate::cardmem::small_card_pack`), settled once the card is
 /// known (4 MB before).
 fn chunk() -> u64 {
     static BYTES: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
     if let Some(&bytes) = BYTES.get() {
         return bytes;
     }
-    let asked = std::env::var("CLANCY_GEOMETRY_CHUNK_MB").ok();
+    let asked = std::env::var("VODKA_GEOMETRY_CHUNK_MB").ok();
     let Some(asked) = chunk_asked(asked, crate::cardmem::small_card_pack) else {
         return CHUNK;
     };
@@ -159,18 +159,18 @@ fn chunk() -> u64 {
             None => {}
             Some(_) if bytes != CHUNK || asked.as_deref().map(str::trim) == Some("4") => tracing::info!(
                 chunk_mb = bytes >> 20,
-                "pieces: streamed geometry's buffers get their memory in chunks of this size (CLANCY_GEOMETRY_CHUNK_MB)"
+                "pieces: streamed geometry's buffers get their memory in chunks of this size (VODKA_GEOMETRY_CHUNK_MB)"
             ),
             Some(other) => tracing::warn!(
                 asked = other,
-                "pieces: CLANCY_GEOMETRY_CHUNK_MB takes 1, 2 or 4: chunks of 4 MB as by default"
+                "pieces: VODKA_GEOMETRY_CHUNK_MB takes 1, 2 or 4: chunks of 4 MB as by default"
             ),
         }
         bytes
     })
 }
 
-/// The value [`chunk`] goes by: `CLANCY_GEOMETRY_CHUNK_MB` as set (`set`), else `2` where the
+/// The value [`chunk`] goes by: `VODKA_GEOMETRY_CHUNK_MB` as set (`set`), else `2` where the
 /// small card's packing is on (`pack`, asked only where it is unset), else unset; `None` while
 /// that waits for the card.
 fn chunk_asked(set: Option<String>, pack: impl FnOnce() -> Option<bool>) -> Option<Option<String>> {
@@ -180,7 +180,7 @@ fn chunk_asked(set: Option<String>, pack: impl FnOnce() -> Option<bool>) -> Opti
     Some(pack()?.then(|| "2".to_owned()))
 }
 
-/// [`chunk`] for the value of `CLANCY_GEOMETRY_CHUNK_MB`.
+/// [`chunk`] for the value of `VODKA_GEOMETRY_CHUNK_MB`.
 fn chunk_for(var: Option<&str>) -> u64 {
     match var.map(str::trim) {
         Some("1") => 1 << 20,
@@ -439,7 +439,7 @@ static NEXT_REST: AtomicU64 = AtomicU64::new(u64::MAX);
 /// took copies ([`take`]), or a copy was given up ([`release_room`]).
 static DRAINED: Condvar = Condvar::new();
 
-/// The holder of [`STATE`], for `CLANCY_LOCK_BOOST` (`vodka_core::lockboost`):
+/// The holder of [`STATE`], for `VODKA_LOCK_BOOST` (`vodka_core::lockboost`):
 /// the title's threads make pieces at their own level and the layer's frame
 /// threads wait behind them for the table.
 static STATE_HOLDER: vodka_core::lockboost::Holder = vodka_core::lockboost::Holder::new();
@@ -1077,13 +1077,13 @@ fn go_up(address: u64, id: u64, system: usize, len: usize, at: u64, refill: bool
     HAS_COPIES.store(true, Ordering::Release);
 }
 
-/// `CLANCY_PIECES_READ_IN_PLACE` (on unless `0` or `off`; read once): a
+/// `VODKA_PIECES_READ_IN_PLACE` (on unless `0` or `off`; read once): a
 /// piece's system copy that lies whole in the streamed memory's arena is
 /// copied where it is ([`read_system`]); off, every one is read by the
 /// guarded reader (`crate::host::read_title`), as before.
 fn read_in_place() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    crate::perf_flags::env_bool(&ON, "CLANCY_PIECES_READ_IN_PLACE", "a piece's system copy in the arena read where it is")
+    crate::perf_flags::env_bool(&ON, "VODKA_PIECES_READ_IN_PLACE", "a piece's system copy in the arena read where it is")
 }
 
 /// How a piece's system copy was read ([`read_system`]).

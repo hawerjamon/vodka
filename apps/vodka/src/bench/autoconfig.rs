@@ -1141,7 +1141,7 @@ mod tests {
             assert!(vodka_core::i18n::lookup(&format!("autoconfig.note.{id}")).is_some(), "{id}");
         }
         let mut r = result(AMD, 27.0, 37.0, ROOM, NATIVE);
-        r.set("by_variable", "upscaler_mode=CLANCY_UPSCALER_SCALE,frame_rate=CLANCY_FRAME_RATE");
+        r.set("by_variable", "upscaler_mode=VODKA_UPSCALER_SCALE,frame_rate=VODKA_FRAME_RATE");
         let p = quality(&r, 30.0);
         assert_eq!(p.notes.iter().filter(|n| n.id == "variable").count(), 1, "only of what changes: {p:?}");
         let text = text(&p);
@@ -1154,7 +1154,7 @@ mod tests {
                 _ => panic!("{line}"),
             }
         }
-        assert!(text.contains("RX 7800 XT") && text.contains("CLANCY_UPSCALER_SCALE"), "{text}");
+        assert!(text.contains("RX 7800 XT") && text.contains("VODKA_UPSCALER_SCALE"), "{text}");
     }
 
     #[test]

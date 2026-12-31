@@ -276,11 +276,11 @@ pub(super) mod tests {
         }
     }
 
-    /// The pipelines, and what a run drew with. `CLANCY_NATIVE_TEST_KEPT`: the folder of a run's kept pipelines. Only the list of what it drew with is read
+    /// The pipelines, and what a run drew with. `VODKA_NATIVE_TEST_KEPT`: the folder of a run's kept pipelines. Only the list of what it drew with is read
     /// there. The compiled ones are the tests' own, in a folder that stays: a process with another build of Direct3D than the game's would empty the
     /// game's ([`super::super::compiled`]). The first run compiles them, the next has them from disk.
     fn of_a_run(device: &windows::Win32::Graphics::Direct3D12::ID3D12Device) -> (Pipelines, Vec<Wanted>) {
-        let of_run = std::path::PathBuf::from(std::env::var("CLANCY_NATIVE_TEST_KEPT").unwrap_or_else(|_| r"WORK\cache-h5g\pipelines\pc".into()));
+        let of_run = std::path::PathBuf::from(std::env::var("VODKA_NATIVE_TEST_KEPT").unwrap_or_else(|_| r"WORK\cache-h5g\pipelines\pc".into()));
         let folder = std::env::temp_dir().join("vodka-kept-alive");
         std::fs::create_dir_all(&folder).unwrap();
         std::fs::copy(of_run.join(FILE), folder.join(FILE)).expect("the list of a run");
@@ -291,18 +291,18 @@ pub(super) mod tests {
         (Pipelines::with(device, pack, 8, Some(compiled)).unwrap(), drawn)
     }
 
-    /// `CLANCY_NATIVE_TEST_MOST`: so many pipelines, 500 after the other; `CLANCY_NATIVE_TEST_ALIVE`: so many states stay. (See [`of_a_run`].)
+    /// `VODKA_NATIVE_TEST_MOST`: so many pipelines, 500 after the other; `VODKA_NATIVE_TEST_ALIVE`: so many states stay. (See [`of_a_run`].)
     #[test]
     #[ignore = "needs the pack and the list a run of the game kept"]
     fn what_a_pipeline_costs_that_is_kept_alive() {
         let number = |name: &str, or: usize| std::env::var(name).map_or(or, |v| v.parse().expect("a number"));
         let gpu = crate::render::testgpu::Gpu::get().expect("a card");
         let (pipelines, drawn) = of_a_run(&gpu.device);
-        let pipelines = pipelines.at_most(number("CLANCY_NATIVE_TEST_ALIVE", KEPT));
+        let pipelines = pipelines.at_most(number("VODKA_NATIVE_TEST_ALIVE", KEPT));
         let before = memory(&gpu.device);
         println!("{} drawn with, {} may stay; before: {:.0} MiB of ordinary memory, {:.0} on the card", drawn.len(), pipelines.most(), before.0, before.1);
         let mut count = 0;
-        for some in drawn[..drawn.len().min(number("CLANCY_NATIVE_TEST_MOST", 500))].chunks(500) {
+        for some in drawn[..drawn.len().min(number("VODKA_NATIVE_TEST_MOST", 500))].chunks(500) {
             let began = Instant::now();
             let made: Vec<_> = some.iter().map(|(p, quad)| pipelines.get(p, *quad)).collect();
             made.iter().for_each(|m| {
@@ -335,12 +335,12 @@ pub(super) mod tests {
         println!("gone: {:.0} MiB of ordinary memory, {:.0} on the card", after.0 - before.0, after.1 - before.1);
     }
 
-    /// How many of the pipelines a list met last (`CLANCY_NATIVE_TEST_LAST`) others had (`CLANCY_NATIVE_TEST_DRAWN`: files, with `;` between them).
+    /// How many of the pipelines a list met last (`VODKA_NATIVE_TEST_LAST`) others had (`VODKA_NATIVE_TEST_DRAWN`: files, with `;` between them).
     #[test]
     #[ignore = "needs lists of what runs drew with"]
     fn what_other_runs_drew_with_has_what_the_next_one_wants() {
-        let files = std::env::var("CLANCY_NATIVE_TEST_DRAWN").expect("lists");
-        let last: usize = std::env::var("CLANCY_NATIVE_TEST_LAST").expect("a number").parse().expect("a number");
+        let files = std::env::var("VODKA_NATIVE_TEST_DRAWN").expect("lists");
+        let last: usize = std::env::var("VODKA_NATIVE_TEST_LAST").expect("a number").parse().expect("a number");
         let read = |path: &str| Said::of(&std::fs::read(path).expect("a list")).met.into_iter().map(|((p, quad), _)| name_of(&p, quad)).collect::<Vec<_>>();
         let lists: Vec<(&str, Vec<Name>)> = files.split(';').map(|f| (f, read(f))).collect();
         for (i, (file, names)) in lists.iter().enumerate() {
@@ -352,19 +352,19 @@ pub(super) mod tests {
         println!("all together: {}", lists.iter().flat_map(|l| l.1.iter()).collect::<HashSet<_>>().len());
     }
 
-    /// How well [`in_order`] knows beforehand what a run will draw with: of all that was ever met (`CLANCY_NATIVE_TEST_KEPT`: the folder of a run) it is told
-    /// the first `CLANCY_NATIVE_TEST_MET`, and has to have the others early.
+    /// How well [`in_order`] knows beforehand what a run will draw with: of all that was ever met (`VODKA_NATIVE_TEST_KEPT`: the folder of a run) it is told
+    /// the first `VODKA_NATIVE_TEST_MET`, and has to have the others early.
     #[test]
     #[ignore = "needs the lists a run of the game kept"]
     fn what_is_drawn_with_next_stands_early_in_the_order() {
-        let folder = std::path::PathBuf::from(std::env::var("CLANCY_NATIVE_TEST_KEPT").unwrap_or_else(|_| r"WORK\cache-h5g\pipelines\pc".into()));
+        let folder = std::path::PathBuf::from(std::env::var("VODKA_NATIVE_TEST_KEPT").unwrap_or_else(|_| r"WORK\cache-h5g\pipelines\pc".into()));
         let file = std::fs::read(folder.join(FILE)).expect("the list of a run");
         let met: Vec<Wanted> = Said::of(&file).met.into_iter().map(|(of, _)| of).collect();
         let mut all = Vec::new();
         for list in [crate::render::pack::tests::real().with_extension("pipelines"), folder.join("created.bin"), folder.join("../created-pipelines.bin")] {
             all.extend(created::pipelines(&list).unwrap_or_default());
         }
-        let known = std::env::var("CLANCY_NATIVE_TEST_MET").map_or(met.len() * 9 / 10, |n| n.parse().expect("a number")).min(met.len());
+        let known = std::env::var("VODKA_NATIVE_TEST_MET").map_or(met.len() * 9 / 10, |n| n.parse().expect("a number")).min(met.len());
         let order = in_order(all, met[..known].to_vec());
         let mut kinds = [0usize; 5];
         order.iter().for_each(|(kind, _)| kinds[usize::from(*kind)] += 1);
@@ -387,11 +387,11 @@ pub(super) mod tests {
         }
     }
 
-    /// The kinds of pipelines ([`kind`]) in the game's list, and how many of each were drawn with, whole and with the quad mask (`CLANCY_NATIVE_TEST_KEPT`).
+    /// The kinds of pipelines ([`kind`]) in the game's list, and how many of each were drawn with, whole and with the quad mask (`VODKA_NATIVE_TEST_KEPT`).
     #[test]
     #[ignore = "needs the lists a run of the game kept"]
     fn what_fades_by_kind() {
-        let folder = std::path::PathBuf::from(std::env::var("CLANCY_NATIVE_TEST_KEPT").expect("the folder of a run"));
+        let folder = std::path::PathBuf::from(std::env::var("VODKA_NATIVE_TEST_KEPT").expect("the folder of a run"));
         let file = std::fs::read(folder.join(FILE)).expect("the list of a run");
         let real = crate::render::pack::tests::real();
         let pack = crate::render::pack::Pack::open(&real).unwrap();

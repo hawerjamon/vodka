@@ -11,9 +11,9 @@
 //! card's load and clocks, the card's temperature, fan and power draw ([`crate::overlay::sensors`]). F9 (`vodka_hle`'s gameinput)
 //! goes through its sizes: small (a small card painted by [`super::painted`]: the rate, the frame
 //! time, the 1 % low and a line of the last frames' times), medium (this panel) and off. Shown from the start with
-//! `CLANCY_PERF_OVERLAY` (`mini`, or `1` or `medium`). The settings menu, in the middle, shows
+//! `VODKA_PERF_OVERLAY` (`mini`, or `1` or `medium`). The settings menu, in the middle, shows
 //! beside it. The medium panel is a card painted with Windows' own fonts on a thread of its own
-//! (`painted::medium`); `CLANCY_PERF_OVERLAY_STYLE=classic` shows it as the text panel it was
+//! (`painted::medium`); `VODKA_PERF_OVERLAY_STYLE=classic` shows it as the text panel it was
 //! before ([`classic`]). Both are drawn from the same figures ([`Figures`]).
 //!
 //! Hidden, a present reads one atomic here (and, at most every 50 ms, F9: [`poll_key`]). Shown, each of the title's frames at the host's present
@@ -53,7 +53,7 @@ fn toggles() -> u32 {
     if t != UNREAD {
         return t;
     }
-    let start = match std::env::var("CLANCY_PERF_OVERLAY").unwrap_or_default().trim().to_ascii_lowercase().as_str() {
+    let start = match std::env::var("VODKA_PERF_OVERLAY").unwrap_or_default().trim().to_ascii_lowercase().as_str() {
         "" | "0" | "off" => Size::Off,
         "mini" | "small" => Size::Small,
         _ => Size::Medium,
@@ -249,7 +249,7 @@ pub(super) fn shown_rate(how: Counted, each: u32, game: Option<f64>, presented: 
 }
 
 /// What the large number of the panels is while frame generation runs
-/// (`CLANCY_PERF_OVERLAY_BIG`).
+/// (`VODKA_PERF_OVERLAY_BIG`).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Big {
     /// The pictures the screen shows, generated ones included; the title's own rate is the small
@@ -269,10 +269,10 @@ fn big_for(value: Option<&str>) -> Big {
     }
 }
 
-/// What the large number is while frame generation runs: `CLANCY_PERF_OVERLAY_BIG`, read once.
+/// What the large number is while frame generation runs: `VODKA_PERF_OVERLAY_BIG`, read once.
 pub(super) fn big() -> Big {
     static BIG: std::sync::OnceLock<Big> = std::sync::OnceLock::new();
-    *BIG.get_or_init(|| big_for(std::env::var("CLANCY_PERF_OVERLAY_BIG").ok().as_deref()))
+    *BIG.get_or_init(|| big_for(std::env::var("VODKA_PERF_OVERLAY_BIG").ok().as_deref()))
 }
 
 /// The small figure beside the large number while frame generation runs.
@@ -400,11 +400,11 @@ pub(crate) fn second(busy_percent: Option<f64>, copied_mb: f64) {
 pub(crate) use sampler::frame;
 
 /// Whether the medium panel is the text panel it was before the card
-/// (`CLANCY_PERF_OVERLAY_STYLE=classic`), read once.
+/// (`VODKA_PERF_OVERLAY_STYLE=classic`), read once.
 pub(super) fn classic() -> bool {
     static CLASSIC: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *CLASSIC.get_or_init(|| {
-        std::env::var("CLANCY_PERF_OVERLAY_STYLE").is_ok_and(|v| v.trim().eq_ignore_ascii_case("classic"))
+        std::env::var("VODKA_PERF_OVERLAY_STYLE").is_ok_and(|v| v.trim().eq_ignore_ascii_case("classic"))
     })
 }
 
@@ -448,7 +448,7 @@ pub(super) struct Figures {
     pub vram: Option<Vram>,
     /// Host pipelines made, loaded, being made and waiting ([`crate::pipeline::host_counts`]).
     pub pipelines: [u64; 4],
-    /// Under `CLANCY_SHADER_THREADS`: the workers making a pipeline, the
+    /// Under `VODKA_SHADER_THREADS`: the workers making a pipeline, the
     /// workers there are and the title threads making one themselves
     /// ([`crate::pipeline::worker_load`]); `None` without a limit.
     pub workers: Option<[u64; 3]>,
@@ -555,7 +555,7 @@ pub(super) fn frame_lows(times: impl ExactSizeIterator<Item = f32>) -> Option<[f
 
 /// The compiling row's count of pipelines being made now, in both panels.
 /// `making`: by workers and title threads together. Under
-/// `CLANCY_SHADER_THREADS` (`workers`: [`Figures::workers`]) the workers
+/// `VODKA_SHADER_THREADS` (`workers`: [`Figures::workers`]) the workers
 /// busy out of the workers there are, the title threads making their own
 /// apart: `3/4`, `3/4 +1`.
 pub(super) fn making_now(making: u64, workers: Option<[u64; 3]>) -> String {
@@ -960,7 +960,7 @@ mod sampler {
         }
     }
 
-    /// The medium panel as text (`CLANCY_PERF_OVERLAY_STYLE=classic`).
+    /// The medium panel as text (`VODKA_PERF_OVERLAY_STYLE=classic`).
     fn text_panel(f: &Figures) -> Panel {
         // The last second's rate, large, and the title's frame time; while
         // frame generation runs the large rate is what the screen shows and

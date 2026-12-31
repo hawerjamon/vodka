@@ -5,11 +5,11 @@
 //!    which can cause `0x887A0005` Device Lost crashes.
 //! 2. Whether desktop RAM is running below its SMBIOS rated speed (XMP/EXPO off).
 //!
-//! Set `CLANCY_NO_ADVISOR=1` to silence.
+//! Set `VODKA_NO_ADVISOR=1` to silence.
 
 #[cfg(windows)]
 pub fn check(heap: Option<Option<u32>>) {
-    if vodka_hle::on_wine() || std::env::var("CLANCY_NO_ADVISOR").is_ok_and(|v| v.trim() == "1") {
+    if vodka_hle::on_wine() || std::env::var("VODKA_NO_ADVISOR").is_ok_and(|v| v.trim() == "1") {
         return;
     }
 

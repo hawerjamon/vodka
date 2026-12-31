@@ -9,7 +9,7 @@
 //! thread. So the first bind of a pipeline is made under a lock; the threads that bind the same
 //! pipeline meanwhile wait, and every later bind costs one acquire load. The locks are striped by
 //! the pipeline's address, so first binds of different pipelines mostly still run side by side.
-//! `CLANCY_PSO_FIRST_BIND_LOCK=0` turns it off.
+//! `VODKA_PSO_FIRST_BIND_LOCK=0` turns it off.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
@@ -23,13 +23,13 @@ const STRIPES: usize = 64;
 
 static LOCKS: [Mutex<()>; STRIPES] = [const { Mutex::new(()) }; STRIPES];
 
-/// `CLANCY_PSO_FIRST_BIND_LOCK`, read once.
+/// `VODKA_PSO_FIRST_BIND_LOCK`, read once.
 fn enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = asked(std::env::var("CLANCY_PSO_FIRST_BIND_LOCK").ok().as_deref());
+        let on = asked(std::env::var("VODKA_PSO_FIRST_BIND_LOCK").ok().as_deref());
         if !on {
-            tracing::info!("pipelines: first binds are not made one at a time (CLANCY_PSO_FIRST_BIND_LOCK=0)");
+            tracing::info!("pipelines: first binds are not made one at a time (VODKA_PSO_FIRST_BIND_LOCK=0)");
         }
         on
     })

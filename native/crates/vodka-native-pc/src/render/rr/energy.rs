@@ -34,10 +34,10 @@ pub(super) const WORDS: usize = 8;
 /// The most the engine's picture of mirrored light holds (9, 9, 9 and 5 bits).
 pub(super) const BRIGHTEST: f32 = 65408.0;
 
-/// What a sample without end becomes. `CLANCY_NATIVE_RR_ENDLESS=0`: black, as it was. (Origin: NOTICE.md.)
+/// What a sample without end becomes. `VODKA_NATIVE_RR_ENDLESS=0`: black, as it was. (Origin: NOTICE.md.)
 fn endless() -> f32 {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    if *ON.get_or_init(|| std::env::var("CLANCY_NATIVE_RR_ENDLESS").map_or(true, |v| v.trim() != "0")) { BRIGHTEST } else { 0.0 }
+    if *ON.get_or_init(|| std::env::var("VODKA_NATIVE_RR_ENDLESS").map_or(true, |v| v.trim() != "0")) { BRIGHTEST } else { 0.0 }
 }
 
 /// Whose the rays are, as told last, and in which frame.

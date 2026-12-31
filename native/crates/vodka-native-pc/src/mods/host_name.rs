@@ -1,6 +1,6 @@
 //! Ported from VODKA's `host_name.rs`.
 //!
-//! `CLANCY_HOST_NAME=<file name>`: the name the process' main module goes by
+//! `VODKA_HOST_NAME=<file name>`: the name the process' main module goes by
 //! while mods load.
 //!
 //! Some proxy DLLs and mods only start in a host program they know: in
@@ -20,7 +20,7 @@ use std::path::Path;
 
 /// The configured file name, if it is a usable one.
 pub(super) fn configured() -> Option<String> {
-    let value = std::env::var("CLANCY_HOST_NAME").ok()?;
+    let value = std::env::var("VODKA_HOST_NAME").ok()?;
     let name = value.trim();
     if name.is_empty() {
         return None;
@@ -28,7 +28,7 @@ pub(super) fn configured() -> Option<String> {
     if !valid(name) {
         tracing::warn!(
             value = name,
-            "CLANCY_HOST_NAME is not a plain file name (e.g. `host.exe`): ignored"
+            "VODKA_HOST_NAME is not a plain file name (e.g. `host.exe`): ignored"
         );
         return None;
     }
@@ -71,14 +71,14 @@ fn rename_main_module(_folder: Option<&Path>, _name: &str) -> Option<()> {
     None
 }
 
-/// Keeps the main module under `CLANCY_HOST_NAME` until dropped (see `apply`).
+/// Keeps the main module under `VODKA_HOST_NAME` until dropped (see `apply`).
 pub(super) struct Guard {
     /// Held for its drop, which restores the main module's name.
     #[cfg(windows)]
     _renamed: Option<imp::Renamed>,
 }
 
-/// Shows the main module as `CLANCY_HOST_NAME` when that is set and usable,
+/// Shows the main module as `VODKA_HOST_NAME` when that is set and usable,
 /// and in `vodkas`, the folder of `vodka.exe`, if it lies elsewhere.
 ///
 /// (A proxy reads its host's name once, when it loads.)
@@ -97,7 +97,7 @@ pub(super) fn apply(vodkas: Option<&Path>) -> Guard {
     if renamed.is_some() && named.is_none() {
         tracing::info!("mods: they see this program in vodka.exe's folder while they load");
     } else if renamed.is_some() {
-        tracing::info!(name = %name, "main module shown under CLANCY_HOST_NAME until the mods are loaded");
+        tracing::info!(name = %name, "main module shown under VODKA_HOST_NAME until the mods are loaded");
     } else {
         tracing::warn!(name = %name, "mods: main module entry not found, its name and folder stay as they are");
     }

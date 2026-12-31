@@ -7,7 +7,7 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 /// `vodka.exe`, the game's program and what the forms are made for, with `|` between them.
-const BY: &str = "CLANCY_NATIVE_RAW_BY";
+const BY: &str = "VODKA_NATIVE_RAW_BY";
 /// It takes some seconds. The game does not wait for ever for something it can do without.
 const PATIENCE: Duration = Duration::from_secs(90);
 

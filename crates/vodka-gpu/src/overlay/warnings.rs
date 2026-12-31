@@ -18,7 +18,7 @@
 //! travel), in a menu or a cut scene (the title's in-game tick, `crate::dlss::played_for_ms`), or
 //! with the game's window not in front; a condition's count begins anew then. One card shows at a
 //! time, for [`SHOWN_FOR`] of play; Shift+F9 or a click on it closes it
-//! ([`dismiss`], [`click`]). Off with `CLANCY_PERF_WARNINGS=0` or the settings menu's row
+//! ([`dismiss`], [`click`]). Off with `VODKA_PERF_WARNINGS=0` or the settings menu's row
 //! ([`set_on`]).
 //!
 //! **Cost.** A thread of its own looks once a second ([`EVERY`]): the system's figures of the
@@ -516,17 +516,17 @@ pub(crate) fn log_line(kind: Kind, s: &Sample) -> String {
 static ON: AtomicU8 = AtomicU8::new(UNREAD);
 const UNREAD: u8 = 2;
 
-/// Whether `CLANCY_PERF_WARNINGS` (`value`) leaves the warnings on: on unless `0`, `off`,
+/// Whether `VODKA_PERF_WARNINGS` (`value`) leaves the warnings on: on unless `0`, `off`,
 /// `false` or `no`.
 fn on_from(value: Option<&str>) -> bool {
     !value.is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "off" | "false" | "no"))
 }
 
-/// Whether the warnings are on (`CLANCY_PERF_WARNINGS`, or the menu's row since).
+/// Whether the warnings are on (`VODKA_PERF_WARNINGS`, or the menu's row since).
 pub fn on() -> bool {
     match ON.load(Relaxed) {
         UNREAD => {
-            let on = on_from(std::env::var("CLANCY_PERF_WARNINGS").ok().as_deref());
+            let on = on_from(std::env::var("VODKA_PERF_WARNINGS").ok().as_deref());
             let _ = ON.compare_exchange(UNREAD, u8::from(on), Relaxed, Relaxed);
             ON.load(Relaxed) == 1
         }
@@ -1001,7 +1001,7 @@ fn run() {
         if !said && count == 60 {
             said = true;
             tracing::info!(
-                "performance warnings: on (CLANCY_PERF_WARNINGS); a look costs {:.0} us on their own thread (mean of 60, \
+                "performance warnings: on (VODKA_PERF_WARNINGS); a look costs {:.0} us on their own thread (mean of 60, \
                  {} recording threads watched)",
                 spent.as_secs_f64() * 1e6 / 60.0,
                 looks.threads.len()

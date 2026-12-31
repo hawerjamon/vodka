@@ -65,12 +65,12 @@ mod tests {
     use vodka_native_pe::{ImportEntry, ImportModule};
 
     fn program() -> ImageInfo {
-        ImageInfo::parse(&std::fs::read(std::env::var("CLANCY_NATIVE_TEST_PROGRAM").unwrap()).unwrap()).unwrap()
+        ImageInfo::parse(&std::fs::read(std::env::var("VODKA_NATIVE_TEST_PROGRAM").unwrap()).unwrap()).unwrap()
     }
 
     /// Every name one of ours stands for is one the game's program asks for, and no two are for one slot.
     #[test]
-    #[ignore = "needs the game's program (CLANCY_NATIVE_TEST_PROGRAM)"]
+    #[ignore = "needs the game's program (VODKA_NATIVE_TEST_PROGRAM)"]
     fn the_program_asks_for_all_of_ours() {
         let info = program();
         let ours = super::super::ours(0);
@@ -86,9 +86,9 @@ mod tests {
     /// All that Windows does not have is ours, comes with the game, or is somebody else's to bring.
     /// (`__XMemAllocationHooks__` is two addresses in its data.)
     #[test]
-    #[ignore = "needs the game's program (CLANCY_NATIVE_TEST_PROGRAM)"]
+    #[ignore = "needs the game's program (VODKA_NATIVE_TEST_PROGRAM)"]
     fn the_program_names_the_allocator_we_use() {
-        let file = std::fs::read(std::env::var("CLANCY_NATIVE_TEST_PROGRAM").unwrap()).unwrap();
+        let file = std::fs::read(std::env::var("VODKA_NATIVE_TEST_PROGRAM").unwrap()).unwrap();
         let info = ImageInfo::parse(&file).unwrap();
         let hooks = info.exports.iter().find(|e| e.name.as_deref() == Some("__XMemAllocationHooks__")).unwrap();
         let at = info.rva_to_file_offset(hooks.rva.unwrap()).unwrap() as usize;
@@ -99,7 +99,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's program (CLANCY_NATIVE_TEST_PROGRAM)"]
+    #[ignore = "needs the game's program (VODKA_NATIVE_TEST_PROGRAM)"]
     fn nothing_the_program_asks_for_is_nowhere() {
         /// Sound, films and gamepads.
         const OTHERS: [&str; 5] = ["AcpHal.dll", "chad.dll", "xapu.dll", "Bink2Scarlett.dll", "GameInput.dll"];

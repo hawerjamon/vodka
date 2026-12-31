@@ -1,4 +1,4 @@
-//! `CLANCY_MESH_REST=1`: a mesh pipeline is not left bound behind its own draws. (Origin: NOTICE.md.)
+//! `VODKA_MESH_REST=1`: a mesh pipeline is not left bound behind its own draws. (Origin: NOTICE.md.)
 //!
 //! RTX 50 cards stop for good, with no address they could not read, in lists of mesh draws (reports of 2026-12-28: RTX 5060, 5060 Ti and 5070). The
 //! cause is not known. Another maker's card stopped whenever a mesh pipeline stayed bound while copies, clears, dispatches, barriers or the list's end
@@ -18,12 +18,12 @@ const PLAIN: &[u8] = include_bytes!("../../shaders/rest.dxil");
 pub(super) fn plain(device: &ID3D12Device) -> Option<&'static ID3D12PipelineState> {
     static MADE: OnceLock<Option<ID3D12PipelineState>> = OnceLock::new();
     MADE.get_or_init(|| {
-        if std::env::var("CLANCY_MESH_REST").map_or(true, |said| said.trim() != "1") {
+        if std::env::var("VODKA_MESH_REST").map_or(true, |said| said.trim() != "1") {
             return None;
         }
         match make(device) {
             Ok(made) => {
-                tracing::info!("PC renderer: no mesh pipeline stays bound behind its draws (CLANCY_MESH_REST=1)");
+                tracing::info!("PC renderer: no mesh pipeline stays bound behind its draws (VODKA_MESH_REST=1)");
                 Some(made)
             }
             Err(why) => {

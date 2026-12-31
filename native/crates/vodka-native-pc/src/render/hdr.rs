@@ -109,11 +109,11 @@ fn as_white(value: &str) -> Option<f32> {
     nits(Some(value), 80.0, 500.0)
 }
 
-/// `CLANCY_HDR_PAPER_WHITE`: how bright the interface's white is, 80 to 500 nits.
+/// `VODKA_HDR_PAPER_WHITE`: how bright the interface's white is, 80 to 500 nits.
 pub(super) fn white() -> f32 {
     static AT_FIRST: OnceLock<f32> = OnceLock::new();
     match WHITE.load(Relaxed) {
-        0 => *AT_FIRST.get_or_init(|| std::env::var("CLANCY_HDR_PAPER_WHITE").ok().as_deref().and_then(as_white).unwrap_or(150.0)),
+        0 => *AT_FIRST.get_or_init(|| std::env::var("VODKA_HDR_PAPER_WHITE").ok().as_deref().and_then(as_white).unwrap_or(150.0)),
         bits => f32::from_bits(bits),
     }
 }
@@ -128,7 +128,7 @@ fn range(screen: &DXGI_OUTPUT_DESC1) -> Result<[f32; 3], String> {
         return Err(format!("HDR is not on in Windows for the screen the window is on (its colours are of kind {})", screen.ColorSpace.0));
     }
     let said = |name: &str, least, most| nits(std::env::var(name).ok().as_deref(), least, most);
-    let wish = [said("CLANCY_HDR_MIN_NITS", 0.0001, 10.0), said("CLANCY_HDR_MAX_NITS", 200.0, 10_000.0)];
+    let wish = [said("VODKA_HDR_MIN_NITS", 0.0001, 10.0), said("VODKA_HDR_MAX_NITS", 200.0, 10_000.0)];
     Ok(usable([screen.MinLuminance, screen.MaxLuminance, screen.MaxFullFrameLuminance], wish))
 }
 

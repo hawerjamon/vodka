@@ -1,4 +1,4 @@
-//! AMD Radeon Anti-Lag 2 (the F10 menu's option, or `CLANCY_ANTILAG2`; on by
+//! AMD Radeon Anti-Lag 2 (the F10 menu's option, or `VODKA_ANTILAG2`; on by
 //! default since 2.0, where the AMD driver has it): asks the AMD driver (`amdxc64.dll`,
 //! `AmdExtD3DCreateInterface`) to pace each frame's game tick right before
 //! the title reads input.
@@ -104,7 +104,7 @@ impl Drop for Api {
 }
 
 /// What the layer's settings ask for: off until they give a value (the
-/// file, `CLANCY_ANTILAG2`, or the F10 menu, through `vodka_hle::settings`).
+/// file, `VODKA_ANTILAG2`, or the F10 menu, through `vodka_hle::settings`).
 static WANTED: AtomicBool = AtomicBool::new(false);
 /// The mode last given to the driver ([`MODE_ON`] or [`MODE_OFF`]),
 /// [`NONE`] before the first tick that gave one.

@@ -40,7 +40,7 @@ pub(crate) mod gpu {
     use std::sync::atomic::Ordering::*;
 
     pub(crate) fn build_name() -> &'static str {
-        option_env!("CLANCY_BUILD_ID").unwrap_or(env!("CARGO_PKG_VERSION"))
+        option_env!("VODKA_BUILD_ID").unwrap_or(env!("CARGO_PKG_VERSION"))
     }
 
     /// The card traces no rays for this program, whatever the row says.
@@ -291,7 +291,7 @@ pub(crate) mod console {
 
     /// The console the game believes to be on.
     pub(crate) fn current() -> Console {
-        let small = std::env::var("CLANCY_CONSOLE").is_ok_and(|which| which.trim().eq_ignore_ascii_case("series-s"));
+        let small = std::env::var("VODKA_CONSOLE").is_ok_and(|which| which.trim().eq_ignore_ascii_case("series-s"));
         if small { Console::SeriesS } else { Console::SeriesX }
     }
 }

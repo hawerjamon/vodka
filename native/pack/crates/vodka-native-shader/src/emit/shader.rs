@@ -1046,7 +1046,7 @@ impl Shader {
         }
         let ud_size = (self.user_data * 4).next_multiple_of(16);
         self.fix_user_data_size(ud_size);
-        // `CLANCY_FAST_FP` (`super::fast_fp`): `fast` where the writer may, the
+        // `VODKA_FAST_FP` (`super::fast_fp`): `fast` where the writer may, the
         // position, depth, clip and cull outputs' cones kept strict (`bitcode::fastfp`).
         if super::fast_fp() {
             self.m.set_fast_fp(true);

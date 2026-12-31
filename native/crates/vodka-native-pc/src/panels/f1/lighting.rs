@@ -7,14 +7,14 @@
 //! Reflection estimate, Fog cap, Foliage speck fix), `mirror` (Mirror light), `planes` (Gray
 //! shadow lift, live), `lighting_passes` and `pipeline::make` (Water light, Heap defrag and
 //! heat haze, Distant RT shadows), `rt_mode` (Ray tracing). Exposure is the base's own row
-//! (`CLANCY_EXPOSURE`, the same variable as VODKA's).
+//! (`VODKA_EXPOSURE`, the same variable as VODKA's).
 
 use std::path::Path;
 
-/// Light estimate (`CLANCY_AMBIENT`): VODKA's play default 0.8 first.
+/// Light estimate (`VODKA_AMBIENT`): VODKA's play default 0.8 first.
 pub(super) const LIGHT_ESTIMATE: &[(&str, &str)] = &[("0.8", "0.8"), ("1", "1"), ("0.5", "0.5"), ("0", "menu.choice.off")];
 
-/// Gray shadow lift (`CLANCY_SHADOW_LIFT`): 0 to 0.3 in tenths of the most.
+/// Gray shadow lift (`VODKA_SHADOW_LIFT`): 0 to 0.3 in tenths of the most.
 pub(super) const SHADOW_LIFT: &[(&str, &str)] = &[
     ("0", "look.start.shadow_lift.off"),
     ("0.03", "10%"),
@@ -29,26 +29,26 @@ pub(super) const SHADOW_LIFT: &[(&str, &str)] = &[
     ("0.3", "look.start.shadow_lift.max"),
 ];
 
-/// Neutral probe light (`CLANCY_PROBE_NEUTRAL`): off unless set, as VODKA runs it.
+/// Neutral probe light (`VODKA_PROBE_NEUTRAL`): off unless set, as VODKA runs it.
 pub(super) const NEUTRAL_PROBE: &[(&str, &str)] = &[("0", "menu.choice.off"), ("0.3", "look.start.neutral_probe.on")];
 
-/// Fog cap (`CLANCY_AMBIENT_AIR`): VODKA's play default 1 first.
+/// Fog cap (`VODKA_AMBIENT_AIR`): VODKA's play default 1 first.
 pub(super) const FOG_CAP: &[(&str, &str)] =
     &[("1", "1"), ("0.5", "0.5"), ("0.6", "0.6"), ("0.75", "0.75"), ("1.5", "1.5"), ("2", "2"), ("0", "look.start.fog_cap.none")];
 
-/// Heap defrag and heat haze (`CLANCY_LEAVE_OUT`, written whole by the row).
+/// Heap defrag and heat haze (`VODKA_LEAVE_OUT`, written whole by the row).
 pub(super) const LEAVE_OUT: &[(&str, &str)] =
     &[("", "look.start.leave_out.run"), ("02384a60fda6f2d0,731a39171b568298", "look.start.leave_out.left_out")];
 
-/// Repainted textures (`CLANCY_PAINTED_EVERY`): VODKA's values, shown, not taken ([`NOT_HERE`]).
+/// Repainted textures (`VODKA_PAINTED_EVERY`): VODKA's values, shown, not taken ([`NOT_HERE`]).
 pub(super) const REPAINTED: &[(&str, &str)] =
     &[("", "menu.choice.off"), ("1", "look.start.repainted_textures.every"), ("4", "look.start.repainted_textures.every_4")];
 
-/// Mirror light (`CLANCY_MIRROR_AMBIENT`): 1 unless set.
+/// Mirror light (`VODKA_MIRROR_AMBIENT`): 1 unless set.
 pub(super) const MIRROR_LIGHT: &[(&str, &str)] =
     &[("", "look.start.mirror_light.default"), ("0", "menu.choice.off"), ("2", "2"), ("4", "4")];
 
-/// Ray tracing (`CLANCY_MENU_RT`): hardware only; disabling RT is no longer offered in the menu.
+/// Ray tracing (`VODKA_MENU_RT`): hardware only; disabling RT is no longer offered in the menu.
 pub(super) const RAY_TRACING: &[(&str, &str)] = &[
     ("hardware", "look.start.ray_tracing.hardware"),
     ("software", "look.start.ray_tracing.software"),
@@ -79,7 +79,7 @@ const RAYS_OFF_ONLY: &[&str] =
     &["light_estimate", "neutral_probe", "reflection_estimate", "fog_cap", "chroma_scrub", "mirror_light"];
 
 /// Whether `key` is dimmed for `ray_tracing`, the Ray tracing row's value. Light estimate
-/// stays open with `CLANCY_AMBIENT_RT` (`band`), which keeps it at work with rays too.
+/// stays open with `VODKA_AMBIENT_RT` (`band`), which keeps it at work with rays too.
 fn needs_rays_off(key: &str, ray_tracing: &str, band: bool) -> bool {
     RAYS_OFF_ONLY.contains(&key) && ray_tracing != "off" && !(band && key == "light_estimate")
 }
@@ -90,11 +90,11 @@ pub(super) fn rays_note(s: &super::State, key: &str) -> Option<&'static str> {
         return None;
     }
     let i = super::extra::start("ray_tracing")?;
-    // Set from outside (`CLANCY_MENU_RT`), the row is fixed and the variable is the mode.
-    let fixed = super::extra::fixed(i).then(|| std::env::var("CLANCY_MENU_RT").ok()).flatten();
+    // Set from outside (`VODKA_MENU_RT`), the row is fixed and the variable is the mode.
+    let fixed = super::extra::fixed(i).then(|| std::env::var("VODKA_MENU_RT").ok()).flatten();
     let shown = super::extra::STARTS[i].values.get(super::picture::current(s, i))?.0;
     let value = fixed.as_deref().map_or(shown, str::trim);
-    let band = std::env::var_os("CLANCY_AMBIENT_RT").is_some_and(|v| !v.is_empty());
+    let band = std::env::var_os("VODKA_AMBIENT_RT").is_some_and(|v| !v.is_empty());
     needs_rays_off(key, value, band).then_some("look.start.needs_rays_off")
 }
 
@@ -147,17 +147,17 @@ pub(super) fn set_live(key: &str, value: &str) -> bool {
 
 /// The rows `vodka run` hands to the layer as variables: (row, variable).
 const VARIABLES: &[(&str, &str)] = &[
-    ("light_estimate", "CLANCY_AMBIENT"),
-    ("shadow_lift", "CLANCY_SHADOW_LIFT"),
-    ("neutral_probe", "CLANCY_PROBE_NEUTRAL"),
-    ("reflection_estimate", "CLANCY_AMBIENT_SPECULAR"),
-    ("fog_cap", "CLANCY_AMBIENT_AIR"),
-    ("water_light", "CLANCY_WATER_LIGHT"),
-    ("leave_out", "CLANCY_LEAVE_OUT"),
-    ("distant_rt_shadows", "CLANCY_DISTANT_RT_SHADOWS"),
-    ("chroma_scrub", "CLANCY_AMBIENT_CHROMA_SCRUB"),
-    ("mirror_light", "CLANCY_MIRROR_AMBIENT"),
-    ("ray_tracing", "CLANCY_MENU_RT"),
+    ("light_estimate", "VODKA_AMBIENT"),
+    ("shadow_lift", "VODKA_SHADOW_LIFT"),
+    ("neutral_probe", "VODKA_PROBE_NEUTRAL"),
+    ("reflection_estimate", "VODKA_AMBIENT_SPECULAR"),
+    ("fog_cap", "VODKA_AMBIENT_AIR"),
+    ("water_light", "VODKA_WATER_LIGHT"),
+    ("leave_out", "VODKA_LEAVE_OUT"),
+    ("distant_rt_shadows", "VODKA_DISTANT_RT_SHADOWS"),
+    ("chroma_scrub", "VODKA_AMBIENT_CHROMA_SCRUB"),
+    ("mirror_light", "VODKA_MIRROR_AMBIENT"),
+    ("ray_tracing", "VODKA_MENU_RT"),
 ];
 
 /// The variable a row's kept value gives, if it is one of the row's values.

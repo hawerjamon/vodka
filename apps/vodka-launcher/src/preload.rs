@@ -1,8 +1,8 @@
-//! The shaders prepared before the game ([`crate::play::prepare`], `CLANCY_PRELOAD=1`): when PLAY
+//! The shaders prepared before the game ([`crate::play::prepare`], `VODKA_PRELOAD=1`): when PLAY
 //! prepares them first (after an update, a clean install or another driver), what the runtime says
 //! of its progress (`<data>\logs\prepare-progress.txt`) and of what the cache lacks (`vodka.exe
 //! preload-status`), how long is left, and how a preparation is stopped (`<data>\logs\prepare-stop`,
-//! exit 79). `<data>` is the game's data folder (`CLANCY_DATA_DIR`, [`Layer::data`]), not the
+//! exit 79). `<data>` is the game's data folder (`VODKA_DATA_DIR`, [`Layer::data`]), not the
 //! launcher's `logs\` where `prepare.log` goes.
 //!
 //! The runtime's names (its files, its command, its fields, its exit codes) are each written once,
@@ -22,7 +22,7 @@ pub const STOP_FILE: &str = "prepare-stop";
 pub const STATUS_COMMAND: &str = "preload-status";
 /// The variable that has the preload minimise the game's window once it makes pipelines (hiding it
 /// is not safe: the game's swap chain is made in it), and its value.
-pub const WINDOW_VAR: (&str, &str) = ("CLANCY_PRELOAD_WINDOW", "minimized");
+pub const WINDOW_VAR: (&str, &str) = ("VODKA_PRELOAD_WINDOW", "minimized");
 /// Whether the window is asked to be minimised: not until that is seen to work in the game.
 #[cfg_attr(test, allow(dead_code))]
 pub const MINIMIZE: bool = false;
@@ -302,7 +302,7 @@ pub fn driver_lost(layer: &Layer, cache: &Path) -> bool {
 /// Whether the player's own variables (`extra`) turn that look off.
 pub fn driver_check_off(extra: &str) -> bool {
     extra.split(';').filter_map(|v| v.split_once('=')).any(|(name, value)| {
-        name.trim().eq_ignore_ascii_case("CLANCY_DRIVER_SHADERS_CHECK") && matches!(value.trim(), "0" | "off" | "false" | "no")
+        name.trim().eq_ignore_ascii_case("VODKA_DRIVER_SHADERS_CHECK") && matches!(value.trim(), "0" | "off" | "false" | "no")
     })
 }
 
@@ -407,7 +407,7 @@ mod tests {
         let day = DRIVER_REST_S;
         assert!(driver_rested("", 5) && driver_rested("x", 5) && driver_rested("90", 5));
         assert!(!driver_rested("100", 100 + day - 1) && driver_rested("100", 100 + day));
-        assert!(driver_check_off("A=1; vodka_driver_shaders_check = 0") && !driver_check_off("CLANCY_DRIVER_SHADERS_CHECK=1;x"));
+        assert!(driver_check_off("A=1; vodka_driver_shaders_check = 0") && !driver_check_off("VODKA_DRIVER_SHADERS_CHECK=1;x"));
         let said = parse_status("pending\t84131\nreason\tdriver-shaders\n").expect("read");
         assert_eq!((said.reason, due(true, true, false, true, Some(said))), (Reason::DriverShaders, Due::Yes));
     }

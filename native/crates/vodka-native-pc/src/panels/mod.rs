@@ -108,7 +108,7 @@ pub fn install() {
         }
         Err(e) => tracing::warn!("panels: there are none: {e}"),
     }
-    let begins = std::env::var("CLANCY_PERF_OVERLAY").unwrap_or_default();
+    let begins = std::env::var("VODKA_PERF_OVERLAY").unwrap_or_default();
     let figures = match begins.trim().to_ascii_lowercase().as_str() {
         "" | "0" | "off" => 0,
         "mini" | "small" | "simple" => 1,

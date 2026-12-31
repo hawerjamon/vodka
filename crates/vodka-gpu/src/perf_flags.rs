@@ -14,7 +14,7 @@ pub(crate) fn env_bool(cell: &OnceLock<bool>, var: &str, label: &str) -> bool {
 }
 
 /// Whether a flag's value leaves its optimization on: unset, or anything but
-/// `0` / `off`. The value is trimmed first: `set CLANCY_OPT_COPY_BATCH=0 ` in a
+/// `0` / `off`. The value is trimmed first: `set VODKA_OPT_COPY_BATCH=0 ` in a
 /// `.cmd` keeps the space, and the switch must still turn the path off.
 pub(crate) fn flag_on(value: Option<&std::ffi::OsStr>) -> bool {
     value
@@ -24,18 +24,18 @@ pub(crate) fn flag_on(value: Option<&std::ffi::OsStr>) -> bool {
 }
 
 /// Owned host copies placed together in 16 MiB heaps (`crate::ownedslab`)
-/// rather than each committed on its own (`CLANCY_COPY_SLAB`, on by default,
+/// rather than each committed on its own (`VODKA_COPY_SLAB`, on by default,
 /// `=0` commits each). The heaps keep room for copies to come, so off can
 /// leave more of a small card's memory free; a switch to try where the card
 /// runs short.
 #[inline]
 pub(crate) fn copy_slab() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    env_bool(&ON, "CLANCY_COPY_SLAB", "owned host copies placed together in shared heaps")
+    env_bool(&ON, "VODKA_COPY_SLAB", "owned host copies placed together in shared heaps")
 }
 
 /// A submission that finds the most host lists in the air waits for fewer
-/// after it has let go of the submission lock (`CLANCY_MOST_WAIT_UNLOCKED`,
+/// after it has let go of the submission lock (`VODKA_MOST_WAIT_UNLOCKED`,
 /// on by default, `=0` waits with the lock held; `crate::host`
 /// `unlock_around`): the present's copy, the fed heap's early copies, the
 /// settles and the submissions that are waited for need not stand behind
@@ -44,12 +44,12 @@ pub(crate) fn copy_slab() -> bool {
 #[inline]
 pub(crate) fn most_wait_unlocked() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    env_bool(&ON, "CLANCY_MOST_WAIT_UNLOCKED", "a submission waits for fewer lists in the air without the submission lock")
+    env_bool(&ON, "VODKA_MOST_WAIT_UNLOCKED", "a submission waits for fewer lists in the air without the submission lock")
 }
 
 /// An indirect dispatch the host runs in parts goes in as many parts of
 /// 65,535 groups in x as the output size needs, up to eight (524,280
-/// groups), in place of two (131,070) (`CLANCY_INDIRECT_PARTS`, on by
+/// groups), in place of two (131,070) (`VODKA_INDIRECT_PARTS`, on by
 /// default, `=0` for two; `crate::indirect` `parts`). The title's final gather of indirect light asks 8 groups
 /// for each 16x16 tile of its render size: 115,200 at 2560x1440, 154,800
 /// at 3440x1440, 259,200 at 3840x2160. Past two parts the clamp ran 65,535
@@ -57,11 +57,11 @@ pub(crate) fn most_wait_unlocked() -> bool {
 #[inline]
 pub(crate) fn indirect_parts() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    env_bool(&ON, "CLANCY_INDIRECT_PARTS", "an indirect dispatch in parts: eight parts in place of two")
+    env_bool(&ON, "VODKA_INDIRECT_PARTS", "an indirect dispatch in parts: eight parts in place of two")
 }
 
 /// The title's threads that record command lists run at least at the
-/// priority of its highest job threads (`CLANCY_RECORD_PRIORITY`, on by
+/// priority of its highest job threads (`VODKA_RECORD_PRIORITY`, on by
 /// default, `0` turns it off; `crate::list` `raise_recording_thread`). On the console the
 /// title keeps them on cores of their own; here they share the host's
 /// cores with the job threads, which the title runs a step higher and
@@ -70,37 +70,37 @@ pub(crate) fn indirect_parts() -> bool {
 #[inline]
 pub(crate) fn record_priority() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    env_bool(&ON, "CLANCY_RECORD_PRIORITY", "the title's recording threads run as high as its job threads")
+    env_bool(&ON, "VODKA_RECORD_PRIORITY", "the title's recording threads run as high as its job threads")
 }
 
 #[inline]
 pub(crate) fn fast_heap_tables() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    env_bool(&ON, "CLANCY_FAST_HEAP_TABLES", "fast heap table cache")
+    env_bool(&ON, "VODKA_FAST_HEAP_TABLES", "fast heap table cache")
 }
 
 #[inline]
 pub(crate) fn opt_copy_batch() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    env_bool(&ON, "CLANCY_OPT_COPY_BATCH", "copy-upload batching & coalescing")
+    env_bool(&ON, "VODKA_OPT_COPY_BATCH", "copy-upload batching & coalescing")
 }
 
 #[inline]
 pub(crate) fn opt_view_mirror() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    env_bool(&ON, "CLANCY_OPT_VIEW_MIRROR", "descriptor view mirror fast path")
+    env_bool(&ON, "VODKA_OPT_VIEW_MIRROR", "descriptor view mirror fast path")
 }
 
 #[inline]
 pub(crate) fn opt_list_reuse() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    env_bool(&ON, "CLANCY_OPT_LIST_REUSE", "command-list reset/recycle fast path")
+    env_bool(&ON, "VODKA_OPT_LIST_REUSE", "command-list reset/recycle fast path")
 }
 
 /// What the title lets go of waits for every list live then to have run
 /// (the staged views' order of lists), then for the submissions running
 /// (the next one if none is), in place of only the submissions running
-/// then (`CLANCY_RETIRE_HOLD=1`, off by default; `crate::host::retire`). A
+/// then (`VODKA_RETIRE_HOLD=1`, off by default; `crate::host::retire`). A
 /// list the title recorded but has not submitted yet can still name the
 /// object, idle card or busy: freed sooner, the card reads a freed texture or
 /// heap when that list runs (the page faults in freed placed textures and
@@ -114,14 +114,14 @@ pub(crate) fn opt_list_reuse() -> bool {
 pub(crate) fn retire_hold() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = skip_untouched_asked(std::env::var_os("CLANCY_RETIRE_HOLD").as_deref());
-        tracing::info!(on, "perf: what is let go waits for every list live then to have run (CLANCY_RETIRE_HOLD)");
+        let on = skip_untouched_asked(std::env::var_os("VODKA_RETIRE_HOLD").as_deref());
+        tracing::info!(on, "perf: what is let go waits for every list live then to have run (VODKA_RETIRE_HOLD)");
         on
     })
 }
 
 /// [`retire_hold`] for the objects whose early release the removal dumps
-/// named, and only for them (`CLANCY_RETIRE_HOLD_HEAPS`; `crate::host::Retiring`):
+/// named, and only for them (`VODKA_RETIRE_HOLD_HEAPS`; `crate::host::Retiring`):
 /// host textures placed in the layer's heaps, the alias pool's heaps,
 /// host copies of title memory (the small ones packed in shared heaps) and
 /// ray tracing's structure memory, its views and its slabs of prebuilt
@@ -141,16 +141,16 @@ pub(crate) fn retire_hold_heaps() -> bool {
     // Read once the host device has been made (its maker tells whether the
     // card is AMD): an object let go before then is not held.
     if crate::host::host_cell().get().is_none() {
-        return heaps_hold_asked(std::env::var_os("CLANCY_RETIRE_HOLD_HEAPS").as_deref(), false);
+        return heaps_hold_asked(std::env::var_os("VODKA_RETIRE_HOLD_HEAPS").as_deref(), false);
     }
     *ON.get_or_init(|| {
         let amd = vodka_shader::emit::host_is_amd_now();
-        let on = heaps_hold_asked(std::env::var_os("CLANCY_RETIRE_HOLD_HEAPS").as_deref(), amd);
+        let on = heaps_hold_asked(std::env::var_os("VODKA_RETIRE_HOLD_HEAPS").as_deref(), amd);
         tracing::info!(
             on,
             amd,
             "perf: placed textures, heaps, host copies and ray tracing structures let go wait for every list live \
-             then to have run (CLANCY_RETIRE_HOLD_HEAPS)"
+             then to have run (VODKA_RETIRE_HOLD_HEAPS)"
         );
         on
     })
@@ -171,13 +171,13 @@ pub(crate) fn opt_release_held() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     env_bool(
         &ON,
-        "CLANCY_OPT_RELEASE_HELD",
+        "VODKA_OPT_RELEASE_HELD",
         "non-blocking release_held + bounded COM reaper",
     )
 }
 
 /// The title's graphics heap fed straight into card memory the CPU maps
-/// (`CLANCY_FED_MAPPED`, on unless `0` / `off`): where the host has
+/// (`VODKA_FED_MAPPED`, on unless `0` / `off`): where the host has
 /// CPU-visible card heaps (`GPUUploadHeapSupported`, a large BAR), the fed
 /// heap's card buffer lies in one, and an announcement's bytes go from
 /// title memory into it at once (`crate::heapfeed`), with no copy on the
@@ -192,8 +192,8 @@ pub(crate) fn opt_release_held() -> bool {
 pub(crate) fn fed_mapped() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = flag_on(std::env::var_os("CLANCY_FED_MAPPED").as_deref());
-        tracing::info!(on, "perf: the fed graphics heap in card memory the CPU maps (CLANCY_FED_MAPPED)");
+        let on = flag_on(std::env::var_os("VODKA_FED_MAPPED").as_deref());
+        tracing::info!(on, "perf: the fed graphics heap in card memory the CPU maps (VODKA_FED_MAPPED)");
         on
     })
 }
@@ -201,11 +201,11 @@ pub(crate) fn fed_mapped() -> bool {
 /// Whether to install the title's native fence wait detour on supported builds.
 pub fn opt_fence_wait() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    env_bool(&ON, "CLANCY_OPT_FENCE_WAIT", "title fence wait")
+    env_bool(&ON, "VODKA_OPT_FENCE_WAIT", "title fence wait")
 }
 
 /// Buffer objects' and taken buffers' copies in card memory the CPU maps,
-/// written at the title's events (`CLANCY_BUFOBJ_MAPPED`, on unless `0` /
+/// written at the title's events (`VODKA_BUFOBJ_MAPPED`, on unless `0` /
 /// `off`; `crate::shadow` `upload_mapped_for`): no upload memory, no copy
 /// on the copy queue, no host queue waiting for one. Where the host has no
 /// such memory the copies stay. Measured on an RX 7800 XT, the first two
@@ -218,16 +218,16 @@ pub fn opt_fence_wait() -> bool {
 pub(crate) fn bufobj_mapped() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = flag_on(std::env::var_os("CLANCY_BUFOBJ_MAPPED").as_deref());
+        let on = flag_on(std::env::var_os("VODKA_BUFOBJ_MAPPED").as_deref());
         tracing::info!(
             on,
-            "perf: buffer objects' and taken buffers' copies in card memory the CPU maps (CLANCY_BUFOBJ_MAPPED)"
+            "perf: buffer objects' and taken buffers' copies in card memory the CPU maps (VODKA_BUFOBJ_MAPPED)"
         );
         on
     })
 }
 
-/// Off by default (`CLANCY_OPT_SKIP_UNTOUCHED_LISTS=1` turns it on): on the
+/// Off by default (`VODKA_OPT_SKIP_UNTOUCHED_LISTS=1` turns it on): on the
 /// standard script on an RX 7800 XT, the first two minutes in the world ran at
 /// 39.1 to 40.6 ms a frame with it and 35.5 to 36.4 ms without, in the same
 /// scene (6,200 to 6,900 draws a frame); 1.3.2 ran at 36.0 to 38.4 ms there.
@@ -235,14 +235,14 @@ pub(crate) fn bufobj_mapped() -> bool {
 pub(crate) fn opt_skip_untouched_lists() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = skip_untouched_asked(std::env::var_os("CLANCY_OPT_SKIP_UNTOUCHED_LISTS").as_deref());
-        tracing::info!(on, "perf: skip submitting untouched title command lists (CLANCY_OPT_SKIP_UNTOUCHED_LISTS)");
+        let on = skip_untouched_asked(std::env::var_os("VODKA_OPT_SKIP_UNTOUCHED_LISTS").as_deref());
+        tracing::info!(on, "perf: skip submitting untouched title command lists (VODKA_OPT_SKIP_UNTOUCHED_LISTS)");
         on
     })
 }
 
 /// A switch on by default (off with `0` / `off`, [`flag_on`]), read once
-/// and said in the log; one that `CLANCY_AB` names (`crate::ab`) changes by
+/// and said in the log; one that `VODKA_AB` names (`crate::ab`) changes by
 /// its phases in place of going by its own variable.
 struct Opt(OnceLock<(bool, Option<u32>)>);
 
@@ -277,23 +277,23 @@ impl Opt {
 
 /// A table's entries named by their bytes' place are looked over for those a
 /// program takes as a slot alone only where the program takes some
-/// (`CLANCY_SLOT_VIEWS_SKIP`, on unless `0` / `off`; `crate::draw`
+/// (`VODKA_SLOT_VIEWS_SKIP`, on unless `0` / `off`; `crate::draw`
 /// `slot_viewed`). The list is the same either way. Measured in one run by
 /// phases (21/12, RX 7800 XT, 6 cores at 1280x720): the time at the slot
 /// views 2.40 -> 2.04 ms a frame; no change of the frame time proved.
 #[inline]
 pub(crate) fn slot_views_skip() -> bool {
     static ON: Opt = Opt::new();
-    ON.now("CLANCY_SLOT_VIEWS_SKIP", "slot views looked for only where a program takes some")
+    ON.now("VODKA_SLOT_VIEWS_SKIP", "slot views looked for only where a program takes some")
 }
 
 static TABLE_LOCKS: Opt = Opt::new();
 const TABLE_LOCKS_SAID: (&str, &str) =
-    ("CLANCY_GLOBAL_TABLE_LOCKS", "the tables of global blocks that bind no other are rewritten side by side");
+    ("VODKA_GLOBAL_TABLE_LOCKS", "the tables of global blocks that bind no other are rewritten side by side");
 
 /// The first bind of a global block in a frame, where the block's setter
 /// binds no other, keeps out only the threads that come for the same block's
-/// table, in place of those of every block's (`CLANCY_GLOBAL_TABLE_LOCKS`, on
+/// table, in place of those of every block's (`VODKA_GLOBAL_TABLE_LOCKS`, on
 /// unless `0` / `off`; `apps/vodka` `tablewriters`). Measured in one run by
 /// phases (21/12, RX 7800 XT, 6 cores at 1280x720): waits at the tables 1.52
 /// -> 0.29 ms a frame, writing them 3.29 -> 4.15 ms over the threads, no wait
@@ -314,10 +314,10 @@ pub fn global_table_locks_ever() -> bool {
 
 static LIVE_PAGES: Opt = Opt::new();
 const LIVE_PAGES_SAID: (&str, &str) =
-    ("CLANCY_RT_LIVE_PAGES", "host ray tracing: the table of bottom levels made again by changed pages");
+    ("VODKA_RT_LIVE_PAGES", "host ray tracing: the table of bottom levels made again by changed pages");
 
 /// The table of the bottom levels alive is made again by the 4 MiB pages of
-/// their names that changed, in place of whole (`CLANCY_RT_LIVE_PAGES`, on
+/// their names that changed, in place of whole (`VODKA_RT_LIVE_PAGES`, on
 /// unless `0` / `off`; `crate::rt` `live`). Measured in one run by phases
 /// (21/12, RX 7800 XT, 6 cores at 1280x720, on foot): 0.070 -> 0.028 ms a
 /// frame, 86% fewer entries read.
@@ -334,13 +334,13 @@ pub(crate) fn rt_live_pages_ever() -> bool {
 }
 
 /// Which buffer objects' copies get only their changed pages at a lock's
-/// close (`CLANCY_BUFOBJ_PAGES`).
+/// close (`VODKA_BUFOBJ_PAGES`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ObjectPages {
     /// None: every close sends the whole object (`0` / `off`).
     Off,
     /// Those that go up by the copy queue alone (unset, or any other value):
-    /// the copies not in card memory the CPU maps (`CLANCY_BUFOBJ_MAPPED`).
+    /// the copies not in card memory the CPU maps (`VODKA_BUFOBJ_MAPPED`).
     Queued,
     /// Those too that the CPU writes where the card has them (`1` / `on`).
     All,
@@ -368,12 +368,12 @@ fn object_pages_asked(value: Option<&std::ffi::OsStr>) -> ObjectPages {
     }
 }
 
-/// The pages switch as read, and its bit where `CLANCY_AB` names it.
+/// The pages switch as read, and its bit where `VODKA_AB` names it.
 static OBJECT_PAGES: OnceLock<(ObjectPages, Option<u32>)> = OnceLock::new();
 
 fn object_pages() -> (ObjectPages, Option<u32>) {
     *OBJECT_PAGES.get_or_init(|| {
-        let var = "CLANCY_BUFOBJ_PAGES";
+        let var = "VODKA_BUFOBJ_PAGES";
         let bit = crate::ab::bit(var);
         let pages = if bit.is_some() { ObjectPages::Off } else { object_pages_asked(std::env::var_os(var).as_deref()) };
         // (`on`: as the other switches, for the scripts that read the line.)
@@ -388,16 +388,16 @@ fn object_pages() -> (ObjectPages, Option<u32>) {
 }
 
 /// Of a buffer object whose write lock closes, only the 4 KiB pages that
-/// changed go up to its copy (`CLANCY_BUFOBJ_PAGES`; `crate::pagesums`),
+/// changed go up to its copy (`VODKA_BUFOBJ_PAGES`; `crate::pagesums`),
 /// for a copy the CPU writes in the card's memory (`mapped`) or one that
 /// goes up by the copy queue. On by default for the latter alone: measured
-/// with `CLANCY_BUFOBJ_MAPPED=0` in one run by phases (21/12, RX 7800 XT, 6
+/// with `VODKA_BUFOBJ_MAPPED=0` in one run by phases (21/12, RX 7800 XT, 6
 /// cores at 1280x720), 22.2 -> 1.85 MB sent up a frame, the time at the
 /// closes 4.31 -> 2.77 ms a frame, the frame 0.7 ms shorter (median and
 /// mean, 95% intervals clear of 0 and of the run with nothing changed). The
 /// one run with it on for the copies the CPU writes ended with the card
 /// standing still in the menu: those take it only with `1` / `on`. With
-/// `CLANCY_AB` naming it, a phase that has it on has it for both.
+/// `VODKA_AB` naming it, a phase that has it on has it for both.
 #[inline]
 pub(crate) fn bufobj_pages(mapped: bool) -> bool {
     match object_pages() {
@@ -418,7 +418,7 @@ pub(crate) fn bufobj_pages_ever(mapped: bool) -> bool {
 
 /// The title bytes of a write lock's close (a buffer object's, a taken
 /// buffer's) are read into their upload memory with the uploads' lock let
-/// go (`CLANCY_UPLOAD_COPY_OFFLOCK`, on by default, `=0` reads them inside
+/// go (`VODKA_UPLOAD_COPY_OFFLOCK`, on by default, `=0` reads them inside
 /// it; `crate::shadow` `owned_upload_offlock`): the upload is cut and queued
 /// under the lock, the bytes read after, and a submission that takes it
 /// waits for the read to end. The six recording threads, the job workers
@@ -428,12 +428,12 @@ pub(crate) fn bufobj_pages_ever(mapped: bool) -> bool {
 #[inline]
 pub(crate) fn upload_copy_offlock() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    env_bool(&ON, "CLANCY_UPLOAD_COPY_OFFLOCK", "a close's title bytes read into its upload with the uploads' lock let go")
+    env_bool(&ON, "VODKA_UPLOAD_COPY_OFFLOCK", "a close's title bytes read into its upload with the uploads' lock let go")
 }
 
 static SUBMIT_MERGE: Opt = Opt::new();
 const SUBMIT_MERGE_SAID: (&str, &str) = (
-    "CLANCY_SUBMIT_MERGE",
+    "VODKA_SUBMIT_MERGE",
     "a submission's lists in fewer calls: no signal behind a value write that only its own queue waits for",
 );
 
@@ -441,7 +441,7 @@ const SUBMIT_MERGE_SAID: (&str, &str) = (
 /// its `ExecuteCommandLists` call (and the fence is signalled behind it)
 /// only where a wait on the other host queue has named the written memory:
 /// a waiter on the same queue goes behind the whole submission anyway
-/// (`CLANCY_SUBMIT_MERGE`, on by default since 2.0, off with `0` / `off`;
+/// (`VODKA_SUBMIT_MERGE`, on by default since 2.0, off with `0` / `off`;
 /// `crate::host` `Host::submit`).
 #[inline]
 pub(crate) fn submit_merge() -> bool {
@@ -456,7 +456,7 @@ pub(crate) fn submit_merge_ever() -> bool {
     SUBMIT_MERGE.ever(SUBMIT_MERGE_SAID.0, SUBMIT_MERGE_SAID.1)
 }
 
-/// An opt-in switch (`CLANCY_OPT_SKIP_UNTOUCHED_LISTS`, `CLANCY_RETIRE_HOLD`):
+/// An opt-in switch (`VODKA_OPT_SKIP_UNTOUCHED_LISTS`, `VODKA_RETIRE_HOLD`):
 /// on only with `1` or `on`.
 fn skip_untouched_asked(value: Option<&std::ffi::OsStr>) -> bool {
     value.and_then(|v| v.to_str()).map(str::trim).is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("on"))

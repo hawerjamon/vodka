@@ -91,20 +91,20 @@ fn saves_lock_now() -> std::sync::MutexGuard<'static, ()> {
     SAVES.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// `CLANCY_ASYNC_SAVES`: on unless an off word (`0`, `off`, `false`, `no`).
+/// `VODKA_ASYNC_SAVES`: on unless an off word (`0`, `off`, `false`, `no`).
 fn parse_async_saves(value: Option<&str>) -> bool {
     !value.is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "off" | "false" | "no"))
 }
 
 /// Whether a submitted update is written by [`writer`], not on the title's
-/// thread in the submit (`CLANCY_ASYNC_SAVES`).
+/// thread in the submit (`VODKA_ASYNC_SAVES`).
 fn async_saves() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = parse_async_saves(std::env::var("CLANCY_ASYNC_SAVES").ok().as_deref());
+        let on = parse_async_saves(std::env::var("VODKA_ASYNC_SAVES").ok().as_deref());
         tracing::info!(
             on,
-            "game save: updates are written on a thread of ours, in order, and complete once on disk (CLANCY_ASYNC_SAVES)"
+            "game save: updates are written on a thread of ours, in order, and complete once on disk (VODKA_ASYNC_SAVES)"
         );
         on
     })
@@ -145,7 +145,7 @@ type Write = (Update, std::sync::mpsc::Sender<HRESULT>);
 
 /// The thread that writes submitted updates one at a time, in the order they
 /// were submitted; `None` if it could not be started (updates are then
-/// written in the submit, as with `CLANCY_ASYNC_SAVES=0`).
+/// written in the submit, as with `VODKA_ASYNC_SAVES=0`).
 fn writer() -> Option<&'static std::sync::mpsc::Sender<Write>> {
     static WRITER: std::sync::OnceLock<Option<std::sync::mpsc::Sender<Write>>> = std::sync::OnceLock::new();
     WRITER
@@ -1539,7 +1539,7 @@ extern "system" fn delete_blob(_: This, update: *mut Update, name: *const c_char
     }
 }
 
-/// With `CLANCY_ASYNC_SAVES` on (the default), the update is copied and
+/// With `VODKA_ASYNC_SAVES` on (the default), the update is copied and
 /// handed to [`writer`] here, so the title's thread does not wait for the
 /// disk (each blob file is flushed to it before the version's rename); the
 /// call completes only once the version is committed, with what writing it

@@ -1,5 +1,5 @@
 //! A slot of the title's two small pools is taken by its own bit, build 1.0.2.1 only
-//! (`CLANCY_SLOT_POOLS`, on unless `0` or `off`).
+//! (`VODKA_SLOT_POOLS`, on unless `0` or `off`).
 //!
 //! The title waits for its batches of jobs with 40 events, and has 16 locks beside them. Each pool is
 //! a 64-bit word with a bit for each free slot. The take picks the lowest one (`tzcnt`), but clears
@@ -18,7 +18,7 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
 /// BLAKE3 of build 1.0.2.1's image, the only build the offsets below describe.
 const RETAIL_BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
-const SWITCH: &str = "CLANCY_SLOT_POOLS";
+const SWITCH: &str = "VODKA_SLOT_POOLS";
 
 /// A pool: its take (no arguments, the slot's address), whole, whose first instruction is seven bytes
 /// (`mov rax, [rip+free]`); where its word and its first slot are; a slot's bytes; how many.

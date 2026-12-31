@@ -1,5 +1,5 @@
 //! How far the page files can still grow: Windows' commit headroom
-//! (`crate::pipeline`'s `SystemCommit`) counts it (`CLANCY_COMMIT_GROWTH`,
+//! (`crate::pipeline`'s `SystemCommit`) counts it (`VODKA_COMMIT_GROWTH`,
 //! on; `0`: today's commit limit only).
 //!
 //! The commit left against today's limit alone is not what a PC can commit
@@ -25,12 +25,12 @@ const LOOK_EVERY: Duration = Duration::from_secs(10);
 const DRIVE_LEFT: u64 = GIB;
 
 /// Whether the page files' growth counts in the commit headroom
-/// (`CLANCY_COMMIT_GROWTH`; `0`: not).
+/// (`VODKA_COMMIT_GROWTH`; `0`: not).
 pub(crate) fn on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var("CLANCY_COMMIT_GROWTH").map_or(true, |v| v.trim() != "0");
-        tracing::info!(on, "memory: the page files' growth counts in Windows' commit headroom (CLANCY_COMMIT_GROWTH)");
+        let on = std::env::var("VODKA_COMMIT_GROWTH").map_or(true, |v| v.trim() != "0");
+        tracing::info!(on, "memory: the page files' growth counts in Windows' commit headroom (VODKA_COMMIT_GROWTH)");
         on
     })
 }

@@ -3,7 +3,7 @@
 //! The driver reads its size when the game's process begins, and only an administrator may change it. So a start that finds too little has this program
 //! do it as administrator (`nv-profile --mb`), for which Windows asks the player, and the game begins again with it. If nothing came of it, the file
 //! [`DECLINED`] stays in VODKA's folder, and later starts only say what to do. A question nobody answered is asked again by the next start.
-//! `CLANCY_NV_HEAP_OFFER=0`: never asked.
+//! `VODKA_NV_HEAP_OFFER=0`: never asked.
 use std::path::Path;
 use std::time::{Duration, Instant};
 
@@ -63,7 +63,7 @@ fn raised(home: &Path, setting: Option<&str>, ask: impl FnOnce() -> Result<(), N
 /// Has Windows ask the player for more room on the card with so much memory. True: it is `there`, and the game has to begin again for it.
 pub(super) fn asked_for(memory: u64, there: impl FnOnce() -> bool) -> bool {
     // Only for a player who asked for it: nobody is to meet Windows' question for an administrator unasked.
-    if !std::env::var("CLANCY_NV_HEAP_OFFER").is_ok_and(|v| v.trim() == "1") {
+    if !std::env::var("VODKA_NV_HEAP_OFFER").is_ok_and(|v| v.trim() == "1") {
         return false;
     }
     // (A process that only compiles works for a game that has asked.)
@@ -73,7 +73,7 @@ pub(super) fn asked_for(memory: u64, there: impl FnOnce() -> bool) -> bool {
         tracing::info!("PC renderer: the driver keeps too little room for this program's programs; Windows asks for an administrator's yes to {mib} MiB");
         as_administrator(mib)
     };
-    raised(&home, std::env::var("CLANCY_NV_HEAP_OFFER").ok().as_deref(), ask, there)
+    raised(&home, std::env::var("VODKA_NV_HEAP_OFFER").ok().as_deref(), ask, there)
 }
 
 /// This program as administrator, to tell the driver (`start.rs`), until it is done.

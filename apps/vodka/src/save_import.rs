@@ -39,7 +39,7 @@ pub mod codes {
     pub const BAD_SAVE: &str = "bad_save";
     /// Fewer free story slots than saves to install.
     pub const NO_FREE_SLOT: &str = "no_free_slot";
-    /// The data folder cannot be found (`CLANCY_DATA_DIR`, `vodka.toml`).
+    /// The data folder cannot be found (`VODKA_DATA_DIR`, `vodka.toml`).
     pub const CONFIG: &str = "config";
     /// The saves could not be backed up: nothing was installed.
     pub const BACKUP: &str = "backup";
@@ -695,7 +695,7 @@ fn install_all(
 }
 
 /// The request for the command's arguments: the data folder given, else the configured one
-/// (`CLANCY_DATA_DIR`, `vodka.toml`); the backups beside it, as the launcher keeps them.
+/// (`VODKA_DATA_DIR`, `vodka.toml`); the backups beside it, as the launcher keeps them.
 fn asked(source: PathBuf, data: Option<PathBuf>, backups: Option<PathBuf>, dry_run: bool, id: u32) -> Result<Request, Failure> {
     let data = match data {
         Some(d) => d,
@@ -1149,13 +1149,13 @@ pub(crate) mod tests {
         assert_eq!(zip_entries(&lying).unwrap_err(), "entry does not inflate");
     }
 
-    /// A real PlayStation 5 tool's folder or zip (`CLANCY_TEST_PS5_SAVE`, a local path never
+    /// A real PlayStation 5 tool's folder or zip (`VODKA_TEST_PS5_SAVE`, a local path never
     /// copied into the repository) installed into a scratch data folder: what the command
     /// prints, and a slot whose checksums hold and that unpacks to the decrypted save.
     #[test]
     #[ignore]
     fn a_real_ps5_save_is_installed() {
-        let source = PathBuf::from(std::env::var("CLANCY_TEST_PS5_SAVE").expect("CLANCY_TEST_PS5_SAVE"));
+        let source = PathBuf::from(std::env::var("VODKA_TEST_PS5_SAVE").expect("VODKA_TEST_PS5_SAVE"));
         let base = scratch("real");
         let lines = import(&request(source, &base, false)).unwrap();
         for line in &lines {

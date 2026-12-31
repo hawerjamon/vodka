@@ -41,10 +41,10 @@
 //!   graphics heap, where its constants are).
 //! - [`LICM`]: pure, non-trapping loop-invariant instructions are hoisted out
 //!   of natural loops to their dominating preheader (splitting a conditional
-//!   entry edge lazily when needed). `CLANCY_LICM_CBUF` (1 by default) also
+//!   entry edge lazily when needed). `VODKA_LICM_CBUF` (1 by default) also
 //!   moves constant buffer rows at constant indices out of conditional blocks.
 //!
-//! Which passes run is `emit::shader_opt()` (`CLANCY_SHADER_OPT`), part of
+//! Which passes run is `emit::shader_opt()` (`VODKA_SHADER_OPT`), part of
 //! the translation and so of the shader cache's key.
 
 use std::hash::{Hash, Hasher};
@@ -112,7 +112,7 @@ pub const SELECT_TREES: u32 = 1 << 21;
 /// Not in [`DEFAULT`].
 pub const BARRIERS: u32 = 1 << 22;
 /// A select whose every reader wants one side alone is that side ([`guards`]). In neither
-/// [`DEFAULT`] nor [`MORE`]: `CLANCY_GUARDED_SELECTS`, on unless `0`, adds it.
+/// [`DEFAULT`] nor [`MORE`]: `VODKA_GUARDED_SELECTS`, on unless `0`, adds it.
 pub const GUARDS: u32 = 1 << 23;
 /// In a program with a loop that counts from a constant: an integer that can only have one
 /// value is that constant, and a comparison that comes out one way for every value its
@@ -123,8 +123,8 @@ pub const VALUES: u32 = 1 << 24;
 /// The group barriers of a program in which no lane can have read or written a UAV before
 /// any of them ask for no UAV fence (mode 9 in place of 11). Not in [`DEFAULT`].
 pub const FENCES: u32 = 1 << 25;
-/// The extra passes ([`more`]): `CLANCY_OPT_MORE`, on unless `0`, adds them all to what
-/// `CLANCY_SHADER_OPT` gives.
+/// The extra passes ([`more`]): `VODKA_OPT_MORE`, on unless `0`, adds them all to what
+/// `VODKA_SHADER_OPT` gives.
 pub const MORE: u32 = WATERFALL
     | WIDE
     | SCAN
@@ -142,22 +142,22 @@ pub const MORE: u32 = WATERFALL
 pub const MODULE: u32 = DEAD | FOLD | REUSE | FACTS | LOADS | FIXED | MORE | LICM | GUARDS;
 /// Every pass.
 pub const ALL: u32 = MODULE | FIRST;
-/// The passes when `CLANCY_SHADER_OPT` is unset: all but [`MORE`]'s, which
-/// `CLANCY_OPT_MORE` adds, [`GUARDS`], and [`LICM`], asked for by its bit alone.
+/// The passes when `VODKA_SHADER_OPT` is unset: all but [`MORE`]'s, which
+/// `VODKA_OPT_MORE` adds, [`GUARDS`], and [`LICM`], asked for by its bit alone.
 pub const DEFAULT: u32 = ALL & !MORE & !LICM & !GUARDS;
 
 mod guards;
 mod lean;
 mod more;
 
-/// `CLANCY_LICM_CBUF`: which loop-invariant reads leave loops from blocks that run
+/// `VODKA_LICM_CBUF`: which loop-invariant reads leave loops from blocks that run
 /// conditionally ([`Module::can_hoist`]): 1 (the default) constant buffer rows at constant
 /// indices, 2 also descriptor handles, 0 neither. On an RTX 2080 Ti (boat scene, 2026-12-02)
 /// 1 took 2.8 ms of the card's frame: a ray march read 125 rows each step.
 /// Keyed by the shader cache.
 fn licm_cbuf() -> u32 {
     static LEVEL: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
-    *LEVEL.get_or_init(|| std::env::var("CLANCY_LICM_CBUF").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(1))
+    *LEVEL.get_or_init(|| std::env::var("VODKA_LICM_CBUF").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(1))
 }
 
 /// [`Module::heap_index_kinds`]: the index of a heap handle that is not marked non-uniform.
@@ -1456,7 +1456,7 @@ impl Module {
                 if Self::is_speculatable_pure_call(name) {
                     return true;
                 }
-                // `CLANCY_LICM_CBUF` (1 by default): a constant buffer row at a constant index reads
+                // `VODKA_LICM_CBUF` (1 by default): a constant buffer row at a constant index reads
                 // the same in every lane and cannot fault (the translation's rows lie inside the
                 // buffer it binds), so it may leave a loop from a block that runs conditionally.
                 // At 2, a descriptor handle too: making one reads nothing until it is used (the
@@ -4967,7 +4967,7 @@ mod tests {
 
     #[test]
     fn licm_moves_a_constant_row_out_of_a_loop_from_a_conditional_block() {
-        // `CLANCY_LICM_CBUF` at its default (1): a constant buffer row at a constant index,
+        // `VODKA_LICM_CBUF` at its default (1): a constant buffer row at a constant index,
         // its handle made before the loop, leaves the loop although the block it is in runs
         // only for some rounds; a row at an index the loop computes stays.
         let inst_id = |v: V| match v {

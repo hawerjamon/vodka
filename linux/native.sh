@@ -24,7 +24,7 @@ vodka_native_files() {
 # The PCI numbers of this PC's cards.
 vodka_native_cards() {
   local card
-  for card in "${CLANCY_DRM_SYSFS:-/sys/class/drm}"/card*/device; do
+  for card in "${VODKA_DRM_SYSFS:-/sys/class/drm}"/card*/device; do
     [[ -r "$card/vendor" && -r "$card/device" ]] || continue
     printf '%s:%s\n' "$(<"$card/vendor")" "$(<"$card/device")"
   done | sort -u | paste -sd ' ' -
@@ -47,7 +47,7 @@ vodka_native_driver() {
 }
 
 # Runs a Windows program in the engine's folder $1, its output to file $2; the rest is the
-# program, by its name there, and its arguments. Gives its exit code as Windows has it in CLANCY_NATIVE_RC.
+# program, by its name there, and its arguments. Gives its exit code as Windows has it in VODKA_NATIVE_RC.
 vodka_native_step() {
   local folder="$1" out="$2" batch code line arg
   shift 2
@@ -55,7 +55,7 @@ vodka_native_step() {
   line="\"$(vodka_to_wine_path "$folder/$1")\" "
   line="${line//%/%%}"
   shift
-  batch="$(mktemp -p "$CLANCY_LINUX_CACHE" vodka-native.XXXXXX.cmd)"
+  batch="$(mktemp -p "$VODKA_LINUX_CACHE" vodka-native.XXXXXX.cmd)"
   code="$batch.code"
   for arg in "$@"; do
     line+="\"${arg//%/%%}\" "
@@ -64,9 +64,9 @@ vodka_native_step() {
   printf '@echo off\r\ncd /d "%s"\r\n%s> "%s" 2>&1\r\n> "%s" echo %%ERRORLEVEL%%\r\n' \
     "$(vodka_to_wine_path "$folder")" "$line" "$(vodka_to_wine_path "$out")" "$(vodka_to_wine_path "$code")" >"$batch"
   umu-run cmd /c "$(vodka_to_wine_path "$batch")" </dev/null || true
-  CLANCY_NATIVE_RC="$(tr -dc '0-9-' <"$code" 2>/dev/null || true)"
+  VODKA_NATIVE_RC="$(tr -dc '0-9-' <"$code" 2>/dev/null || true)"
   # (No code: Proton itself did not come so far.)
-  CLANCY_NATIVE_RC="${CLANCY_NATIVE_RC:-1}"
+  VODKA_NATIVE_RC="${VODKA_NATIVE_RC:-1}"
   rm -f "$batch" "$code"
 }
 
@@ -103,8 +103,8 @@ vodka_native_refusal() {
 vodka_native_long_step() {
   local folder="$1" log="$2" what="$3" shown
   shift 3
-  rm -f "$CLANCY_LINUX_CACHE/native/prepare-progress.txt" "$CLANCY_LINUX_CACHE/native/prepare-stop"
-  vodka_native_progress "$CLANCY_LINUX_CACHE/native" "$what" &
+  rm -f "$VODKA_LINUX_CACHE/native/prepare-progress.txt" "$VODKA_LINUX_CACHE/native/prepare-stop"
+  vodka_native_progress "$VODKA_LINUX_CACHE/native" "$what" &
   shown=$!
   vodka_native_step "$folder" "$log" vodka-native.exe "$@"
   kill "$shown" 2>/dev/null || true
@@ -116,7 +116,7 @@ vodka_native_long_step() {
 # Returns 0 when the game ended well.
 vodka_native_play() {
   local folder="$1" game="$2" proton="$3" console="$4" play="$5"
-  local logs="$CLANCY_LINUX_DATA/logs" told="$CLANCY_LINUX_CACHE/native" stamp version="" kept tail_pid=""
+  local logs="$VODKA_LINUX_DATA/logs" told="$VODKA_LINUX_CACHE/native" stamp version="" kept tail_pid=""
   if ! vodka_native_shipped "$folder"; then
     printf 'error: the native engine is not in %s.\n' "$folder" >&2
     return 1
@@ -134,7 +134,7 @@ vodka_native_play() {
     printf 'Preparing the native engine from your game (once per version and card; it takes minutes)...\n'
     vodka_native_long_step "$folder" "$logs/native-setup.log" 'Shaders made' \
       setup "$(vodka_to_wine_path "$game")" "$(vodka_to_wine_path "$told")" "$stamp" "$version"
-    if [[ "$CLANCY_NATIVE_RC" != 0 ]]; then
+    if [[ "$VODKA_NATIVE_RC" != 0 ]]; then
       printf 'error: the native engine could not be prepared: %s\n' "$(vodka_native_refusal "$logs/native-setup.log")" >&2
       return 1
     fi
@@ -142,24 +142,24 @@ vodka_native_play() {
 
   # The game's environment. (These are Windows paths from here on, and what is only for the usual
   # engine is left out.)
-  unset CLANCY_SHADER_REPLACE CLANCY_PIPELINES_ALL CLANCY_PIPELINE_WAIT_MS CLANCY_WEATHER_FIX
-  export CLANCY_HOME CLANCY_GAME_DIR CLANCY_LOG_FILE CLANCY_CONSOLE
-  CLANCY_HOME="$(vodka_to_wine_path "$CLANCY_LINUX_DATA")"
-  CLANCY_GAME_DIR="$(vodka_to_wine_path "$(dirname "$game")")"
-  CLANCY_LOG_FILE="$(vodka_to_wine_path "$logs/native.log")"
-  CLANCY_CONSOLE="$console"
+  unset VODKA_SHADER_REPLACE VODKA_PIPELINES_ALL VODKA_PIPELINE_WAIT_MS VODKA_WEATHER_FIX
+  export VODKA_HOME VODKA_GAME_DIR VODKA_LOG_FILE VODKA_CONSOLE
+  VODKA_HOME="$(vodka_to_wine_path "$VODKA_LINUX_DATA")"
+  VODKA_GAME_DIR="$(vodka_to_wine_path "$(dirname "$game")")"
+  VODKA_LOG_FILE="$(vodka_to_wine_path "$logs/native.log")"
+  VODKA_CONSOLE="$console"
   # (Without it the picture is 3840x2160 on every screen.)
-  export CLANCY_DISPLAY_SIZE="${CLANCY_DISPLAY_SIZE:-host}"
-  if [[ -n "${CLANCY_SHADER_THREADS:-}" && -z "${CLANCY_PRELOAD_JOBS:-}" ]]; then
-    export CLANCY_PRELOAD_JOBS="$CLANCY_SHADER_THREADS"
+  export VODKA_DISPLAY_SIZE="${VODKA_DISPLAY_SIZE:-host}"
+  if [[ -n "${VODKA_SHADER_THREADS:-}" && -z "${VODKA_PRELOAD_JOBS:-}" ]]; then
+    export VODKA_PRELOAD_JOBS="$VODKA_SHADER_THREADS"
   fi
 
   kept="$stamp | $(vodka_native_driver "$proton")"
-  if [[ "${CLANCY_NATIVE_COMPILE:-1}" != 0 && "$(cat "$told/compiled.txt" 2>/dev/null || true)" != "$kept" ]]; then
-    printf 'Compiling the pipelines for this driver (CLANCY_NATIVE_COMPILE=0 skips it; the game then stutters)...\n'
+  if [[ "${VODKA_NATIVE_COMPILE:-1}" != 0 && "$(cat "$told/compiled.txt" 2>/dev/null || true)" != "$kept" ]]; then
+    printf 'Compiling the pipelines for this driver (VODKA_NATIVE_COMPILE=0 skips it; the game then stutters)...\n'
     vodka_native_long_step "$folder" "$logs/native-compile.log" 'Pipelines compiled' \
       compile "$(vodka_to_wine_path "$told")" alone
-    if [[ "$CLANCY_NATIVE_RC" == 0 ]]; then
+    if [[ "$VODKA_NATIVE_RC" == 0 ]]; then
       printf '%s\n' "$kept" >"$told/compiled.txt"
     else
       # (The game goes without: it compiles what it lacks as it draws.)
@@ -178,8 +178,8 @@ vodka_native_play() {
     kill "$tail_pid" 2>/dev/null || true
     wait "$tail_pid" 2>/dev/null || true
   fi
-  if [[ "$CLANCY_NATIVE_RC" != 0 ]]; then
-    printf 'The native engine ended with code %s. Its log: %s\n' "$CLANCY_NATIVE_RC" "$logs/native.log" >&2
+  if [[ "$VODKA_NATIVE_RC" != 0 ]]; then
+    printf 'The native engine ended with code %s. Its log: %s\n' "$VODKA_NATIVE_RC" "$logs/native.log" >&2
     printf 'The usual engine is still there: linux/run.sh --engine classic\n' >&2
     return 1
   fi

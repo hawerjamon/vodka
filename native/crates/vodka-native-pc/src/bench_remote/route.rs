@@ -1,9 +1,9 @@
-//! The bench kit's city route, flown from inside the game (`CLANCY_BENCH_ROUTE`): the kit's half of Classic's `crates/vodka-gpu/src/route.rs`,
+//! The bench kit's city route, flown from inside the game (`VODKA_BENCH_ROUTE`): the kit's half of Classic's `crates/vodka-gpu/src/route.rs`,
 //! with the same writes at the same places, so both engines fly the same way. The remote block ([`super::remote`]) steps it at every pad poll and
 //! Present, and it starts once the kit's tool raises route_go in the block. Nothing outside the process touches the title's memory meanwhile.
 //!
 //! The route file is the kit's: lines starting with a digit are `SECONDS X Y Z [OVER]` (world metres, Z up), `# part: NAME FROM TO` names a
-//! stretch in seconds (the tag record's segment, 1-based in file order). Every point is raised by `CLANCY_BENCH_ROUTE_UP` metres (default 50): the
+//! stretch in seconds (the tag record's segment, 1-based in file order). Every point is raised by `VODKA_BENCH_ROUTE_UP` metres (default 50): the
 //! title keeps the player's physics body in its in-the-air mode only with nothing within about 15 m below him.
 //!
 //! What a step writes is what the kit's tool wrote, for the player the title
@@ -24,9 +24,9 @@
 //! route's tag record (segment, x, y, z, heading, speed) for the benchmark
 //! record ([`super::record`]).
 //!
-//! The dev camera (`CLANCY_BENCH_ROUTE_CAMERA=1`): the free camera flies the
+//! The dev camera (`VODKA_BENCH_ROUTE_CAMERA=1`): the free camera flies the
 //! route (not raised), and the player is held at the camera's x, y and
-//! `CLANCY_BENCH_ROUTE_CHAR_Z` (default 90 m) so the title fills the streets
+//! `VODKA_BENCH_ROUTE_CHAR_Z` (default 90 m) so the title fills the streets
 //! around the camera. The camera: the debug director D = [image + 0x98c1488]
 //! (its vtable at image + 0x65b1c60), both its frames (D + 0x20 and
 //! D + 0x180, 0xb0 bytes each, from the template at image + 0xa02cf40:
@@ -308,20 +308,20 @@ static RUN: Mutex<Option<Run>> = Mutex::new(None);
 /// Set when the route file could not be read: it is not tried again.
 static NO_ROUTE_FILE: AtomicBool = AtomicBool::new(false);
 
-/// Whether `CLANCY_BENCH_ROUTE` is set: read when the remote block opens
+/// Whether `VODKA_BENCH_ROUTE` is set: read when the remote block opens
 /// (which only a build with the `bench-remote` feature does).
 pub(crate) fn wanted() -> bool {
-    std::env::var_os("CLANCY_BENCH_ROUTE").is_some_and(|v| !v.is_empty())
+    std::env::var_os("VODKA_BENCH_ROUTE").is_some_and(|v| !v.is_empty())
 }
 
 /// The route file, read once at the first route_go; `None` (and route_state
 /// NO_ROUTE) when unset or not a route.
 fn load_route() -> Option<Route> {
-    let path = std::env::var_os("CLANCY_BENCH_ROUTE").filter(|v| !v.is_empty())?;
+    let path = std::env::var_os("VODKA_BENCH_ROUTE").filter(|v| !v.is_empty())?;
     let up = if camera_mode() {
         0.0
     } else {
-        std::env::var("CLANCY_BENCH_ROUTE_UP")
+        std::env::var("VODKA_BENCH_ROUTE_UP")
             .ok()
             .and_then(|v| v.parse().ok())
             .unwrap_or(50.0)
@@ -345,9 +345,9 @@ fn load_route() -> Option<Route> {
     route
 }
 
-/// `CLANCY_BENCH_ROUTE_CAMERA=1`: the dev camera flies the route.
+/// `VODKA_BENCH_ROUTE_CAMERA=1`: the dev camera flies the route.
 fn camera_mode() -> bool {
-    std::env::var_os("CLANCY_BENCH_ROUTE_CAMERA").is_some_and(|v| v == "1")
+    std::env::var_os("VODKA_BENCH_ROUTE_CAMERA").is_some_and(|v| v == "1")
 }
 
 /// One step, at a Present (`frame` Some, tags written for it) or a pad poll.
@@ -371,7 +371,7 @@ pub fn step(
             return Some((state_word(NO_ROUTE, 0), None));
         };
         let camera = camera_mode().then(|| CameraMode {
-            char_z: std::env::var("CLANCY_BENCH_ROUTE_CHAR_Z")
+            char_z: std::env::var("VODKA_BENCH_ROUTE_CHAR_Z")
                 .ok()
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(90.0),

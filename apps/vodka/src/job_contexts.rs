@@ -7,12 +7,12 @@
 //! always have their cores; on a PC whose processor is busy (six cores,
 //! something else running, Wine) the three run out.
 //!
-//! - `CLANCY_JOB_CONTEXTS`: the pool's size. Unset: [`DEFAULT`] (16, 0.6
+//! - `VODKA_JOB_CONTEXTS`: the pool's size. Unset: [`DEFAULT`] (16, 0.6
 //!   MiB made once). `0` or an off word: the title's. A number: that many,
 //!   never fewer than the title's and at most [`MOST`]. Only the pool
 //!   maker's call of the title's size lookup (title+0x5ADA160) is moved: the
 //!   lookup serves every pool of the title and no other pool changes.
-//! - `CLANCY_JOB_CONTEXT_WAIT`: on unless an off word. A batch that still
+//! - `VODKA_JOB_CONTEXT_WAIT`: on unless an off word. A batch that still
 //!   finds every context taken waits for one, for at most 5 s, where the
 //!   title would stop (`vodka_loader::wait_for_job_contexts`).
 //!
@@ -23,8 +23,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// BLAKE3 of build 1.0.2.1's image, the only build the offsets below describe.
 const RETAIL_BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
-const SIZE_SWITCH: &str = "CLANCY_JOB_CONTEXTS";
-const WAIT_SWITCH: &str = "CLANCY_JOB_CONTEXT_WAIT";
+const SIZE_SWITCH: &str = "VODKA_JOB_CONTEXTS";
+const WAIT_SWITCH: &str = "VODKA_JOB_CONTEXT_WAIT";
 
 /// The pool maker's call of the size lookup: `call 0x50CEF40`, with the
 /// pool's name in `r8d` (`mov r8d, 2B868553h` before it).
@@ -213,7 +213,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_bytes_are_the_builds() {
         let base = crate::title_exe::mapped();
         // SAFETY: bytes of the copy.

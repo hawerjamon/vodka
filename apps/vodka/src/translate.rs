@@ -177,31 +177,31 @@ pub fn run(
     let paths = crate::default_paths(paths)?;
     // As the layer does, with our replacements (`shader_replace`).
     shader_replace::open().map_err(anyhow::Error::msg)?;
-    // `CLANCY_HOST_MAX_WAVE=32`: translate as for a host whose waves have
+    // `VODKA_HOST_MAX_WAVE=32`: translate as for a host whose waves have
     // at most 32 lanes (as the runtime does on such a card).
-    if let Some(n) = host_max_wave_from_env(std::env::var("CLANCY_HOST_MAX_WAVE").ok().as_deref()) {
+    if let Some(n) = host_max_wave_from_env(std::env::var("VODKA_HOST_MAX_WAVE").ok().as_deref()) {
         vodka_shader::emit::set_host_max_wave(n);
     }
-    let nvidia = std::env::var("CLANCY_HOST_NVIDIA").ok().is_some_and(|v| {
+    let nvidia = std::env::var("VODKA_HOST_NVIDIA").ok().is_some_and(|v| {
         let s = v.trim();
         s == "1" || s.eq_ignore_ascii_case("on") || s.eq_ignore_ascii_case("true")
     });
     vodka_shader::emit::set_host_nvidia(nvidia);
-    // `CLANCY_HOST_AMD=1`: translate as for an AMD card (its translation forms and workarounds),
+    // `VODKA_HOST_AMD=1`: translate as for an AMD card (its translation forms and workarounds),
     // as the runtime does on one.
-    let amd = std::env::var("CLANCY_HOST_AMD").ok().is_some_and(|v| {
+    let amd = std::env::var("VODKA_HOST_AMD").ok().is_some_and(|v| {
         let s = v.trim();
         s == "1" || s.eq_ignore_ascii_case("on") || s.eq_ignore_ascii_case("true")
     });
-    // `CLANCY_HOST_RDNA2=1`: as for an RX 6000 card (AMD, with the RDNA 2 workarounds), as the
-    // runtime does on one (`set_host_rdna2`); it implies `CLANCY_HOST_AMD=1`.
-    let rdna2 = std::env::var("CLANCY_HOST_RDNA2").ok().is_some_and(|v| {
+    // `VODKA_HOST_RDNA2=1`: as for an RX 6000 card (AMD, with the RDNA 2 workarounds), as the
+    // runtime does on one (`set_host_rdna2`); it implies `VODKA_HOST_AMD=1`.
+    let rdna2 = std::env::var("VODKA_HOST_RDNA2").ok().is_some_and(|v| {
         let s = v.trim();
         s == "1" || s.eq_ignore_ascii_case("on") || s.eq_ignore_ascii_case("true")
     });
     if amd || rdna2 {
         vodka_shader::emit::set_host_amd(true);
-        // (with `CLANCY_NATIVE_F16=1`: as one that passed the check of its 16-bit operations)
+        // (with `VODKA_NATIVE_F16=1`: as one that passed the check of its 16-bit operations)
         vodka_shader::emit::set_host_half_checked(true);
     }
     if rdna2 {
@@ -358,8 +358,8 @@ fn translate(
     // "shader does not translate", "host pipeline refused").
     let hash = blake3::hash(&bytes).to_hex()[..16].to_owned();
     let _zone = vodka_tracy::zone!("translate (offline)", "{hash}");
-    // `CLANCY_TRANSLATE_ONLY=<hash>,<hash>`: only these programs (e.g. for `--pipelines`).
-    if let Ok(only) = std::env::var("CLANCY_TRANSLATE_ONLY")
+    // `VODKA_TRANSLATE_ONLY=<hash>,<hash>`: only these programs (e.g. for `--pipelines`).
+    if let Ok(only) = std::env::var("VODKA_TRANSLATE_ONLY")
         && !only.split(',').any(|h| h.trim().trim_start_matches("0x").eq_ignore_ascii_case(&hash))
     {
         return;
@@ -404,7 +404,7 @@ fn translate_programs(
         // once more with them leaving at the kill, as `emit::translate` does
         // (`structure::without_live_quads`).
         let mut first = Tally { list: t.list, ..Tally::default() };
-        // As `emit::translate` does for a program `CLANCY_AMD_KILLS_GO_ON` names on an AMD host:
+        // As `emit::translate` does for a program `VODKA_AMD_KILLS_GO_ON` names on an AMD host:
         // every lane goes on past the kills.
         let emitted = if p.stage == HwStage::Ps && emit::kills_go_on_asked(container) {
             emit::with_kills_going_on(|| translate_program(container, hash, &p, example, &mut first, checks))
@@ -449,7 +449,7 @@ fn translate_program(
     let _zone = vodka_tracy::zone!("translate program", "{:?}", p.stage);
     t.programs += 1;
     if t.list {
-        // The console program's own registers, to set against the host's (`CLANCY_EMIT_DUMP`).
+        // The console program's own registers, to set against the host's (`VODKA_EMIT_DUMP`).
         t.lines.push(format!(
             "{}  console: {} VGPRs, waves of {}, {} B of code",
             example(),
@@ -621,9 +621,9 @@ fn check(
     if t.list && shader.root_srvs.contains(&emit::SLOT_SHIFTS) {
         t.lines.push(format!("{}  adds raw view shifts (t253)", label()));
     }
-    // `CLANCY_EMIT_DUMP` with `--list`: every emitted shader as a file.
+    // `VODKA_EMIT_DUMP` with `--list`: every emitted shader as a file.
     if t.list
-        && let Ok(dir) = std::env::var("CLANCY_EMIT_DUMP")
+        && let Ok(dir) = std::env::var("VODKA_EMIT_DUMP")
     {
         let name: String = label()
             .chars()
@@ -667,7 +667,7 @@ fn check(
                 .find(|l| l.contains("error"))
                 .unwrap_or(text.lines().next().unwrap_or(""))
                 .to_owned();
-            if let Ok(dir) = std::env::var("CLANCY_EMIT_DUMP") {
+            if let Ok(dir) = std::env::var("VODKA_EMIT_DUMP") {
                 let n = t
                     .failed
                     .get(&format!("validator: {first}"))
@@ -868,8 +868,8 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// Parses the `CLANCY_HOST_MAX_WAVE` override. Trim shell-added whitespace,
-/// as other CLANCY switches do.
+/// Parses the `VODKA_HOST_MAX_WAVE` override. Trim shell-added whitespace,
+/// as other VODKA switches do.
 fn host_max_wave_from_env(value: Option<&str>) -> Option<u32> {
     value.and_then(|value| value.trim().parse().ok())
 }

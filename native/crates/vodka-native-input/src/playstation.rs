@@ -8,7 +8,7 @@
 //! HID beside host pads. New HID button and trigger presses wait up to
 //! two polls for a host translation. Sticks and a lone HID pad stay live.
 //!
-//! Unset, `CLANCY_DS_TRIGGERS` defaults to on when a PlayStation controller is
+//! Unset, `VODKA_DS_TRIGGERS` defaults to on when a PlayStation controller is
 //! detected (forwarding the title's PS5 adaptive-trigger effects, light bar, R2
 //! vehicle notch and PS5 rumble curve); set `0` to turn them off.
 //!
@@ -107,7 +107,7 @@ pub(super) mod title_presets {
     }
 }
 
-/// `CLANCY_DS_TRIGGERS` parsed setting (whitespace-trimmed).
+/// `VODKA_DS_TRIGGERS` parsed setting (whitespace-trimmed).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum TriggerSetting {
     Off,
@@ -147,7 +147,7 @@ fn parse_trigger_setting(raw: Option<&str>) -> TriggerSetting {
 
 fn trigger_setting() -> TriggerSetting {
     static SETTING: std::sync::LazyLock<TriggerSetting> = std::sync::LazyLock::new(|| {
-        parse_trigger_setting(std::env::var("CLANCY_DS_TRIGGERS").ok().as_deref())
+        parse_trigger_setting(std::env::var("VODKA_DS_TRIGGERS").ok().as_deref())
     });
     *SETTING
 }
@@ -183,8 +183,8 @@ static RELEASING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool:
 
 /// Whether the startup trigger/notch/rumble hooks should be placed (active
 /// immediately if a pad is present or forced on, otherwise in standby until a
-/// PlayStation pad connects). `false` when `CLANCY_DS_TRIGGERS=0`, or in auto
-/// mode when `CLANCY_DUALSENSE=0`.
+/// PlayStation pad connects). `false` when `VODKA_DS_TRIGGERS=0`, or in auto
+/// mode when `VODKA_DUALSENSE=0`.
 pub(super) fn hooks_enabled() -> bool {
     match trigger_setting() {
         TriggerSetting::Off => false,
@@ -197,10 +197,10 @@ pub(super) fn hooks_enabled() -> bool {
     }
 }
 
-/// `CLANCY_DS_TRIGGERS=0`: disable adaptive triggers, title light bar, R2 notch and PS5 rumble curve.
-/// `CLANCY_DS_TRIGGERS=1`: forward the title's DualSense effects & trigger rumble (default when a PlayStation controller is connected, including pads connected after launch).
-/// `CLANCY_DS_TRIGGERS=2`: fixed strong feedback test on both triggers.
-/// `CLANCY_DS_TRIGGERS=3`: the title's PlayStation preset demo (left = brake curve, right = rifle break).
+/// `VODKA_DS_TRIGGERS=0`: disable adaptive triggers, title light bar, R2 notch and PS5 rumble curve.
+/// `VODKA_DS_TRIGGERS=1`: forward the title's DualSense effects & trigger rumble (default when a PlayStation controller is connected, including pads connected after launch).
+/// `VODKA_DS_TRIGGERS=2`: fixed strong feedback test on both triggers.
+/// `VODKA_DS_TRIGGERS=3`: the title's PlayStation preset demo (left = brake curve, right = rifle break).
 pub(super) fn enabled() -> bool {
     use std::sync::atomic::Ordering;
     match trigger_setting() {
@@ -231,10 +231,10 @@ fn clear_effects() {
     set_title_lightbar(TitleBar::Never);
 }
 
-/// Any colour (`#RRGGBB`, `RRGGBB`) by `CLANCY_DS_LIGHTBAR`. Its words are the menu's (`dualsense`).
+/// Any colour (`#RRGGBB`, `RRGGBB`) by `VODKA_DS_LIGHTBAR`. Its words are the menu's (`dualsense`).
 pub(super) fn configured_lightbar() -> Option<[u8; 3]> {
     static LIGHTBAR: std::sync::LazyLock<Option<[u8; 3]>> = std::sync::LazyLock::new(|| {
-        let raw = std::env::var("CLANCY_DS_LIGHTBAR").ok().filter(|raw| !crate::dualsense::knows("ds_lightbar", raw))?;
+        let raw = std::env::var("VODKA_DS_LIGHTBAR").ok().filter(|raw| !crate::dualsense::knows("ds_lightbar", raw))?;
         parse_lightbar_color(&raw)
     });
     *LIGHTBAR
@@ -364,7 +364,7 @@ pub(super) fn triggers() -> Triggers {
     {
         return Triggers::default();
     }
-    // Debug sanity modes (`CLANCY_DS_TRIGGERS=2` test, `3` demo) bypass intensity
+    // Debug sanity modes (`VODKA_DS_TRIGGERS=2` test, `3` demo) bypass intensity
     // scaling so hardware checks stay deterministic even when strength is Off.
     match trigger_setting() {
         TriggerSetting::Test => return test_effect(),
@@ -683,7 +683,7 @@ fn set_title_lightbar(bar: TitleBar) {
 }
 
 /// F1's colour under the title's police lights, then the launcher's or
-/// `CLANCY_DS_LIGHTBAR`'s, then the title's own. `None` leaves the pad's light
+/// `VODKA_DS_LIGHTBAR`'s, then the title's own. `None` leaves the pad's light
 /// as it is: with the title's effects turned off nobody asked for a dark bar.
 fn pick_bar(title: TitleBar, effects: bool, chosen: Option<[u8; 3]>, configured: Option<[u8; 3]>) -> Option<[u8; 3]> {
     let title = if effects { title } else { TitleBar::Never };
@@ -710,7 +710,7 @@ pub(super) const LIGHTBAR_DEFAULT: [u8; 3] = [0, 0, 0x40];
 
 /// Points the title's pad apply at [`apply_hook`], which forwards the effects
 /// it builds and then runs the original, and installs the PS5 R2 vehicle notch
-/// and rumble curve. Placed unless `CLANCY_DS_TRIGGERS=0` (or `CLANCY_DUALSENSE=0`
+/// and rumble curve. Placed unless `VODKA_DS_TRIGGERS=0` (or `VODKA_DUALSENSE=0`
 /// in auto mode), and only when the slot still holds the expected function.
 /// Hooks activate automatically when a PlayStation pad is present at startup or
 /// connects later, leaving Xbox controllers untouched while none is connected.
@@ -727,7 +727,7 @@ pub(super) unsafe fn install_hook(base: usize, size: usize) {
     }
     CONNECTED_NOW.store(present(), Ordering::Release);
     if !hooks_enabled() {
-        tracing::debug!("adaptive triggers: disabled (CLANCY_DS_TRIGGERS=0 or CLANCY_DUALSENSE=0)");
+        tracing::debug!("adaptive triggers: disabled (VODKA_DS_TRIGGERS=0 or VODKA_DUALSENSE=0)");
         return;
     }
     let active = enabled();
@@ -772,10 +772,10 @@ pub(super) unsafe fn install_hook(base: usize, size: usize) {
         tracing::info!("adaptive triggers: forwarding the title's DualSense effects");
     } else {
         tracing::info!(
-            "adaptive triggers: hooks ready in standby (will activate automatically when a PlayStation pad connects; CLANCY_DS_TRIGGERS=0 disables)"
+            "adaptive triggers: hooks ready in standby (will activate automatically when a PlayStation pad connects; VODKA_DS_TRIGGERS=0 disables)"
         );
     }
-    let log = env_flag("CLANCY_PAD_EFFECTS_LOG");
+    let log = env_flag("VODKA_PAD_EFFECTS_LOG");
     // SAFETY: `base` is the mapped title image (`size` bytes) and title
     // code is not running yet.
     unsafe {
@@ -1466,7 +1466,7 @@ fn parse_dualsense_mode(raw: Option<&str>) -> Mode {
     Mode::Auto
 }
 
-/// `CLANCY_DUALSENSE`, named before the DualShock 4 was read and kept for
+/// `VODKA_DUALSENSE`, named before the DualShock 4 was read and kept for
 /// both: 0 disables HID, 1 combines it with host pads, native prefers
 /// reporting HID pads exclusively. Auto allows HID beside idle host pads
 /// and defers to nearby host button and trigger changes. Auto and Both skip
@@ -1474,7 +1474,7 @@ fn parse_dualsense_mode(raw: Option<&str>) -> Mode {
 /// until a HID pad reports.
 pub(super) fn mode() -> Mode {
     static MODE: std::sync::LazyLock<Mode> = std::sync::LazyLock::new(|| {
-        parse_dualsense_mode(std::env::var("CLANCY_DUALSENSE").ok().as_deref())
+        parse_dualsense_mode(std::env::var("VODKA_DUALSENSE").ok().as_deref())
     });
     *MODE
 }
@@ -1482,8 +1482,8 @@ pub(super) fn mode() -> Mode {
 /// Whether a PlayStation pad (DualSense, DualSense Edge or DualShock 4) is
 /// connected, read from the HID device paths alone, without opening one:
 /// the runner draws PlayStation prompts at the start when it is (unless
-/// `CLANCY_PROMPTS=xbox`).
-/// None with `CLANCY_DUALSENSE=0`, which reads no PlayStation pad.
+/// `VODKA_PROMPTS=xbox`).
+/// None with `VODKA_DUALSENSE=0`, which reads no PlayStation pad.
 pub(super) fn present() -> bool {
     mode() != Mode::Off && hid_paths().iter().any(|path| in_path(&String::from_utf16_lossy(path)).is_some())
 }
@@ -3939,7 +3939,7 @@ mod tests {
         use std::time::{Duration, Instant};
         // `test_mode` is read once, and nothing else has asked yet.
         // SAFETY: this test runs by itself; no other thread reads the environment.
-        unsafe { std::env::set_var("CLANCY_DS_TRIGGERS", "2") };
+        unsafe { std::env::set_var("VODKA_DS_TRIGGERS", "2") };
         let found = Instant::now();
         while pads().is_empty() && found.elapsed() < Duration::from_secs(5) {
             std::thread::sleep(Duration::from_millis(100));
@@ -4480,7 +4480,7 @@ mod tests {
     }
 
     /// With a pad connected: rumbles each PlayStation pad for a second, then
-    /// prints every change of state for `CLANCY_PAD_SECONDS` (default 20).
+    /// prints every change of state for `VODKA_PAD_SECONDS` (default 20).
     #[test]
     #[ignore = "needs a pad: cargo test -p vodka-native-input connected_playstation_pads -- --ignored --nocapture"]
     fn connected_playstation_pads() {
@@ -4498,7 +4498,7 @@ mod tests {
         for &id in &ids {
             rumble(id, super::super::Motors::default());
         }
-        let seconds = std::env::var("CLANCY_PAD_SECONDS")
+        let seconds = std::env::var("VODKA_PAD_SECONDS")
             .ok()
             .and_then(|s| s.trim().parse().ok())
             .unwrap_or(20);

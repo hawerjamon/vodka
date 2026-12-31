@@ -1,5 +1,5 @@
 //! Render targets placed in a heap of their own instead of committed
-//! (`CLANCY_PLACED_RT`; by default on an RTX 50 only, [`enabled`]).
+//! (`VODKA_PLACED_RT`; by default on an RTX 50 only, [`enabled`]).
 //!
 //! On NVIDIA's driver a committed 2D render target of one sample in one of
 //! [`FORMATS`] was measured to take three times its
@@ -30,7 +30,7 @@ use windows::Win32::Graphics::Dxgi::Common::{
 use windows::Win32::Graphics::Dxgi::DXGI_ERROR_DEVICE_REMOVED;
 use windows::core::Interface;
 
-/// Whether render targets are placed in a heap of their own: `CLANCY_PLACED_RT`
+/// Whether render targets are placed in a heap of their own: `VODKA_PLACED_RT`
 /// where it is set (`1` on any card, `0` off), else on an RTX 50 (Blackwell,
 /// by the card's own vendor id, native Windows) and off on every other card.
 /// RTX 50 cards lost the device in their first minutes, and an RTX 5060 of
@@ -52,25 +52,25 @@ pub(crate) fn enabled() -> bool {
             on,
             why,
             "render targets (2D, one sample, R8G8B8A8_UNORM, _SRGB, B8G8R8A8_UNORM, R10G10B10A2_UNORM) placed in a \
-             heap of their own instead of committed (CLANCY_PLACED_RT)"
+             heap of their own instead of committed (VODKA_PLACED_RT)"
         );
         on
     })
 }
 
-/// `CLANCY_PLACED_RT` as set: `None` unset or empty, else the switch's word.
+/// `VODKA_PLACED_RT` as set: `None` unset or empty, else the switch's word.
 fn asked() -> Option<bool> {
-    let set = std::env::var_os("CLANCY_PLACED_RT").is_some_and(|v| !v.to_string_lossy().trim().is_empty());
-    set.then(|| vodka_core::switch::on("CLANCY_PLACED_RT"))
+    let set = std::env::var_os("VODKA_PLACED_RT").is_some_and(|v| !v.to_string_lossy().trim().is_empty());
+    set.then(|| vodka_core::switch::on("VODKA_PLACED_RT"))
 }
 
 /// On or off, and why: `asked` the switch as set (`None`: unset), `blackwell`
 /// whether the card is an RTX 50.
 fn decide(asked: Option<bool>, blackwell: bool) -> (bool, &'static str) {
     match asked {
-        Some(on) => (on, "CLANCY_PLACED_RT set"),
-        None if blackwell => (true, "an RTX 50: on unless CLANCY_PLACED_RT=0"),
-        None => (false, "not an RTX 50: off unless CLANCY_PLACED_RT=1"),
+        Some(on) => (on, "VODKA_PLACED_RT set"),
+        None if blackwell => (true, "an RTX 50: on unless VODKA_PLACED_RT=0"),
+        None => (false, "not an RTX 50: off unless VODKA_PLACED_RT=1"),
     }
 }
 
@@ -167,7 +167,7 @@ pub(crate) fn make(
             SAID.call_once(|| {
                 tracing::warn!(
                     step, %error, desc = ?plain, layout,
-                    "a render target could not be placed in a heap of its own: committed instead (CLANCY_PLACED_RT; \
+                    "a render target could not be placed in a heap of its own: committed instead (VODKA_PLACED_RT; \
                      said once, counted)"
                 );
             });
@@ -483,7 +483,7 @@ pub(crate) fn second() {
     }
     *said = Some((Instant::now(), seen));
     tracing::info!(
-        "render targets placed in a heap of their own since the start (CLANCY_PLACED_RT): {placed}, {} MB; made \
+        "render targets placed in a heap of their own since the start (VODKA_PLACED_RT): {placed}, {} MB; made \
          committed after a refusal: {refused}; their initialisation {} ms in all, the longest {} ms",
         bytes >> 20,
         us / 1000,

@@ -273,7 +273,7 @@ engine = 引擎
 engine_note = 原生：游戏作为独立的 Windows 程序运行。普通：以前版本的转译方式。两者的存档和设置相同。首次使用原生需要几分钟准备。
 exposure = 曝光 (EV)
 exposure_note = 让画面更亮或更暗；双击：恢复为 0
-extra = CLANCY_名称=值，多个之间用 ; 分隔（docs\\environment-variables.md）
+extra = VODKA_名称=值，多个之间用 ; 分隔（docs\\environment-variables.md）
 extra_title = 环境变量
 fg_backend = DLSS 帧生成后端
 fg_backend_note = 需要 DLSS 帧生成；下次启动时生效。
@@ -661,7 +661,7 @@ mods_folders = 模组文件夹
 mods_folders_note = 游戏启动时，vodka.exe 加载这些文件夹中的每个 .dll 和 .asi。\n{0}
 mods_folders_note_more = 同名的两个只加载第一个。在此关闭的模组会被重命名为 .off。
 mods_load = 加载模组
-mods_load_note = 关闭时：vodka.exe 不加载下方任何模组（CLANCY_NO_MODS=1）
+mods_load_note = 关闭时：vodka.exe 不加载下方任何模组（VODKA_NO_MODS=1）
 mods_none = 这些文件夹中没有模组。请将模组的 .dll 或 .asi 放入第一个文件夹（打开）。
 mods_trust = 请只安装来自你信任来源的模组：VODKA 无法为它们担保。
 mods_trust_more = 模组会以你的权限在游戏内运行它自己的代码。
@@ -793,7 +793,7 @@ rr_rx9000_only = 仅限 AMD Radeon RX 9000 显卡：FSR Ray Regeneration 无法�
 rt_omm = Opacity micromaps（不透明度微贴图）
 rt_omm_no = 需要 DirectX 光线追踪 1.2（GeForce RTX 40 或 50）。没有它游戏照常运行。
 rt_omm_note = 在植被很多的场景中加速光线追踪，仅限支持的显卡。\n首次启动会重新创建光线追踪管线。
-rt_omm_note_more = 在支持的显卡上默认开启（DirectX 光线追踪 1.2：GeForce RTX 40 或 50 系列并使用较新的驱动）；在其他显卡上不起作用。RTX 30 没有相应硬件，默认关闭（在“支持 > 更多变量”中加入 CLANCY_RT_OMM=1 可开启）。树叶、栅栏和格栅有透明部分；没有微贴图时，显卡会在每条穿过它们的光线上停下来测试纹理。有了它，每个物体只需生成一次的贴图就已标明哪些部分是实心、哪些是透明的，显卡直接在光线追踪硬件中处理：在植被多的场景中，光线追踪阴影和反射的工作量更少。启动时读取。
+rt_omm_note_more = 在支持的显卡上默认开启（DirectX 光线追踪 1.2：GeForce RTX 40 或 50 系列并使用较新的驱动）；在其他显卡上不起作用。RTX 30 没有相应硬件，默认关闭（在“支持 > 更多变量”中加入 VODKA_RT_OMM=1 可开启）。树叶、栅栏和格栅有透明部分；没有微贴图时，显卡会在每条穿过它们的光线上停下来测试纹理。有了它，每个物体只需生成一次的贴图就已标明哪些部分是实心、哪些是透明的，显卡直接在光线追踪硬件中处理：在植被多的场景中，光线追踪阴影和反射的工作量更少。启动时读取。
 rtss_note = RivaTuner 的叠加层（MSI Afterburner）正在运行，且 OptiScaler 位于游戏文件夹中：两者同时存在时，OptiScaler 生成帧会导致画面卡死。请关闭 RivaTuner，或在其中将 vodka.exe 的 'Application detection level' 设为 'None'。
 save_backup = 游戏前备份存档
 save_backup_note = 每次启动前复制存档，并保留最近五份（几 MB）。

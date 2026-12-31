@@ -2,7 +2,7 @@
 //! (`apps/vodka/src/script_host.rs`): without the `xinput1_4.dll` that is its own way in, which the launcher never installs.
 //!
 //! Just before the game's first code, after all of ours is in place: the host leaves alone what it does not find as its profile has it. It is told where
-//! the game is, started with its folder, and waited for up to [`WAIT`]. `CLANCY_VISE=0` and `CLANCY_NO_MODS=1` keep it out.
+//! the game is, started with its folder, and waited for up to [`WAIT`]. `VODKA_VISE=0` and `VODKA_NO_MODS=1` keep it out.
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -89,8 +89,8 @@ struct Status {
 /// Starts the host for the game at `base` (`size` bytes) if it is in one of the `dirs` and nothing keeps it out. Nothing it finds stops the game.
 pub(crate) fn start(dirs: &[PathBuf], base: usize, size: u32) {
     let Some((mods, core)) = find(dirs, Path::is_file) else { return };
-    if std::env::var("CLANCY_VISE").is_ok_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "false" | "off" | "no")) {
-        tracing::info!(path = %core.display(), "VISE not started: CLANCY_VISE=0");
+    if std::env::var("VODKA_VISE").is_ok_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "false" | "off" | "no")) {
+        tracing::info!(path = %core.display(), "VISE not started: VODKA_VISE=0");
         return;
     }
     if let Some(who) = already_there(loaded_module(CORE), stand_in()) {
@@ -278,7 +278,7 @@ mod tests {
     fn only_a_real_file_inside_the_mods_folder_is_loaded() {
         let mods = Path::new(r"\\?\C:\Games\VODKA\mods");
         assert_eq!(inside(mods, Path::new(r"\\?\C:\Games\VODKA\mods\vise\vise_core.dll"), false), Ok(()));
-        assert_eq!(inside(mods, Path::new(r"\\?\c:\games\CLANCY\Mods\vise\vise_core.dll"), false), Ok(()), "case");
+        assert_eq!(inside(mods, Path::new(r"\\?\c:\games\VODKA\Mods\vise\vise_core.dll"), false), Ok(()), "case");
         for outside in [
             r"\\?\C:\Games\VODKA\mods2\vise\vise_core.dll",
             r"\\?\C:\Games\VODKA\vise\vise_core.dll",

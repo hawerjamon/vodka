@@ -287,12 +287,12 @@ fn the_menu_opens_changes_what_it_shows_and_closes() {
 
     tools::list_clicks();
 
-    let pictures = std::env::var_os("CLANCY_TEST_PICTURES").map(PathBuf::from);
-    // (The pictures can be of another language: `CLANCY_TEST_LANGUAGE`, and of the menu with every row: `CLANCY_TEST_EXPERT`.)
-    if let (Some(_), Ok(tag)) = (&pictures, std::env::var("CLANCY_TEST_LANGUAGE")) {
+    let pictures = std::env::var_os("VODKA_TEST_PICTURES").map(PathBuf::from);
+    // (The pictures can be of another language: `VODKA_TEST_LANGUAGE`, and of the menu with every row: `VODKA_TEST_EXPERT`.)
+    if let (Some(_), Ok(tag)) = (&pictures, std::env::var("VODKA_TEST_LANGUAGE")) {
         i18n::set_language(Some(&tag));
     }
-    let expert = pictures.is_some() && std::env::var_os("CLANCY_TEST_EXPERT").is_some();
+    let expert = pictures.is_some() && std::env::var_os("VODKA_TEST_EXPERT").is_some();
     state().as_mut().unwrap().menu.look.expert |= expert;
     for page in 0..12 {
         let began = std::time::Instant::now();

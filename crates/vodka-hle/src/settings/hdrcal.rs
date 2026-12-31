@@ -95,7 +95,7 @@ fn hdr_asked(s: &State) -> bool {
         Some((_, v)) => *v >= 0.5,
         None => o.wanted.is_some_and(|i| o.def.choices[i].value >= 0.5),
     });
-    let output = std::env::var("CLANCY_HDR").is_ok_and(|v| v.trim() == "1") || menu::value(s, "output").as_deref() == Some("1");
+    let output = std::env::var("VODKA_HDR").is_ok_and(|v| v.trim() == "1") || menu::value(s, "output").as_deref() == Some("1");
     vodka_gpu::hdr::hdr_enabled() || row || output
 }
 
@@ -744,7 +744,7 @@ pub(super) mod tests {
         assert_eq!(value(&s, cal(&s).peak), 1420.0);
         let screen = screen_of(&s, cal(&s));
         assert!(!screen.lower && !screen.raise);
-        assert!(screen.words.note.as_deref().is_some_and(|n| n.contains("CLANCY_HDR_MAX_NITS")), "{:?}", screen.words.note);
+        assert!(screen.words.note.as_deref().is_some_and(|n| n.contains("VODKA_HDR_MAX_NITS")), "{:?}", screen.words.note);
         assert!(screen.words.buttons[0].0.is_empty() && screen.words.buttons[1].0.is_empty(), "nothing to adjust");
         act(&mut s, CONFIRM);
         act(&mut s, CONFIRM);
@@ -809,15 +809,15 @@ pub(super) mod tests {
     }
 
     /// The calibration's screens as pictures, painted by the game's code with the menu's own words,
-    /// into `CLANCY_HDRCAL_PREVIEW` (nothing without it). An SDR picture cannot show HDR: each is
+    /// into `VODKA_HDRCAL_PREVIEW` (nothing without it). An SDR picture cannot show HDR: each is
     /// written as the PQ signal (`-signal`) and as a display would show it brought down to SDR
     /// (`-tonemapped`); see `vodka_gpu::overlay::hdrcal::Preview`.
     #[test]
-    #[ignore = "writes pictures to look at: CLANCY_HDRCAL_PREVIEW=<folder> cargo test --release -p vodka-hle hdrcal_preview -- --ignored"]
+    #[ignore = "writes pictures to look at: VODKA_HDRCAL_PREVIEW=<folder> cargo test --release -p vodka-hle hdrcal_preview -- --ignored"]
     fn hdrcal_preview() {
         let _g = crate::settings::test_globals();
         use vodka_gpu::overlay::hdrcal::{Preview, preview_png};
-        let Some(dir) = std::env::var_os("CLANCY_HDRCAL_PREVIEW") else { return };
+        let Some(dir) = std::env::var_os("VODKA_HDRCAL_PREVIEW") else { return };
         let dir = std::path::PathBuf::from(dir);
         std::fs::create_dir_all(&dir).expect("the folder");
         for lang in ["pt-BR", "en", "de", "es", "fr", "it", "pl", "ru", "tr", "zh-CN", "zh-TW"] {

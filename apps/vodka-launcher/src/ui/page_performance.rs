@@ -28,7 +28,7 @@ impl App {
             self.picker_card(ui, "pipeline_wait", "wait", "wait_note", true);
         }
         // The most threads that compile shaders (the game's and Prepare shaders'), where vodka.exe
-        // takes it (`CLANCY_SHADER_THREADS`).
+        // takes it (`VODKA_SHADER_THREADS`).
         if self.has_cap(caps::SHADER_THREADS) {
             self.picker_card(ui, "shader_threads", "shader_threads", "shader_threads_note", true);
         }

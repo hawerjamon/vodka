@@ -1,13 +1,13 @@
 //! Intel's D3D12 extensions, for one thing: the driver's emulation of 64-bit
 //! atomics on typed resources, on an Arc A-series card (Alchemist), which has
-//! none of its own (`CLANCY_ARC_ATOMIC64`, [`typed_atomic64_for`]).
+//! none of its own (`VODKA_ARC_ATOMIC64`, [`typed_atomic64_for`]).
 //!
 //! On such a card the runtime refuses every pipeline whose program uses one,
 //! and the draws of those pipelines are left out: an A750 (driver
 //! `32.0.101.9175`) was reported to refuse 109 of the 153 mesh pipelines of
 //! see-through things (glass, hair, blood, see-through clothes), for their
 //! pixel programs' 64-bit unsigned maximum on a typed view, and none with the
-//! emulation asked for. Off unless `CLANCY_ARC_ATOMIC64=1`, until it is tried
+//! emulation asked for. Off unless `VODKA_ARC_ATOMIC64=1`, until it is tried
 //! on an A-series card here; never on the B-series (Battlemage), whose driver
 //! makes those pipelines without it: a B580 lost its device in a list that
 //! drew three of them.
@@ -57,7 +57,7 @@ fn a_series(device: u32) -> bool {
     device & 0xff00 == 0x5600
 }
 
-/// Whether the emulation is asked for (`CLANCY_ARC_ATOMIC64`) on a card of
+/// Whether the emulation is asked for (`VODKA_ARC_ATOMIC64`) on a card of
 /// `vendor` and `device` under native Windows (`native`): off unless set; `1`
 /// (`on`) asks for it on an A-series card under Windows only, never on another
 /// card (a B-series card makes those pipelines without it).
@@ -66,7 +66,7 @@ fn typed_atomic64_for(env: Option<&str>, vendor: u32, device: u32, native: bool)
         Some("1" | "on" | "true" | "yes") => true,
         Some("" | "0" | "off" | "false" | "no") | None => false,
         Some(v) => {
-            tracing::warn!("CLANCY_ARC_ATOMIC64: {v:?} is not a switch word; off");
+            tracing::warn!("VODKA_ARC_ATOMIC64: {v:?} is not a switch word; off");
             false
         }
     };
@@ -206,16 +206,16 @@ unsafe fn function<T: Copy>(module: HMODULE, symbol: &CStr) -> Option<T> {
 /// that adapter; says once what it did.
 pub(crate) fn before_host_device(adapter: &IDXGIAdapter1, desc: Option<&DXGI_ADAPTER_DESC1>) {
     let Some(desc) = desc else { return };
-    let env = std::env::var("CLANCY_ARC_ATOMIC64").ok();
+    let env = std::env::var("VODKA_ARC_ATOMIC64").ok();
     if !typed_atomic64_for(env.as_deref(), desc.VendorId, desc.DeviceId, !crate::host::on_wine()) {
         return;
     }
     match ask(adapter) {
-        Ok(what) => tracing::info!(device = format_args!("{:#06x}", desc.DeviceId), "64-bit atomics on typed resources: {what} (CLANCY_ARC_ATOMIC64)"),
+        Ok(what) => tracing::info!(device = format_args!("{:#06x}", desc.DeviceId), "64-bit atomics on typed resources: {what} (VODKA_ARC_ATOMIC64)"),
         Err(why) => tracing::warn!(
             device = format_args!("{:#06x}", desc.DeviceId),
             "64-bit atomics on typed resources: Intel's emulation not asked for: {why}; pipelines that use them are \
-             refused (CLANCY_ARC_ATOMIC64)"
+             refused (VODKA_ARC_ATOMIC64)"
         ),
     }
 }
@@ -344,7 +344,7 @@ pub(crate) fn unemulated_atomic64<'a>(mut containers: impl Iterator<Item = &'a [
         said.push(op);
         tracing::warn!(
             "host pipeline: none for pipelines whose 64-bit image atomic is {op}, which Intel's emulation \
-             (CLANCY_ARC_ATOMIC64) does not do right; only image_atomic_umax is taken"
+             (VODKA_ARC_ATOMIC64) does not do right; only image_atomic_umax is taken"
         );
     }
     Some(op)

@@ -115,7 +115,7 @@ fn the_host_settings_name_every_switch_and_follow_the_host() {
             assert!(!settings.contains(&format!(" {name}=")), "{name} in {settings}");
         }
     }
-    let clamp_override = std::env::var_os("CLANCY_CLAMP_HDR").is_some();
+    let clamp_override = std::env::var_os("VODKA_CLAMP_HDR").is_some();
     if !clamp_override {
         assert!(!settings.contains(" clamp_hdr="), "default host has clamp_hdr: {settings}");
     }
@@ -142,7 +142,7 @@ fn clamp_hdr_override_false_disables_on_nvidia() {
     let exe = std::env::current_exe().expect("current_exe");
     let output = std::process::Command::new(exe)
         .args(["--exact", "clamp_hdr_override_false_child", "--ignored", "--nocapture"])
-        .env("CLANCY_CLAMP_HDR", "false")
+        .env("VODKA_CLAMP_HDR", "false")
         .output()
         .expect("spawn child test");
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -154,11 +154,11 @@ fn clamp_hdr_override_false_disables_on_nvidia() {
     );
 }
 
-/// The check of an AMD card's 16-bit operations runs only with `CLANCY_NATIVE_F16` asked on: unset
+/// The check of an AMD card's 16-bit operations runs only with `VODKA_NATIVE_F16` asked on: unset
 /// (here, in this process) and set off, no AMD host asks for it; set on, one does.
 #[test]
 fn the_16_bit_check_runs_only_where_asked() {
-    if std::env::var_os("CLANCY_NATIVE_F16").is_none() {
+    if std::env::var_os("VODKA_NATIVE_F16").is_none() {
         let _lock = HOST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let _reset = HostGuard;
         vodka_shader::emit::set_host_amd(true);
@@ -168,12 +168,12 @@ fn the_16_bit_check_runs_only_where_asked() {
     for (value, wanted) in [("1", true), ("0", false), ("off", false)] {
         let output = std::process::Command::new(&exe)
             .args(["--exact", "the_16_bit_check_child", "--ignored", "--nocapture"])
-            .env("CLANCY_NATIVE_F16", value)
+            .env("VODKA_NATIVE_F16", value)
             .env("CHECK_WANTED", if wanted { "1" } else { "0" })
             .output()
             .expect("spawn child test");
         let stdout = String::from_utf8_lossy(&output.stdout);
-        assert!(output.status.success() && stdout.contains("1 passed"), "CLANCY_NATIVE_F16={value}: {stdout}");
+        assert!(output.status.success() && stdout.contains("1 passed"), "VODKA_NATIVE_F16={value}: {stdout}");
     }
 }
 
@@ -192,7 +192,7 @@ fn the_16_bit_check_child() {
 #[ignore]
 #[test]
 fn clamp_hdr_override_false_child() {
-    if std::env::var("CLANCY_CLAMP_HDR").as_deref() != Ok("false") {
+    if std::env::var("VODKA_CLAMP_HDR").as_deref() != Ok("false") {
         return;
     }
     let _lock = HOST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -200,7 +200,7 @@ fn clamp_hdr_override_false_child() {
     vodka_shader::emit::set_host_nvidia(true);
     let settings = key::host_settings();
     vodka_shader::emit::set_host_nvidia(false);
-    assert!(!settings.contains(" clamp_hdr="), "CLANCY_CLAMP_HDR=false must suppress clamp_hdr on NVIDIA: {settings}");
+    assert!(!settings.contains(" clamp_hdr="), "VODKA_CLAMP_HDR=false must suppress clamp_hdr on NVIDIA: {settings}");
 }
 
 #[test]

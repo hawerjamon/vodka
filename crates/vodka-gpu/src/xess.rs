@@ -1,8 +1,8 @@
-//! Intel XeSS super resolution in place of the title's FidelityFX upscaler (`CLANCY_UPSCALER=xess`), on any card:
+//! Intel XeSS super resolution in place of the title's FidelityFX upscaler (`VODKA_UPSCALER=xess`), on any card:
 //! a fourth answer of [`crate::dlss`], whose context, queries and dispatch take a context made for it here.
 //!
 //! Intel's `libxess.dll` (XeSS SDK 3.0.2, Intel's licence: used as it is, never altered) is loaded from
-//! `CLANCY_XESS_PATH`, or the `xess` folder beside `vodka.exe`, and called by function pointer: nothing of Intel's
+//! `VODKA_XESS_PATH`, or the `xess` folder beside `vodka.exe`, and called by function pointer: nothing of Intel's
 //! is linked. The structures and numbers are the SDK's public headers' (`xess.h`, `xess_d3d12.h`, packing 8).
 //!
 //! As DLSS is: the title's jitter queries are answered as FSR answers them (`crate::dlss` `query`), and a dispatch
@@ -183,9 +183,9 @@ static RELEASED: AtomicU64 = AtomicU64::new(0);
 static EXECUTED: AtomicU64 = AtomicU64::new(0);
 static SKIPPED: AtomicU64 = AtomicU64::new(0);
 
-/// The folder of Intel's libraries: `CLANCY_XESS_PATH`, else `xess` beside `vodka.exe`.
+/// The folder of Intel's libraries: `VODKA_XESS_PATH`, else `xess` beside `vodka.exe`.
 fn folder() -> Option<std::path::PathBuf> {
-    if let Some(dir) = std::env::var("CLANCY_XESS_PATH").ok().filter(|p| !p.trim().is_empty()) {
+    if let Some(dir) = std::env::var("VODKA_XESS_PATH").ok().filter(|p| !p.trim().is_empty()) {
         return Some(std::path::PathBuf::from(dir.trim()));
     }
     let exe = std::env::current_exe().ok()?;
@@ -194,7 +194,7 @@ fn folder() -> Option<std::path::PathBuf> {
 
 /// Intel's library where it is: `libxess.dll` in [`folder`].
 fn found() -> Result<std::path::PathBuf, String> {
-    let dir = folder().ok_or("CLANCY_XESS_PATH unset and no folder of vodka.exe")?;
+    let dir = folder().ok_or("VODKA_XESS_PATH unset and no folder of vodka.exe")?;
     let path = dir.join("libxess.dll");
     if path.is_file() { Ok(path) } else { Err(format!("no {}", path.display())) }
 }
@@ -416,11 +416,11 @@ impl Drop for Runtime {
     }
 }
 
-/// `CLANCY_XESS_JITTER=negate`: the jitter given to XeSS with its sign turned (for a test of the sign: the title's
+/// `VODKA_XESS_JITTER=negate`: the jitter given to XeSS with its sign turned (for a test of the sign: the title's
 /// goes to XeSS as it goes to DLSS).
 fn jitter_negated() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var("CLANCY_XESS_JITTER").is_ok_and(|v| v.trim().eq_ignore_ascii_case("negate")))
+    *ON.get_or_init(|| std::env::var("VODKA_XESS_JITTER").is_ok_and(|v| v.trim().eq_ignore_ascii_case("negate")))
 }
 
 /// Makes and initializes a context for `output`, `flags` and the quality setting fit for `render`; None, said once,
@@ -772,10 +772,10 @@ mod tests {
         assert!(restarts(false, u64::MAX, 0));
     }
 
-    /// Intel's library, where the launcher put it (`CLANCY_XESS_PATH`): loaded, a context made on WARP, and every
+    /// Intel's library, where the launcher put it (`VODKA_XESS_PATH`): loaded, a context made on WARP, and every
     /// quality's range asked. Not on WARP: XeSS may refuse it, which is said and not failed.
     #[test]
-    #[ignore = "needs Intel's libxess.dll in CLANCY_XESS_PATH"]
+    #[ignore = "needs Intel's libxess.dll in VODKA_XESS_PATH"]
     fn intels_library_loads_and_answers_the_ranges() {
         let line = prepare().expect("libxess.dll is there");
         assert!(line.contains("XeSS"), "{line}");

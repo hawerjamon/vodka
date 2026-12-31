@@ -176,7 +176,7 @@ impl Marks {
 /// final; a range from the current base of a heap the job writes back is
 /// the job's (no other writer starts there), and its end is that heap's
 /// mark. Then the function, unless the heap is still fed after the
-/// announcement and `CLANCY_SKIP_TITLE_CLWB` is on
+/// announcement and `VODKA_SKIP_TITLE_CLWB` is on
 /// ([`heapfeed::skip_title_clwb`]): then what the function returns
 /// ([`writeback_result`]) without its loop. Before the table is set, the
 /// function as it was.
@@ -438,12 +438,12 @@ struct Held {
 /// page's mark until the page is released.
 static LAST_KEPT: Mutex<BTreeMap<usize, (usize, usize)>> = Mutex::new(BTreeMap::new());
 
-/// `CLANCY_COMPUTE_PAGES` (read once), on unless turned off: a compute batch's enqueue sends the
+/// `VODKA_COMPUTE_PAGES` (read once), on unless turned off: a compute batch's enqueue sends the
 /// pages its context retired and still holds too, as the graphics queue's does
 /// ([`enqueue_pages`]); off: only the freed ones.
 fn compute_pages() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| vodka_core::switch::on_by_default("CLANCY_COMPUTE_PAGES"))
+    *ON.get_or_init(|| vodka_core::switch::on_by_default("VODKA_COMPUTE_PAGES"))
 }
 
 /// The page the context at `cmdbuf` kept at its kick before, with its cursor there, if it has

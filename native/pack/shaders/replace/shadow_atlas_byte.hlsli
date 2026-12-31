@@ -17,7 +17,7 @@
 // pixel of a tile whose shadow is cast by something that moves, so that the next frame starts anew; taken for settled
 // it leaves dark patches behind what moves.
 //
-// All of that only with CLANCY_NATIVE_PLAIN_LAMPS. A pack is compiled without, and its programs come out as they did
+// All of that only with VODKA_NATIVE_PLAIN_LAMPS. A pack is compiled without, and its programs come out as they did
 // before this file, byte for byte: nobody's pack has to be made again. The renderer has the set compiled with it, and
 // runs that in the place of the pack's (render/renewed.rs).
 //
@@ -30,10 +30,10 @@
 // edges, but the lighting reads sqrt(v), and a tile that goes from them to a tracer starts from a history that is too
 // bright and counts as settled.
 
-#ifndef CLANCY_NATIVE_SHADOW_ATLAS_BYTE_HLSLI
-#define CLANCY_NATIVE_SHADOW_ATLAS_BYTE_HLSLI
+#ifndef VODKA_NATIVE_SHADOW_ATLAS_BYTE_HLSLI
+#define VODKA_NATIVE_SHADOW_ATLAS_BYTE_HLSLI
 
-#ifdef CLANCY_NATIVE_PLAIN_LAMPS
+#ifdef VODKA_NATIVE_PLAIN_LAMPS
 
 // From the packed byte to the lighting's.
 uint lit_byte(uint p)

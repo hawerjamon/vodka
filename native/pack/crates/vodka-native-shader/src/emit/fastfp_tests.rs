@@ -1,4 +1,4 @@
-//! `CLANCY_FAST_FP` (`emit::fast_fp`, `bitcode::fastfp`): each lowering with the switch on,
+//! `VODKA_FAST_FP` (`emit::fast_fp`, `bitcode::fastfp`): each lowering with the switch on,
 //! and the translation with it off the same, byte for byte, as before the switch. A module
 //! of its own, built only for tests (`crate::aux_sources`): it changes no kept
 //! translation's key.
@@ -57,7 +57,7 @@ const FMA: u16 = 0x14B;
 const MED3: u16 = 0x157;
 
 /// The DXIL and the `dx.op`s of a compute program that loads its four root constants into
-/// v1..v4, runs `body` and stores v1, with `CLANCY_FAST_FP` on (`fast`) or off.
+/// v1..v4, runs `body` and stores v1, with `VODKA_FAST_FP` on (`fast`) or off.
 fn lowered(body: &[u32], fast: bool) -> (Vec<u8>, Vec<String>) {
     let mut words = vec![
         0xBE85_0380, // s_mov_b32 s5, 0
@@ -298,7 +298,7 @@ fn legacy_multiply_is_a_plain_product_unless_guarded() {
 }
 
 /// Every program, with the switch on, is DXIL the validator takes (where `dxil.dll` is
-/// found: `CLANCY_DXIL`, or the Windows SDK's).
+/// found: `VODKA_DXIL`, or the Windows SDK's).
 #[test]
 fn the_validator_takes_the_fast_flags() {
     let Ok(mut v) = crate::emit::validator::Validator::load(crate::emit::validator::Validator::default_path().as_deref()) else {

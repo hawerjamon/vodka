@@ -1,10 +1,10 @@
 //! One tracing setup for every binary.
 //!
-//! Filter with `CLANCY_LOG` (falls back to `RUST_LOG`), e.g.
-//! `CLANCY_LOG=vodka_native_loader=trace,info`. A plain release build logs info
+//! Filter with `VODKA_LOG` (falls back to `RUST_LOG`), e.g.
+//! `VODKA_LOG=vodka_native_loader=trace,info`. A plain release build logs info
 //! and above whatever the filter asks for; a build with the `diagnostics`
 //! feature can log every level and by default logs the layer's own debug
-//! lines too. Set `CLANCY_LOG_FILE` to an absolute path to mirror the same
+//! lines too. Set `VODKA_LOG_FILE` to an absolute path to mirror the same
 //! events to a plain-text file, replacing the previous run's log. If that
 //! file cannot be made, `logs\native.log` beside the program takes its place.
 //!
@@ -25,7 +25,7 @@
 //!   counters, once-per-kind notes, the debugging switches' states, and
 //!   events that come at most a few hundred times a run.
 //! - `trace`: one line per object, call or frame beyond that; shown only
-//!   when `CLANCY_LOG` asks for it.
+//!   when `VODKA_LOG` asks for it.
 //!
 //! # Form
 //!
@@ -60,7 +60,7 @@ const CAP: LevelFilter = if cfg!(feature = "diagnostics") {
     LevelFilter::INFO
 };
 
-/// The filter without `CLANCY_LOG`: info, and in a diagnostics build the
+/// The filter without `VODKA_LOG`: info, and in a diagnostics build the
 /// debug lines of the layer's own crates (every target starting `vodka`).
 const DEFAULT: &str = if cfg!(feature = "diagnostics") {
     "info,vodka=debug"
@@ -69,12 +69,12 @@ const DEFAULT: &str = if cfg!(feature = "diagnostics") {
 };
 
 pub fn init() {
-    let filter = std::env::var("CLANCY_LOG")
+    let filter = std::env::var("VODKA_LOG")
         .or_else(|_| std::env::var("RUST_LOG"))
         .ok()
         .and_then(|v| EnvFilter::try_new(v).ok())
         .unwrap_or_else(|| EnvFilter::new(DEFAULT));
-    let wanted = std::env::var_os("CLANCY_LOG_FILE").filter(|path| !path.is_empty()).map(PathBuf::from);
+    let wanted = std::env::var_os("VODKA_LOG_FILE").filter(|path| !path.is_empty()).map(PathBuf::from);
     let beside = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.join(BESIDE)));
     let (path, why) = place(wanted, beside);
     let _ = subscriber(filter, path.as_deref()).try_init();

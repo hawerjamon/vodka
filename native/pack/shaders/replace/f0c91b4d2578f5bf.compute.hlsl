@@ -32,9 +32,9 @@
 
 #include "view_heap_layout.hlsli"
 
-// With CLANCY_PACK_TABLES (the native renderer's pack): the views, constants and raw buffers at the registers `f0c91b4d2578f5bf.compute.tabled`
+// With VODKA_PACK_TABLES (the native renderer's pack): the views, constants and raw buffers at the registers `f0c91b4d2578f5bf.compute.tabled`
 // names, bound by the root signature; the words of how early a raw view begins are in a user-data dword, two bits each.
-#ifdef CLANCY_PACK_TABLES
+#ifdef VODKA_PACK_TABLES
 cbuffer UserData : register(b0, space0) { uint4 ud[3]; };
 cbuffer Rooted0 : register(b128, space1) { uint4 cb5504_d_rows[47]; };
 uint4 cb5504_d(uint i) { return cb5504_d_rows[i]; }

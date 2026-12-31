@@ -77,8 +77,8 @@ PROTON_DIR="$(vodka_find_proton || true)"
 if [[ "$CHECK_ONLY" -eq 1 ]]; then
   printf 'vodka Linux setup check\n'
   printf '  repo:        %s\n' "$REPO_ROOT"
-  printf '  data dir:    %s\n' "$CLANCY_LINUX_DATA"
-  printf '  cache dir:   %s\n' "$CLANCY_LINUX_CACHE"
+  printf '  data dir:    %s\n' "$VODKA_LINUX_DATA"
+  printf '  cache dir:   %s\n' "$VODKA_LINUX_CACHE"
   printf '  wineprefix:  %s\n' "$WINEPREFIX"
   printf '  gpu:         %s\n' "$GPU_VENDOR"
   printf '  proton:      %s\n' "${PROTON_DIR:-MISSING}"
@@ -98,10 +98,10 @@ if [[ "$CHECK_ONLY" -eq 1 ]]; then
   fi
   if [[ "$GPU_VENDOR" == "nvidia" ]]; then
     for dll in nvngx_dlss.dll nvngx_dlssg.dll nvngx_dlssd.dll; do
-      if [[ -e "$CLANCY_LINUX_DLSS_DIR/$dll" ]]; then
-        printf '  %s: present (%s)\n' "$dll" "$CLANCY_LINUX_DLSS_DIR/$dll"
+      if [[ -e "$VODKA_LINUX_DLSS_DIR/$dll" ]]; then
+        printf '  %s: present (%s)\n' "$dll" "$VODKA_LINUX_DLSS_DIR/$dll"
       else
-        printf '  %s: missing in %s\n' "$dll" "$CLANCY_LINUX_DLSS_DIR"
+        printf '  %s: missing in %s\n' "$dll" "$VODKA_LINUX_DLSS_DIR"
       fi
     done
   fi
@@ -134,17 +134,17 @@ if [[ -z "$PROTON_DIR" ]]; then
 fi
 
 mkdir -p \
-  "$CLANCY_LINUX_DATA/data" \
-  "$CLANCY_LINUX_DLSS_DIR" \
-  "$CLANCY_LINUX_FSR_DIR" \
+  "$VODKA_LINUX_DATA/data" \
+  "$VODKA_LINUX_DLSS_DIR" \
+  "$VODKA_LINUX_FSR_DIR" \
   "$WINEPREFIX" \
-  "$CLANCY_LINUX_CACHE/gl-shader-cache" \
-  "$CLANCY_LINUX_CACHE/dstorage" \
-  "$CLANCY_LINUX_CACHE/images" \
-  "$CLANCY_LINUX_CACHE/pipelines" \
-  "$CLANCY_LINUX_CACHE/shaders"
+  "$VODKA_LINUX_CACHE/gl-shader-cache" \
+  "$VODKA_LINUX_CACHE/dstorage" \
+  "$VODKA_LINUX_CACHE/images" \
+  "$VODKA_LINUX_CACHE/pipelines" \
+  "$VODKA_LINUX_CACHE/shaders"
 
-PV_RW="$(vodka_collect_pv_paths "$REPO_ROOT" "$CLANCY_LINUX_DATA" "$CLANCY_LINUX_CACHE" "$WINEPREFIX")"
+PV_RW="$(vodka_collect_pv_paths "$REPO_ROOT" "$VODKA_LINUX_DATA" "$VODKA_LINUX_CACHE" "$WINEPREFIX")"
 if [[ -n "$PV_RW" ]]; then
   export PRESSURE_VESSEL_FILESYSTEMS_RW="$PV_RW"
 fi
@@ -190,35 +190,35 @@ if [[ "$GPU_VENDOR" == "nvidia" ]]; then
   nv_wine_dir="$(vodka_find_nvidia_wine_dir || true)"
   if [[ -n "$nv_wine_dir" ]]; then
     for dll in nvngx_dlssg.dll nvngx_dlssd.dll; do
-      if [[ ! -e "$CLANCY_LINUX_DLSS_DIR/$dll" && -e "$nv_wine_dir/$dll" ]]; then
-        ln -s "$nv_wine_dir/$dll" "$CLANCY_LINUX_DLSS_DIR/$dll"
-        printf 'Linked %s -> %s\n' "$CLANCY_LINUX_DLSS_DIR/$dll" "$nv_wine_dir/$dll"
+      if [[ ! -e "$VODKA_LINUX_DLSS_DIR/$dll" && -e "$nv_wine_dir/$dll" ]]; then
+        ln -s "$nv_wine_dir/$dll" "$VODKA_LINUX_DLSS_DIR/$dll"
+        printf 'Linked %s -> %s\n' "$VODKA_LINUX_DLSS_DIR/$dll" "$nv_wine_dir/$dll"
       fi
     done
   fi
 
-  dlss_src="${DLSS_SOURCE_ARG:-${CLANCY_DLSS_SOURCE_DIR:-}}"
+  dlss_src="${DLSS_SOURCE_ARG:-${VODKA_DLSS_SOURCE_DIR:-}}"
   if [[ -n "$dlss_src" ]]; then
     if [[ -f "$dlss_src/nvngx_dlss.dll" ]]; then
-      ln -sf "$(vodka_abspath "$dlss_src/nvngx_dlss.dll")" "$CLANCY_LINUX_DLSS_DIR/nvngx_dlss.dll"
+      ln -sf "$(vodka_abspath "$dlss_src/nvngx_dlss.dll")" "$VODKA_LINUX_DLSS_DIR/nvngx_dlss.dll"
       printf 'Linked user-supplied nvngx_dlss.dll from %s\n' "$dlss_src"
     else
-      printf 'warning: --dlss-dir / CLANCY_DLSS_SOURCE_DIR (%s) does not contain nvngx_dlss.dll\n' "$dlss_src" >&2
+      printf 'warning: --dlss-dir / VODKA_DLSS_SOURCE_DIR (%s) does not contain nvngx_dlss.dll\n' "$dlss_src" >&2
     fi
   fi
 
-  if [[ ! -e "$CLANCY_LINUX_DLSS_DIR/nvngx_dlss.dll" ]]; then
+  if [[ ! -e "$VODKA_LINUX_DLSS_DIR/nvngx_dlss.dll" ]]; then
     cat <<EOF
-note: nvngx_dlss.dll was not found in $CLANCY_LINUX_DLSS_DIR.
+note: nvngx_dlss.dll was not found in $VODKA_LINUX_DLSS_DIR.
 NVIDIA DLSS upscaling requires you to supply your own nvngx_dlss.dll (not included with drivers or vodka).
-Copy or symlink nvngx_dlss.dll into $CLANCY_LINUX_DLSS_DIR, or re-run with --dlss-dir /path/to/dir.
+Copy or symlink nvngx_dlss.dll into $VODKA_LINUX_DLSS_DIR, or re-run with --dlss-dir /path/to/dir.
 EOF
   fi
 fi
 
 # AMD: FSR 4 needs AMD's signed FidelityFX DLLs (SDK v2.4.0, MIT-licensed SDK,
 # DLLs fetched from GPUOpen's repository, never committed). linux/run.sh points
-# CLANCY_FSR_PATH at this folder when the loader is there.
+# VODKA_FSR_PATH at this folder when the loader is there.
 FSR_BASE='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0/Kits/FidelityFX/signedbin'
 FSR_DLLS=(
   'amd_fidelityfx_loader_dx12.dll e2191d3c0828be45eb8affd4e3ec0378f2293adc345b772a7170edcf3b021ecb'
@@ -234,7 +234,7 @@ elif [[ "$GPU_VENDOR" == "amd" && "$SKIP_FSR" -eq 0 ]]; then
   for entry in "${FSR_DLLS[@]}"; do
     name="${entry%% *}"
     sum="${entry##* }"
-    dest="$CLANCY_LINUX_FSR_DIR/$name"
+    dest="$VODKA_LINUX_FSR_DIR/$name"
     if printf '%s  %s\n' "$sum" "$dest" | sha256sum -c --status 2>/dev/null; then
       continue
     fi
@@ -250,7 +250,7 @@ elif [[ "$GPU_VENDOR" == "amd" && "$SKIP_FSR" -eq 0 ]]; then
     mv "$dest.part" "$dest"
   done
   if [[ "$fsr_ok" -eq 1 ]]; then
-    printf 'FidelityFX DLLs (FSR 4) ready in %s.\n' "$CLANCY_LINUX_FSR_DIR"
+    printf 'FidelityFX DLLs (FSR 4) ready in %s.\n' "$VODKA_LINUX_FSR_DIR"
   fi
 fi
 

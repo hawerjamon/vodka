@@ -54,7 +54,7 @@ const MAX_SCALARS: u32 = 1024;
 /// register, so it links with both. A pixel shader that declares a
 /// primitive id gets the rectangle's number, which the host leaves to the
 /// geometry stage when there is one. Rectangles the title left out emit
-/// nothing, unless `CLANCY_RECT_SKIP=0`.
+/// nothing, unless `VODKA_RECT_SKIP=0`.
 pub fn rect_list_gs(vs: &[u8], ps: Option<&[u8]>) -> Result<Vec<u8>, ShaderError> {
     let sig = |dxil: &[u8], fourcc| -> Result<Vec<SigElement>, ShaderError> {
         let c = Container::parse(dxil)?;
@@ -71,7 +71,7 @@ pub fn rect_list_gs(vs: &[u8], ps: Option<&[u8]>) -> Result<Vec<u8>, ShaderError
     Ok(stage(outputs, &wanted, skip_dropped())?.finish())
 }
 
-/// `CLANCY_RECT_SKIP` (on; `0` off): a rectangle with a NaN position emits
+/// `VODKA_RECT_SKIP` (on; `0` off): a rectangle with a NaN position emits
 /// nothing. Off, the shader is the one made before the switch, byte for
 /// byte. Not one of [`crate::SWITCHES`]: no translation reads it, and a
 /// pipeline's name on disk holds this shader's bytes.
@@ -79,7 +79,7 @@ pub fn rect_list_gs(vs: &[u8], ps: Option<&[u8]>) -> Result<Vec<u8>, ShaderError
 /// Plan: goes, with the way without it, once it is measured.
 fn skip_dropped() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| super::on_by_default(std::env::var("CLANCY_RECT_SKIP").ok().as_deref()))
+    *ON.get_or_init(|| super::on_by_default(std::env::var("VODKA_RECT_SKIP").ok().as_deref()))
 }
 
 /// [`rect_list_gs`] from the vertex shader's outputs and the pixel
@@ -396,7 +396,7 @@ mod tests {
     }
 
     /// The pictures of the stage with the skip and without, on the host's
-    /// card (WARP with `CLANCY_WARP=1`).
+    /// card (WARP with `VODKA_WARP=1`).
     #[cfg(windows)]
     mod drawn {
         use super::*;

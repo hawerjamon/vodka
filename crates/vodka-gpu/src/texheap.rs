@@ -84,7 +84,7 @@ unsafe extern "C" {
 
 /// Whether the pools keep the heaps that empty, under a ceiling in bytes set
 /// once a frame by the card's room ([`keep_empty`]), instead of giving one
-/// back the moment its last texture goes (`CLANCY_TEXHEAP_KEEP_EMPTY`, on by
+/// back the moment its last texture goes (`VODKA_TEXHEAP_KEEP_EMPTY`, on by
 /// default; `0` gives them back as before). A page fault inside a freed heap of placed
 /// textures (#1215, on an RX 6600 with heaps of 16 MB) is the case: the title
 /// cuts its textures from ranges it owns on the console, where a late read of
@@ -94,16 +94,16 @@ unsafe extern "C" {
 pub(crate) fn keep_empty_on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var_os("CLANCY_TEXHEAP_KEEP_EMPTY").is_none() || vodka_core::switch::on("CLANCY_TEXHEAP_KEEP_EMPTY");
-        tracing::info!(on, "placed textures: empty heaps kept under a ceiling by the card's room (CLANCY_TEXHEAP_KEEP_EMPTY)");
+        let on = std::env::var_os("VODKA_TEXHEAP_KEEP_EMPTY").is_none() || vodka_core::switch::on("VODKA_TEXHEAP_KEEP_EMPTY");
+        tracing::info!(on, "placed textures: empty heaps kept under a ceiling by the card's room (VODKA_TEXHEAP_KEEP_EMPTY)");
         on
     })
 }
 
-/// The most a heap's empty age can be held to (`CLANCY_TEXHEAP_EMPTY_MIN_MS`): a minute.
+/// The most a heap's empty age can be held to (`VODKA_TEXHEAP_EMPTY_MIN_MS`): a minute.
 const EMPTY_MIN_MS_MOST: u64 = 60_000;
 
-/// `CLANCY_TEXHEAP_EMPTY_MIN_MS` read: the ms, up to [`EMPTY_MIN_MS_MOST`]; 0 (off)
+/// `VODKA_TEXHEAP_EMPTY_MIN_MS` read: the ms, up to [`EMPTY_MIN_MS_MOST`]; 0 (off)
 /// when unset, empty, 0 or not a number (`Err` with the value, to be warned).
 fn parse_empty_min_ms(value: Option<&str>) -> Result<u64, String> {
     let Some(said) = value.map(str::trim).filter(|v| !v.is_empty()) else {
@@ -113,7 +113,7 @@ fn parse_empty_min_ms(value: Option<&str>) -> Result<u64, String> {
 }
 
 /// With [`keep_empty_on`], the least time a heap must have been empty before
-/// [`keep_empty`] gives it back to the driver, in ms (`CLANCY_TEXHEAP_EMPTY_MIN_MS`,
+/// [`keep_empty`] gives it back to the driver, in ms (`VODKA_TEXHEAP_EMPTY_MIN_MS`,
 /// off by default; at most a minute). Without it the heap empty the longest goes
 /// at the first look over the ceiling, however young: on a card with no room the
 /// ceiling is two heaps, and three emptied in one frame send one back at the next
@@ -123,15 +123,15 @@ fn parse_empty_min_ms(value: Option<&str>) -> Result<u64, String> {
 pub(crate) fn empty_min_ms() -> u64 {
     static MS: OnceLock<u64> = OnceLock::new();
     *MS.get_or_init(|| {
-        let value = std::env::var("CLANCY_TEXHEAP_EMPTY_MIN_MS").ok();
+        let value = std::env::var("VODKA_TEXHEAP_EMPTY_MIN_MS").ok();
         let ms = parse_empty_min_ms(value.as_deref()).unwrap_or_else(|said| {
-            tracing::warn!("CLANCY_TEXHEAP_EMPTY_MIN_MS: {said:?} is not a number of ms; off");
+            tracing::warn!("VODKA_TEXHEAP_EMPTY_MIN_MS: {said:?} is not a number of ms; off");
             0
         });
         if keep_empty_on() {
             tracing::info!(
                 ms,
-                "placed textures: an empty heap goes back only once empty this long (CLANCY_TEXHEAP_EMPTY_MIN_MS, 0: any age)"
+                "placed textures: an empty heap goes back only once empty this long (VODKA_TEXHEAP_EMPTY_MIN_MS, 0: any age)"
             );
         }
         ms
@@ -199,14 +199,14 @@ pub(crate) fn empty_since_line() -> Option<[u64; 3]> {
 const BLOCK_DEFAULT: u64 = 32 << 20;
 
 /// The size of a heap of the pools': textures of up to this are cut from
-/// such heaps. `CLANCY_TEXHEAP_MB=<MB>` (16 to 256, a power of two), else
+/// such heaps. `VODKA_TEXHEAP_MB=<MB>` (16 to 256, a power of two), else
 /// [`BLOCK_DEFAULT`]. A heap goes back only once every texture in it is
 /// gone: textures streamed out leave free space in heaps that a texture
 /// still in use holds (a drive through the world: 1 GB free in them).
 pub(crate) fn block() -> u64 {
     static SIZE: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
     *SIZE.get_or_init(|| {
-        std::env::var("CLANCY_TEXHEAP_MB")
+        std::env::var("VODKA_TEXHEAP_MB")
             .ok()
             .and_then(|v| v.trim().parse::<u64>().ok())
             .filter(|mb| (16..=256).contains(mb) && mb.is_power_of_two())
@@ -215,15 +215,15 @@ pub(crate) fn block() -> u64 {
 }
 
 /// Whether the textures that are no targets are kept apart by size, each
-/// class in heaps of its own size (`d3d12ma/shim.cpp`); `CLANCY_TEXHEAP_SIZED=0`
+/// class in heaps of its own size (`d3d12ma/shim.cpp`); `VODKA_TEXHEAP_SIZED=0`
 /// keeps them in one pool. On an 8 GB card's limits (g8-*, 09/12) the heaps
 /// held 165-222 MB free against 353-636 MB, and the card's use was ~120 MB
 /// lower at its peak, the frame rate the same.
 fn sized() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = !std::env::var("CLANCY_TEXHEAP_SIZED").is_ok_and(|v| v.trim() == "0");
-        tracing::info!(on, "placed textures: kept apart by size (CLANCY_TEXHEAP_SIZED)");
+        let on = !std::env::var("VODKA_TEXHEAP_SIZED").is_ok_and(|v| v.trim() == "0");
+        tracing::info!(on, "placed textures: kept apart by size (VODKA_TEXHEAP_SIZED)");
         on
     })
 }
@@ -715,7 +715,7 @@ mod tests {
         }
     }
 
-    /// With empty heaps kept (`CLANCY_TEXHEAP_KEEP_EMPTY`), no heap goes back
+    /// With empty heaps kept (`VODKA_TEXHEAP_KEEP_EMPTY`), no heap goes back
     /// as it empties, and a ceiling gives back the heaps empty the longest
     /// first, down to it. On WARP. Ignored in the full run: the keep is the
     /// allocator's for the whole process, so it runs alone

@@ -42,10 +42,10 @@ vodka_to_wine_path() {
 }
 
 # Sources linux.env (variables already set in the environment keep their
-# values), then sets CLANCY_LINUX_DATA and CLANCY_LINUX_CACHE where they are still
+# values), then sets VODKA_LINUX_DATA and VODKA_LINUX_CACHE where they are still
 # unset. One function, so that a `declare` in linux.env reaches the defaults.
 vodka_load_dirs() {
-  local cfg="${CLANCY_LINUX_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/vodka/linux.env}"
+  local cfg="${VODKA_LINUX_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/vodka/linux.env}"
   local -a saved_names=()
   local -A saved_vals=()
   local var
@@ -57,7 +57,7 @@ vodka_load_dirs() {
       saved_names+=("$var")
       saved_vals["$var"]="${!var}"
     fi
-  done < <(compgen -e CLANCY_ || true; printf '%s\n' WINEPREFIX PROTONPATH GAMEID VKD3D_CONFIG RADV_EXPERIMENTAL AMD_VULKAN_ICD VK_DRIVER_FILES VK_ICD_FILENAMES)
+  done < <(compgen -e VODKA_ || true; printf '%s\n' WINEPREFIX PROTONPATH GAMEID VKD3D_CONFIG RADV_EXPERIMENTAL AMD_VULKAN_ICD VK_DRIVER_FILES VK_ICD_FILENAMES)
 
   if [[ -f "$cfg" && "$cfg" != "/dev/null" ]]; then
     local allexport_was=0
@@ -74,12 +74,12 @@ vodka_load_dirs() {
     export "$var=${saved_vals[$var]}"
   done
 
-  if [[ -n "${CLANCY_HOME:-}" ]]; then
-    CLANCY_LINUX_DATA="${CLANCY_LINUX_DATA:-$CLANCY_HOME}"
-    CLANCY_LINUX_CACHE="${CLANCY_LINUX_CACHE:-$CLANCY_HOME/cache}"
+  if [[ -n "${VODKA_HOME:-}" ]]; then
+    VODKA_LINUX_DATA="${VODKA_LINUX_DATA:-$VODKA_HOME}"
+    VODKA_LINUX_CACHE="${VODKA_LINUX_CACHE:-$VODKA_HOME/cache}"
   else
-    CLANCY_LINUX_DATA="${CLANCY_LINUX_DATA:-${XDG_DATA_HOME:-$HOME/.local/share}/vodka}"
-    CLANCY_LINUX_CACHE="${CLANCY_LINUX_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/vodka}"
+    VODKA_LINUX_DATA="${VODKA_LINUX_DATA:-${XDG_DATA_HOME:-$HOME/.local/share}/vodka}"
+    VODKA_LINUX_CACHE="${VODKA_LINUX_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/vodka}"
   fi
 }
 
@@ -87,26 +87,26 @@ vodka_load_config() {
   local repo_root="$1"
   vodka_load_dirs
 
-  if vodka_is_inside_repo "$CLANCY_LINUX_DATA" "$repo_root"; then
-    printf 'error: CLANCY_LINUX_DATA (%s) must be outside the vodka repo (%s) because of .vodka-root.\n' "$CLANCY_LINUX_DATA" "$repo_root" >&2
+  if vodka_is_inside_repo "$VODKA_LINUX_DATA" "$repo_root"; then
+    printf 'error: VODKA_LINUX_DATA (%s) must be outside the vodka repo (%s) because of .vodka-root.\n' "$VODKA_LINUX_DATA" "$repo_root" >&2
     return 1
   fi
-  if vodka_is_inside_repo "$CLANCY_LINUX_CACHE" "$repo_root"; then
-    printf 'error: CLANCY_LINUX_CACHE (%s) must be outside the vodka repo (%s) because of .vodka-root.\n' "$CLANCY_LINUX_CACHE" "$repo_root" >&2
+  if vodka_is_inside_repo "$VODKA_LINUX_CACHE" "$repo_root"; then
+    printf 'error: VODKA_LINUX_CACHE (%s) must be outside the vodka repo (%s) because of .vodka-root.\n' "$VODKA_LINUX_CACHE" "$repo_root" >&2
     return 1
   fi
 
-  export WINEPREFIX="${WINEPREFIX:-$CLANCY_LINUX_DATA/pfx}"
+  export WINEPREFIX="${WINEPREFIX:-$VODKA_LINUX_DATA/pfx}"
   if vodka_is_inside_repo "$WINEPREFIX" "$repo_root"; then
     printf 'error: WINEPREFIX (%s) must be outside the vodka repo (%s) because of .vodka-root.\n' "$WINEPREFIX" "$repo_root" >&2
     return 1
   fi
 
-  export CLANCY_LINUX_DATA
-  export CLANCY_LINUX_CACHE
-  export CLANCY_LINUX_DLSS_DIR="${CLANCY_LINUX_DLSS_DIR:-$CLANCY_LINUX_DATA/dlss}"
-  export CLANCY_LINUX_FSR_DIR="${CLANCY_LINUX_FSR_DIR:-$CLANCY_LINUX_DATA/fsr}"
-  export CLANCY_LINUX_LOG="${CLANCY_LINUX_LOG:-$CLANCY_LINUX_DATA/play.log}"
+  export VODKA_LINUX_DATA
+  export VODKA_LINUX_CACHE
+  export VODKA_LINUX_DLSS_DIR="${VODKA_LINUX_DLSS_DIR:-$VODKA_LINUX_DATA/dlss}"
+  export VODKA_LINUX_FSR_DIR="${VODKA_LINUX_FSR_DIR:-$VODKA_LINUX_DATA/fsr}"
+  export VODKA_LINUX_LOG="${VODKA_LINUX_LOG:-$VODKA_LINUX_DATA/play.log}"
 }
 
 # Whether the Proton at $1 can run FSR 4 in place of FSR 3.1.
@@ -187,9 +187,9 @@ vodka_using_radv() {
   # RADV manifest is present; treat the host as non-RADV when AMDVLK or
   # AMDGPU-PRO manifests exist without any RADV manifest.
   local -a icd_dirs=()
-  if [[ -n "${CLANCY_VULKAN_ICD_DIRS+x}" ]]; then
-    if [[ -n "$CLANCY_VULKAN_ICD_DIRS" ]]; then
-      IFS=':' read -r -a icd_dirs <<< "$CLANCY_VULKAN_ICD_DIRS" || true
+  if [[ -n "${VODKA_VULKAN_ICD_DIRS+x}" ]]; then
+    if [[ -n "$VODKA_VULKAN_ICD_DIRS" ]]; then
+      IFS=':' read -r -a icd_dirs <<< "$VODKA_VULKAN_ICD_DIRS" || true
     fi
   else
     icd_dirs=(
@@ -283,12 +283,12 @@ vodka_ge_proton_fixed() {
 }
 
 # The newest Proton under the given Steam roots' compatibilitytools.d, or the
-# system-wide one ($CLANCY_SYSTEM_COMPAT_TOOLS, /usr/share/steam/compatibilitytools.d),
+# system-wide one ($VODKA_SYSTEM_COMPAT_TOOLS, /usr/share/steam/compatibilitytools.d),
 # that can run FSR 4; nothing when there is none. Newest by the folder's name
 # (GE-Proton11-16 before GE-Proton11-3), whichever root it is under.
 vodka_find_fsr4_proton() {
   local root cand
-  local system="${CLANCY_SYSTEM_COMPAT_TOOLS:-/usr/share/steam/compatibilitytools.d}"
+  local system="${VODKA_SYSTEM_COMPAT_TOOLS:-/usr/share/steam/compatibilitytools.d}"
   local tier name
   local use_radv=0
   if vodka_using_radv amd; then
@@ -349,7 +349,7 @@ vodka_find_proton() {
     "$HOME/.steam/steam"
     "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam"
   )
-  local system="${CLANCY_SYSTEM_COMPAT_TOOLS:-/usr/share/steam/compatibilitytools.d}"
+  local system="${VODKA_SYSTEM_COMPAT_TOOLS:-/usr/share/steam/compatibilitytools.d}"
   # Also discover secondary Steam library folders from libraryfolders.vdf (#720).
   local -a library_roots=()
   local -A seen_roots=()
@@ -487,7 +487,7 @@ vodka_log_no_first_frame() {
 # folder's name whichever root it is under; nothing (status 1) when none.
 vodka_find_fixed_ge_proton() {
   local root name cand
-  local system="${CLANCY_SYSTEM_COMPAT_TOOLS:-/usr/share/steam/compatibilitytools.d}"
+  local system="${VODKA_SYSTEM_COMPAT_TOOLS:-/usr/share/steam/compatibilitytools.d}"
   local -a roots=(
     "$HOME/.local/share/Steam/compatibilitytools.d"
     "$HOME/.steam/root/compatibilitytools.d"
@@ -545,7 +545,7 @@ vodka_no_first_frame_hint() {
 }
 
 vodka_detect_gpu() {
-  local override="${CLANCY_LINUX_GPU:-auto}"
+  local override="${VODKA_LINUX_GPU:-auto}"
   override="${override,,}"
   case "$override" in
     nvidia|amd)
@@ -554,7 +554,7 @@ vodka_detect_gpu() {
       ;;
   esac
 
-  local drm_dir="${CLANCY_DRM_SYSFS:-/sys/class/drm}"
+  local drm_dir="${VODKA_DRM_SYSFS:-/sys/class/drm}"
   local vendor_file vendor has_nvidia=0 has_amd=0
   for vendor_file in "$drm_dir"/card*/device/vendor; do
     [[ -r "$vendor_file" ]] || continue
@@ -678,16 +678,16 @@ vodka_collect_pv_paths() {
 # that has not loaded the configuration (build.sh) gets it from a subshell, so
 # that nothing from linux.env reaches its environment.
 vodka_cache_dir() {
-  if [[ -n "${CLANCY_LINUX_CACHE:-}" ]]; then
-    printf '%s\n' "$CLANCY_LINUX_CACHE"
+  if [[ -n "${VODKA_LINUX_CACHE:-}" ]]; then
+    printf '%s\n' "$VODKA_LINUX_CACHE"
   else
-    (vodka_load_dirs >/dev/null && printf '%s\n' "$CLANCY_LINUX_CACHE")
+    (vodka_load_dirs >/dev/null && printf '%s\n' "$VODKA_LINUX_CACHE")
   fi
 }
 
 # Every file of the checkout that flake.nix reads, itself included. All of
 # them sit in the root of the checkout.
-CLANCY_NIX_FLAKE_FILES=(flake.nix flake.lock)
+VODKA_NIX_FLAKE_FILES=(flake.nix flake.lock)
 
 # Percent-encodes a path for use in a `path:` flake reference, which is a URL:
 # a space, `#`, `?` or `%` in it would otherwise be misread or rejected.
@@ -712,7 +712,7 @@ vodka_url_encode_path() {
 # Nix copies the whole directory of a `path:` flake into the store, one copy
 # per state of the tree: target/, .git and anything untracked, so each change
 # leaves a new copy behind. So the dev shell is evaluated from a copy of
-# CLANCY_NIX_FLAKE_FILES alone, in <cache dir>/nix-flake/<hash of those files>.
+# VODKA_NIX_FLAKE_FILES alone, in <cache dir>/nix-flake/<hash of those files>.
 #
 # A copy is filled in a staging.* directory beside it and renamed into place,
 # and the scripts do not write to it again, so those started together or from
@@ -725,7 +725,7 @@ vodka_reexec_in_nix() {
   local repo_root="$1"
   local script_path="$2"
   shift 2
-  if [[ "${CLANCY_NO_NIX_AUTO:-0}" == "1" || "${CLANCY_IN_NIX_SHELL:-0}" == "1" ]]; then
+  if [[ "${VODKA_NO_NIX_AUTO:-0}" == "1" || "${VODKA_IN_NIX_SHELL:-0}" == "1" ]]; then
     return 1
   fi
   if ! command -v nix >/dev/null 2>&1; then
@@ -738,7 +738,7 @@ vodka_reexec_in_nix() {
 
   local base sums key flake_dir staging file
   local -a files=()
-  for file in "${CLANCY_NIX_FLAKE_FILES[@]}"; do
+  for file in "${VODKA_NIX_FLAKE_FILES[@]}"; do
     if [[ -f "$repo_root/$file" ]]; then
       files+=("$file")
     fi
@@ -769,7 +769,7 @@ vodka_reexec_in_nix() {
     [[ -d "$flake_dir" ]] || return 1
   fi
 
-  export CLANCY_IN_NIX_SHELL=1
+  export VODKA_IN_NIX_SHELL=1
   exec nix develop "path:$(vodka_url_encode_path "$flake_dir")" -c "$script_path" "$@"
 }
 
@@ -777,7 +777,7 @@ vodka_reexec_in_nix() {
 # through Wine, which the display server does not count as user activity, and
 # Wine's power-request calls (SetThreadExecutionState, PowerSetRequest) are
 # stubs, so nothing else stops the screensaver or DPMS from blanking the
-# screen mid-game. CLANCY_LINUX_INHIBIT_IDLE=0 turns this off.
+# screen mid-game. VODKA_LINUX_INHIBIT_IDLE=0 turns this off.
 #
 # Two mechanisms, each one a no-op where it does not apply:
 #   * GNOME and KDE sessions (Wayland or X11): a session-bus inhibitor, held
@@ -793,14 +793,14 @@ vodka_reexec_in_nix() {
 #     $XDG_RUNTIME_DIR, one file per display, so the next launch on that
 #     display restores them after a SIGKILL, whether or not it changes them
 #     again.
-CLANCY_IDLE_HOLDER_PID=""
-CLANCY_IDLE_XSET_TIMEOUT=""
-CLANCY_IDLE_XSET_CYCLE=""
-CLANCY_IDLE_XSET_DPMS=0
-CLANCY_IDLE_XSET_SAVED=""
+VODKA_IDLE_HOLDER_PID=""
+VODKA_IDLE_XSET_TIMEOUT=""
+VODKA_IDLE_XSET_CYCLE=""
+VODKA_IDLE_XSET_DPMS=0
+VODKA_IDLE_XSET_SAVED=""
 
 vodka_inhibit_idle_enabled() {
-  local value="${CLANCY_LINUX_INHIBIT_IDLE:-1}"
+  local value="${VODKA_LINUX_INHIBIT_IDLE:-1}"
   value="${value,,}"
   [[ "$value" != "0" && "$value" != "off" && "$value" != "false" && "$value" != "no" ]]
 }
@@ -827,11 +827,11 @@ vodka_xset_idle_state() {
 # running child of this shell; a PID that has exited may belong to another
 # process by now.
 vodka_idle_holder_running() {
-  [[ -n "$CLANCY_IDLE_HOLDER_PID" ]] || return 1
+  [[ -n "$VODKA_IDLE_HOLDER_PID" ]] || return 1
   local running
   running=" $(jobs -pr) "
   running="${running//$'\n'/ }"
-  [[ "$running" == *" $CLANCY_IDLE_HOLDER_PID "* ]]
+  [[ "$running" == *" $VODKA_IDLE_HOLDER_PID "* ]]
 }
 
 # Succeeds when the X server's screensaver and DPMS are the ones that blank
@@ -894,23 +894,23 @@ vodka_xset_idle_start() {
 
   # What will be changed is recorded first, so that a signal arriving while
   # xset runs still finds it to put back.
-  [[ "$timeout" -eq 0 ]] || { CLANCY_IDLE_XSET_TIMEOUT="$timeout"; CLANCY_IDLE_XSET_CYCLE="$cycle"; }
-  [[ "$dpms" != "on" ]] || CLANCY_IDLE_XSET_DPMS=1
-  [[ -n "$CLANCY_IDLE_XSET_TIMEOUT" || "$CLANCY_IDLE_XSET_DPMS" -eq 1 ]] || return 0
+  [[ "$timeout" -eq 0 ]] || { VODKA_IDLE_XSET_TIMEOUT="$timeout"; VODKA_IDLE_XSET_CYCLE="$cycle"; }
+  [[ "$dpms" != "on" ]] || VODKA_IDLE_XSET_DPMS=1
+  [[ -n "$VODKA_IDLE_XSET_TIMEOUT" || "$VODKA_IDLE_XSET_DPMS" -eq 1 ]] || return 0
   start="$(vodka_proc_start_time "$$")" || start="-"
   if [[ -n "$saved" ]] && printf '%s %s %s %s %s %s\n' "$$" "$start" "$DISPLAY" \
-    "${CLANCY_IDLE_XSET_TIMEOUT:--}" "${CLANCY_IDLE_XSET_CYCLE:--}" "$CLANCY_IDLE_XSET_DPMS" \
+    "${VODKA_IDLE_XSET_TIMEOUT:--}" "${VODKA_IDLE_XSET_CYCLE:--}" "$VODKA_IDLE_XSET_DPMS" \
     > "$saved" 2>/dev/null; then
-    CLANCY_IDLE_XSET_SAVED="$saved"
+    VODKA_IDLE_XSET_SAVED="$saved"
   fi
 
-  if [[ -n "$CLANCY_IDLE_XSET_TIMEOUT" ]] && ! xset s off 2>/dev/null; then
-    CLANCY_IDLE_XSET_TIMEOUT=""
+  if [[ -n "$VODKA_IDLE_XSET_TIMEOUT" ]] && ! xset s off 2>/dev/null; then
+    VODKA_IDLE_XSET_TIMEOUT=""
   fi
-  if [[ "$CLANCY_IDLE_XSET_DPMS" -eq 1 ]] && ! xset -dpms 2>/dev/null; then
-    CLANCY_IDLE_XSET_DPMS=0
+  if [[ "$VODKA_IDLE_XSET_DPMS" -eq 1 ]] && ! xset -dpms 2>/dev/null; then
+    VODKA_IDLE_XSET_DPMS=0
   fi
-  if [[ -n "$CLANCY_IDLE_XSET_TIMEOUT" || "$CLANCY_IDLE_XSET_DPMS" -eq 1 ]]; then
+  if [[ -n "$VODKA_IDLE_XSET_TIMEOUT" || "$VODKA_IDLE_XSET_DPMS" -eq 1 ]]; then
     printf 'info: keeping the screen awake while the game runs (xset; restored on exit).\n' >&2
   fi
 }
@@ -943,13 +943,13 @@ vodka_inhibit_idle_start() {
     # shellcheck disable=SC2016 # expanded by the inner bash
     "${inhibitor[@]}" bash -c 'while kill -0 "$1" 2>/dev/null; do sleep 1; done' _ "$$" \
       >/dev/null 2>&1 &
-    CLANCY_IDLE_HOLDER_PID=$!
+    VODKA_IDLE_HOLDER_PID=$!
     # Without a session bus the tool fails at once.
     sleep 0.5
     if vodka_idle_holder_running; then
       printf 'info: keeping the screen awake while the game runs (%s).\n' "$tool" >&2
     else
-      CLANCY_IDLE_HOLDER_PID=""
+      VODKA_IDLE_HOLDER_PID=""
       printf 'info: %s exited at once, so it is not keeping the screen awake.\n' "$tool" >&2
     fi
   elif [[ -n "$tool" ]]; then
@@ -958,7 +958,7 @@ vodka_inhibit_idle_start() {
 
   # A desktop that holds an inhibitor manages the X server's settings itself;
   # a launcher still running on this display has already changed them.
-  if [[ -z "$CLANCY_IDLE_HOLDER_PID" && "$saved_owned" -eq 0 ]] && vodka_xset_applies; then
+  if [[ -z "$VODKA_IDLE_HOLDER_PID" && "$saved_owned" -eq 0 ]] && vodka_xset_applies; then
     vodka_xset_idle_start "$saved"
   fi
   return 0
@@ -969,20 +969,20 @@ vodka_inhibit_idle_stop() {
   if vodka_idle_holder_running; then
     # Not waited for: an inhibitor that ignored SIGTERM must not keep the
     # launcher from exiting; its watchdog ends within a second of that.
-    kill "$CLANCY_IDLE_HOLDER_PID" 2>/dev/null || true
+    kill "$VODKA_IDLE_HOLDER_PID" 2>/dev/null || true
   fi
-  CLANCY_IDLE_HOLDER_PID=""
-  if [[ -n "$CLANCY_IDLE_XSET_TIMEOUT" ]]; then
-    xset s "$CLANCY_IDLE_XSET_TIMEOUT" "$CLANCY_IDLE_XSET_CYCLE" 2>/dev/null || true
-    CLANCY_IDLE_XSET_TIMEOUT=""
+  VODKA_IDLE_HOLDER_PID=""
+  if [[ -n "$VODKA_IDLE_XSET_TIMEOUT" ]]; then
+    xset s "$VODKA_IDLE_XSET_TIMEOUT" "$VODKA_IDLE_XSET_CYCLE" 2>/dev/null || true
+    VODKA_IDLE_XSET_TIMEOUT=""
   fi
-  if [[ "$CLANCY_IDLE_XSET_DPMS" -eq 1 ]]; then
+  if [[ "$VODKA_IDLE_XSET_DPMS" -eq 1 ]]; then
     xset +dpms 2>/dev/null || true
-    CLANCY_IDLE_XSET_DPMS=0
+    VODKA_IDLE_XSET_DPMS=0
   fi
-  if [[ -n "$CLANCY_IDLE_XSET_SAVED" ]]; then
-    rm -f "$CLANCY_IDLE_XSET_SAVED"
-    CLANCY_IDLE_XSET_SAVED=""
+  if [[ -n "$VODKA_IDLE_XSET_SAVED" ]]; then
+    rm -f "$VODKA_IDLE_XSET_SAVED"
+    VODKA_IDLE_XSET_SAVED=""
   fi
   return 0
 }

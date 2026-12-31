@@ -53,7 +53,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs CLANCY_NATIVE_TEST_PACK, with its list of pipelines beside it"]
+    #[ignore = "needs VODKA_NATIVE_TEST_PACK, with its list of pipelines beside it"]
     fn every_rectangle_of_the_games_has_one() {
         let file = super::super::pack::tests::real();
         let pack = super::super::pack::Pack::open(&file).unwrap();

@@ -181,7 +181,7 @@ const SLEEP_GUARD_LIMIT: u32 = 3;
 static LONG_SLEEP_STREAK: AtomicU32 = AtomicU32::new(0);
 static SLEEP_GUARD_TRIPPED: AtomicBool = AtomicBool::new(false);
 
-/// What a row of long sleeps before the game tick does (`CLANCY_REFLEX_SLEEP_GUARD`).
+/// What a row of long sleeps before the game tick does (`VODKA_REFLEX_SLEEP_GUARD`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum GuardMode {
     /// Unset or on: [`RETRY_LIMIT`] long sleeps in a row and the sleeps alone are given up; the
@@ -199,7 +199,7 @@ enum GuardMode {
 /// [`GuardMode`] from the variable's value.
 fn parse_guard(value: Option<&std::ffi::OsStr>) -> GuardMode {
     match vodka_core::switch::word_in(
-        "CLANCY_REFLEX_SLEEP_GUARD",
+        "VODKA_REFLEX_SLEEP_GUARD",
         value,
         &["0", "off", "false", "no", "1", "on", "true", "yes", "session"],
     ) {
@@ -211,7 +211,7 @@ fn parse_guard(value: Option<&std::ffi::OsStr>) -> GuardMode {
 
 fn guard_mode() -> GuardMode {
     static MODE: OnceLock<GuardMode> = OnceLock::new();
-    *MODE.get_or_init(|| parse_guard(std::env::var_os("CLANCY_REFLEX_SLEEP_GUARD").as_deref()))
+    *MODE.get_or_init(|| parse_guard(std::env::var_os("VODKA_REFLEX_SLEEP_GUARD").as_deref()))
 }
 
 /// [`GuardMode::Retry`]: so many sleeps over [`SLEEP_GUARD_LONG_US`] in a row and the driver is
@@ -546,18 +546,18 @@ fn parse_sleep_enabled(value: Option<&str>) -> bool {
     !value.is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "off" | "false" | "no"))
 }
 
-/// Whether [`tick_begin`] invokes the driver's pre-tick sleep (`CLANCY_REFLEX_SLEEP`,
-/// default `1`). Setting `CLANCY_REFLEX_SLEEP=0` keeps Reflex initialized and all
+/// Whether [`tick_begin`] invokes the driver's pre-tick sleep (`VODKA_REFLEX_SLEEP`,
+/// default `1`). Setting `VODKA_REFLEX_SLEEP=0` keeps Reflex initialized and all
 /// Streamline PCL frame markers active (required by DLSS Frame Generation) while
 /// allowing one queued frame ahead so copy-queue work can overlap with graphics
 /// work instead of waiting behind the pre-tick sleep.
 fn sleep_enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = parse_sleep_enabled(std::env::var("CLANCY_REFLEX_SLEEP").ok().as_deref());
+        let on = parse_sleep_enabled(std::env::var("VODKA_REFLEX_SLEEP").ok().as_deref());
         if !on {
             tracing::info!(
-                "Reflex: pre-tick CPU sleep disabled (CLANCY_REFLEX_SLEEP=0); Streamline Reflex & PCL markers remain active for frame generation"
+                "Reflex: pre-tick CPU sleep disabled (VODKA_REFLEX_SLEEP=0); Streamline Reflex & PCL markers remain active for frame generation"
             );
         }
         on
@@ -643,7 +643,7 @@ fn driver_sleep(api: &Api, frame: u64) {
                 through_streamline = api.streamline,
                 "Reflex: the driver held the update thread over 250 ms 5 times in a row before the game tick; no more \
                  sleeps until the mode or frame generation changes; the low latency mode and the markers go on \
-                 (CLANCY_REFLEX_SLEEP_GUARD)"
+                 (VODKA_REFLEX_SLEEP_GUARD)"
             );
         }
         return;
@@ -871,7 +871,7 @@ pub(crate) fn presenting() -> u64 {
 /// The log's lines of what was counted since the last, while the mode is
 /// on, right after the frame line (`crate::host`'s meter): the sleeps for a
 /// release build too, indented as that line's continuation, where there
-/// were any (none with `CLANCY_REFLEX_SLEEP=0` or without a game tick).
+/// were any (none with `VODKA_REFLEX_SLEEP=0` or without a game tick).
 pub(crate) fn line() {
     // Taken while the mode is off too: sleeps from before it went off are
     // not of the time since the last line once it is on again.

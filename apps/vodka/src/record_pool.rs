@@ -7,7 +7,7 @@
 //! thread then takes: only the null the taker hands out says which thread
 //! has none. There, a call to code of ours puts the title's own "no record"
 //! index out and points the record's writes at a scratch line of the thread
-//! (`CLANCY_POOL48_SCRATCH=0` leaves the title's code alone). The set then
+//! (`VODKA_POOL48_SCRATCH=0` leaves the title's code alone). The set then
 //! draws with the record the title keeps for sets with none, until it is
 //! rebuilt.
 //!
@@ -16,7 +16,7 @@
 //! before it makes the pool from that size, the records' size is raised
 //! when the arena is one whose free tail was verified and the larger pool
 //! fits in it. The arena's size is the title's: the records take some of
-//! its unused tail. `CLANCY_POOL48` names the count, from the title's
+//! its unused tail. `VODKA_POOL48` names the count, from the title's
 //! 20,000 to 39,000 (`0` keeps the title's). A frame's list of the records
 //! let go of holds 40,000 entries and has no bound check; a pool of 39,000
 //! keeps a thousand entries of margin, against an index the title would let
@@ -36,8 +36,8 @@ use std::time::{Duration, Instant};
 
 use vodka_game::hooks::RecordPool;
 
-const SWITCH: &str = "CLANCY_POOL48";
-const SCRATCH_SWITCH: &str = "CLANCY_POOL48_SCRATCH";
+const SWITCH: &str = "VODKA_POOL48";
+const SCRATCH_SWITCH: &str = "VODKA_POOL48_SCRATCH";
 
 /// The words every line about the pool's size starts with, to find them in
 /// the log.

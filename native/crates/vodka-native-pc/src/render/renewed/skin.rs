@@ -87,11 +87,11 @@ fn run(gpu: &Gpu, code: &[u8], picture: &[u32]) -> (Vec<[u32; 2]>, Vec<u32>) {
     (read(&list, n * 2).as_chunks::<2>().0.to_vec(), read(&back, (GROUPS[0] * GROUPS[1]) as usize))
 }
 
-/// `CLANCY_NATIVE_SKIN_CODE`: a program for this work (49460c1d1b5fafa0 in the pack), to see what it does with the same tiles.
+/// `VODKA_NATIVE_SKIN_CODE`: a program for this work (49460c1d1b5fafa0 in the pack), to see what it does with the same tiles.
 #[test]
 #[ignore = "needs a program to look at"]
 fn what_a_program_makes_of_them() {
-    let code = std::fs::read(std::env::var("CLANCY_NATIVE_SKIN_CODE").unwrap()).unwrap();
+    let code = std::fs::read(std::env::var("VODKA_NATIVE_SKIN_CODE").unwrap()).unwrap();
     let gpu = Gpu::get().unwrap();
     let mut wrong = [0; 5];
     let mut shown = 0;

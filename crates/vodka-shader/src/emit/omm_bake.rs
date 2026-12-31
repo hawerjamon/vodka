@@ -20,7 +20,7 @@ use super::omm::{self, Format};
 /// Threadgroup width of the OMM bake compute shader.
 pub const OMM_BAKE_THREADS: u32 = 64;
 
-/// Default subdivision level when `CLANCY_RT_OMM_LEVEL` is unset (2 -> 16
+/// Default subdivision level when `VODKA_RT_OMM_LEVEL` is unset (2 -> 16
 /// micro-triangles/triangle, 4 bytes/tri in 2-state or 4-state; 64 samples/tri
 /// instead of 1,024 at level 4 to avoid TDRs during deferred rebuild bursts).
 pub const DEFAULT_OMM_LEVEL: u32 = 2;
@@ -386,19 +386,19 @@ void main(uint3 dtid : SV_DispatchThreadID) {{
     )
 }
 
-/// Reads the optional `CLANCY_RT_OMM_LEVEL`
+/// Reads the optional `VODKA_RT_OMM_LEVEL`
 /// environment override once and caches it.
 pub fn configured_level() -> u32 {
     static LEVEL: OnceLock<u32> = OnceLock::new();
     *LEVEL.get_or_init(|| {
-        std::env::var("CLANCY_RT_OMM_LEVEL")
+        std::env::var("VODKA_RT_OMM_LEVEL")
             .ok()
             .and_then(|v| v.parse::<u32>().ok())
             .map_or(DEFAULT_OMM_LEVEL, |l| l.min(MAX_GPU_BAKE_LEVEL))
     })
 }
 
-/// Reads the optional `CLANCY_RT_OMM_FORMAT`
+/// Reads the optional `VODKA_RT_OMM_FORMAT`
 /// environment override once and caches it (`"2"` / `"2state"` =>
 /// `Format::TwoState`, default `Format::FourState`: a micro-triangle whose samples
 /// disagree stays unknown and the shader tests its texture as without micromaps, so
@@ -406,7 +406,7 @@ pub fn configured_level() -> u32 {
 pub fn configured_format() -> Format {
     static FORMAT: OnceLock<Format> = OnceLock::new();
     *FORMAT.get_or_init(|| {
-        let val = std::env::var("CLANCY_RT_OMM_FORMAT")
+        let val = std::env::var("VODKA_RT_OMM_FORMAT")
             .ok();
         match val.as_deref() {
             Some("2" | "2state" | "two") => Format::TwoState,

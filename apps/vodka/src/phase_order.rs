@@ -1,6 +1,6 @@
 //! The order in which the title's recording threads take its parallel render
-//! phases (`CLANCY_SUBRENDER_ORDER`, on by default), and a higher priority
-//! for its two longest phases while they run (`CLANCY_SUBRENDER_BOOST`, off
+//! phases (`VODKA_SUBRENDER_ORDER`, on by default), and a higher priority
+//! for its two longest phases while they run (`VODKA_SUBRENDER_BOOST`, off
 //! by default). The queue is described in `vodka_game::hooks::PhaseOrder`.
 //!
 //! The title queues a batch's phases in the order of its list, and the
@@ -79,9 +79,9 @@ thread_local! {
     static HOISTED: Cell<bool> = const { Cell::new(false) };
 }
 
-/// The order's switch (`CLANCY_SUBRENDER_ORDER`): on unless `0`, `off`, `false` or `no`.
+/// The order's switch (`VODKA_SUBRENDER_ORDER`): on unless `0`, `off`, `false` or `no`.
 fn order_asked() -> bool {
-    order_word(vodka_core::switch::word("CLANCY_SUBRENDER_ORDER", ORDER_WORDS))
+    order_word(vodka_core::switch::word("VODKA_SUBRENDER_ORDER", ORDER_WORDS))
 }
 
 const ORDER_WORDS: &[&str] = &["0", "off", "false", "no", "1", "on", "true", "yes"];
@@ -102,11 +102,11 @@ fn the_order_is_on_unless_turned_off() {
     assert!(!order_word(Some("no")));
 }
 
-/// The boost's priority (`CLANCY_SUBRENDER_BOOST`), if asked: `highest` or
+/// The boost's priority (`VODKA_SUBRENDER_BOOST`), if asked: `highest` or
 /// `time_critical`; `0` or `off` (the default) is none.
 fn boost_asked() -> Option<i32> {
     use windows_sys::Win32::System::Threading::{THREAD_PRIORITY_HIGHEST, THREAD_PRIORITY_TIME_CRITICAL};
-    boost_word(vodka_core::switch::word("CLANCY_SUBRENDER_BOOST", BOOST_WORDS)).map(|w| {
+    boost_word(vodka_core::switch::word("VODKA_SUBRENDER_BOOST", BOOST_WORDS)).map(|w| {
         if w == Boost::Highest { THREAD_PRIORITY_HIGHEST } else { THREAD_PRIORITY_TIME_CRITICAL }
     })
 }
@@ -139,7 +139,7 @@ pub fn install(blake3_hex: &str, base: usize) {
     let hooks = vodka_game::hooks::hooks(blake3_hex);
     let run_phases_rva = hooks.and_then(|h| h.subrender).map(|s| s.run_phases);
     let Some(q) = hooks.and_then(|h| h.phase_order.as_ref()) else {
-        tracing::info!("hook: none for this build (render phase order): CLANCY_SUBRENDER_ORDER and CLANCY_SUBRENDER_BOOST do nothing");
+        tracing::info!("hook: none for this build (render phase order): VODKA_SUBRENDER_ORDER and VODKA_SUBRENDER_BOOST do nothing");
         return;
     };
     let threads = crate::subrender::recording_thread_count();
@@ -157,7 +157,7 @@ pub fn install(blake3_hex: &str, base: usize) {
     let same = |c: &vodka_game::hooks::CallSite| unsafe { std::slice::from_raw_parts((base + c.rva) as *const u8, 5) } == c.bytes;
     let sites = [&q.flush_lock, &q.flush_unlocks[0], &q.flush_unlocks[1], &q.start_wake, &q.pop_lock, &q.exec_call];
     if let Some(c) = sites.iter().find(|c| !same(c)) {
-        tracing::warn!("hook: the render phase queue's call at title+{:#x} is not the code the table names: CLANCY_SUBRENDER_ORDER and CLANCY_SUBRENDER_BOOST do nothing", c.rva);
+        tracing::warn!("hook: the render phase queue's call at title+{:#x} is not the code the table names: VODKA_SUBRENDER_ORDER and VODKA_SUBRENDER_BOOST do nothing", c.rva);
         return;
     }
     // The task runner first: the boost needs it, and the order counts its
@@ -168,14 +168,14 @@ pub fn install(blake3_hex: &str, base: usize) {
     }
     if let Some(priority) = boost {
         BOOST.store(priority, Ordering::Relaxed);
-        tracing::info!("render phases: the lighting and ray-tracing structures' phases run at thread priority {priority} (CLANCY_SUBRENDER_BOOST)");
+        tracing::info!("render phases: the lighting and ray-tracing structures' phases run at thread priority {priority} (VODKA_SUBRENDER_BOOST)");
     }
     if order {
         match place_order(q, base, run_phases_rva, site) {
             Ok(()) => {
                 ORDER.store(true, Ordering::Release);
                 tracing::info!(
-                    "render phases: the longest ready phases first, two of {threads} recording threads in the title's order (CLANCY_SUBRENDER_ORDER)"
+                    "render phases: the longest ready phases first, two of {threads} recording threads in the title's order (VODKA_SUBRENDER_ORDER)"
                 );
             }
             Err(e) => tracing::warn!("render phases: the order not placed: {e}; the title's order"),

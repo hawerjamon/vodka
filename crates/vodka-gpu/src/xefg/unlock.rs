@@ -1,5 +1,5 @@
 //! Lifts the limit Intel's `libxess_fg.dll` puts on the frames it generates off Intel's own cards (one, 2x) by
-//! altering Intel's library in memory (`CLANCY_XESS_FG_UNLOCK`, on by default; `0` keeps Intel's limit). Intel's
+//! altering Intel's library in memory (`VODKA_XESS_FG_UNLOCK`, on by default; `0` keeps Intel's limit). Intel's
 //! licence for the XeSS SDK does not permit altering the library, in memory included; what is done here is said in
 //! docs/environment-variables.md in those words.
 //!
@@ -19,14 +19,14 @@ use std::ffi::c_void;
 /// latency library's check hold already ([`HELD`]), so those are left alone.
 pub(super) const MOST: u32 = 3;
 
-/// `CLANCY_XESS_FG_UNLOCK`: on unless turned off.
+/// `VODKA_XESS_FG_UNLOCK`: on unless turned off.
 pub(super) fn enabled() -> bool {
-    allowed(std::env::var("CLANCY_XESS_FG_UNLOCK").ok().as_deref())
+    allowed(std::env::var("VODKA_XESS_FG_UNLOCK").ok().as_deref())
 }
 
-/// `CLANCY_XESS_FG_RING2`: off unless turned on (`1`, `on`, `true`, `yes`).
+/// `VODKA_XESS_FG_RING2`: off unless turned on (`1`, `on`, `true`, `yes`).
 pub(super) fn ring2() -> bool {
-    asked_on(std::env::var("CLANCY_XESS_FG_RING2").ok().as_deref())
+    asked_on(std::env::var("VODKA_XESS_FG_RING2").ok().as_deref())
 }
 
 fn asked_on(value: Option<&str>) -> bool {
@@ -100,7 +100,7 @@ const SITES: [Site; 3] = [
     Site { name: "the model of 2x kept", rva: 0x1a_5de4, before: &[0x74, 0x09], after: &[0xeb, 0x06], count: None },
 ];
 
-/// With `CLANCY_XESS_FG_RING2`: the entries of the ring of generated pictures, one to two. With one, the generation of
+/// With `VODKA_XESS_FG_RING2`: the entries of the ring of generated pictures, one to two. With one, the generation of
 /// a title's frame (and the title's work the card has after it) waits until the frame before has been shown, its
 /// last picture included; with the pictures paced, that is later than the card could. With two it fills the other
 /// entry meanwhile; each entry still waits until its own pictures were shown. lea rbx, [r15+108h] / mov qword ptr
@@ -512,12 +512,12 @@ mod tests {
         assert!(apply(module, module, true).is_err());
     }
 
-    /// The places against the files themselves, read and never loaded: `CLANCY_TEST_XESS_DIR` names a folder with the
+    /// The places against the files themselves, read and never loaded: `VODKA_TEST_XESS_DIR` names a folder with the
     /// SDK's two libraries.
     #[test]
     #[ignore = "needs Intel's libraries on disk"]
     fn the_places_are_in_intels_files() {
-        let dir = std::path::PathBuf::from(std::env::var_os("CLANCY_TEST_XESS_DIR").expect("CLANCY_TEST_XESS_DIR"));
+        let dir = std::path::PathBuf::from(std::env::var_os("VODKA_TEST_XESS_DIR").expect("VODKA_TEST_XESS_DIR"));
         let u32_at = |d: &[u8], at: usize| u32::from_le_bytes(d[at..at + 4].try_into().unwrap());
         for (build, sites) in [(&FG, vec![&SITES[0], &SITES[1], &SITES[2], &HELD_FG, &RING]), (&XELL, vec![&HELD_XELL])] {
             let path = dir.join(build.name);

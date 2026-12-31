@@ -165,7 +165,7 @@ const SHOWN_HIDDEN: &[(&str, &str)] = &[("1", "look.value.shown"), ("0", "look.v
 /// VODKA's stages of a renderer switch (F1 > Advanced): 2 first, its default.
 const STAGES: &[(&str, &str)] = &[("2", "2"), ("1", "1"), ("0", "look.advanced.stage_off")];
 
-/// MAP KEY SPEED's values (`CLANCY_KEY_STICK_MENU`): the default (0.5) first.
+/// MAP KEY SPEED's values (`VODKA_KEY_STICK_MENU`): the default (0.5) first.
 pub const MAP_KEY_SPEEDS: &[(&str, &str)] = &[
     ("", "look.map_key_speed.default"),
     ("0.25", "0.25"),
@@ -248,7 +248,7 @@ const MIP_BIASES: &[(&str, &str)] = &[
 
 /// VODKA's SCREEN EFFECTS rows: the effect shown (`1`) or left out (`0`,
 /// as VODKA's play defaults have each); `vodka run` sets the effect's
-/// `CLANCY_NO_...` switch from it.
+/// `VODKA_NO_...` switch from it.
 const EFFECT: &[(&str, &str)] = &[("0", "menu.choice.off"), ("1", "menu.choice.on")];
 
 /// Every start option, by its key in `LAYOUT` (`+key`).
@@ -257,7 +257,7 @@ pub(super) const STARTS: &[Start] = &[
         key: "vehicle_auto_center",
         store: Store::Controls,
         values: &[("1", "menu.choice.on"), ("auto", "menu.choice.auto"), ("0", "menu.choice.off")],
-        first: Some("CLANCY_VEHICLE_AUTO_CENTER"),
+        first: Some("VODKA_VEHICLE_AUTO_CENTER"),
     },
     Start {
         key: "gas_rise",
@@ -269,9 +269,9 @@ pub(super) const STARTS: &[Start] = &[
         key: "sensitivity",
         store: Store::Controls,
         values: &[("1", "1"), ("0.25", "0.25"), ("0.5", "0.5"), ("0.75", "0.75"), ("1.25", "1.25"), ("1.5", "1.5"), ("2", "2"), ("3", "3")],
-        first: Some("CLANCY_MOUSE_SENS"),
+        first: Some("VODKA_MOUSE_SENS"),
     },
-    Start { key: "invert_y", store: Store::Controls, values: OFF_ON, first: Some("CLANCY_MOUSE_INVERT_Y") },
+    Start { key: "invert_y", store: Store::Controls, values: OFF_ON, first: Some("VODKA_MOUSE_INVERT_Y") },
     // KEY PRESS STRENGTH (live, kept in `controls.ini`): how hard keys press LT and RT.
     Start { key: "lt_strength", store: Store::Controls, values: KEY_STRENGTHS, first: None },
     Start { key: "rt_strength", store: Store::Controls, values: KEY_STRENGTHS, first: None },
@@ -287,14 +287,14 @@ pub(super) const STARTS: &[Start] = &[
     Start { key: "vibration_damage", store: Store::Controls, values: ON_OFF, first: None },
     Start { key: "vibration_crashes", store: Store::Controls, values: ON_OFF, first: None },
     Start { key: "vibration_landings", store: Store::Controls, values: ON_OFF, first: None },
-    Start { key: "wheel_invert", store: Store::Controls, values: OFF_ON, first: Some("CLANCY_WHEEL_SCROLL_INVERT") },
+    Start { key: "wheel_invert", store: Store::Controls, values: OFF_ON, first: Some("VODKA_WHEEL_SCROLL_INVERT") },
     // No stick acceleration for mouse (live): `crate::mousehook::linearlook`.
-    Start { key: "mouse_linear_look", store: Store::Controls, values: ON_OFF, first: Some("CLANCY_MOUSE_LINEAR_LOOK") },
+    Start { key: "mouse_linear_look", store: Store::Controls, values: ON_OFF, first: Some("VODKA_MOUSE_LINEAR_LOOK") },
     Start {
         key: "lmb_melee",
         store: Store::Controls,
         values: &[("0", "menu.choice.off"), ("b", "B"), ("x", "X"), ("1", "X + RT")],
-        first: Some("CLANCY_LMB_MELEE"),
+        first: Some("VODKA_LMB_MELEE"),
     },
     Start {
         key: "controls",
@@ -307,7 +307,7 @@ pub(super) const STARTS: &[Start] = &[
             // beside XInput's and their prompts (`vodka run`).
             ("dualsense", "look.controls.dualsense"),
         ],
-        first: Some("CLANCY_CONTROLS"),
+        first: Some("VODKA_CONTROLS"),
     },
     Start {
         key: "prompts",
@@ -320,16 +320,16 @@ pub(super) const STARTS: &[Start] = &[
             ("nintendo", "Nintendo"),
             ("keys", "look.prompts.keys"),
         ],
-        first: Some("CLANCY_PROMPTS"),
+        first: Some("VODKA_PROMPTS"),
     },
     Start {
         key: "ds_triggers",
         store: Store::Menu,
         values: &[("auto", "menu.choice.auto"), ("1", "menu.choice.on"), ("0", "menu.choice.off")],
-        first: Some("CLANCY_DS_TRIGGERS"),
+        first: Some("VODKA_DS_TRIGGERS"),
     },
-    Start { key: "ds_link", store: Store::Menu, values: &[("auto", "menu.choice.auto"), ("bluetooth", "Bluetooth"), ("usb", "USB")], first: Some("CLANCY_DS_LINK") },
-    Start { key: "ds_trigger_strength", store: Store::Menu, values: TRIGGER_STRENGTHS, first: Some("CLANCY_DS_TRIGGER_STRENGTH") },
+    Start { key: "ds_link", store: Store::Menu, values: &[("auto", "menu.choice.auto"), ("bluetooth", "Bluetooth"), ("usb", "USB")], first: Some("VODKA_DS_LINK") },
+    Start { key: "ds_trigger_strength", store: Store::Menu, values: TRIGGER_STRENGTHS, first: Some("VODKA_DS_TRIGGER_STRENGTH") },
     Start { key: "ds_aim_trigger", store: Store::Menu, values: OWN_TRIGGER_STRENGTHS, first: None },
     Start { key: "ds_shoot_trigger", store: Store::Menu, values: OWN_TRIGGER_STRENGTHS, first: None },
     Start { key: "ds_brake_trigger", store: Store::Menu, values: OWN_TRIGGER_STRENGTHS, first: None },
@@ -350,7 +350,7 @@ pub(super) const STARTS: &[Start] = &[
             ("purple", "look.lightbar.purple"),
             ("white", "look.lightbar.white"),
         ],
-        first: Some("CLANCY_DS_LIGHTBAR"),
+        first: Some("VODKA_DS_LIGHTBAR"),
     },
     Start { key: "ds_lightbar_first", store: Store::Menu, values: OWN_LIGHTBARS, first: None },
     Start { key: "ds_lightbar_second", store: Store::Menu, values: OWN_LIGHTBARS, first: None },
@@ -360,7 +360,7 @@ pub(super) const STARTS: &[Start] = &[
         key: "ds_haptics",
         store: Store::Menu,
         values: &[("auto", "menu.choice.auto"), ("1", "menu.choice.on"), ("0", "menu.choice.off")],
-        first: Some("CLANCY_DS_HAPTICS"),
+        first: Some("VODKA_DS_HAPTICS"),
     },
     Start {
         key: "ds_haptics_boost",
@@ -378,7 +378,7 @@ pub(super) const STARTS: &[Start] = &[
         key: "ds_speaker",
         store: Store::Menu,
         values: &[("pad", "look.speaker.pad"), ("both", "look.speaker.both"), ("0", "look.speaker.main")],
-        first: Some("CLANCY_DS_SPEAKER"),
+        first: Some("VODKA_DS_SPEAKER"),
     },
     Start {
         key: "ds_speaker_volume",
@@ -395,12 +395,12 @@ pub(super) const STARTS: &[Start] = &[
             ("20", "20%"),
             ("10", "10%"),
         ],
-        first: Some("CLANCY_DS_SPEAKER_VOLUME"),
+        first: Some("VODKA_DS_SPEAKER_VOLUME"),
     },
     Start { key: "ds_phone", store: Store::Menu, values: ON_OFF, first: None },
     Start { key: "ds_police_radio", store: Store::Menu, values: ON_OFF, first: None },
     Start { key: "ds_mute_button", store: Store::Menu, values: OFF_ON, first: None },
-    Start { key: "ds_touchpad", store: Store::Menu, values: &[("1", "look.touchpad.both"), ("map", "look.touchpad.map"), ("swipes", "look.touchpad.swipes"), ("0", "menu.choice.off")], first: Some("CLANCY_DS_TOUCHPAD") },
+    Start { key: "ds_touchpad", store: Store::Menu, values: &[("1", "look.touchpad.both"), ("map", "look.touchpad.map"), ("swipes", "look.touchpad.swipes"), ("0", "menu.choice.off")], first: Some("VODKA_DS_TOUCHPAD") },
     Start { key: "ds_touch_speed", store: Store::Menu, values: &[("5", "5"), ("1", "1"), ("2", "2"), ("3", "3"), ("4", "4"), ("6", "6"), ("7", "7"), ("8", "8"), ("9", "9"), ("10", "10")], first: None },
     Start { key: "ds_touch_invert", store: Store::Menu, values: OFF_ON, first: None },
     Start { key: "ds_swipe_up", store: Store::Menu, values: &swipes("up"), first: None },
@@ -414,7 +414,7 @@ pub(super) const STARTS: &[Start] = &[
     Start { key: "sc_haptics", store: Store::Menu, values: ON_OFF, first: None },
     Start { key: "sc_gyro", store: Store::Menu, values: GYRO_AIMS, first: None },
     Start { key: "ds_gyro", store: Store::Menu, values: SONY_GYRO_AIMS, first: None },
-    Start { key: "mfg_unlocker", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_MFG_UNLOCKER") },
+    Start { key: "mfg_unlocker", store: Store::Menu, values: OFF_ON, first: Some("VODKA_MFG_UNLOCKER") },
     // Automatic (nothing kept): `crate::panels::f1::base::gpu::slfg` picks, Streamline on Windows when its files
     // are complete, else VODKA's own path. VODKA's path is kept as `vodka`, not as the
     // variable's `ngx`: older builds showed and exported `ngx` as the row's default while the
@@ -423,15 +423,15 @@ pub(super) const STARTS: &[Start] = &[
         key: "fg_backend",
         store: Store::Menu,
         values: &[("auto", "menu.choice.auto"), ("vodka", "look.fg_backend.vodka"), ("streamline", "Streamline")],
-        first: Some("CLANCY_FG_BACKEND"),
+        first: Some("VODKA_FG_BACKEND"),
     },
     Start {
         key: "perf_overlay",
         store: Store::Menu,
         values: &[("0", "menu.choice.off"), ("mini", "look.perf.small"), ("1", "look.perf.medium")],
-        first: Some("CLANCY_PERF_OVERLAY"),
+        first: Some("VODKA_PERF_OVERLAY"),
     },
-    Start { key: "advisor", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_NO_ADVISOR") },
+    Start { key: "advisor", store: Store::Menu, values: ON_OFF, first: Some("VODKA_NO_ADVISOR") },
     Start {
         key: "panel_shown",
         store: Store::Menu,
@@ -442,7 +442,7 @@ pub(super) const STARTS: &[Start] = &[
         key: "panel_scale",
         store: Store::Menu,
         values: &[("50", "50%"), ("60", "60%"), ("70", "70%"), ("80", "80%"), ("90", "90%"), ("100", "100%"), ("110", "110%"), ("120", "120%"), ("130", "130%"), ("140", "140%"), ("150", "150%")],
-        first: Some("CLANCY_PANEL_SCALE"),
+        first: Some("VODKA_PANEL_SCALE"),
     },
     Start {
         key: "panel_corner",
@@ -453,79 +453,79 @@ pub(super) const STARTS: &[Start] = &[
             ("bottom-left", "look.corner.bottom_left"),
             ("bottom-right", "look.corner.bottom_right"),
         ],
-        first: Some("CLANCY_PANEL_CORNER"),
+        first: Some("VODKA_PANEL_CORNER"),
     },
     Start {
         key: "panel_opacity",
         store: Store::Menu,
         values: &[("50", "50%"), ("0", "0%"), ("25", "25%"), ("75", "75%"), ("100", "100%")],
-        first: Some("CLANCY_PANEL_OPACITY"),
+        first: Some("VODKA_PANEL_OPACITY"),
     },
     Start {
         key: "panel_color",
         store: Store::Menu,
         values: &[("black", "look.color.black"), ("plum", "look.color.plum"), ("graphite", "look.color.graphite"), ("navy", "look.color.navy"), ("petrol", "look.color.petrol"), ("forest", "look.color.forest"), ("wine", "look.color.wine"), ("violet", "look.color.violet"), ("brown", "look.color.brown"), ("midnight", "look.color.midnight")],
-        first: Some("CLANCY_PANEL_COLOR"),
+        first: Some("VODKA_PANEL_COLOR"),
     },
-    Start { key: "panel_small_detail", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_PANEL_SMALL_DETAIL") },
+    Start { key: "panel_small_detail", store: Store::Menu, values: ON_OFF, first: Some("VODKA_PANEL_SMALL_DETAIL") },
     Start {
         key: "display_mode",
         store: Store::Menu,
         values: &[("windowed", "look.display.windowed"), ("borderless", "look.display.borderless")],
-        first: Some("CLANCY_DISPLAY_MODE"),
+        first: Some("VODKA_DISPLAY_MODE"),
     },
-    Start { key: "stretch", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_STRETCH") },
+    Start { key: "stretch", store: Store::Menu, values: OFF_ON, first: Some("VODKA_STRETCH") },
     // F1 > Display and info > Output: the black bars beside the pause menu and map on a wide
     // output (`crate::panels::f1::base::gpu::planes`), at once.
-    Start { key: "pause_bars", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_PAUSE_BARS") },
+    Start { key: "pause_bars", store: Store::Menu, values: ON_OFF, first: Some("VODKA_PAUSE_BARS") },
     // The title's own bars above and below cutscenes (`crate::mousehook::cutscene_bars_tick`).
-    Start { key: "cutscene_bars", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_CUTSCENE_BARS") },
+    Start { key: "cutscene_bars", store: Store::Menu, values: ON_OFF, first: Some("VODKA_CUTSCENE_BARS") },
     // VODKA F1 rows whose code the base already has.
     Start {
         key: "dlss_preset",
         store: Store::Menu,
         values: &[("default", "look.dlss_preset.default"), ("k", "K"), ("j", "J"), ("m", "M"), ("l", "L")],
-        first: Some("CLANCY_DLSS_PRESET"),
+        first: Some("VODKA_DLSS_PRESET"),
     },
-    Start { key: "hdr", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_HDR") },
+    Start { key: "hdr", store: Store::Menu, values: OFF_ON, first: Some("VODKA_HDR") },
     // F1 > Display and info > Output: HDR's paper white (menus and HUD) and peak brightness,
-    // `CLANCY_HDR_PAPER_WHITE` / `CLANCY_HDR_MAX_NITS` (`crate::render::hdr`): the first at once, the second from the next start.
+    // `VODKA_HDR_PAPER_WHITE` / `VODKA_HDR_MAX_NITS` (`crate::render::hdr`): the first at once, the second from the next start.
     Start {
         key: "hdr_paper_white",
         store: Store::Menu,
         values: &[("150", "look.nits.150"), ("80", "look.nits.80"), ("100", "look.nits.100"), ("200", "look.nits.200"), ("250", "look.nits.250"), ("300", "look.nits.300"), ("400", "look.nits.400"), ("500", "look.nits.500")],
-        first: Some("CLANCY_HDR_PAPER_WHITE"),
+        first: Some("VODKA_HDR_PAPER_WHITE"),
     },
     Start {
         key: "hdr_max_nits",
         store: Store::Menu,
         values: &[("auto", "menu.choice.auto"), ("400", "look.nits.400"), ("600", "look.nits.600"), ("800", "look.nits.800"), ("1000", "look.nits.1000"), ("1500", "look.nits.1500"), ("2000", "look.nits.2000"), ("4000", "look.nits.4000")],
-        first: Some("CLANCY_HDR_MAX_NITS"),
+        first: Some("VODKA_HDR_MAX_NITS"),
     },
     // ReBAR: card memory the CPU writes straight into (`GPU_UPLOAD` heaps or
     // NVAPI CPU-visible memory). On by default (owner 2026-12-16).
-    Start { key: "rebar", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_GPU_UPLOAD") },
+    Start { key: "rebar", store: Store::Menu, values: ON_OFF, first: Some("VODKA_GPU_UPLOAD") },
     // Reverse ReBAR: past a line under the budget, memory goes to the PC's (`crate::panels::f1::base::gpu::rrb`). Off by
     // default; for cards well under 8 GB, holding the card under its budget (owner 2026-12-21).
-    Start { key: "rrb", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_RRB") },
+    Start { key: "rrb", store: Store::Menu, values: OFF_ON, first: Some("VODKA_RRB") },
     Start {
         key: "skip_intro",
         store: Store::Menu,
         values: &[("0", "menu.choice.off"), ("1", "look.skip_intro.once"), ("all", "look.skip_intro.all")],
-        first: Some("CLANCY_SKIP_BINK"),
+        first: Some("VODKA_SKIP_BINK"),
     },
     Start {
         key: "dark_title",
         store: Store::Menu,
         values: &[("auto", "menu.choice.auto"), ("1", "menu.choice.on"), ("0", "menu.choice.off")],
-        first: Some("CLANCY_DARK_TITLE"),
+        first: Some("VODKA_DARK_TITLE"),
     },
-    Start { key: "map_drag_invert", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_MAP_DRAG_INVERT") },
+    Start { key: "map_drag_invert", store: Store::Menu, values: OFF_ON, first: Some("VODKA_MAP_DRAG_INVERT") },
     Start {
         key: "dualsense",
         store: Store::Menu,
         values: &[("auto", "menu.choice.auto"), ("1", "menu.choice.on"), ("0", "menu.choice.off")],
-        first: Some("CLANCY_DUALSENSE"),
+        first: Some("VODKA_DUALSENSE"),
     },
     Start {
         key: "stream_budget",
@@ -560,20 +560,20 @@ pub(super) const STARTS: &[Start] = &[
     // VODKA's F1 > Memory rows (CARRY.md row 2 and the Memory tab). Each
     // keeps VODKA's variable and default; `apps/vodka` `run::menu_choices`
     // hands a kept value on. Rows in [`NOT_IN_BUILD`] are shown dimmed.
-    Start { key: "wc_no_back", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_WC_NO_BACK") },
+    Start { key: "wc_no_back", store: Store::Menu, values: ON_OFF, first: Some("VODKA_WC_NO_BACK") },
     Start {
         key: "inplace_view",
         store: Store::Menu,
         values: &[("0", "look.inplace_view.off"), ("1", "look.inplace_view.part"), ("2", "look.inplace_view.buffers")],
-        first: Some("CLANCY_INPLACE_VIEW"),
+        first: Some("VODKA_INPLACE_VIEW"),
     },
-    Start { key: "soft_views", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_SOFT_VIEWS") },
-    Start { key: "texture_no_wait", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_TEXTURE_NO_WAIT") },
+    Start { key: "soft_views", store: Store::Menu, values: ON_OFF, first: Some("VODKA_SOFT_VIEWS") },
+    Start { key: "texture_no_wait", store: Store::Menu, values: ON_OFF, first: Some("VODKA_TEXTURE_NO_WAIT") },
     Start {
         key: "texture_pass_budget",
         store: Store::Menu,
         values: &[("auto", "menu.choice.auto"), ("8", "8 ms"), ("16", "16 ms")],
-        first: Some("CLANCY_TEXSPK_PASS_MS"),
+        first: Some("VODKA_TEXSPK_PASS_MS"),
     },
     Start {
         key: "host_cache",
@@ -603,35 +603,35 @@ pub(super) const STARTS: &[Start] = &[
             ("whole", "look.ram_trim.whole"),
             ("off", "menu.choice.off"),
         ],
-        first: Some("CLANCY_RAM_TRIM"),
+        first: Some("VODKA_RAM_TRIM"),
     },
-    Start { key: "pipeline_release", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_PIPELINE_RELEASE") },
+    Start { key: "pipeline_release", store: Store::Menu, values: ON_OFF, first: Some("VODKA_PIPELINE_RELEASE") },
     // One of two chiplets for the game (`crate::system::cores`).
-    Start { key: "cores", store: Store::Menu, values: &[("free", "menu.choice.off"), ("ccd", "menu.choice.on")], first: Some("CLANCY_CORES") },
-    Start { key: "audio_heap_lock", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_AUDIO_HEAP_LOCK") },
+    Start { key: "cores", store: Store::Menu, values: &[("free", "menu.choice.off"), ("ccd", "menu.choice.on")], first: Some("VODKA_CORES") },
+    Start { key: "audio_heap_lock", store: Store::Menu, values: OFF_ON, first: Some("VODKA_AUDIO_HEAP_LOCK") },
     // VODKA's PRECOMPILE WORKERS (Tools): the workers of the next shader preload
-    // (`vodka preload`, `CLANCY_PRELOAD_JOBS`); auto is each step's own default.
-    Start { key: "preload_workers", store: Store::Menu, values: PRELOAD_WORKERS, first: Some("CLANCY_PRELOAD_JOBS") },
+    // (`vodka preload`, `VODKA_PRELOAD_JOBS`); auto is each step's own default.
+    Start { key: "preload_workers", store: Store::Menu, values: PRELOAD_WORKERS, first: Some("VODKA_PRELOAD_JOBS") },
     // VODKA's F1 Lighting rows and its ray tracing rows (`super::lighting`).
-    Start { key: "light_estimate", store: Store::Menu, values: super::lighting::LIGHT_ESTIMATE, first: Some("CLANCY_AMBIENT") },
-    Start { key: "shadow_lift", store: Store::Menu, values: super::lighting::SHADOW_LIFT, first: Some("CLANCY_SHADOW_LIFT") },
-    Start { key: "neutral_probe", store: Store::Menu, values: super::lighting::NEUTRAL_PROBE, first: Some("CLANCY_PROBE_NEUTRAL") },
-    Start { key: "reflection_estimate", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_AMBIENT_SPECULAR") },
-    Start { key: "fog_cap", store: Store::Menu, values: super::lighting::FOG_CAP, first: Some("CLANCY_AMBIENT_AIR") },
-    Start { key: "water_light", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_WATER_LIGHT") },
-    Start { key: "leave_out", store: Store::Menu, values: super::lighting::LEAVE_OUT, first: Some("CLANCY_LEAVE_OUT") },
-    Start { key: "distant_rt_shadows", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_DISTANT_RT_SHADOWS") },
+    Start { key: "light_estimate", store: Store::Menu, values: super::lighting::LIGHT_ESTIMATE, first: Some("VODKA_AMBIENT") },
+    Start { key: "shadow_lift", store: Store::Menu, values: super::lighting::SHADOW_LIFT, first: Some("VODKA_SHADOW_LIFT") },
+    Start { key: "neutral_probe", store: Store::Menu, values: super::lighting::NEUTRAL_PROBE, first: Some("VODKA_PROBE_NEUTRAL") },
+    Start { key: "reflection_estimate", store: Store::Menu, values: OFF_ON, first: Some("VODKA_AMBIENT_SPECULAR") },
+    Start { key: "fog_cap", store: Store::Menu, values: super::lighting::FOG_CAP, first: Some("VODKA_AMBIENT_AIR") },
+    Start { key: "water_light", store: Store::Menu, values: ON_OFF, first: Some("VODKA_WATER_LIGHT") },
+    Start { key: "leave_out", store: Store::Menu, values: super::lighting::LEAVE_OUT, first: Some("VODKA_LEAVE_OUT") },
+    Start { key: "distant_rt_shadows", store: Store::Menu, values: ON_OFF, first: Some("VODKA_DISTANT_RT_SHADOWS") },
     Start { key: "repainted_textures", store: Store::Menu, values: super::lighting::REPAINTED, first: None },
-    Start { key: "chroma_scrub", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_AMBIENT_CHROMA_SCRUB") },
-    Start { key: "mirror_light", store: Store::Menu, values: super::lighting::MIRROR_LIGHT, first: Some("CLANCY_MIRROR_AMBIENT") },
-    Start { key: "ray_tracing", store: Store::Menu, values: super::lighting::RAY_TRACING, first: Some("CLANCY_MENU_RT") },
+    Start { key: "chroma_scrub", store: Store::Menu, values: OFF_ON, first: Some("VODKA_AMBIENT_CHROMA_SCRUB") },
+    Start { key: "mirror_light", store: Store::Menu, values: super::lighting::MIRROR_LIGHT, first: Some("VODKA_MIRROR_AMBIENT") },
+    Start { key: "ray_tracing", store: Store::Menu, values: super::lighting::RAY_TRACING, first: Some("VODKA_MENU_RT") },
     Start { key: "hw_rt_host", store: Store::Menu, values: super::lighting::HW_RT_HOST, first: None },
     Start { key: "hw_rt_positions", store: Store::Menu, values: super::lighting::HW_RT_POSITIONS, first: None },
     Start { key: "hw_rt_compact", store: Store::Menu, values: super::lighting::HW_RT_COMPACT, first: None },
     // VODKA's F1 > Frame generation and Display and info rows the base had not
     // (`vodka run` sets their variables: `apps/vodka/src/display_rows.rs`).
-    Start { key: "fsr4_int8", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_FSR4_INT8") },
-    Start { key: "movie_gate", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_MOVIE_GATE") },
+    Start { key: "fsr4_int8", store: Store::Menu, values: OFF_ON, first: Some("VODKA_FSR4_INT8") },
+    Start { key: "movie_gate", store: Store::Menu, values: OFF_ON, first: Some("VODKA_MOVIE_GATE") },
     // The words over the picture when the view changes (`crate::settings::change_first_person`).
     Start { key: "view_notice", store: Store::Menu, values: SHOWN_HIDDEN, first: None },
     Start { key: "view_key", store: Store::Menu, values: ON_OFF, first: None },
@@ -641,75 +641,75 @@ pub(super) const STARTS: &[Start] = &[
     Start { key: "building_notice", store: Store::Menu, values: SHOWN_HIDDEN, first: None },
     // What holds the game back (`crate::panels::warns`).
     Start { key: "perf_warnings", store: Store::Menu, values: SHOWN_HIDDEN, first: None },
-    Start { key: "cutscene_gate", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_CUTSCENE_GATE") },
-    Start { key: "force_mfg_rtx40", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_FORCE_MFG_RTX40") },
-    Start { key: "what_limits_fps", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_ADVISOR") },
-    Start { key: "fps_line", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_FPS_LINE") },
-    // VODKA's Stats rows: what the panel (F3) shows, at once (`CLANCY_PANEL_*`).
-    Start { key: "stats_fps", store: Store::Menu, values: SHOWN_HIDDEN, first: Some("CLANCY_PANEL_FPS") },
-    Start { key: "stats_picture", store: Store::Menu, values: SHOWN_HIDDEN, first: Some("CLANCY_PANEL_PICTURE") },
-    Start { key: "stats_gpu", store: Store::Menu, values: SHOWN_HIDDEN, first: Some("CLANCY_PANEL_GPU") },
-    Start { key: "stats_memory", store: Store::Menu, values: SHOWN_HIDDEN, first: Some("CLANCY_PANEL_MEMORY") },
-    Start { key: "stats_cpu", store: Store::Menu, values: SHOWN_HIDDEN, first: Some("CLANCY_PANEL_CPU") },
-    Start { key: "stats_specs", store: Store::Menu, values: SHOWN_HIDDEN, first: Some("CLANCY_PANEL_SPECS") },
-    Start { key: "stats_graphs", store: Store::Menu, values: SHOWN_HIDDEN, first: Some("CLANCY_PANEL_GRAPHS") },
-    Start { key: "tearing", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_TEARING") },
+    Start { key: "cutscene_gate", store: Store::Menu, values: OFF_ON, first: Some("VODKA_CUTSCENE_GATE") },
+    Start { key: "force_mfg_rtx40", store: Store::Menu, values: OFF_ON, first: Some("VODKA_FORCE_MFG_RTX40") },
+    Start { key: "what_limits_fps", store: Store::Menu, values: OFF_ON, first: Some("VODKA_ADVISOR") },
+    Start { key: "fps_line", store: Store::Menu, values: OFF_ON, first: Some("VODKA_FPS_LINE") },
+    // VODKA's Stats rows: what the panel (F3) shows, at once (`VODKA_PANEL_*`).
+    Start { key: "stats_fps", store: Store::Menu, values: SHOWN_HIDDEN, first: Some("VODKA_PANEL_FPS") },
+    Start { key: "stats_picture", store: Store::Menu, values: SHOWN_HIDDEN, first: Some("VODKA_PANEL_PICTURE") },
+    Start { key: "stats_gpu", store: Store::Menu, values: SHOWN_HIDDEN, first: Some("VODKA_PANEL_GPU") },
+    Start { key: "stats_memory", store: Store::Menu, values: SHOWN_HIDDEN, first: Some("VODKA_PANEL_MEMORY") },
+    Start { key: "stats_cpu", store: Store::Menu, values: SHOWN_HIDDEN, first: Some("VODKA_PANEL_CPU") },
+    Start { key: "stats_specs", store: Store::Menu, values: SHOWN_HIDDEN, first: Some("VODKA_PANEL_SPECS") },
+    Start { key: "stats_graphs", store: Store::Menu, values: SHOWN_HIDDEN, first: Some("VODKA_PANEL_GRAPHS") },
+    Start { key: "tearing", store: Store::Menu, values: ON_OFF, first: Some("VODKA_TEARING") },
     Start {
         key: "pace",
         store: Store::Menu,
         values: &[("0", "menu.choice.off"), ("auto", "menu.choice.auto"), ("even", "look.pace.even"), ("1", "look.pace.1"), ("2", "look.pace.2"), ("4", "look.pace.4")],
-        first: Some("CLANCY_PACE"),
+        first: Some("VODKA_PACE"),
     },
-    Start { key: "keep_awake", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_KEEP_AWAKE") },
+    Start { key: "keep_awake", store: Store::Menu, values: ON_OFF, first: Some("VODKA_KEEP_AWAKE") },
     // F1 > Display and info > Power: the render and recording threads held at highest
     // priority (`crate::panels::f1::base::modules::recordside`); off by default (it can starve the sound threads).
-    Start { key: "record_side", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_RECORD_SIDE") },
+    Start { key: "record_side", store: Store::Menu, values: OFF_ON, first: Some("VODKA_RECORD_SIDE") },
     // F1 > Display and info > Achievements: off, none are kept or shown and the
     // pause menu has no Achievements entry (`crate::panels::f1::base::achievements::enabled`), from the next start.
-    Start { key: "achievements", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_ACHIEVEMENTS") },
-    Start { key: "pause_entries", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_PAUSE_ENTRIES") },
+    Start { key: "achievements", store: Store::Menu, values: ON_OFF, first: Some("VODKA_ACHIEVEMENTS") },
+    Start { key: "pause_entries", store: Store::Menu, values: ON_OFF, first: Some("VODKA_PAUSE_ENTRIES") },
     // F1 > Display and info > Screenshots: where the screenshot key saves
     // (`crate::panels::f1::base::modules::display`, read at each shot).
     Start {
         key: "screenshot_folder",
         store: Store::Menu,
         values: &[("vodka", "look.shot_folder.vodka"), ("pictures", "look.shot_folder.pictures"), ("captures", "look.shot_folder.captures")],
-        first: Some("CLANCY_SCREENSHOT_DIR"),
+        first: Some("VODKA_SCREENSHOT_DIR"),
     },
     Start {
         key: "pause_idle",
         store: Store::Menu,
         values: &[("0", "menu.choice.off"), ("60", "look.pause_idle.60"), ("300", "look.pause_idle.300")],
-        first: Some("CLANCY_PAUSE_IDLE_SECS"),
+        first: Some("VODKA_PAUSE_IDLE_SECS"),
     },
-    Start { key: "skip_start", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_SKIP_START") },
+    Start { key: "skip_start", store: Store::Menu, values: OFF_ON, first: Some("VODKA_SKIP_START") },
     Start {
         key: "dsp_gain",
         store: Store::Menu,
         values: &[("1", "look.dsp_gain.default"), ("1.5", "1.5"), ("2", "2"), ("3", "3"), ("4", "4")],
-        first: Some("CLANCY_DSP_GAIN"),
+        first: Some("VODKA_DSP_GAIN"),
     },
     // VODKA's Controls rows (its F1 menu): MOUSE CAPTURE, DIRECT MOUSE AIM,
     // MAP KEY SPEED (live), ENGLISH KEYBOARD, OTHER CONTROLLERS and STADIA
     // CONTROLLER. `vodka run` hands each to the next start as its variable.
-    Start { key: "mouse_capture", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_MOUSE_CAPTURE") },
-    Start { key: "menu_mouse", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_MENU_MOUSE") },
+    Start { key: "mouse_capture", store: Store::Menu, values: ON_OFF, first: Some("VODKA_MOUSE_CAPTURE") },
+    Start { key: "menu_mouse", store: Store::Menu, values: ON_OFF, first: Some("VODKA_MENU_MOUSE") },
     // The edge the menu lies along.
-    Start { key: "menu_layout", store: Store::Menu, values: &[("right", "look.menu_layout.right"), ("left", "look.menu_layout.left")], first: Some("CLANCY_MENU_LAYOUT") },
-    Start { key: "bindings_only", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_BINDINGS_ONLY") },
-    Start { key: "wheel_hold", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_WHEEL_HOLD") },
+    Start { key: "menu_layout", store: Store::Menu, values: &[("right", "look.menu_layout.right"), ("left", "look.menu_layout.left")], first: Some("VODKA_MENU_LAYOUT") },
+    Start { key: "bindings_only", store: Store::Menu, values: OFF_ON, first: Some("VODKA_BINDINGS_ONLY") },
+    Start { key: "wheel_hold", store: Store::Menu, values: OFF_ON, first: Some("VODKA_WHEEL_HOLD") },
     Start { key: "wheel_sensitivity", store: Store::Menu,
         values: &[("0.008", "0.008"), ("0.004", "0.004"), ("0.012", "0.012"), ("0.016", "0.016"), ("0.024", "0.024")],
-        first: Some("CLANCY_WHEEL_SENS") },
+        first: Some("VODKA_WHEEL_SENS") },
     Start { key: "map_drag_sensitivity", store: Store::Menu,
         values: &[("2.5", "2.5"), ("0.5", "0.5"), ("1", "1"), ("5", "5"), ("10", "10")],
-        first: Some("CLANCY_MAP_DRAG_SENS") },
-    Start { key: "native_mouse", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_NATIVE_MOUSE") },
-    Start { key: "map_key_speed", store: Store::Menu, values: MAP_KEY_SPEEDS, first: Some("CLANCY_KEY_STICK_MENU") },
-    Start { key: "english_keyboard", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_IME_ENGLISH") },
-    Start { key: "game_keyboard", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_GAME_KEYBOARD") },
-    Start { key: "generic_pads", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_GENERIC_PADS") },
-    Start { key: "hid_pads", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_HID_PADS") },
+        first: Some("VODKA_MAP_DRAG_SENS") },
+    Start { key: "native_mouse", store: Store::Menu, values: ON_OFF, first: Some("VODKA_NATIVE_MOUSE") },
+    Start { key: "map_key_speed", store: Store::Menu, values: MAP_KEY_SPEEDS, first: Some("VODKA_KEY_STICK_MENU") },
+    Start { key: "english_keyboard", store: Store::Menu, values: OFF_ON, first: Some("VODKA_IME_ENGLISH") },
+    Start { key: "game_keyboard", store: Store::Menu, values: ON_OFF, first: Some("VODKA_GAME_KEYBOARD") },
+    Start { key: "generic_pads", store: Store::Menu, values: ON_OFF, first: Some("VODKA_GENERIC_PADS") },
+    Start { key: "hid_pads", store: Store::Menu, values: ON_OFF, first: Some("VODKA_HID_PADS") },
     // VODKA's Picture rows (`super::picture`).
     Start { key: "picture_preset", store: Store::Menu, values: PICTURE_PRESETS, first: None },
     Start {
@@ -723,7 +723,7 @@ pub(super) const STARTS: &[Start] = &[
             ("3:2", "3:2 (2160 × 1440)"),
             ("4:3", "4:3 (1920 × 1440)"),
         ],
-        first: Some("CLANCY_ASPECT"),
+        first: Some("VODKA_ASPECT"),
     },
     Start {
         key: "ultrawide",
@@ -743,7 +743,7 @@ pub(super) const STARTS: &[Start] = &[
         key: "supersampling",
         store: Store::Menu,
         values: &[("0", "menu.choice.off"), ("1.25", "1.25x"), ("1.5", "1.5x"), ("2", "2x")],
-        first: Some("CLANCY_SUPERSAMPLING"),
+        first: Some("VODKA_SUPERSAMPLING"),
     },
     Start {
         key: "adapter",
@@ -755,7 +755,7 @@ pub(super) const STARTS: &[Start] = &[
             ("#3", "look.start.adapter.card3"),
             ("#4", "look.start.adapter.card4"),
         ],
-        first: Some("CLANCY_ADAPTER"),
+        first: Some("VODKA_ADAPTER"),
     },
     // Which screen the window opens on (`crate::system::screens`).
     Start {
@@ -774,95 +774,95 @@ pub(super) const STARTS: &[Start] = &[
         key: "sharpener",
         store: Store::Menu,
         values: &[("nis", "NIS"), ("cas", "CAS"), ("rcas", "RCAS")],
-        first: Some("CLANCY_SHARPENER"),
+        first: Some("VODKA_SHARPENER"),
     },
-    Start { key: "mip_bias", store: Store::Menu, values: MIP_BIASES, first: Some("CLANCY_MIP_BIAS") },
+    Start { key: "mip_bias", store: Store::Menu, values: MIP_BIASES, first: Some("VODKA_MIP_BIAS") },
     Start {
         key: "aniso",
         store: Store::Menu,
         // (The first is what this renderer does by itself.)
         values: &[("0", "menu.choice.off"), ("2", "2x"), ("4", "4x"), ("8", "8x"), ("16", "16x")],
-        first: Some("CLANCY_ANISO"),
+        first: Some("VODKA_ANISO"),
     },
     // VODKA's Screen effects rows (`vodka_native_loader::title_patch`, `vodka_native_loader::weather`,
     // `vodka_native_shader::emit` postfx).
-    Start { key: "vignette", store: Store::Menu, values: EFFECT, first: Some("CLANCY_NO_VIGNETTE") },
-    Start { key: "aim_vignette", store: Store::Menu, values: EFFECT, first: Some("CLANCY_NO_AIM_VIGNETTE") },
+    Start { key: "vignette", store: Store::Menu, values: EFFECT, first: Some("VODKA_NO_VIGNETTE") },
+    Start { key: "aim_vignette", store: Store::Menu, values: EFFECT, first: Some("VODKA_NO_AIM_VIGNETTE") },
     Start {
         key: "darkening_strength",
         store: Store::Menu,
         values: &[("custom", "look.start.darkening_strength.custom"), ("0", "0%"), ("25", "25%"), ("50", "50%"), ("75", "75%"), ("100", "100%")],
-        first: Some("CLANCY_DARKENING_STRENGTH"),
+        first: Some("VODKA_DARKENING_STRENGTH"),
     },
-    Start { key: "screen_gradient", store: Store::Menu, values: EFFECT, first: Some("CLANCY_NO_SCREEN_GRADIENT") },
-    Start { key: "screen_overlay", store: Store::Menu, values: EFFECT, first: Some("CLANCY_NO_SCREEN_OVERLAY") },
-    Start { key: "lens_flares", store: Store::Menu, values: EFFECT, first: Some("CLANCY_NO_LENS_FLARE") },
-    Start { key: "film_grain", store: Store::Menu, values: EFFECT, first: Some("CLANCY_NO_FILM_GRAIN") },
-    Start { key: "depth_of_field", store: Store::Menu, values: EFFECT, first: Some("CLANCY_NO_DOF") },
-    // Shown by default, unlike the rows above: off (`CLANCY_NO_HEAT_HAZE=1`) leaves out the
+    Start { key: "screen_gradient", store: Store::Menu, values: EFFECT, first: Some("VODKA_NO_SCREEN_GRADIENT") },
+    Start { key: "screen_overlay", store: Store::Menu, values: EFFECT, first: Some("VODKA_NO_SCREEN_OVERLAY") },
+    Start { key: "lens_flares", store: Store::Menu, values: EFFECT, first: Some("VODKA_NO_LENS_FLARE") },
+    Start { key: "film_grain", store: Store::Menu, values: EFFECT, first: Some("VODKA_NO_FILM_GRAIN") },
+    Start { key: "depth_of_field", store: Store::Menu, values: EFFECT, first: Some("VODKA_NO_DOF") },
+    // Shown by default, unlike the rows above: off (`VODKA_NO_HEAT_HAZE=1`) leaves out the
     // shimmer alone, where the Lighting tab's `leave_out` also skips the heap defrag.
-    Start { key: "heat_haze", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_NO_HEAT_HAZE") },
+    Start { key: "heat_haze", store: Store::Menu, values: ON_OFF, first: Some("VODKA_NO_HEAT_HAZE") },
     // The pattern in fog and smoke evened out (`crate::render::smooth`): off by default, at once.
-    Start { key: "fog_filter", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_FOG_FILTER") },
-    // DLSS Ray Reconstruction (`CLANCY_RR=1`): off by default, at the next start.
-    Start { key: "ray_reconstruction", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_RR") },
-    // Its model (`CLANCY_RR_PRESET`): NGX's own pick by default, shown as F (what it picks on a
+    Start { key: "fog_filter", store: Store::Menu, values: OFF_ON, first: Some("VODKA_FOG_FILTER") },
+    // DLSS Ray Reconstruction (`VODKA_RR=1`): off by default, at the next start.
+    Start { key: "ray_reconstruction", store: Store::Menu, values: OFF_ON, first: Some("VODKA_RR") },
+    // Its model (`VODKA_RR_PRESET`): NGX's own pick by default, shown as F (what it picks on a
     // current driver; E on one older than 580), or the transformer presets D and E.
     Start {
         key: "rr_preset",
         store: Store::Menu,
         values: &[("", "Auto (F)"), ("d", "D"), ("e", "E")],
-        first: Some("CLANCY_RR_PRESET"),
+        first: Some("VODKA_RR_PRESET"),
     },
-    // Its raw reflections (`CLANCY_RR_RAW`): off by default, at the next start.
-    Start { key: "rr_raw", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_RR_RAW") },
+    // Its raw reflections (`VODKA_RR_RAW`): off by default, at the next start.
+    Start { key: "rr_raw", store: Store::Menu, values: OFF_ON, first: Some("VODKA_RR_RAW") },
     // What water mirrors gathered from its rays (`crate::render::smooth`): off by default, at once.
-    Start { key: "water_filter", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_WATER_FILTER") },
+    Start { key: "water_filter", store: Store::Menu, values: OFF_ON, first: Some("VODKA_WATER_FILTER") },
     Start {
         key: "weather",
         store: Store::Menu,
         values: &[("game", "look.start.weather.game"), ("rain", "look.start.weather.rain"), ("classic", "look.start.weather.varied")],
-        first: Some("CLANCY_WEATHER"),
+        first: Some("VODKA_WEATHER"),
     },
     // VODKA's F1 > Advanced (for tests), in its order; `super::advanced` says
     // which work in this build and which wait for their feature (dimmed).
     // The add-ons the player owns on their console (`xstore`): off by default.
-    Start { key: "dlc_owned", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_DLC_OWNED") },
-    Start { key: "early_depth", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_EARLY_DEPTH") },
-    Start { key: "relay", store: Store::Menu, values: STAGES, first: Some("CLANCY_RELAY") },
-    Start { key: "card_steps", store: Store::Menu, values: STAGES, first: Some("CLANCY_CARD_STEPS") },
-    Start { key: "placed_fills", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_PLACED_FILLS") },
-    Start { key: "narrow_barriers", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_NARROW_BARRIERS") },
-    Start { key: "indirect_batch", store: Store::Menu, values: STAGES, first: Some("CLANCY_INDIRECT_BATCH") },
+    Start { key: "dlc_owned", store: Store::Menu, values: OFF_ON, first: Some("VODKA_DLC_OWNED") },
+    Start { key: "early_depth", store: Store::Menu, values: ON_OFF, first: Some("VODKA_EARLY_DEPTH") },
+    Start { key: "relay", store: Store::Menu, values: STAGES, first: Some("VODKA_RELAY") },
+    Start { key: "card_steps", store: Store::Menu, values: STAGES, first: Some("VODKA_CARD_STEPS") },
+    Start { key: "placed_fills", store: Store::Menu, values: OFF_ON, first: Some("VODKA_PLACED_FILLS") },
+    Start { key: "narrow_barriers", store: Store::Menu, values: OFF_ON, first: Some("VODKA_NARROW_BARRIERS") },
+    Start { key: "indirect_batch", store: Store::Menu, values: STAGES, first: Some("VODKA_INDIRECT_BATCH") },
     // The base's card copies start at 1 MiB: its default stays (VODKA's launcher sets 64).
-    Start { key: "card_buffers_min_kb", store: Store::Menu, values: &[("1024", "1024"), ("64", "64")], first: Some("CLANCY_CARD_BUFFERS_MIN_KB") },
+    Start { key: "card_buffers_min_kb", store: Store::Menu, values: &[("1024", "1024"), ("64", "64")], first: Some("VODKA_CARD_BUFFERS_MIN_KB") },
     Start {
         key: "port_constants",
         store: Store::Menu,
         values: &[("", "menu.choice.auto"), ("0", "menu.choice.off"), ("1", "menu.choice.on")],
-        first: Some("CLANCY_PORT_CONSTANTS"),
+        first: Some("VODKA_PORT_CONSTANTS"),
     },
-    Start { key: "thin", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_THIN") },
-    Start { key: "join_parts", store: Store::Menu, values: &[("8", "8"), ("1", "look.advanced.join_parts_off")], first: Some("CLANCY_JOIN_PARTS") },
-    Start { key: "async_submit", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_ASYNC_SUBMIT") },
+    Start { key: "thin", store: Store::Menu, values: ON_OFF, first: Some("VODKA_THIN") },
+    Start { key: "join_parts", store: Store::Menu, values: &[("8", "8"), ("1", "look.advanced.join_parts_off")], first: Some("VODKA_JOIN_PARTS") },
+    Start { key: "async_submit", store: Store::Menu, values: OFF_ON, first: Some("VODKA_ASYNC_SUBMIT") },
     // The base's added recording threads: by default half of the processor's, 6 to 8.
     Start {
         key: "recording_threads",
         store: Store::Menu,
         values: &[("", "menu.choice.auto"), ("title", "look.advanced.threads_title"), ("6", "6"), ("7", "7"), ("8", "8")],
-        first: Some("CLANCY_RECORDING_THREADS"),
+        first: Some("VODKA_RECORDING_THREADS"),
     },
     // The longest of the recording jobs on several threads; as the title has it unless asked for.
     Start {
         key: "lighting_parts",
         store: Store::Menu,
         values: &[("", "menu.choice.off"), ("2", "2"), ("3", "3"), ("4", "4")],
-        first: Some("CLANCY_LIGHTING_PARTS"),
+        first: Some("VODKA_LIGHTING_PARTS"),
     },
-    Start { key: "bake_flush_narrow", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_BAKE_FLUSH_NARROW") },
-    Start { key: "rain_range", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_RAIN_RANGE") },
-    Start { key: "record_guard", store: Store::Menu, values: ON_OFF, first: Some("CLANCY_RECORD_GUARD") },
-    Start { key: "skip_title_asserts", store: Store::Menu, values: OFF_ON, first: Some("CLANCY_SKIP_TITLE_ASSERTS") },
+    Start { key: "bake_flush_narrow", store: Store::Menu, values: ON_OFF, first: Some("VODKA_BAKE_FLUSH_NARROW") },
+    Start { key: "rain_range", store: Store::Menu, values: ON_OFF, first: Some("VODKA_RAIN_RANGE") },
+    Start { key: "record_guard", store: Store::Menu, values: ON_OFF, first: Some("VODKA_RECORD_GUARD") },
+    Start { key: "skip_title_asserts", store: Store::Menu, values: OFF_ON, first: Some("VODKA_SKIP_TITLE_ASSERTS") },
 ];
 
 /// VODKA's rows whose feature this build does not have yet: shown dimmed,
@@ -1023,7 +1023,7 @@ pub(super) fn fixed(i: usize) -> bool {
 
 /// The index of the value row `i` shows: while its variable fixes it
 /// ([`fixed`]), the variable's value when the row offers it, so that a
-/// launcher's `CLANCY_RR=1` reads On whatever the menu's file keeps (it
+/// launcher's `VODKA_RR=1` reads On whatever the menu's file keeps (it
 /// read Off, the file's value, dimmed); else the kept value
 /// (`super::picture::current`).
 pub(super) fn shown(s: &State, i: usize) -> usize {
@@ -1048,21 +1048,21 @@ pub(super) fn shown_of(o: &Start, value: Option<&str>, kept: usize) -> usize {
 /// The row token a launcher's `value` for the row's variable means.
 ///
 /// Why not compare the text: several variables are read in ways the row's
-/// tokens do not spell. The screen effect switches are `CLANCY_NO_...`, so
+/// tokens do not spell. The screen effect switches are `VODKA_NO_...`, so
 /// `1` leaves the effect out (the row's Off) and the readers (`vodka_native_shader`
 /// postfx, `vodka` picture) take nothing else as `1`, not even ` 1 `. The
 /// others go through their own readers, so a spelling the run takes shows
 /// the choice the run makes. `None` when it means no row the menu offers.
 fn token_of(o: &Start, value: &str) -> Option<String> {
     const NO_SWITCHES: &[&str] = &[
-        "CLANCY_NO_VIGNETTE",
-        "CLANCY_NO_AIM_VIGNETTE",
-        "CLANCY_NO_SCREEN_GRADIENT",
-        "CLANCY_NO_SCREEN_OVERLAY",
-        "CLANCY_NO_LENS_FLARE",
-        "CLANCY_NO_FILM_GRAIN",
-        "CLANCY_NO_DOF",
-        "CLANCY_NO_HEAT_HAZE",
+        "VODKA_NO_VIGNETTE",
+        "VODKA_NO_AIM_VIGNETTE",
+        "VODKA_NO_SCREEN_GRADIENT",
+        "VODKA_NO_SCREEN_OVERLAY",
+        "VODKA_NO_LENS_FLARE",
+        "VODKA_NO_FILM_GRAIN",
+        "VODKA_NO_DOF",
+        "VODKA_NO_HEAT_HAZE",
     ];
     let var = o.first?;
     if NO_SWITCHES.contains(&var) {
@@ -1070,23 +1070,23 @@ fn token_of(o: &Start, value: &str) -> Option<String> {
     }
     let v = value.trim();
     match var {
-        "CLANCY_DLSS_PRESET" => Some(crate::panels::f1::base::gpu::dlss::preset_label(v).to_ascii_lowercase()),
+        "VODKA_DLSS_PRESET" => Some(crate::panels::f1::base::gpu::dlss::preset_label(v).to_ascii_lowercase()),
         // NGX's default (0) is the row's Auto; an unknown preset also asks the default.
-        "CLANCY_RR_PRESET" => match crate::panels::f1::base::gpu::dlss::rr_preset_of(Some(v)).unwrap_or(0) {
+        "VODKA_RR_PRESET" => match crate::panels::f1::base::gpu::dlss::rr_preset_of(Some(v)).unwrap_or(0) {
             0 => Some(String::new()),
             4 => Some("d".to_owned()),
             5 => Some("e".to_owned()),
             _ => None,
         },
         // The variable's words (`crate::panels::f1::base::gpu::slfg`) as the row's.
-        "CLANCY_FG_BACKEND" => match v.to_ascii_lowercase().as_str() {
+        "VODKA_FG_BACKEND" => match v.to_ascii_lowercase().as_str() {
             "ngx" | "vodka" => Some("vodka".to_owned()),
             "streamline" | "sl" => Some("streamline".to_owned()),
             // (Any other word leaves it to the program, as `render::streamline` reads it.)
             _ => Some("auto".to_owned()),
         },
-        "CLANCY_ADAPTER" => adapter_token(crate::panels::f1::base::gpu::adapter::cards(), v, crate::panels::f1::base::gpu::adapter::active_name()),
-        "CLANCY_SUPERSAMPLING" => {
+        "VODKA_ADAPTER" => adapter_token(crate::panels::f1::base::gpu::adapter::cards(), v, crate::panels::f1::base::gpu::adapter::active_name()),
+        "VODKA_SUPERSAMPLING" => {
             if crate::panels::f1::base::core::supersample::is_off(v) {
                 return Some("0".to_owned());
             }
@@ -1108,7 +1108,7 @@ fn adapter_token(cards: &[String], requested: &str, active: Option<&str>) -> Opt
 }
 
 /// Whether a start option's variable, of the value `value`, chooses for it:
-/// set and not blank (cmd keeps the space of `set CLANCY_CONTROLS= && ...`).
+/// set and not blank (cmd keeps the space of `set VODKA_CONTROLS= && ...`).
 pub fn env_chooses(value: Option<&std::ffi::OsStr>) -> bool {
     value.is_some_and(|v| !v.to_string_lossy().trim().is_empty())
 }
@@ -1330,7 +1330,7 @@ pub(super) fn set(s: &mut State, i: usize, to: usize) {
         return;
     }
     if let Some(var) = o.key.strip_prefix("stats_").and_then(|_| o.first) {
-        // At once, as in VODKA: the panel reads its `CLANCY_PANEL_*` switches
+        // At once, as in VODKA: the panel reads its `VODKA_PANEL_*` switches
         // each time it is drawn.
         // SAFETY: the panel reads them through `std::env`, which holds the same
         // lock as this write; nothing outside Rust reads these variables.
@@ -1520,7 +1520,7 @@ fn restart_then(switch: Option<&str>) -> bool {
 }
 
 /// F1's benchmark (`crate::panels::f1::base::optimise`): ends this run and starts vodka again as profile `id`
-/// (`CLANCY_PROFILE`), the Benchmark profile or the player's own to go back to. False if the
+/// (`VODKA_PROFILE`), the Benchmark profile or the player's own to go back to. False if the
 /// new run could not be started.
 pub(super) fn restart_as_profile(id: &str) -> bool {
     restart_full(None, None, Some(id))
@@ -1548,7 +1548,7 @@ fn restart_full(switch: Option<&str>, forget: Option<&str>, profile: Option<&str
         cmd.env_remove(var);
     }
     if let Some(profile) = profile {
-        cmd.env("CLANCY_PROFILE", profile);
+        cmd.env("VODKA_PROFILE", profile);
     }
     if let Some(switch) = switch {
         cmd.env(crate::render::ANEW, switch);

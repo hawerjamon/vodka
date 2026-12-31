@@ -112,10 +112,10 @@ impl Fullness {
         self.over
     }
 
-    /// The same for the whole game. (`CLANCY_CARD_RELIEF=0`: never.)
+    /// The same for the whole game. (`VODKA_CARD_RELIEF=0`: never.)
     pub(super) fn look(&mut self, memory: [u64; 2]) {
         static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        if !*ON.get_or_init(|| !std::env::var("CLANCY_CARD_RELIEF").is_ok_and(|v| matches!(v.trim(), "0" | "off"))) {
+        if !*ON.get_or_init(|| !std::env::var("VODKA_CARD_RELIEF").is_ok_and(|v| matches!(v.trim(), "0" | "off"))) {
             return;
         }
         let over = self.step(memory, Instant::now());

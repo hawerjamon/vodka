@@ -1,10 +1,10 @@
 @echo off
 setlocal
 title VODKA - Series X (Keyboard + Mouse)
-set "CLANCY_ROOT=%~dp0"
-if "%CLANCY_ROOT:~-1%"=="\" set "CLANCY_ROOT=%CLANCY_ROOT:~0,-1%"
+set "VODKA_ROOT=%~dp0"
+if "%VODKA_ROOT:~-1%"=="\" set "VODKA_ROOT=%VODKA_ROOT:~0,-1%"
 
-if not exist "%CLANCY_ROOT%\game-dir.txt" (
+if not exist "%VODKA_ROOT%\game-dir.txt" (
     echo ERROR: game-dir.txt not found!
     echo Please run 1-Select-Game-Folder.bat first to choose your game folder.
     pause
@@ -12,58 +12,58 @@ if not exist "%CLANCY_ROOT%\game-dir.txt" (
 )
 
 rem game-dir.txt is UTF-8 (written by 1-Select-Game-Folder.bat): read it with code page 65001, then restore.
-set "CLANCY_OLD_CP="
-for /f "tokens=2 delims=:." %%c in ('chcp') do set /a "CLANCY_OLD_CP=%%c"
+set "VODKA_OLD_CP="
+for /f "tokens=2 delims=:." %%c in ('chcp') do set /a "VODKA_OLD_CP=%%c"
 chcp 65001 >nul
-set /p "CLANCY_GAME_DIR="<"%CLANCY_ROOT%\game-dir.txt"
-if defined CLANCY_OLD_CP chcp %CLANCY_OLD_CP% >nul
-set "CLANCY_GAME_DIR=%CLANCY_GAME_DIR:"=%"
-if "%CLANCY_GAME_DIR:~-1%"=="\" set "CLANCY_GAME_DIR=%CLANCY_GAME_DIR:~0,-1%"
-set "CLANCY_GAME_EXE=%CLANCY_GAME_DIR%\game_scarlett_master.exe"
+set /p "VODKA_GAME_DIR="<"%VODKA_ROOT%\game-dir.txt"
+if defined VODKA_OLD_CP chcp %VODKA_OLD_CP% >nul
+set "VODKA_GAME_DIR=%VODKA_GAME_DIR:"=%"
+if "%VODKA_GAME_DIR:~-1%"=="\" set "VODKA_GAME_DIR=%VODKA_GAME_DIR:~0,-1%"
+set "VODKA_GAME_EXE=%VODKA_GAME_DIR%\game_scarlett_master.exe"
 
-if not exist "%CLANCY_GAME_EXE%" (
+if not exist "%VODKA_GAME_EXE%" (
     echo ERROR: game_scarlett_master.exe not found at:
-    echo   %CLANCY_GAME_EXE%
+    echo   %VODKA_GAME_EXE%
     echo Please re-run 1-Select-Game-Folder.bat and pick the correct folder.
     pause
     exit /b 1
 )
 
-if not exist "%CLANCY_ROOT%\cache" mkdir "%CLANCY_ROOT%\cache"
-if not exist "%CLANCY_ROOT%\data" mkdir "%CLANCY_ROOT%\data"
-if not exist "%CLANCY_ROOT%\logs" mkdir "%CLANCY_ROOT%\logs"
-if not exist "%CLANCY_ROOT%\mods" mkdir "%CLANCY_ROOT%\mods"
+if not exist "%VODKA_ROOT%\cache" mkdir "%VODKA_ROOT%\cache"
+if not exist "%VODKA_ROOT%\data" mkdir "%VODKA_ROOT%\data"
+if not exist "%VODKA_ROOT%\logs" mkdir "%VODKA_ROOT%\logs"
+if not exist "%VODKA_ROOT%\mods" mkdir "%VODKA_ROOT%\mods"
 
-set "CLANCY_CACHE_DIR=%CLANCY_ROOT%\cache"
-set "CLANCY_DATA_DIR=%CLANCY_ROOT%\data"
-set "CLANCY_DLSS_PATH=%CLANCY_ROOT%\bin\dlss"
-set "CLANCY_FSR_PATH=%CLANCY_ROOT%\bin\fsr"
-set "CLANCY_SHADER_REPLACE=%CLANCY_ROOT%\bin\shader-replace"
-set "CLANCY_CONTROLS=mnk"
-set "CLANCY_CONTROLS_INI=%CLANCY_ROOT%\controls.ini"
-set "CLANCY_PROMPTS=keys"
-set "CLANCY_MOUSE_CAMERA=direct"
-set "CLANCY_KEYBOARD_DRIVING=1"
-set "CLANCY_VEHICLE_AUTO_CENTER=0"
-set "CLANCY_DISPLAY_MODE=borderless"
-set "CLANCY_PRELOAD_THREADS=high"
+set "VODKA_CACHE_DIR=%VODKA_ROOT%\cache"
+set "VODKA_DATA_DIR=%VODKA_ROOT%\data"
+set "VODKA_DLSS_PATH=%VODKA_ROOT%\bin\dlss"
+set "VODKA_FSR_PATH=%VODKA_ROOT%\bin\fsr"
+set "VODKA_SHADER_REPLACE=%VODKA_ROOT%\bin\shader-replace"
+set "VODKA_CONTROLS=mnk"
+set "VODKA_CONTROLS_INI=%VODKA_ROOT%\controls.ini"
+set "VODKA_PROMPTS=keys"
+set "VODKA_MOUSE_CAMERA=direct"
+set "VODKA_KEYBOARD_DRIVING=1"
+set "VODKA_VEHICLE_AUTO_CENTER=0"
+set "VODKA_DISPLAY_MODE=borderless"
+set "VODKA_PRELOAD_THREADS=high"
 
 echo Starting VODKA (Series X, Keyboard + Mouse)...
-echo Game:     %CLANCY_GAME_DIR%
+echo Game:     %VODKA_GAME_DIR%
 echo Mode:     Keyboard + Mouse (PC key prompts, direct 1:1 mouse, keyboard driving)
-echo Data:     %CLANCY_DATA_DIR%
-echo Cache:    %CLANCY_CACHE_DIR%
+echo Data:     %VODKA_DATA_DIR%
+echo Cache:    %VODKA_CACHE_DIR%
 echo In-game:  F10 = Settings, F9 = Overlay, F7 = 1st-Person, Alt+Enter = Fullscreen
 echo.
 
-pushd "%CLANCY_ROOT%"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$log = Join-Path (Join-Path $env:CLANCY_ROOT 'logs') ('vodka-seriesx-kbm-{0:yyyyMMdd-HHmmss}.log' -f (Get-Date)); Write-Host ('Log: ' + $log); & (Join-Path $env:CLANCY_ROOT 'bin\vodka.exe') run $env:CLANCY_GAME_EXE --console series-x --execute 2>&1 | Tee-Object -LiteralPath $log; exit $LASTEXITCODE"
+pushd "%VODKA_ROOT%"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$log = Join-Path (Join-Path $env:VODKA_ROOT 'logs') ('vodka-seriesx-kbm-{0:yyyyMMdd-HHmmss}.log' -f (Get-Date)); Write-Host ('Log: ' + $log); & (Join-Path $env:VODKA_ROOT 'bin\vodka.exe') run $env:VODKA_GAME_EXE --console series-x --execute 2>&1 | Tee-Object -LiteralPath $log; exit $LASTEXITCODE"
 set "RC=%ERRORLEVEL%"
 popd
 if not "%RC%"=="0" (
     echo.
     echo VODKA ended with code %RC%. Bundling the logs for a bug report:
-    "%CLANCY_ROOT%\bin\vodka.exe" zip-logs
+    "%VODKA_ROOT%\bin\vodka.exe" zip-logs
     echo Attach the zip named above to your report. Review it for personal information first.
     pause
 )

@@ -373,13 +373,13 @@ pub fn load(path: PathBuf) {
     vodka_native_input::pad_bindings::load(file.entries().map(|e| (e.key, e.value)));
     let mut opts = options(&path, &file);
     let turned_off = without_what_lost_the_card(&path, &mut opts);
-    let _ = WEATHER_PUT_RIGHT.set(weather_put_right_by(&path, std::env::var("CLANCY_WEATHER_FIX").ok().as_deref()));
+    let _ = WEATHER_PUT_RIGHT.set(weather_put_right_by(&path, std::env::var("VODKA_WEATHER_FIX").ok().as_deref()));
     crate::render::crawl::beside(&path);
     // (Under Wine the record has nothing in it, and each draw takes four times as long.)
     let watched = watched_start(&path);
     if watched && !crate::panels::on_wine() {
         crate::render::watch_the_card();
-        tracing::info!("the card was lost lately: this start alone writes down what it is at, and the card needs about a fifth longer for a frame; the next one is as fast as ever (CLANCY_D3D12_DRED=0: not)");
+        tracing::info!("the card was lost lately: this start alone writes down what it is at, and the card needs about a fifth longer for a frame; the next one is as fast as ever (VODKA_D3D12_DRED=0: not)");
     }
     let set = opts.iter().filter(|o| o.value().is_some());
     let (later, now): (Vec<_>, Vec<_>) = set.partition(|o| idle(o.def));
@@ -558,7 +558,7 @@ fn tell_ours(what: Ours, value: Option<f64>) {
     }
 }
 
-/// Which folder pictures of the screen go to, as the file names it: `vodka`, `pictures` or `captures`. (`CLANCY_SCREENSHOT_DIR` comes before it, and may
+/// Which folder pictures of the screen go to, as the file names it: `vodka`, `pictures` or `captures`. (`VODKA_SCREENSHOT_DIR` comes before it, and may
 /// name any folder.)
 pub fn screenshot_folder() -> &'static str {
     match wanted(Target::Ours(Ours::ScreenshotFolder)) {
@@ -586,17 +586,17 @@ pub fn output() -> Option<(u32, u32)> {
 fn chosen(opts: &[Opt]) -> Option<(shape::Shape, Option<String>)> {
     let given = opts.iter().find(|o| o.def.at_launch())?.value();
     let ours = |what| opts.iter().find(|o| o.def.target == Target::Ours(what)).and_then(Opt::value).unwrap_or(0.0);
-    let small = std::env::var("CLANCY_CONSOLE").is_ok_and(|which| which.trim().eq_ignore_ascii_case("series-s"));
+    let small = std::env::var("VODKA_CONSOLE").is_ok_and(|which| which.trim().eq_ignore_ascii_case("series-s"));
     let given = given.map(size_of).or_else(|| shape::of_the_screen(told_screen()?, small))?;
     Some(shape::shape(given, ours(Ours::AspectRatio) as usize, ours(Ours::Supersampling), small))
 }
 
-/// The screen's size where the picture is to have that without a choice (`CLANCY_DISPLAY_SIZE`: `host`, or a size), as the launcher asks for it. A
+/// The screen's size where the picture is to have that without a choice (`VODKA_DISPLAY_SIZE`: `host`, or a size), as the launcher asks for it. A
 /// console asks its screen; the engine would make 3840x2160 for any here.
 fn told_screen() -> Option<(u32, u32)> {
     static SIZE: std::sync::OnceLock<Option<(u32, u32)>> = std::sync::OnceLock::new();
     *SIZE.get_or_init(|| {
-        let told = std::env::var("CLANCY_DISPLAY_SIZE").ok()?;
+        let told = std::env::var("VODKA_DISPLAY_SIZE").ok()?;
         let told = told.trim().to_ascii_lowercase();
         let size = if told == "host" { crate::system::window::first_screen() } else { told.split_once('x').and_then(|(w, h)| Some((w.trim().parse().ok()?, h.trim().parse().ok()?))) };
         tracing::info!("settings: without a choice the picture is as the screen has room for: {size:?} ({told})");
@@ -1550,7 +1550,7 @@ mod tests {
         let of = |text: &str| chosen(&opts(text)).map(|(shape, _)| (shape.output, shape.smaller));
         assert_eq!(of("resolution = 3440x1440\n"), Some(((3440, 1440), None)));
         assert_eq!(of("aspect_ratio = 21:9\n"), None);
-        if std::env::var_os("CLANCY_CONSOLE").is_none() {
+        if std::env::var_os("VODKA_CONSOLE").is_none() {
             assert_eq!(of("resolution = 2560x1440\naspect_ratio = 21:9\n"), Some(((3440, 1440), None)));
             assert_eq!(of("resolution = 2560x1440\nsupersampling = 1.5\n"), Some(((3840, 2160), Some((2560, 1440)))));
         }

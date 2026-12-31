@@ -71,7 +71,7 @@ fn pick(screens: &[Screen], chosen: usize) -> Option<(usize, bool)> {
     }
 }
 
-/// The place in `screens`, from 1, of the one the launcher names (`CLANCY_MONITOR`: `\\.\DISPLAY2`, or a place); 0: the main one. One that is not
+/// The place in `screens`, from 1, of the one the launcher names (`VODKA_MONITOR`: `\\.\DISPLAY2`, or a place); 0: the main one. One that is not
 /// there counts past the last, as an unplugged one does.
 fn named(screens: &[Screen], asked: &str) -> usize {
     let asked = asked.trim();
@@ -89,7 +89,7 @@ fn named(screens: &[Screen], asked: &str) -> usize {
 pub(crate) fn first() -> Option<Screen> {
     let (screens, mut chosen) = (all(), CHOSEN.load(Acquire));
     if chosen == 0 {
-        chosen = std::env::var("CLANCY_MONITOR").map_or(0, |asked| named(&screens, &asked));
+        chosen = std::env::var("VODKA_MONITOR").map_or(0, |asked| named(&screens, &asked));
     }
     let (i, asked) = pick(&screens, chosen)?;
     if !asked {

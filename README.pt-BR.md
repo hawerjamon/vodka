@@ -163,7 +163,7 @@ Nativo não consegue rodar.
   a troca para o upscaler do próprio jogo ou a saída dele (desligado) usam o
   reinício de quadros do jogo, que o VODKA só pede com o jogo em andamento
   (fora da tela de carregamento) e estável, e o passo que derrubava o jogo é
-  pulado quando falta o que ele lê. `CLANCY_UPSCALER_LIVE=upscalers` deixa o
+  pulado quando falta o que ele lê. `VODKA_UPSCALER_LIVE=upscalers` deixa o
   modo e o desligado para a próxima abertura; `0`, toda troca de upscaler.
 - As **opções gráficas do próprio jogo** no F10 (iluminação global, reflexos,
   espelhos...) ainda estão em teste: trocá-las com o jogo rodando pode
@@ -184,15 +184,15 @@ Nativo não consegue rodar.
 
 ## Desempenho: o que esta versão muda
 
-Cada mudança abaixo tem uma variável `CLANCY_*`, para poder ser desligada numa
+Cada mudança abaixo tem uma variável `VODKA_*`, para poder ser desligada numa
 comparação. Nenhuma muda a imagem. Medido num Intel Core i5-13600KF com AMD
 Radeon RX 7800 XT e 32 GB, nos dois primeiros minutos no mundo, duas execuções
 de cada versão alternadas (A/B/B/A), 1.7.0 contra 1.7.1:
 
 | Variável | Padrão | O que faz |
 |---|---|---|
-| `CLANCY_BUFOBJ_MAPPED` | ligado (`0` desliga) | As cópias dos buffers do jogo ficam na memória da placa que o processador escreve direto (Resizable BAR), na hora em que o jogo escreve, em vez de passar pela fila de cópia antes de cada envio; sem Resizable BAR fica o caminho antigo |
-| `CLANCY_ZERO_LOOPS` | ligado (`0` desliga) | Em processadores sem a instrução `clzero` do console (Intel), os laços do jogo que limpam memória rodam como código comum do VODKA, em vez de uma exceção interceptada por laço (cerca de 30 mil por segundo) |
+| `VODKA_BUFOBJ_MAPPED` | ligado (`0` desliga) | As cópias dos buffers do jogo ficam na memória da placa que o processador escreve direto (Resizable BAR), na hora em que o jogo escreve, em vez de passar pela fila de cópia antes de cada envio; sem Resizable BAR fica o caminho antigo |
+| `VODKA_ZERO_LOOPS` | ligado (`0` desliga) | Em processadores sem a instrução `clzero` do console (Intel), os laços do jogo que limpam memória rodam como código comum do VODKA, em vez de uma exceção interceptada por laço (cerca de 30 mil por segundo) |
 
 | Saída | FPS médio | Quadro mediano | 1% mais lento (P99) |
 |---|---|---|---|

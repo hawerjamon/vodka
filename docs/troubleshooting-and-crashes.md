@@ -73,5 +73,5 @@ Match the **`+0x...`** offset after `dll` to the table below:
 
 ### `+0x2215c35` or `+0x23cf683` — Freeze for 30 Seconds Followed by Crash
 - **Exact Cause:** The game stood still for 30 s and its own watchdog closed it. While loading for the first time it is pipelines being compiled; during play it is usually the graphics card that stopped answering.
-- **To see what stalled:** `CLANCY_STACKS_AT_KILL=1` (launcher: *Support > More variables*) prints every thread's stack at the kill. **To ride out a stall:** `CLANCY_TITLE_WATCHDOG=0` tells the watchdog to quit (a real hang then no longer ends by itself).
+- **To see what stalled:** `VODKA_STACKS_AT_KILL=1` (launcher: *Support > More variables*) prints every thread's stack at the kill. **To ride out a stall:** `VODKA_TITLE_WATCHDOG=0` tells the watchdog to quit (a real hang then no longer ends by itself).
 - **Fix:** *While loading for the first time:* start again — already-compiled pipelines in the cache folder are kept, so the next start picks up right where it left off. *During play:* keep Windows' default GPU timeout (launcher: *Support > Windows' GPU timeout*), try textures one level lower and update the graphics driver. If it happens every time, send the report.

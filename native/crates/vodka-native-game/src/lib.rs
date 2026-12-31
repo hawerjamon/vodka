@@ -29,7 +29,7 @@ pub struct KnownBuild {
     pub key_prompts: prompts::HookOffsets,
     /// What switches the reflections' own filters, which DLSS Ray Reconstruction replaces (0: off).
     pub denoiser_filters: &'static [KeptValue],
-    /// Temporal reflection and GI history, disabled only by CLANCY_TITLE_DENOISERS=0.
+    /// Temporal reflection and GI history, disabled only by VODKA_TITLE_DENOISERS=0.
     pub denoiser_histories: &'static [CodePatch],
     /// What else DLSS Ray Reconstruction wants of the reflections: none of screen space, nothing of earlier frames. Each is one instruction inside eight
     /// bytes on their own size, so it can be written while the title runs.

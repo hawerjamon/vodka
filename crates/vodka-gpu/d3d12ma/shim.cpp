@@ -19,7 +19,7 @@
 // megabytes, leave free space in which no large texture fits, and a heap is then made for one with
 // hundreds of megabytes free (a drive as a Series S: 12 heaps made so with 600 to 870 MB free).
 //
-// With `sized` (CLANCY_TEXHEAP_SIZED=1) the textures that are no targets are kept apart further by
+// With `sized` (VODKA_TEXHEAP_SIZED=1) the textures that are no targets are kept apart further by
 // size, each class in heaps of its own size, and a piece is taken where it leaves the least free
 // space (the allocator's least-memory strategy): pieces of 4 MB beside pieces of 256 KB leave holes
 // only the small ones fill, and a heap stays held by one small texture still in use.
@@ -134,8 +134,8 @@ struct Piece final : IUnknown {
                 // Only pruning needs the lock. A new piece may already
                 // have reused this heap. Never touch counter again.
                 guarded([&]() -> HRESULT {
-#ifdef CLANCY_D3D12MA_TEST_PRUNE
-                    CLANCY_D3D12MA_TEST_PRUNE();
+#ifdef VODKA_D3D12MA_TEST_PRUNE
+                    VODKA_D3D12MA_TEST_PRUNE();
 #endif
                     std::lock_guard<std::mutex> g(heaps->lock);
                     auto it = heaps->taken.find(heap);
@@ -503,7 +503,7 @@ extern "C" HRESULT vodka_d3d12ma_relocate(Heaps* heaps, ID3D12Device* device, ID
 }
 
 // Whether the pools keep the heaps that empty until `vodka_d3d12ma_keep_empty` gives them back
-// (`CLANCY_TEXHEAP_KEEP_EMPTY`). Said before the allocator is made.
+// (`VODKA_TEXHEAP_KEEP_EMPTY`). Said before the allocator is made.
 extern "C" void vodka_d3d12ma_keep_empty_heaps(BOOL keep) { D3D12MA::SetKeepEmptyBlocks(keep); }
 
 // The bytes of the pools' empty heaps together (counts the pools keep, no pass over the heaps).

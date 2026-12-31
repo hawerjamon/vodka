@@ -1,6 +1,6 @@
-//! Direct 1:1 mouse camera (`CLANCY_MOUSE_CAMERA=direct`, default on when MnK is
+//! Direct 1:1 mouse camera (`VODKA_MOUSE_CAMERA=direct`, default on when MnK is
 //! active), for build 1.0.2.1 (RVAs from the preferred base `0x140000000`). Set
-//! `CLANCY_MOUSE_CAMERA=stick` (or `0`/`off`) to restore emulated right-stick
+//! `VODKA_MOUSE_CAMERA=stick` (or `0`/`off`) to restore emulated right-stick
 //! camera control (`gameinput::mouse`).
 //!
 //! Hooks `look_pull` (`0x140e4e3d0`), the one consumer that fills the
@@ -44,7 +44,7 @@ const HUD_SHOP_MENU: u32 = crate::namehash::joaat("shop_menu");
 const HUD_CELLPHONE: u32 = crate::namehash::joaat("cellphone");
 /// Two more of the title's UI states (a mode, and the dialogs' manager with
 /// its own at `+0x14`). What each value stands for is not known: only
-/// `CLANCY_LOG_HUD` shows them.
+/// `VODKA_LOG_HUD` shows them.
 const UI_MODE: usize = 0x0745_3ed0;
 const UI_DIALOGS: usize = 0x09e2_4df8;
 
@@ -133,13 +133,13 @@ fn parse_direct_camera(value: Option<&str>) -> bool {
 }
 
 /// Direct 1:1 mouse camera is on by default when mouse and keyboard are active,
-/// unless opted out via `CLANCY_MOUSE_CAMERA=stick|0|off|false|emulated`.
+/// unless opted out via `VODKA_MOUSE_CAMERA=stick|0|off|false|emulated`.
 static WANTED: LazyLock<bool> = LazyLock::new(|| {
-    mouse::mnk_enabled() && parse_direct_camera(std::env::var("CLANCY_MOUSE_CAMERA").ok().as_deref())
+    mouse::mnk_enabled() && parse_direct_camera(std::env::var("VODKA_MOUSE_CAMERA").ok().as_deref())
 });
-/// Radians per count at `sensitivity = 1.0` (`CLANCY_MOUSE_CAMERA_SENS`).
+/// Radians per count at `sensitivity = 1.0` (`VODKA_MOUSE_CAMERA_SENS`).
 static CAMERA_SENS: LazyLock<f32> = LazyLock::new(|| {
-    std::env::var("CLANCY_MOUSE_CAMERA_SENS")
+    std::env::var("VODKA_MOUSE_CAMERA_SENS")
         .ok()
         .and_then(|v| v.trim().parse::<f32>().ok())
         .filter(|v| v.is_finite() && (0.00005..=0.05).contains(v))
@@ -177,7 +177,7 @@ fn bytes(base: usize, rva: usize, n: usize) -> Vec<u8> {
     unsafe { std::slice::from_raw_parts((base + rva) as *const u8, n) }.to_vec()
 }
 
-/// Whether the direct 1:1 mouse camera hook is installed (`CLANCY_MOUSE_CAMERA=direct`).
+/// Whether the direct 1:1 mouse camera hook is installed (`VODKA_MOUSE_CAMERA=direct`).
 pub fn active() -> bool {
     BASE.load(Ordering::Acquire) != 0
 }
@@ -614,11 +614,11 @@ unsafe fn hud_screen_in(base: usize) -> HudScreen {
     }
 }
 
-/// `CLANCY_LOG_HUD=1` (off by default): with keyboard driving, at the wheel,
+/// `VODKA_LOG_HUD=1` (off by default): with keyboard driving, at the wheel,
 /// one log line each time the HUD components shown change, by name hash, to
 /// find the ones a screen brings.
 static LOG_HUD: LazyLock<bool> =
-    LazyLock::new(|| std::env::var("CLANCY_LOG_HUD").is_ok_and(|v| v.trim() == "1"));
+    LazyLock::new(|| std::env::var("VODKA_LOG_HUD").is_ok_and(|v| v.trim() == "1"));
 
 /// The hashes only in `now`, and those only in `before` (both sorted).
 fn hud_changes(before: &[u32], now: &[u32]) -> (Vec<u32>, Vec<u32>) {
@@ -649,11 +649,11 @@ unsafe fn log_hud(base: usize) {
     }
     let (shown, gone) = hud_changes(&last.0, &now);
     let hex = |v: &[u32]| v.iter().map(|h| format!("{h:#010x}")).collect::<Vec<_>>().join(" ");
-    tracing::info!(shown = %hex(&shown), gone = %hex(&gone), mode, dialogs, "HUD at the wheel (CLANCY_LOG_HUD)");
+    tracing::info!(shown = %hex(&shown), gone = %hex(&gone), mode, dialogs, "HUD at the wheel (VODKA_LOG_HUD)");
     *last = (now, mode, dialogs);
 }
 
-/// Places the look hook when `CLANCY_MOUSE_CAMERA=direct` and the image is
+/// Places the look hook when `VODKA_MOUSE_CAMERA=direct` and the image is
 /// build 1.0.2.1 (its hook's prologue matches).
 ///
 /// # Safety
@@ -693,7 +693,7 @@ pub unsafe fn install(base: usize) {
         Ok(()) => tracing::info!(
             at = format_args!("{:#x}", PREFERRED + LOOK_PULL),
             radians_per_count = *CAMERA_SENS,
-            "mouse camera: direct 1:1 camera hook installed (CLANCY_MOUSE_CAMERA=direct)"
+            "mouse camera: direct 1:1 camera hook installed (VODKA_MOUSE_CAMERA=direct)"
         ),
         Err(e) => {
             BASE.store(0, Ordering::Release);

@@ -38,7 +38,7 @@
 //!
 //! One dump per run. The last run's dump is replaced only once the new one
 //! is whole; one larger than [`MAX_BYTES`] is not kept.
-//! `CLANCY_CRASH_MINIDUMP=0` turns it off.
+//! `VODKA_CRASH_MINIDUMP=0` turns it off.
 
 use std::ffi::{OsStr, OsString};
 use std::os::windows::ffi::OsStrExt;
@@ -151,11 +151,11 @@ pub enum Outcome {
     NotStarted = 16,
 }
 
-/// `CLANCY_CRASH_MINIDUMP` as read from `value`: on unless an off word.
+/// `VODKA_CRASH_MINIDUMP` as read from `value`: on unless an off word.
 pub(crate) fn wanted(value: Option<&OsStr>) -> bool {
     const WORDS: [&str; 8] = ["0", "off", "false", "no", "1", "on", "true", "yes"];
     !matches!(
-        vodka_core::switch::word_in("CLANCY_CRASH_MINIDUMP", value, &WORDS),
+        vodka_core::switch::word_in("VODKA_CRASH_MINIDUMP", value, &WORDS),
         Some("0" | "off" | "false" | "no")
     )
 }
@@ -165,10 +165,10 @@ fn wide(text: &OsStr) -> Vec<u16> {
 }
 
 /// Makes the thread that starts the helper, for a dump at `path`, unless
-/// `CLANCY_CRASH_MINIDUMP` turns it off. Call once, when the crash log is
+/// `VODKA_CRASH_MINIDUMP` turns it off. Call once, when the crash log is
 /// set.
 pub(crate) fn prepare(path: &Path) {
-    if !wanted(std::env::var_os("CLANCY_CRASH_MINIDUMP").as_deref()) {
+    if !wanted(std::env::var_os("VODKA_CRASH_MINIDUMP").as_deref()) {
         return;
     }
     let helper = HELPER_PATH.get().cloned().or_else(|| Some(std::env::current_exe().ok()?.with_file_name(HELPER_EXE)));

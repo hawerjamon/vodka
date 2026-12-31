@@ -648,12 +648,12 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
     }
 
-    /// With a copy of NVIDIA's file not signed (`CLANCY_TEST_DLSSNR_COPY=<path>`): taken for its
+    /// With a copy of NVIDIA's file not signed (`VODKA_TEST_DLSSNR_COPY=<path>`): taken for its
     /// model, which is made.
     #[test]
-    #[ignore = "needs a copy of nvngx_dlssnr.dll in CLANCY_TEST_DLSSNR_COPY"]
+    #[ignore = "needs a copy of nvngx_dlssnr.dll in VODKA_TEST_DLSSNR_COPY"]
     fn an_unsigned_copy_holding_the_tested_model_is_taken() {
-        let f = PathBuf::from(std::env::var_os("CLANCY_TEST_DLSSNR_COPY").expect("CLANCY_TEST_DLSSNR_COPY"));
+        let f = PathBuf::from(std::env::var_os("VODKA_TEST_DLSSNR_COPY").expect("VODKA_TEST_DLSSNR_COPY"));
         assert!(!nvidia_file_ok(&f) && model_file_ok(&f) && file_taken(&f));
         let d = std::env::temp_dir().join(format!("vodka-nr-copy-{}", std::process::id()));
         std::fs::create_dir_all(d.join(FOLDER).join(KERNELS)).unwrap();
@@ -664,11 +664,11 @@ mod tests {
     }
 
     /// Fetches the real release and installs it into a scratch folder (by hand:
-    /// `CLANCY_TEST_NR_FETCH=1 cargo test -- --ignored neural_runtime_is_fetched`).
+    /// `VODKA_TEST_NR_FETCH=1 cargo test -- --ignored neural_runtime_is_fetched`).
     #[test]
     #[ignore]
     fn neural_runtime_is_fetched() {
-        if std::env::var_os("CLANCY_TEST_NR_FETCH").is_none() {
+        if std::env::var_os("VODKA_TEST_NR_FETCH").is_none() {
             return;
         }
         let bin = std::env::temp_dir().join(format!("vodka-nr-fetch-{}", std::process::id()));

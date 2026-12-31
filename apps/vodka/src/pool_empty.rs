@@ -1,6 +1,6 @@
 //! A take from one of the title's element pools that finds it empty comes
 //! back with nothing instead of stopping the game, build 1.0.2.1 only
-//! (`CLANCY_POOL_EMPTY_GUARD`, on unless `0`).
+//! (`VODKA_POOL_EMPTY_GUARD`, on unless `0`).
 //!
 //! The take (`+0xC32580`, `(kind, source, key, flag, extra) -> element or
 //! 0`) pops the pool's free list without a lock and makes an element in the
@@ -29,7 +29,7 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
 /// BLAKE3 of build 1.0.2.1's image, the only build the offsets below describe.
 const RETAIL_BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
-const SWITCH: &str = "CLANCY_POOL_EMPTY_GUARD";
+const SWITCH: &str = "VODKA_POOL_EMPTY_GUARD";
 
 /// The take: `push r15; push r14; push rsi; push rdi; push rbp; push rbx`.
 const TAKE: usize = 0xC3_2580;
@@ -200,7 +200,7 @@ unsafe fn place(base: usize) -> Placed {
 }
 
 /// Turns the pool take's stop into its empty answer, in the image at `base`,
-/// if it is build 1.0.2.1 and `CLANCY_POOL_EMPTY_GUARD` is not `0`. Call
+/// if it is build 1.0.2.1 and `VODKA_POOL_EMPTY_GUARD` is not `0`. Call
 /// before the title runs.
 pub fn install(blake3_hex: &str, base: usize) {
     static ONCE: OnceLock<()> = OnceLock::new();
@@ -261,7 +261,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_bytes_are_the_builds_and_the_turned_take_answers_nothing() {
         let base = crate::title_exe::mapped();
         // SAFETY: the copy, which no other test changes at these sites.

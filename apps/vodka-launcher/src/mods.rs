@@ -1,6 +1,6 @@
 //! The native mods `vodka.exe` loads (`apps/vodka/src/mods.rs`, `load_mods`): every `.dll` and
 //! `.asi` in `<vodka-root>\mods`, `<exe-dir>\mods` and `%LOCALAPPDATA%\vodka\mods`, the first
-//! of two with the same file name, none with `CLANCY_NO_MODS=1`. Its loader takes a file by its
+//! of two with the same file name, none with `VODKA_NO_MODS=1`. Its loader takes a file by its
 //! last extension only, so a mod is turned off here by renaming it to `<name>.off` (`x.asi.off`)
 //! and back on by taking that away; the loader is not changed for it. VISE is no mod of the
 //! loader's: `vodka.exe` starts `<mods>\vise\vise_core.dll` itself (`apps/vodka/src/script_host.rs`,

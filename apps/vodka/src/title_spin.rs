@@ -1,5 +1,5 @@
 //! Spinning and contention in four hot places of the title's own code,
-//! build 1.0.2.1 only (`CLANCY_TITLE_SPIN`, all four on by default since
+//! build 1.0.2.1 only (`VODKA_TITLE_SPIN`, all four on by default since
 //! 2.0; `0` leaves the title's code as it is). Each place is compared byte for byte with what was read in
 //! the executable first and left as it is, with a line in the log, when
 //! anything differs; each goes in on its own.
@@ -34,14 +34,14 @@
 //!   either way, so that the caller keeps the full barrier the locked `or`
 //!   gave it. A set bit stays set, a clear one is set atomically as before.
 //!
-//! - `CLANCY_TITLE_DIV`, apart from the four (its own switch, on by default
+//! - `VODKA_TITLE_DIV`, apart from the four (its own switch, on by default
 //!   on a weak processor only, `vodka_core::processors::weak`): an upload
 //!   of the title's (`+0x4D9F200`) divides its size by four with a 64-bit
 //!   `div`, the divisor read from a constant table through a call every
 //!   time. Here the quotient is a shift and the remainder a mask, the
 //!   registers left as the `div` leaves them ([`div`]).
 //!
-//! Measured: with `CLANCY_AB=<seconds>,CLANCY_TITLE_SPIN` the parts asked
+//! Measured: with `VODKA_AB=<seconds>,VODKA_TITLE_SPIN` the parts asked
 //! (all four when the variable is unset) turn on and off by phases in one
 //! run. Then `lock`, `pop` and `bit` are placed as code of ours that reads
 //! the phase's bit and runs the new code or the title's as it was, so both
@@ -52,7 +52,7 @@ use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize, Ordering};
 
 /// BLAKE3 of build 1.0.2.1's image, the only build the offsets below describe.
 const RETAIL_BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
-const SWITCH: &str = "CLANCY_TITLE_SPIN";
+const SWITCH: &str = "VODKA_TITLE_SPIN";
 
 /// The most turns the lock spins before the title's slow wait, whatever the
 /// lock's own count (`[lock+0x1C]`).
@@ -212,7 +212,7 @@ fn asked(value: Option<&str>) -> (Vec<Part>, Vec<String>) {
 }
 
 /// Where the run's phase bits are and the mask of this switch's, when it
-/// turns on and off by phases (`CLANCY_AB`).
+/// turns on and off by phases (`VODKA_AB`).
 #[derive(Clone, Copy, Debug)]
 struct Phases {
     bits: usize,
@@ -386,8 +386,8 @@ unsafe fn place(base: usize, part: Part, phases: Option<Phases>) -> Result<(), S
     }
 }
 
-/// Places the parts `CLANCY_TITLE_SPIN` asks for (all four when it is
-/// unset, by phases when `CLANCY_AB` names it) in the image at `base`, if it
+/// Places the parts `VODKA_TITLE_SPIN` asks for (all four when it is
+/// unset, by phases when `VODKA_AB` names it) in the image at `base`, if it
 /// is build 1.0.2.1. Call before the title runs.
 pub fn install(blake3_hex: &str, base: usize) {
     if blake3_hex == RETAIL_BUILD {
@@ -437,7 +437,7 @@ pub fn install(blake3_hex: &str, base: usize) {
 /// and the code after, and the table's entry, in the mapped image.
 mod div {
     /// Its switch.
-    pub(super) const DIV_SWITCH: &str = "CLANCY_TITLE_DIV";
+    pub(super) const DIV_SWITCH: &str = "VODKA_TITLE_DIV";
     /// Where the 50 bytes begin.
     pub(super) const AT: usize = 0x4D9_F2C9;
     /// `call +0x4D9F3C0; mov ecx, eax; movabs r8, 0x100000027; mov rax,
@@ -1080,7 +1080,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_bytes_are_the_builds() {
         let base = crate::title_exe::mapped();
         // SAFETY: bytes of the copy.
@@ -1109,7 +1109,7 @@ mod tests {
     /// The title's own leaves, run in the copy of the executable, against
     /// the rewritten ones: the same answers.
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_title_s_leaves_answer_as_the_rewritten_ones() {
         let base = crate::title_exe::mapped();
         // SAFETY: leaves of the copy that call nothing.
@@ -1136,7 +1136,7 @@ mod tests {
     /// The title's allocation, run in the copy over heaps set up in it,
     /// against the hook's: the same address and the same state word after.
     #[test]
-    #[ignore = "needs the game's executable (CLANCY_TEST_GAME_EXE)"]
+    #[ignore = "needs the game's executable (VODKA_TEST_GAME_EXE)"]
     fn the_title_s_heap_places_where_the_hook_does() {
         let base = crate::title_exe::mapped();
         for (slot, (_, _, table)) in heap::TABLES.iter().zip(&HEAP_LEAS) {

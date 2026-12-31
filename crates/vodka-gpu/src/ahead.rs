@@ -5,7 +5,7 @@
 //! events' uploads (`crate::texevents`, 32 MB) were made by the thread that
 //! found no room, often a title thread while it drives into a new area, and
 //! a heap of upload memory is a driver call of some milliseconds. With
-//! `CLANCY_UPLOAD_AHEAD` on (the default):
+//! `VODKA_UPLOAD_AHEAD` on (the default):
 //!
 //! - **Ahead.** Where a kind is used past three quarters of what it holds
 //!   and has no spare, its next one is asked of a thread of ours, below
@@ -37,15 +37,15 @@ pub(crate) const MOST_HELD: u64 = 256 << 20;
 const WAIT_MOST: Duration = Duration::from_millis(250);
 
 /// Whether memory is made ahead and by one thread at a time:
-/// `CLANCY_UPLOAD_AHEAD`, on unless set to an off word.
+/// `VODKA_UPLOAD_AHEAD`, on unless set to an off word.
 pub(crate) fn on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var_os("CLANCY_UPLOAD_AHEAD").is_none() || vodka_core::switch::on("CLANCY_UPLOAD_AHEAD");
+        let on = std::env::var_os("VODKA_UPLOAD_AHEAD").is_none() || vodka_core::switch::on("VODKA_UPLOAD_AHEAD");
         tracing::info!(
             on,
             most_mb = MOST_HELD >> 20,
-            "upload memory: the next heap or arena made ahead on a thread of ours, one maker at a time (CLANCY_UPLOAD_AHEAD)"
+            "upload memory: the next heap or arena made ahead on a thread of ours, one maker at a time (VODKA_UPLOAD_AHEAD)"
         );
         on
     })

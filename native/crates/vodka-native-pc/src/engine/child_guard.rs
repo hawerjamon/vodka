@@ -12,7 +12,7 @@
 //! `0xc0000005 (read 0x28)`.
 //!
 //! This skips such a child instead: nothing is called on it and nothing is
-//! written to it. Off with `CLANCY_CHILD_GUARD=0`. RVAs are from the preferred
+//! written to it. Off with `VODKA_CHILD_GUARD=0`. RVAs are from the preferred
 //! base `0x140000000`; the image's BLAKE3 hash is checked, and the bytes of
 //! each site before anything is written.
 
@@ -65,7 +65,7 @@ fn build_matches(blake3_hex: &str) -> bool {
 /// # Safety
 /// `base` is the mapped title image and no title thread runs yet.
 pub(super) unsafe fn install(blake3_hex: &str, base: usize) {
-    if !guard_enabled(std::env::var("CLANCY_CHILD_GUARD").ok().as_deref()) {
+    if !guard_enabled(std::env::var("VODKA_CHILD_GUARD").ok().as_deref()) {
         return;
     }
     if !build_matches(blake3_hex) {
@@ -78,7 +78,7 @@ pub(super) unsafe fn install(blake3_hex: &str, base: usize) {
     let second = unsafe { vodka_native_loader::call_stub(base + ASK, &ASK_OLD, &ASK_STUB) };
     match (first, second) {
         (Ok(()), Ok(())) => tracing::info!(
-            "child guard: a child entity with no vtable is skipped (CLANCY_CHILD_GUARD=0 turns it off)"
+            "child guard: a child entity with no vtable is skipped (VODKA_CHILD_GUARD=0 turns it off)"
         ),
         (a, b) => tracing::warn!(pass_on = ?a, ask = ?b, "child guard: not fully installed"),
     }

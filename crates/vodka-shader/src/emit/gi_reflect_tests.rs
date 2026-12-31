@@ -183,8 +183,8 @@ fn the_cache_fits_its_group_memory() {
     });
 }
 
-// The other two switched rules: the local shadows' atlas writers (`CLANCY_SHADOW_ATLAS`) and the
-// reflections' ray pre-passes (`CLANCY_SSR_WAVE_WIDE`).
+// The other two switched rules: the local shadows' atlas writers (`VODKA_SHADOW_ATLAS`) and the
+// reflections' ray pre-passes (`VODKA_SSR_WAVE_WIDE`).
 
 /// Runs `f` with [`super::by_hash::shadow_atlas_layout`] as `on`, put back after.
 fn with_atlas<R>(on: bool, f: impl FnOnce() -> R) -> R {

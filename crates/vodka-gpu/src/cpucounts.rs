@@ -1,9 +1,9 @@
-//! Measuring aid, in every build (`CLANCY_CPU_COUNTS=1`; without it nothing is counted, timed or
+//! Measuring aid, in every build (`VODKA_CPU_COUNTS=1`; without it nothing is counted, timed or
 //! said): what the processor spends in the four places whose switches are compared run against
 //! run, counted the same whether each switch is on or off. A line in the log every [`EVERY`] with
 //! the averages a present since the last one:
 //!
-//! With `CLANCY_AB` a line also ends with each phase, and with the first [`SETTLE`] of one, so that
+//! With `VODKA_AB` a line also ends with each phase, and with the first [`SETTLE`] of one, so that
 //! none has two phases' numbers and what a change of phase itself costs has a line of its own:
 //!
 //! - `ab`: the switches on, a bit each; `phase_s`: how long the phase had lasted when the line
@@ -12,29 +12,29 @@
 //!   and `draws`: what tells comparable lines of two runs;
 //! - `live_ms`, `live_made`, `live_read`, `live_pages`: time in `crate::rt` `live()`, tables of
 //!   bottom levels made, structures read from the map for them (with the map locked) and pages
-//!   made again (`CLANCY_RT_LIVE_PAGES`);
+//!   made again (`VODKA_RT_LIVE_PAGES`);
 //! - `table_wait_ms`, `table_waits`, `table_write_ms`, `table_firsts`: the title's threads that
 //!   stood at another thread's rewrite of a global block's table, summed over threads; the first
 //!   binds that rewrote one and their time; `table_apart`: those of them made side by side;
 //!   `table_nested`: binds of a block made by another block's setter; and since the start
 //!   `table_nesting`, the blocks seen to make one, and `table_stuck`, the waits that did not end
-//!   (`CLANCY_GLOBAL_TABLE_LOCKS`);
+//!   (`VODKA_GLOBAL_TABLE_LOCKS`);
 //! - `object_mb`, `object_up_mb`, `object_ms`, `object_ups`: the bytes of the buffer objects whose
 //!   write locks closed, those of them that went up to the card, and the time the closes took
-//!   (`CLANCY_BUFOBJ_PAGES`);
+//!   (`VODKA_BUFOBJ_PAGES`);
 //! - `view_tables`, `view_looked`, `view_entries`, `view_ms`: the tables stages read, those of
 //!   them looked over for slot views, the entries passed, and the time (one look in
-//!   [`SAMPLE`] is timed) (`CLANCY_SLOT_VIEWS_SKIP`);
+//!   [`SAMPLE`] is timed) (`VODKA_SLOT_VIEWS_SKIP`);
 //! - `submit_ms`, `submits`, `submit_calls`, `submit_merged`: the host submissions sent ahead
 //!   (`crate::host` `Host::submit`): their time on the submitting thread from after the waits
 //!   for flights before them to their lists sent, the waits for flights inside left out; how
 //!   many; their `ExecuteCommandLists` calls of the title's lists (the compare list's own call
-//!   left out, none for a submission with no lists); and the calls `CLANCY_SUBMIT_MERGE` saved
+//!   left out, none for a submission with no lists); and the calls `VODKA_SUBMIT_MERGE` saved
 //!   (a write it joined at the submission's last list saves none);
 //! - `uploads_wait_ms`, `uploads_copy_wait_ms`: the time threads stood at the lock of the uploads
 //!   of buffer objects and taken buffers (`crate::shadow`), summed over threads, and the time
 //!   the submissions that take those uploads waited for the closes still reading their bytes
-//!   with the lock let go (`CLANCY_UPLOAD_COPY_OFFLOCK`).
+//!   with the lock let go (`VODKA_UPLOAD_COPY_OFFLOCK`).
 
 use std::cell::Cell;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
@@ -89,14 +89,14 @@ const COUNTS: usize = N::UploadsCopyWaitNs as usize + 1;
 const EVER: [N; 2] = [N::TableNesting, N::TableStuck];
 static NOW: [AtomicU64; COUNTS] = [const { AtomicU64::new(0) }; COUNTS];
 
-/// Whether anything is counted (`CLANCY_CPU_COUNTS`).
+/// Whether anything is counted (`VODKA_CPU_COUNTS`).
 #[inline]
 pub fn on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = vodka_core::switch::on("CLANCY_CPU_COUNTS");
+        let on = vodka_core::switch::on("VODKA_CPU_COUNTS");
         if on {
-            tracing::info!("processor counts: a line every {} s (CLANCY_CPU_COUNTS)", EVERY.as_secs());
+            tracing::info!("processor counts: a line every {} s (VODKA_CPU_COUNTS)", EVERY.as_secs());
         }
         on
     })
